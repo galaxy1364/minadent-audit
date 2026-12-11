@@ -1,0 +1,195 @@
+import React, { useState } from 'react'
+import type { ReactNode } from 'react'
+import { isValidElement, cloneElement } from 'react'
+import { ChevronLeft, Settings2 } from 'lucide-react'
+import { modules } from '../theme/modules'
+import { h } from '../lib/haptics'
+import { chimes } from '../lib/chimes'
+
+export function ModuleHeader({
+  moduleKey,
+  title,
+  subtitle,
+  action,
+}: {
+  moduleKey: keyof typeof modules
+  title: string
+  subtitle?: string
+  action?: ReactNode
+}) {
+  const mod = modules[moduleKey]
+  if (!mod) return null
+  const Icon = mod.icon
+
+  return (
+    <div
+      className="clinical-bento-card relative overflow-hidden rounded-[26px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3.5"
+    >
+      <div className="relative flex items-center gap-3.5 min-w-0">
+        <div
+          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-[16px] flex items-center justify-center shrink-0 text-white"
+          style={{
+            background: `linear-gradient(135deg, ${mod.gradient[0]} 0%, ${mod.gradient[1]} 100%)`,
+            boxShadow: `0 8px 20px color-mix(in srgb, ${mod.color} 38%, transparent)`,
+          }}
+        >
+          <Icon size={24} strokeWidth={2.1} />
+        </div>
+        <div className="min-w-0 text-right">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight tracking-tight truncate">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="text-2xs sm:text-xs font-semibold text-slate-500 dark:text-slate-300 mt-0.5 truncate">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      </div>
+      {action && <div className="relative shrink-0 flex items-center gap-2">{action}</div>}
+    </div>
+  )
+}
+
+export function ModuleStatCard({
+  moduleKey,
+  icon,
+  label,
+  value,
+}: {
+  moduleKey: keyof typeof modules
+  icon: ReactNode
+  label: string
+  value: string | number
+}) {
+  const mod = modules[moduleKey]
+  if (!mod) return null
+
+  return (
+    <div className="glass-card relative overflow-hidden p-3 press-scale">
+      <div className="relative flex items-center gap-2.5">
+        <div
+          className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-white shadow-md"
+          style={{
+            background: `linear-gradient(135deg, ${mod.gradient[0]} 0%, ${mod.gradient[1]} 100%)`,
+          }}
+        >
+          {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { size: 19, strokeWidth: 2.1 }) : icon}
+        </div>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">{label}</p>
+          <p className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 whitespace-normal break-words tabular-nums">
+            {value}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Reusable customizable-layout grid — same manual-reorder pattern built
+ * for the Dashboard's quick actions, generalized so every module's stat
+ * card row can use it instead of a fixed grid. Order persists per
+ * module in localStorage under its own storageKey.
+ */
+const RAIL_LABEL = 'ردیف کارت‌های خلاصه — برای پیمایش افقی کلیدهای جهت‌دار را به‌کار ببرید'
+
+export function ReorderableStatGrid({
+  storageKey,
+  items,
+  className = 'flex items-stretch gap-3 overflow-x-auto dock-scroll scroll-rail-affordance -mx-1 px-1 pb-1',
+}: {
+  storageKey: string
+  items: { key: string; node: ReactNode }[]
+  className?: string
+}) {
+  const [editing, setEditing] = useState(false)
+  const fullKey = `minadent-layout-${storageKey}`
+  const [order, setOrder] = useState<string[] | null>(() => {
+    try {
+      const stored = localStorage.getItem(fullKey)
+      return stored ? JSON.parse(stored) : null
+    } catch {
+      return null
+    }
+  })
+
+  const defaultOrder = items.map((i) => i.key)
+  const effectiveOrder =
+    order && order.length === items.length && order.every((k) => defaultOrder.includes(k)) ? order : defaultOrder
+  const sorted = [...items].sort((a, b) => effectiveOrder.indexOf(a.key) - effectiveOrder.indexOf(b.key))
+
+  const move = (key: string, dir: -1 | 1) => {
+    const idx = effectiveOrder.indexOf(key)
+    const swap = idx + dir
+    if (swap < 0 || swap >= effectiveOrder.length) return
+    const next = [...effectiveOrder]
+    ;[next[idx], next[swap]] = [next[swap], next[idx]]
+    setOrder(next)
+    localStorage.setItem(fullKey, JSON.stringify(next))
+    chimes.playPop()
+    h.tap()
+  }
+
+  if (items.length <= 1) {
+    return (
+      <div className={className} tabIndex={0} role="region" aria-label={RAIL_LABEL}>
+        {items.map((i) => (
+          <div key={i.key}>{i.node}</div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <div className="flex justify-end mb-1.5">
+        <button
+          onClick={() => {
+            chimes.playPop()
+            h.tap()
+            setEditing(!editing)
+          }}
+          className={`flex items-center gap-1 text-2xs font-bold px-2 py-1 rounded-lg transition-all-smooth press-scale ${editing ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300' : 'text-slate-400 dark:text-slate-500 hover:text-primary-500'}`}
+        >
+          <Settings2 size={12} />
+          {editing ? 'پایان چیدمان' : 'تنظیم چیدمان'}
+        </button>
+      </div>
+      <div className={className} tabIndex={0} role="region" aria-label={RAIL_LABEL}>
+        {sorted.map((item, i) => (
+          <div key={item.key} className="relative shrink-0 w-max min-w-[220px] max-w-[calc(100vw-2rem)]">
+            {item.node}
+            {editing && (
+              <div className="absolute inset-0 flex items-center justify-between px-1 pointer-events-none z-10">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    move(item.key, 1)
+                  }}
+                  disabled={i === sorted.length - 1}
+                  aria-label="جابجایی به چپ"
+                  className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-slate-500 disabled:opacity-30 press-scale"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    move(item.key, -1)
+                  }}
+                  disabled={i === 0}
+                  aria-label="جابجایی به راست"
+                  className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-slate-500 disabled:opacity-30 press-scale"
+                >
+                  <ChevronLeft size={14} className="rotate-180" />
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

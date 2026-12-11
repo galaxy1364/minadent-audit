@@ -1,0 +1,628 @@
+/* ============================================================================
+   Minadent Bolt Dental Care Visual OS (100% Reference-Matched Design System)
+   - Deep Ocean / Space-Navy Animated Canvas (#040a14 -> #07172a -> #051120)
+   - Floating Dark Glass Header Pill (rgba(10,18,36,0.86) + blur 28px)
+   - Frosted Cool-White Glass Cards (rgba(232,239,245,0.90) + 24px radius)
+   - 2-Column Pastel Bento Tiles + Signature Purple Doctor-Share Hero Card
+   - Floating Frosted White 12-Icon Bottom Dock (monochrome inactive, spring-pop
+     colored active icon with radial glow & active-only Persian label)
+   - Frosted Bottom-Sheet Modals (rounded-t-[32px], 4px module-colored top edge,
+     grab handle pill, sticky frosted header with module squircle & circular X)
+   ============================================================================ */
+
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dt-ink-primary: #1a2234;
+  --dt-ink-muted: #64748b;
+  --glass-card-bg: rgba(232, 239, 245, 0.90);
+  --glass-card-border: rgba(255, 255, 255, 0.72);
+  --glass-sheet-bg: rgba(218, 226, 235, 0.94);
+}
+
+/* Unified proportional root typography aligned to the 10.5px Bottom Dock */
+html {
+  font-size: clamp(13.5px, 3.25vw + 1.5px, 15px);
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: clamp(14.5px, 0.9vw + 8px, 16px);
+  }
+}
+
+/* ── 1. Animated Deep-Ocean / Space-Navy Canvas ──────────────────────────── */
+body,
+:where(#root) .qbank-app-shell {
+  background: linear-gradient(165deg, #040a14 0%, #07192c 38%, #071e30 68%, #050d1a 100%) !important;
+  color: #1a2234;
+}
+
+body::before {
+  display: none !important;
+}
+
+.gemini-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(165deg, #040a14 0%, #07192c 38%, #071e30 68%, #050d1a 100%);
+}
+
+.gemini-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(14, 165, 233, 0.14) 0%, transparent 52%),
+    radial-gradient(ellipse at 82% 88%, rgba(20, 184, 166, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 45%, rgba(12, 74, 110, 0.24) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.gemini-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.36;
+  animation: orbFloat 24s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.gemini-orb-1 {
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, #0ea5e9 0%, transparent 70%);
+  top: -12%;
+  right: -8%;
+  animation-delay: 0s;
+}
+
+.gemini-orb-2 {
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, #14b8a6 0%, transparent 70%);
+  bottom: -12%;
+  left: -8%;
+  animation-delay: -7s;
+}
+
+.gemini-orb-3 {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, #0284c7 0%, transparent 70%);
+  top: 36%;
+  left: 18%;
+  animation-delay: -14s;
+  opacity: 0.24;
+}
+
+.gemini-orb-4 {
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+  top: 14%;
+  right: 18%;
+  animation-delay: -10s;
+  opacity: 0.16;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(32px, -24px) scale(1.06); }
+  50% { transform: translate(-22px, 32px) scale(0.95); }
+  75% { transform: translate(18px, 16px) scale(1.04); }
+}
+
+/* Note 8 / Lite-GPU mode: static orbs without heavy blur animation */
+.perf-lite .gemini-orb {
+  animation: none !important;
+  filter: blur(48px);
+  opacity: 0.22;
+}
+
+.section-glow {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 100px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.14;
+  z-index: 0;
+  transition: background 0.6s ease;
+  pointer-events: none;
+}
+
+/* ── 2. Floating Dark Glass Topbar (.glass-dark) — Full-Width Dock-Aligned ── */
+html #root header.app-header {
+  width: auto !important;
+  max-width: none !important;
+  margin: 8px 8px 6px 8px !important;
+  border-radius: 22px !important;
+  background: rgba(11, 19, 36, 0.86) !important;
+  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  html #root header.app-header {
+    width: auto !important;
+    max-width: none !important;
+    margin: 8px 12px 6px 12px !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  html #root header.app-header {
+    width: auto !important;
+    max-width: none !important;
+    margin: 10px 16px 8px 16px !important;
+  }
+}
+
+/* ── 3. Desktop Deep-Space Glass Sidebar ─────────────────────────────────── */
+html #root aside.clinical-sidebar {
+  background: rgba(8, 15, 31, 0.90) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+  backdrop-filter: blur(var(--glass-blur, 24px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(180%);
+}
+
+/* ── 4. Floating Frosted White 12-Icon Bottom Dock — Exact Bolt Match ────── */
+html #root nav.clinical-mobile-dock,
+html #root nav.floot-dock-floating {
+  background: rgba(244, 247, 251, 0.93) !important;
+  animation: none !important;
+  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(190%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  overflow: visible !important;
+}
+
+html.dark #root nav.clinical-mobile-dock,
+html.dark #root nav.floot-dock-floating {
+  background: rgba(14, 22, 42, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55) !important;
+}
+
+.dock-item {
+  transition: transform 0.36s var(--spring), color 0.2s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.dock-item:active {
+  transform: scale(0.86) !important;
+}
+
+.dock-item.active {
+  transform: translateY(-4px);
+  z-index: 5;
+}
+
+.dock-icon {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.36s var(--spring), color 0.2s ease, filter 0.25s ease;
+}
+
+.dock-item.active .dock-icon {
+  transform: scale(1.12);
+}
+
+.dock-aura {
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(7px);
+  opacity: 0.34;
+  z-index: -1;
+}
+
+.dock-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  margin-top: 1px;
+  white-space: nowrap;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role='button']:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+:where(#root, .dt-modal-sheet) :is(button, a, [role='button'], [tabindex], input, select, textarea):focus-visible {
+  outline: 2.5px solid #0ea5e9 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85) !important;
+}
+
+.dark :where(#root, .dt-modal-sheet) :is(button, a, [role='button'], [tabindex], input, select, textarea):focus-visible {
+  outline: 2.5px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.9) !important;
+}
+
+/* ── 5. Frosted Glass Cards & Bento Tiles (.glass-card, .bento) ──────────── */
+.glass-card {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1.5px solid var(--glass-card-border);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  border-radius: 24px;
+  transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+}
+
+.dark .glass-card {
+  background: rgba(13, 22, 46, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  color: #f1f5f9;
+}
+
+/* Frosted Inner Search & Segmented Control Surfaces */
+.dt-search-pill {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark .dt-search-pill {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.dt-segmented-bar {
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  padding: 4px;
+}
+
+.dark .dt-segmented-bar {
+  background: rgba(15, 23, 42, 0.60);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 1024px) {
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+.bento-tile {
+  border-radius: 24px;
+  padding: 15px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--spring), box-shadow 0.3s var(--ease-out);
+  cursor: pointer;
+  user-select: none;
+}
+
+.bento-tile:active {
+  transform: scale(0.96);
+}
+
+.bento-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+}
+
+/* Map existing surface classes to unified cool frosted glass cards */
+:where(#root) .obsidian-hero-banner,
+:where(#root) .clinical-bento-card,
+:where(#root) .clinical-card-pro,
+:where(#root) :is(.module-surface, .surface-card, .form-surface, .card-tactile-3d, .gemini-ambient-card) {
+  background: var(--glass-card-bg) !important;
+  background-size: 100% 100% !important;
+  animation: none !important;
+  border: 1.5px solid var(--glass-card-border) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+  color: var(--dt-ink-primary);
+}
+
+.dark :where(#root) .obsidian-hero-banner,
+.dark :where(#root) .clinical-bento-card,
+.dark :where(#root) .clinical-card-pro,
+.dark :where(#root) :is(.module-surface, .surface-card, .form-surface, .card-tactile-3d, .gemini-ambient-card) {
+  background: rgba(13, 22, 46, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
+  color: #f1f5f9;
+}
+
+/* Crisp dark-ink headings & readable subtitles inside frosted glass cards */
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) :is(h1, h2, h3):not(.dt-keep-color) {
+  color: #1e293b !important;
+}
+
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) p:not(.dt-keep-color):not([class*='text-rose-']):not([class*='text-emerald-']):not([class*='text-green-']):not([class*='text-red-']):not([class*='text-amber-']):not([class*='text-blue-']):not([class*='text-purple-']):not([class*='text-violet-']):not([class*='text-cyan-']):not([class*='text-indigo-']):not([class*='text-pink-']):not([class*='text-orange-']):not([class*='text-sky-']):not([class*='text-white']) {
+  color: #64748b !important;
+}
+
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) :is(.text-white, .text-stone-100, .text-slate-100):not(.dt-keep-color):not([class*='bg-gradient-to-']):not([class*='bg-emerald-500']):not([class*='bg-emerald-600']):not([class*='bg-emerald-700']):not([class*='bg-green-500']):not([class*='bg-green-600']):not([class*='bg-green-700']):not([class*='bg-teal-600']):not([class*='bg-teal-700']):not([class*='bg-indigo-500']):not([class*='bg-indigo-600']):not([class*='bg-indigo-700']):not([class*='bg-purple-500']):not([class*='bg-purple-600']):not([class*='bg-purple-700']):not([class*='bg-rose-500']):not([class*='bg-rose-600']):not([class*='bg-rose-700']):not([class*='bg-red-500']):not([class*='bg-red-600']):not([class*='bg-red-700']):not([class*='bg-amber-500']):not([class*='bg-amber-600']):not([class*='bg-amber-700']):not([class*='bg-sky-500']):not([class*='bg-sky-600']):not([class*='bg-sky-700']):not([class*='bg-cyan-500']):not([class*='bg-cyan-600']):not([class*='bg-cyan-700']):not([class*='bg-pink-500']):not([class*='bg-pink-600']):not([class*='bg-pink-700']):not([class*='bg-orange-500']):not([class*='bg-orange-600']):not([class*='bg-orange-700']):not([class*='bg-violet-500']):not([class*='bg-violet-600']):not([class*='bg-violet-700']):not([class*='bg-fuchsia-600']):not([class*='bg-fuchsia-700']):not([class*='bg-blue-500']):not([class*='bg-blue-600']):not([class*='bg-blue-700']):not([class*='bg-slate-900']):not([class*='bg-slate-800']) {
+  color: #1e293b !important;
+}
+
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) :is(.text-stone-200, .text-stone-300, .text-slate-200, .text-slate-300, [class*='text-stone-300']):not(.dt-keep-color) {
+  color: #475569 !important;
+}
+
+/* Global WCAG AA Contrast Guard for dark-mode pastel text classes inside frosted light cards */
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is(.text-emerald-200, .text-emerald-300, .text-green-200, .text-green-300):not([class*='bg-emerald-600']):not([class*='bg-emerald-700']):not([class*='bg-teal-700']) {
+  color: #065f46 !important;
+}
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is(.text-rose-200, .text-rose-300, .text-red-200, .text-red-300):not([class*='bg-rose-600']):not([class*='bg-red-600']) {
+  color: #9f1239 !important;
+}
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is(.text-amber-200, .text-amber-300, .text-yellow-200, .text-yellow-300):not([class*='bg-amber-600']) {
+  color: #92400e !important;
+}
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is(.text-sky-200, .text-sky-300, .text-cyan-200, .text-cyan-300):not([class*='bg-sky-600']):not([class*='bg-cyan-600']) {
+  color: #075985 !important;
+}
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is(.text-indigo-200, .text-indigo-300, .text-purple-200, .text-purple-300, .text-violet-200, .text-violet-300):not([class*='bg-indigo-600']):not([class*='bg-purple-600']):not([class*='bg-violet-600']) {
+  color: #5b21b6 !important;
+}
+
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is([class*='bg-emerald-500/15'], [class*='bg-emerald-500/20']) {
+  color: #065f46 !important;
+}
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is([class*='bg-rose-500/15'], [class*='bg-rose-500/20']) {
+  color: #9f1239 !important;
+}
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .clinical-bento-card, .glass-card) :is([class*='bg-amber-400/10'], [class*='bg-amber-400/15'], [class*='bg-amber-500/15'], [class*='bg-amber-500/20']) {
+  color: #92400e !important;
+}
+
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) :is([class*='bg-white/10'], [class*='bg-white/15'], [class*='bg-white/[0.06]'], [class*='bg-white/[0.08]'], [class*='bg-white/5']) {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #1e293b !important;
+}
+
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-slate-900'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-amber-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-indigo-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-indigo-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-rose-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-rose-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-red-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-amber-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-emerald-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-green-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-green-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-purple-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-purple-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-teal-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-sky-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-sky-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-cyan-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-cyan-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-pink-500'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-pink-600'],
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-emerald-500']:not([class*='bg-emerald-500/']) {
+  color: #ffffff !important;
+}
+
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-slate-900'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-amber-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-indigo-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-indigo-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-rose-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-rose-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-red-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-amber-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-emerald-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-green-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-green-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-purple-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-purple-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-teal-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-sky-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-sky-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-cyan-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-cyan-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-pink-500'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-pink-600'] *,
+:where(html:not(.dark)) #root .obsidian-hero-banner :is(button, a)[class*='bg-emerald-500']:not([class*='bg-emerald-500/']) * {
+  color: #ffffff !important;
+}
+
+/* Module Squircle Icon inside Hero Banners */
+:where(html:not(.dark)) #root .obsidian-hero-banner > div:first-child > div:first-child > div:first-child {
+  background: linear-gradient(135deg, var(--module-gradient-from, #38bdf8) 0%, var(--module-gradient-to, #0284c7) 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--module-color, #0ea5e9) 40%, transparent) !important;
+}
+:where(html:not(.dark)) #root .obsidian-hero-banner > div:first-child > div:first-child > div:first-child svg {
+  color: #ffffff !important;
+}
+
+@media (max-width: 639px) {
+  :where(#root) .obsidian-hero-banner {
+    padding: 0.8rem 0.9rem !important;
+    border-radius: 22px !important;
+    gap: 0.5rem !important;
+  }
+  :where(#root) .obsidian-hero-banner h1,
+  :where(#root) .obsidian-hero-banner h2 {
+    font-size: 1.05rem !important;
+    line-height: 1.3 !important;
+  }
+  :where(#root) .glass-card,
+  :where(#root) .clinical-bento-card,
+  :where(#root) .clinical-card-pro,
+  :where(#root) :is(.module-surface, .surface-card, .form-surface, .card-tactile-3d, .gemini-ambient-card) {
+    border-radius: 22px !important;
+  }
+}
+
+/* Signature Purple Doctor-Share Card (Exact Bolt Finance & Dashboard Match) */
+.dt-purple-hero-card {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 55%, #6d28d9 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 24px !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 32px rgba(109, 40, 217, 0.38) !important;
+}
+
+.dt-purple-hero-card *,
+.dt-purple-hero-card h1,
+.dt-purple-hero-card h2,
+.dt-purple-hero-card h3,
+.dt-purple-hero-card p {
+  color: inherit !important;
+}
+
+/* ── 6. Bottom-Sheet Modals — Exact Bolt Frosted Sheet Match ─────────────── */
+.dt-modal-sheet {
+  background: var(--glass-sheet-bg) !important;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-top: 4px solid var(--modal-accent, var(--module-color, #10b981)) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 -14px 48px rgba(0, 0, 0, 0.34) !important;
+  color: #1e293b;
+}
+
+.dark .dt-modal-sheet {
+  background: rgba(12, 20, 42, 0.97) !important;
+  border-top: 4px solid var(--modal-accent, var(--module-color, #3b82f6)) !important;
+  border-left-color: rgba(255, 255, 255, 0.14) !important;
+  border-right-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9;
+}
+
+.dt-modal-header {
+  background: rgba(248, 251, 255, 0.90) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+
+.dark .dt-modal-header {
+  background: rgba(10, 17, 36, 0.94) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+@media (max-height: 540px) {
+  .dt-modal-header {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+  .wizard-progress-meta {
+    display: none;
+  }
+}
+
+:where(html:not(.dark)) .dt-modal-sheet input:not([type='checkbox']):not([type='radio']),
+:where(html:not(.dark)) .dt-modal-sheet select,
+:where(html:not(.dark)) .dt-modal-sheet textarea {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 18px !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+:where(html:not(.dark)) .dt-modal-sheet input:not([type='checkbox']):not([type='radio']):focus,
+:where(html:not(.dark)) .dt-modal-sheet select:focus,
+:where(html:not(.dark)) .dt-modal-sheet textarea:focus {
+  background-color: #ffffff !important;
+  border-color: var(--modal-accent, var(--module-color, #10b981)) !important;
+}
+
+/* ── 7. High-Contrast Headings Directly on Dark Ocean Canvas ─────────────── */
+:where(#root) main > div > div > h2.text-slate-800,
+:where(#root) main > div > div > h3.text-slate-800,
+:where(#root) main > div > div > div > h2.text-slate-800,
+:where(#root) main > div > div > div > h3.text-slate-800,
+:where(#root) main > div > div h2:not(.glass-card h2):not(.bento-tile h2):not(.dt-modal-sheet h2),
+:where(#root) main > div > div h3:not(.glass-card h3):not(.bento-tile h3):not(.dt-modal-sheet h3),
+:where(#root) main > div > div > [data-testid$="-section-header"] h2,
+:where(#root) main > div > div > [data-testid$="-section-header"] h3 {
+  color: #e2e8f0 !important;
+}
+
+:where(#root) main > div > div > [data-testid$="-section-header"] p {
+  color: #94a3b8 !important;
+}
+
+/* ── 8. Clean Dark-Mode Surface Contrast ─────────────────────────────────── */
+.dark :where(#root) :is(.module-surface, .glass-card, .clinical-bento-card, .surface-card, .form-surface) {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.dark :where(#root) :is(.module-surface, .glass-card, .clinical-bento-card) p:not([class*='text-']) {
+  color: #cbd5e1;
+}
+
+/* Top-accented summary cards (Finance Installments/Cheques/Promissory/Net) */
+.dt-top-accent-green {
+  border-top: 3.5px solid #22c55e !important;
+}
+.dt-top-accent-red {
+  border-top: 3.5px solid #ef4444 !important;
+}
+.dt-top-accent-amber {
+  border-top: 3.5px solid #f59e0b !important;
+}
+.dt-top-accent-indigo {
+  border-top: 3.5px solid #6366f1 !important;
+}

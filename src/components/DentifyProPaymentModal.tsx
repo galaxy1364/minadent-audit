@@ -1,0 +1,1313 @@
+import React, { useState, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
+import {
+  X,
+  CreditCard,
+  Receipt,
+  ArrowRightLeft,
+  Banknote,
+  CheckCircle2,
+  FileCheck,
+  Plus,
+  Trash2,
+  AlertCircle,
+  FileText,
+  ShieldCheck,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react'
+import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
+import { formatDoctorTitle } from '../lib/doctorName'
+import { toothLabel, toothSideLabel, toothQuadrantOf } from '../lib/toothLabel'
+import { calcAllPatientBalances, calcPatientBalance, checkOverpayment } from '../lib/finance'
+import { findDuplicatePayments, duplicateWarning } from '../lib/duplicatePayment'
+import { extractToothFromNotes, stripToothTagFromNotes } from '../lib/paymentAttribution'
+import {
+  fetchDoctors,
+  fetchTreatments,
+  fetchImplantCases,
+  fetchLabOrders,
+  fetchPayments,
+} from '../lib/api'
+import {
+  validateCanonicalPayment,
+  deriveBestPaymentContext,
+  parseMoneyInput,
+  normalizePaymentMethodToDb,
+  normalizePaymentMethodFromDb,
+  computePaymentPreview,
+  formatToothForPaymentDisplay,
+  GENERAL_TOOTH_VALUE,
+  type CanonicalUiPaymentMethod,
+  type CanonicalDbPaymentMethod,
+} from '../lib/unifiedPayment'
+import { PersianDateInput } from './PersianDateInput'
+import { ToothArchSelect } from './ToothArchSelect'
+import { PalmerMark } from './PalmerMark'
+import { h } from '../lib/haptics'
+import { showToast } from './ui'
+import { useBackDismiss } from '../lib/useBackDismiss'
+import { WheelSelectField } from './ui/WheelPicker'
+import type { Doctor, ImplantCase, LabOrder, Patient, Payment, Treatment } from '../types'
+
+export interface UnifiedQuickPaymentPayload {
+  patientId?: string
+  patientName: string
+  doctorId: string
+  treatmentId?: string
+  implantCaseId?: string
+  labOrderId?: string
+  encounterId?: string
+  toothNumber: string
+  paymentDate: string
+  method: CanonicalUiPaymentMethod
+  dbMethod: CanonicalDbPaymentMethod
+  status: 'completed' | 'pending' | 'cancelled'
+  amount: number
+  discountPercent?: number
+  referenceNumber: string
+  description: string
+  editingPaymentId?: string
+}
+
+export interface UnifiedPaymentInitialValues {
+  amount?: number
+  doctorId?: string
+  toothNumber?: string
+  treatmentId?: string
+  implantCaseId?: string
+  labOrderId?: string
+  encounterId?: string
+  paymentDate?: string
+  method?: string
+  status?: 'completed' | 'pending' | 'cancelled'
+  referenceNumber?: string
+  description?: string
+}
+
+export interface DentifyProPaymentModalProps {
+  open: boolean
+  onClose: () => void
+  patientId?: string
+  patientName?: string
+  patientFileCode?: string
+  currentDebt?: number
+  patients?: Patient[]
+  patientDebtMap?: Record<string, number>
+  patientBalancesMap?: Map<string, { totalCost: number; paid: number; balance: number }>
+  payments?: Payment[]
+  doctors?: Doctor[]
+  treatments?: Treatment[]
+  implantCases?: ImplantCase[]
+  labOrders?: LabOrder[]
+  initialValues?: UnifiedPaymentInitialValues
+  editingPayment?: Payment | null
+  sourceLabel?: string
+  onSendToPos?: (payload: UnifiedQuickPaymentPayload) => void | Promise<void>
+  onSuccess?: (payment: UnifiedQuickPaymentPayload) => void | Promise<void>
+}
+
+export function DentifyProPaymentModal({
+  open,
+  onClose,
+  patientId,
+  patientName = 'بیمار انتخاب‌نشده',
+  patientFileCode = '—',
+  currentDebt = 0,
+  patients = [],
+  patientDebtMap,
+  patientBalancesMap,
+  payments: paymentsProp,
+  doctors: doctorsProp,
+  treatments: treatmentsProp,
+  implantCases: implantCasesProp,
+  labOrders: labOrdersProp,
+  initialValues,
+  editingPayment = null,
+  sourceLabel,
+  onSendToPos,
+  onSuccess,
+}: DentifyProPaymentModalProps) {
+  const [selectedPatientId, setSelectedPatientId] = useState<string>(patientId || '')
+  const [patientSearch, setPatientSearch] = useState<string>('')
+  const [selectedMethod, setSelectedMethod] = useState<CanonicalUiPaymentMethod>('pos')
+  const [paymentStatus, setPaymentStatus] = useState<'completed' | 'pending' | 'cancelled'>('completed')
+  const [amountStr, setAmountStr] = useState<string>('')
+  const [discountPercentStr, setDiscountPercentStr] = useState<string>('')
+  const [doctorId, setDoctorId] = useState<string>('')
+  const [treatmentId, setTreatmentId] = useState<string>('')
+  const [implantCaseId, setImplantCaseId] = useState<string>('')
+  const [labOrderId, setLabOrderId] = useState<string>('')
+  const [encounterId, setEncounterId] = useState<string>('')
+  const [toothNumber, setToothNumber] = useState<string>('')
+  const [toothPickerOpen, setToothPickerOpen] = useState<boolean>(false)
+  const [paymentDate, setPaymentDate] = useState<string>(() => clinicLocalDate())
+  const [referenceNumber, setReferenceNumber] = useState<string>('')
+  const [description, setDescription] = useState<string>('تسویه درمان / بیعانه')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [splitMode, setSplitMode] = useState(false)
+  const [splitRows, setSplitRows] = useState<
+    Array<{ id: string; method: 'pos' | 'card_to_card' | 'cash'; amountStr: string; ref: string }>
+  >([
+    { id: 'sp-1', method: 'card_to_card', amountStr: '', ref: '' },
+    { id: 'sp-2', method: 'pos', amountStr: '', ref: '' },
+  ])
+
+  const [loadedDoctors, setLoadedDoctors] = useState<Doctor[]>([])
+  const [loadedTreatments, setLoadedTreatments] = useState<Treatment[]>([])
+  const [loadedImplants, setLoadedImplants] = useState<ImplantCase[]>([])
+  const [loadedLabs, setLoadedLabs] = useState<LabOrder[]>([])
+  const [loadedPayments, setLoadedPayments] = useState<Payment[]>([])
+
+  useBackDismiss(open, onClose)
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        h.cancel()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open, onClose])
+
+  const filteredPatients = useMemo(() => {
+    const q = patientSearch.trim().toLowerCase()
+    if (!q) return patients
+    return patients.filter((p) => {
+      const full = `${p.first_name} ${p.last_name}`.toLowerCase()
+      const file = (p.file_number || '').toLowerCase()
+      const phone = (p.phone || '').toLowerCase()
+      return full.includes(q) || file.includes(q) || phone.includes(q) || p.id === selectedPatientId
+    })
+  }, [patients, patientSearch, selectedPatientId])
+
+  const activePatient =
+    patients.length > 0
+      ? patients.find((p) => p.id === (selectedPatientId || patientId)) || patients[0]
+      : undefined
+  const resolvedPatientId = activePatient?.id || patientId || ''
+
+  const doctorsList = doctorsProp ?? loadedDoctors
+  const allTreatments = treatmentsProp ?? loadedTreatments
+  const allImplants = implantCasesProp ?? loadedImplants
+  const allLabs = labOrdersProp ?? loadedLabs
+  const allPayments = paymentsProp ?? loadedPayments
+
+  const patientTreatments = useMemo(
+    () =>
+      allTreatments.filter(
+        (t) => (!resolvedPatientId || t.patient_id === resolvedPatientId) && t.status !== 'cancelled'
+      ),
+    [allTreatments, resolvedPatientId]
+  )
+  const patientImplants = useMemo(
+    () =>
+      allImplants.filter(
+        (c) => (!resolvedPatientId || c.patient_id === resolvedPatientId) && c.is_active !== false
+      ),
+    [allImplants, resolvedPatientId]
+  )
+  const patientLabs = useMemo(
+    () =>
+      allLabs.filter(
+        (o) => (!resolvedPatientId || o.patient_id === resolvedPatientId) && o.status !== 'cancelled'
+      ),
+    [allLabs, resolvedPatientId]
+  )
+  const patientPayments = useMemo(
+    () => allPayments.filter((p) => !resolvedPatientId || p.patient_id === resolvedPatientId),
+    [allPayments, resolvedPatientId]
+  )
+
+  // Reset form state whenever modal opens or target editing/initial values change
+  useEffect(() => {
+    if (!open) return
+    setPatientSearch('')
+    if (editingPayment) {
+      setSelectedPatientId(editingPayment.patient_id || patientId || '')
+      setSelectedMethod(normalizePaymentMethodFromDb(editingPayment.payment_method))
+      setPaymentStatus(
+        editingPayment.status === 'pending' || editingPayment.status === 'cancelled'
+          ? editingPayment.status
+          : 'completed'
+      )
+      setAmountStr(editingPayment.amount ? String(editingPayment.amount) : '')
+      setDiscountPercentStr('')
+      setDoctorId(editingPayment.doctor_id || '')
+      setTreatmentId(editingPayment.treatment_id || '')
+      setImplantCaseId(editingPayment.implant_case_id || '')
+      setLabOrderId(initialValues?.labOrderId || '')
+      setEncounterId(editingPayment.encounter_id || '')
+      const extractedTooth =
+        extractToothFromNotes(editingPayment.notes) || initialValues?.toothNumber || ''
+      setToothNumber(extractedTooth)
+      setToothPickerOpen(!extractedTooth)
+      setPaymentDate(editingPayment.payment_date || clinicLocalDate())
+      setReferenceNumber(editingPayment.pos_rrn || editingPayment.reference || '')
+      setDescription(stripToothTagFromNotes(editingPayment.notes) || '')
+      setSplitMode(false)
+      return
+    }
+
+    const defaultPid = patientId || patients[0]?.id || ''
+    setSelectedPatientId(defaultPid)
+    setSelectedMethod(initialValues?.method ? normalizePaymentMethodFromDb(initialValues.method) : 'pos')
+    setPaymentStatus(initialValues?.status || 'completed')
+    setAmountStr(initialValues?.amount ? String(initialValues.amount) : '')
+    setDiscountPercentStr('')
+    setDoctorId(initialValues?.doctorId || '')
+    setTreatmentId(initialValues?.treatmentId || '')
+    setImplantCaseId(initialValues?.implantCaseId || '')
+    setLabOrderId(initialValues?.labOrderId || '')
+    setEncounterId(initialValues?.encounterId || '')
+    const initTooth = initialValues?.toothNumber || ''
+    setToothNumber(initTooth)
+    setToothPickerOpen(false)
+    setPaymentDate(initialValues?.paymentDate || clinicLocalDate())
+    setReferenceNumber(initialValues?.referenceNumber || '')
+    setDescription(initialValues?.description || 'تسویه درمان / بیعانه')
+    setSplitMode(false)
+  }, [open, patientId, editingPayment, initialValues, patients])
+
+  // Hydrate missing clinical & financial records for complete parity in every entry point
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    const hydrate = async () => {
+      try {
+        if (!doctorsProp) {
+          const docs = await fetchDoctors()
+          if (!cancelled) setLoadedDoctors(docs.filter((d) => d.is_active !== false))
+        }
+        if (resolvedPatientId) {
+          if (!treatmentsProp) {
+            const treats = await fetchTreatments(resolvedPatientId)
+            if (!cancelled) setLoadedTreatments(treats)
+          }
+          if (!implantCasesProp) {
+            const imps = await fetchImplantCases()
+            if (!cancelled) setLoadedImplants(imps)
+          }
+          if (!labOrdersProp) {
+            const labs = await fetchLabOrders()
+            if (!cancelled) setLoadedLabs(labs)
+          }
+          if (!paymentsProp) {
+            const pays = await fetchPayments(resolvedPatientId)
+            if (!cancelled) setLoadedPayments(pays)
+          }
+        }
+      } catch {
+        // Offline or isolated test fallback
+      }
+    }
+    void hydrate()
+    return () => {
+      cancelled = true
+    }
+  }, [
+    open,
+    resolvedPatientId,
+    doctorsProp,
+    treatmentsProp,
+    implantCasesProp,
+    labOrdersProp,
+    paymentsProp,
+  ])
+
+  // Auto-fill doctor, tooth number, and linked context from patient clinical history
+  useEffect(() => {
+    if (!open || !resolvedPatientId || editingPayment) return
+    const ctx = deriveBestPaymentContext({
+      patientId: resolvedPatientId,
+      treatments: patientTreatments,
+      implantCases: patientImplants,
+      labOrders: patientLabs,
+      primaryDoctorId: activePatient?.primary_doctor_id,
+      fallbackDoctorId: doctorsList[0]?.id,
+    })
+    if (!doctorId && ctx.doctor_id) setDoctorId(ctx.doctor_id)
+    if (!toothNumber && ctx.tooth_number) setToothNumber(ctx.tooth_number)
+    if (!treatmentId && !implantCaseId && !labOrderId) {
+      if (ctx.treatment_id) setTreatmentId(ctx.treatment_id)
+      else if (ctx.implant_case_id) setImplantCaseId(ctx.implant_case_id)
+    }
+  }, [
+    open,
+    editingPayment,
+    resolvedPatientId,
+    doctorId,
+    toothNumber,
+    treatmentId,
+    implantCaseId,
+    labOrderId,
+    activePatient,
+    patientTreatments,
+    patientImplants,
+    patientLabs,
+    doctorsList,
+  ])
+
+  const resolvedFinance = useMemo(() => {
+    if (resolvedPatientId && patientBalancesMap && patientBalancesMap.has(resolvedPatientId)) {
+      return patientBalancesMap.get(resolvedPatientId)!
+    }
+    if (resolvedPatientId && patientDebtMap && resolvedPatientId in patientDebtMap) {
+      const debt = patientDebtMap[resolvedPatientId]
+      return { totalCost: Math.max(0, debt), paid: 0, balance: debt }
+    }
+    if (
+      resolvedPatientId &&
+      (patientPayments.length > 0 || patientTreatments.length > 0 || patientImplants.length > 0)
+    ) {
+      if (allPayments === paymentsProp && allTreatments === treatmentsProp) {
+        const computed = calcAllPatientBalances(patientPayments, patientTreatments, patientImplants)
+        const entry = computed.byPatient.get(resolvedPatientId)
+        if (entry) return entry
+      }
+      return calcPatientBalance(patientPayments, patientTreatments, patientImplants)
+    }
+    return { totalCost: Math.max(0, currentDebt), paid: 0, balance: currentDebt }
+  }, [
+    resolvedPatientId,
+    patientBalancesMap,
+    patientDebtMap,
+    patientPayments,
+    patientTreatments,
+    patientImplants,
+    allPayments,
+    paymentsProp,
+    allTreatments,
+    treatmentsProp,
+    currentDebt,
+  ])
+
+  const amountNumber = parseMoneyInput(amountStr)
+  const discountPercent = Math.min(100, Math.max(0, parseFloat(discountPercentStr) || 0))
+  const splitTotal = splitRows.reduce((sum, r) => sum + parseMoneyInput(r.amountStr), 0)
+  const effectiveEnteredAmount = splitMode ? splitTotal : amountNumber
+
+  const preview = useMemo(
+    () =>
+      computePaymentPreview({
+        totalCost: resolvedFinance.totalCost,
+        alreadyPaid: resolvedFinance.paid,
+        enteredAmount: effectiveEnteredAmount,
+        discountPercent,
+      }),
+    [resolvedFinance.totalCost, resolvedFinance.paid, effectiveEnteredAmount, discountPercent]
+  )
+
+  const duplicateMsg = useMemo(() => {
+    if (editingPayment || !resolvedPatientId || effectiveEnteredAmount <= 0 || allPayments.length === 0) {
+      return null
+    }
+    const matches = findDuplicatePayments(
+      {
+        patient_id: resolvedPatientId,
+        amount: effectiveEnteredAmount,
+        payment_date: paymentDate,
+      },
+      allPayments as never
+    )
+    return duplicateWarning(matches)
+  }, [editingPayment, resolvedPatientId, effectiveEnteredAmount, paymentDate, allPayments])
+
+  if (!open) return null
+
+  const resolvedPatientName = activePatient
+    ? `${activePatient.first_name} ${activePatient.last_name}`.trim()
+    : patientName
+  const resolvedFileCode = activePatient?.file_number || patientFileCode
+  const palmerValid = Boolean(toothQuadrantOf(toothNumber))
+  const toothBadgeText = formatToothForPaymentDisplay(toothNumber)
+
+  const buildPayload = (
+    uiMethod: CanonicalUiPaymentMethod,
+    normalizedAmount: number,
+    normalizedTooth: string,
+    ref: string,
+    notesText: string
+  ): UnifiedQuickPaymentPayload => ({
+    patientId: resolvedPatientId || undefined,
+    patientName: resolvedPatientName,
+    doctorId,
+    treatmentId: treatmentId || undefined,
+    implantCaseId: implantCaseId || undefined,
+    labOrderId: labOrderId || undefined,
+    encounterId: encounterId || undefined,
+    toothNumber: normalizedTooth,
+    paymentDate,
+    method: uiMethod,
+    dbMethod: normalizePaymentMethodToDb(uiMethod),
+    status: paymentStatus,
+    amount: normalizedAmount,
+    discountPercent: discountPercent > 0 ? discountPercent : undefined,
+    referenceNumber: ref,
+    description: notesText,
+    editingPaymentId: editingPayment?.id,
+  })
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (splitMode && !editingPayment) {
+      const validRows = splitRows
+        .map((r) => ({ ...r, num: parseMoneyInput(r.amountStr) }))
+        .filter((r) => r.num > 0)
+
+      if (validRows.length === 0) {
+        h.error()
+        showToast('error', 'لطفاً حداقل یک ردیف با مبلغ معتبر در پرداخت ترکیبی وارد کنید')
+        return
+      }
+
+      for (const row of validRows) {
+        const rowCheck = validateCanonicalPayment({
+          patient_id: resolvedPatientId || (patients.length === 0 ? 'direct-patient' : ''),
+          doctor_id: doctorId,
+          tooth_number: toothNumber,
+          payment_date: paymentDate,
+          amount: row.num,
+          payment_method: row.method,
+        })
+        if (!rowCheck.ok) {
+          h.error()
+          showToast('error', rowCheck.error)
+          return
+        }
+      }
+
+      h.success()
+      setIsSubmitting(true)
+      try {
+        if (onSuccess) {
+          for (let i = 0; i < validRows.length; i++) {
+            const row = validRows[i]
+            const rowCheck = validateCanonicalPayment({
+              patient_id: resolvedPatientId || (patients.length === 0 ? 'direct-patient' : ''),
+              doctor_id: doctorId,
+              tooth_number: toothNumber,
+              payment_date: paymentDate,
+              amount: row.num,
+              payment_method: row.method,
+            })
+            if (!rowCheck.ok) continue
+            await onSuccess(
+              buildPayload(
+                row.method,
+                rowCheck.normalizedAmount,
+                rowCheck.normalizedTooth,
+                row.ref || referenceNumber,
+                `${description} (پرداخت چندتکه ${toPersianDigits(i + 1)}/${toPersianDigits(validRows.length)})`
+              )
+            )
+          }
+        }
+        showToast(
+          'success',
+          `پرداخت ترکیبی ${toPersianDigits(formatCurrency(splitTotal))} تومانی در ${toPersianDigits(validRows.length)} ردیف ثبت شد`
+        )
+        setSplitRows([
+          { id: 'sp-1', method: 'card_to_card', amountStr: '', ref: '' },
+          { id: 'sp-2', method: 'pos', amountStr: '', ref: '' },
+        ])
+        setSplitMode(false)
+        setTreatmentId('')
+        setImplantCaseId('')
+        setLabOrderId('')
+        setToothNumber('')
+        onClose()
+      } catch (err) {
+        showToast('error', err instanceof Error ? err.message : 'خطا در ثبت پرداخت ترکیبی')
+      } finally {
+        setIsSubmitting(false)
+      }
+      return
+    }
+
+    const check = validateCanonicalPayment({
+      patient_id: resolvedPatientId || (patients.length === 0 ? 'direct-patient' : ''),
+      doctor_id: doctorId,
+      tooth_number: toothNumber,
+      payment_date: paymentDate,
+      amount: amountNumber,
+      payment_method: selectedMethod,
+    })
+    if (!check.ok) {
+      h.error()
+      showToast('error', check.error)
+      return
+    }
+
+    h.success()
+    setIsSubmitting(true)
+    try {
+      if (onSuccess) {
+        await onSuccess(
+          buildPayload(
+            selectedMethod,
+            check.normalizedAmount,
+            check.normalizedTooth,
+            referenceNumber,
+            description
+          )
+        )
+      }
+      showToast(
+        'success',
+        editingPayment
+          ? 'تغییرات پرداخت با موفقیت در سیستم ذخیره شد'
+          : `تراکنش ${toPersianDigits(formatCurrency(check.normalizedAmount))} تومانی با موفقیت در صندوق و مالی ثبت شد`
+      )
+      setAmountStr('')
+      setReferenceNumber('')
+      setTreatmentId('')
+      setImplantCaseId('')
+      setLabOrderId('')
+      setToothNumber('')
+      onClose()
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'خطا در ثبت پرداخت')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handlePosTrigger = async () => {
+    const check = validateCanonicalPayment({
+      patient_id: resolvedPatientId || (patients.length === 0 ? 'direct-patient' : ''),
+      doctor_id: doctorId,
+      tooth_number: toothNumber,
+      payment_date: paymentDate,
+      amount: amountNumber,
+      payment_method: 'pos',
+    })
+    if (!check.ok) {
+      h.error()
+      showToast('error', check.error)
+      return
+    }
+    if (!onSendToPos) return
+    setIsSubmitting(true)
+    try {
+      await onSendToPos(
+        buildPayload('pos', check.normalizedAmount, check.normalizedTooth, referenceNumber, description)
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const paymentMethodOptions: Array<{
+    key: CanonicalUiPaymentMethod
+    label: string
+    icon: React.ReactNode
+  }> = [
+    { key: 'pos', label: 'دستگاه POS', icon: <CreditCard size={14} /> },
+    { key: 'card_to_card', label: 'کارت به کارت', icon: <ArrowRightLeft size={14} /> },
+    { key: 'cash', label: 'وجه نقد', icon: <Banknote size={14} /> },
+    { key: 'cheque', label: 'چک', icon: <FileText size={14} /> },
+    { key: 'insurance', label: 'بیمه', icon: <ShieldCheck size={14} /> },
+  ]
+
+  const modalContent = (
+    <div
+      className="app-modal-overlay fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pos-payment-modal-title"
+      data-testid="dentify-pro-payment-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          h.cancel()
+          onClose()
+        }
+      }}
+    >
+      <div
+        className="w-full max-w-lg clinical-bento-card rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92dvh] pb-safe transition-transform animate-slide-up"
+        dir="rtl"
+      >
+        {/* Unified Header */}
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-emerald-50/75 via-white to-transparent dark:from-emerald-950/30 dark:via-slate-900/80 dark:to-transparent shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-sm shrink-0">
+              <Receipt size={22} />
+            </div>
+            <div className="text-right min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2
+                  id="pos-payment-modal-title"
+                  className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 truncate"
+                >
+                  {editingPayment ? 'ویرایش پرداخت و جزئیات مالی' : 'ثبت دریافت وجه / پرداخت جدید'}
+                </h2>
+                {sourceLabel && (
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-2xs font-bold shrink-0">
+                    {sourceLabel}
+                  </span>
+                )}
+              </div>
+              <p className="text-2xs sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold mt-0.5 truncate">
+                درگاه یکپارچه مالی — ثبت همگام در صندوق، پرونده بیمار و محاسبه مانده
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.cancel()
+              onClose()
+            }}
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors press-scale cursor-pointer touch-manipulation shrink-0"
+            aria-label="بستن پنجره"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Unified Canonical Form */}
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 flex-1 overflow-y-auto overflow-x-hidden space-y-4">
+          {/* 1. Patient Selector + Real-Time Financial Calculation Card */}
+          <div className="space-y-2.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 text-right">
+                بیمار *
+              </label>
+              {preview.netPayable > 0 && !splitMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.select()
+                    setAmountStr(String(preview.netPayable))
+                  }}
+                  className="min-h-[36px] text-2xs font-black text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 rounded-xl border border-rose-200 dark:border-rose-800 hover:bg-rose-100 cursor-pointer touch-manipulation"
+                >
+                  پر کردن کل مانده: {toPersianDigits(formatCurrency(preview.netPayable))} ت
+                </button>
+              )}
+            </div>
+
+            {patients.length > 0 && !editingPayment ? (
+              <div className="space-y-2">
+                {patients.length > 6 && (
+                  <input
+                    type="text"
+                    value={patientSearch}
+                    onChange={(e) => setPatientSearch(e.target.value)}
+                    placeholder={`جستجو در ${toPersianDigits(patients.length)} بیمار (نام، شماره پرونده، موبایل)...`}
+                    className="w-full min-h-[44px] h-11 px-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                )}
+                <WheelSelectField
+                  label=""
+                  value={resolvedPatientId}
+                  onChange={(val) => {
+                    setSelectedPatientId(val)
+                    setTreatmentId('')
+                    setImplantCaseId('')
+                    setLabOrderId('')
+                    setDoctorId('')
+                    setToothNumber('')
+                  }}
+                  accentColor="#059669"
+                  placeholder="انتخاب بیمار..."
+                  options={filteredPatients.map((p) => ({
+                    value: p.id,
+                    label: `${p.first_name} ${p.last_name}${p.file_number ? ` (${p.file_number})` : ''}`,
+                  }))}
+                />
+              </div>
+            ) : (
+              <div className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-black text-slate-900 dark:text-slate-100 flex items-center justify-between gap-2">
+                <span className="truncate">{resolvedPatientName}</span>
+                <span className="text-2xs font-mono text-slate-500 shrink-0" dir="ltr">
+                  {resolvedFileCode}
+                </span>
+              </div>
+            )}
+
+            {/* Complete Financial Calculation Preview */}
+            {resolvedPatientId && (
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-slate-400">کل هزینه پرونده:</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                    {toPersianDigits(formatCurrency(preview.totalCost))} تومان
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 dark:text-slate-400">پرداخت‌شده قبلی:</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    {toPersianDigits(formatCurrency(preview.alreadyPaid))} تومان
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/80 dark:border-slate-700">
+                  <span className="font-bold text-slate-700 dark:text-slate-200">مانده فعلی:</span>
+                  <span
+                    className={`font-black tabular-nums ${
+                      preview.currentBalance > 0
+                        ? 'text-rose-700 dark:text-rose-400'
+                        : 'text-emerald-700 dark:text-emerald-400'
+                    }`}
+                  >
+                    {toPersianDigits(formatCurrency(Math.abs(preview.currentBalance)))} تومان{' '}
+                    {preview.currentBalance > 0 ? '(بدهکار)' : preview.currentBalance < 0 ? '(بستانکار)' : '(تسویه)'}
+                  </span>
+                </div>
+                {(preview.enteredAmount > 0 || preview.discountAmount > 0) && (
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-dashed border-slate-200 dark:border-slate-700">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      مانده پس از این پرداخت{preview.discountAmount > 0 ? ' و تخفیف' : ''}:
+                    </span>
+                    <span
+                      className={`font-black tabular-nums ${
+                        preview.statusAfterPayment === 'debt'
+                          ? 'text-amber-700 dark:text-amber-300'
+                          : 'text-emerald-700 dark:text-emerald-400'
+                      }`}
+                    >
+                      {preview.statusAfterPayment === 'settled'
+                        ? '۰ تومان (تسویه کامل)'
+                        : `${toPersianDigits(formatCurrency(Math.abs(preview.remainingAfterPayment)))} تومان (${
+                            preview.statusAfterPayment === 'debt' ? 'باقی‌مانده' : 'بستانکار'
+                          })`}
+                    </span>
+                  </div>
+                )}
+
+                {(() => {
+                  if (editingPayment) return null
+                  const over = checkOverpayment(preview.enteredAmount, preview.currentBalance)
+                  if (over.excess > 0) {
+                    return (
+                      <div className="flex items-start gap-1.5 mt-1 text-2xs text-sky-900 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-1.5 rounded-xl border border-sky-200/80 dark:border-sky-800/60 leading-relaxed">
+                        <AlertCircle size={13} className="shrink-0 mt-0.5 text-sky-600 dark:text-sky-400" />
+                        <span>
+                          {over.message} ({toPersianDigits(formatCurrency(over.excess))} تومان اعتبار بستانکار در پرونده ذخیره می‌شود).
+                        </span>
+                      </div>
+                    )
+                  }
+                  if (preview.currentBalance <= 0) {
+                    return (
+                      <div className="flex items-center gap-1.5 mt-1 text-2xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1.5 rounded-xl border border-amber-200/70 dark:border-amber-800/50">
+                        <AlertCircle size={13} className="shrink-0" />
+                        <span>این بیمار بدهی باز ندارد — هر مبلغی ثبت شود به عنوان اعتبار (بستانکار) در پرونده ذخیره می‌شود.</span>
+                      </div>
+                    )
+                  }
+                  return null
+                })()}
+
+                {duplicateMsg && (
+                  <div className="flex items-start gap-1.5 mt-1 text-2xs text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1.5 rounded-xl border border-rose-200/70 dark:border-rose-800/50">
+                    <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                    <span>{duplicateMsg}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 2. Linked Treatment / Implant / Lab Order */}
+          {(patientTreatments.length > 0 || patientImplants.length > 0 || patientLabs.length > 0) && (
+            <WheelSelectField
+              label="بابت درمان / ایمپلنت / لابراتوار (تکمیل خودکار پزشک و دندان)"
+              value={
+                treatmentId
+                  ? `t:${treatmentId}`
+                  : implantCaseId
+                    ? `i:${implantCaseId}`
+                    : labOrderId
+                      ? `l:${labOrderId}`
+                      : ''
+              }
+              onChange={(val) => {
+                if (val.startsWith('t:')) {
+                  const tid = val.slice(2)
+                  const t = patientTreatments.find((x) => x.id === tid)
+                  setTreatmentId(tid)
+                  setImplantCaseId('')
+                  setLabOrderId('')
+                  if (t?.doctor_id) setDoctorId(t.doctor_id)
+                  if (t?.tooth_number) setToothNumber(t.tooth_number)
+                } else if (val.startsWith('i:')) {
+                  const iid = val.slice(2)
+                  const c = patientImplants.find((x) => x.id === iid)
+                  setImplantCaseId(iid)
+                  setTreatmentId('')
+                  setLabOrderId('')
+                  const doc = c?.doctor_id || c?.prosthesis_doctor_id
+                  if (doc) setDoctorId(doc)
+                  if (c?.tooth_number) setToothNumber(c.tooth_number)
+                } else if (val.startsWith('l:')) {
+                  const lid = val.slice(2)
+                  const o = patientLabs.find((x) => x.id === lid)
+                  setLabOrderId(lid)
+                  setTreatmentId('')
+                  setImplantCaseId('')
+                  if (o?.doctor_id) setDoctorId(o.doctor_id)
+                  if (o?.tooth_number) setToothNumber(o.tooth_number)
+                  if (o?.work_type) setDescription(`بابت لابراتوار: ${o.work_type}`)
+                } else {
+                  setTreatmentId('')
+                  setImplantCaseId('')
+                  setLabOrderId('')
+                }
+              }}
+              accentColor="#059669"
+              options={[
+                { value: '', label: 'پرداخت روی پرونده (انتخاب پزشک و دندان)' },
+                ...patientTreatments.map((t) => ({
+                  value: `t:${t.id}`,
+                  label: `${t.procedure_name || 'درمان'}${t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''} (${formatCurrency(t.total_price || 0)} ت)`,
+                })),
+                ...patientImplants.map((c) => ({
+                  value: `i:${c.id}`,
+                  label: `ایمپلنت ${c.brand || ''}${c.tooth_number ? ` — دندان ${toothLabel(c.tooth_number)}` : ''} (${formatCurrency(c.total_cost || 0)} ت)`,
+                })),
+                ...patientLabs.map((o) => ({
+                  value: `l:${o.id}`,
+                  label: `لابراتوار: ${o.work_type || 'سفارش'}${o.tooth_number ? ` — دندان ${toothLabel(o.tooth_number)}` : ''}${o.cost ? ` (${formatCurrency(o.cost)} ت)` : ''}`,
+                })),
+              ]}
+            />
+          )}
+
+          {/* 3. Required Treating Doctor + Payment Date — Perfectly Aligned Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+            <div className="space-y-1.5 min-w-0">
+              <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 text-right">
+                پزشک معالج *
+              </label>
+              <WheelSelectField
+                label=""
+                value={doctorId}
+                onChange={setDoctorId}
+                accentColor="#059669"
+                placeholder="انتخاب پزشک معالج (الزامی)..."
+                options={[
+                  { value: '', label: 'انتخاب پزشک معالج (الزامی)...' },
+                  ...doctorsList.map((d) => ({
+                    value: d.id,
+                    label: formatDoctorTitle(d.name || d.specialty, 'پزشک'),
+                  })),
+                ]}
+              />
+              {!doctorId && (
+                <p className="text-2xs font-bold text-amber-700 dark:text-amber-300">
+                  انتخاب پزشک معالج برای ثبت پرداخت ضروری است.
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5 min-w-0">
+              <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 text-right">
+                تاریخ پرداخت *
+              </label>
+              <PersianDateInput value={paymentDate} onChange={setPaymentDate} />
+            </div>
+          </div>
+
+          {/* 4. Dedicated Full-Width Palmer Tooth Selector */}
+          <div className="p-3 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5 min-w-0">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                شماره دندان (پالمر) *
+              </label>
+              {toothNumber ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800 text-xs font-black text-indigo-800 dark:text-indigo-200">
+                  {palmerValid ? (
+                    <>
+                      <PalmerMark fdi={toothNumber} size={20} />
+                      <span>{toothSideLabel(toothNumber)}</span>
+                    </>
+                  ) : (
+                    <span>{toothBadgeText}</span>
+                  )}
+                </span>
+              ) : (
+                <span className="px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800 text-2xs font-bold text-amber-800 dark:text-amber-200">
+                  دندانی انتخاب نشده (الزامی)
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                data-testid="payment-palmer-picker-toggle"
+                onClick={() => {
+                  h.tap()
+                  setToothPickerOpen((prev) => !prev)
+                }}
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer touch-manipulation border ${
+                  toothPickerOpen || palmerValid
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <span>انتخاب دندان (پالمر)</span>
+                {toothPickerOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+
+              <button
+                type="button"
+                data-testid="payment-general-arch-btn"
+                onClick={() => {
+                  h.select()
+                  setToothNumber(GENERAL_TOOTH_VALUE)
+                  setToothPickerOpen(false)
+                }}
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation border ${
+                  toothNumber === GENERAL_TOOTH_VALUE
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
+                }`}
+              >
+                عمومی / کل فک
+              </button>
+            </div>
+
+            {(toothPickerOpen || !toothNumber) && (
+              <div className="pt-1 min-w-0">
+                <ToothArchSelect
+                  label=""
+                  value={toothNumber === GENERAL_TOOTH_VALUE ? '' : toothNumber}
+                  onChange={(fdi) => {
+                    setToothNumber(fdi)
+                    if (fdi) setToothPickerOpen(false)
+                  }}
+                  allowPrimary
+                />
+              </div>
+            )}
+          </div>
+
+          {/* 5. Split Mode Switcher (only for new payment) */}
+          {!editingPayment && (
+            <div className="flex items-center justify-between gap-2 p-2 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200 px-1">نحوه پرداخت</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.select()
+                    setSplitMode(false)
+                  }}
+                  className={`min-h-[40px] px-3 py-1 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${
+                    !splitMode
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/60'
+                  }`}
+                >
+                  تک‌روشی
+                </button>
+                <button
+                  type="button"
+                  data-testid="payment-split-mode-toggle"
+                  onClick={() => {
+                    h.select()
+                    setSplitMode(true)
+                  }}
+                  className={`min-h-[40px] px-3 py-1 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation ${
+                    splitMode
+                      ? 'bg-teal-700 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/60'
+                  }`}
+                >
+                  پرداخت ترکیبی
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 6. Payment Method & Amount / Split Rows */}
+          {splitMode && !editingPayment ? (
+            <div className="space-y-2.5 p-3 rounded-2xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-200/70 dark:border-teal-800/50">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-black text-teal-800 dark:text-teal-200">
+                  ردیف‌های پرداخت ترکیبی (کارت‌به‌کارت + پوز + نقد)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    setSplitRows((prev) => [
+                      ...prev,
+                      { id: `sp-${Date.now()}`, method: 'cash', amountStr: '', ref: '' },
+                    ])
+                  }}
+                  className="min-h-[40px] px-2.5 py-1 rounded-xl bg-teal-700 text-white text-2xs font-black flex items-center gap-1 cursor-pointer touch-manipulation shrink-0"
+                >
+                  <Plus size={12} /> افزودن ردیف
+                </button>
+              </div>
+              {splitRows.map((row, idx) => (
+                <div
+                  key={row.id}
+                  className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-2xs font-bold text-slate-500">ردیف {toPersianDigits(idx + 1)}</span>
+                    <div className="flex items-center gap-1">
+                      {(['card_to_card', 'pos', 'cash'] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() =>
+                            setSplitRows((prev) =>
+                              prev.map((r) => (r.id === row.id ? { ...r, method: m } : r))
+                            )
+                          }
+                          className={`min-h-[36px] px-2.5 py-1 rounded-lg text-2xs font-bold cursor-pointer touch-manipulation ${
+                            row.method === m
+                              ? 'bg-emerald-700 text-white'
+                              : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {m === 'card_to_card' ? 'کارت‌به‌کارت' : m === 'pos' ? 'POS' : 'نقد'}
+                        </button>
+                      ))}
+                      {splitRows.length > 1 && (
+                        <button
+                          type="button"
+                          aria-label="حذف ردیف"
+                          onClick={() => setSplitRows((prev) => prev.filter((r) => r.id !== row.id))}
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="مبلغ (تومان)"
+                      value={row.amountStr}
+                      onChange={(e) =>
+                        setSplitRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, amountStr: e.target.value } : r))
+                        )
+                      }
+                      dir="ltr"
+                      className="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-left font-mono text-base sm:text-sm font-black text-slate-900 dark:text-slate-100"
+                    />
+                    <input
+                      type="text"
+                      placeholder="پیگیری / RRN"
+                      value={row.ref}
+                      onChange={(e) =>
+                        setSplitRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, ref: e.target.value } : r))
+                        )
+                      }
+                      dir="ltr"
+                      className="w-full min-h-[44px] px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-left font-mono text-base sm:text-xs text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center justify-between pt-1 text-xs font-black">
+                <span className="text-slate-600 dark:text-slate-300">جمع کل پرداخت ترکیبی:</span>
+                <span className="text-emerald-700 dark:text-emerald-300 tabular-nums">
+                  {toPersianDigits(formatCurrency(splitTotal))} تومان
+                </span>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Payment Method Selector */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+                  روش پرداخت *
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {paymentMethodOptions.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => {
+                        h.select()
+                        setSelectedMethod(opt.key)
+                      }}
+                      className={`min-h-[44px] py-2 px-2.5 rounded-2xl text-xs font-black transition-all press-scale flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation ${
+                        selectedMethod === opt.key
+                          ? 'bg-emerald-700 text-white shadow-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      }`}
+                    >
+                      {opt.icon}
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Amount Input + Discount (%) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                <div className="sm:col-span-2 min-w-0">
+                  <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+                    مبلغ پرداختی (تومان) *
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    aria-label="مبلغ پرداختی"
+                    value={amountStr}
+                    onChange={(e) => setAmountStr(e.target.value)}
+                    placeholder="۰"
+                    className="w-full min-h-[44px] h-11 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base font-black text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    dir="ltr"
+                  />
+                  <p className="text-2xs sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold mt-1 text-right">
+                    معادل: {toPersianDigits(formatCurrency(amountNumber))} تومان
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+                    تخفیف (٪)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    inputMode="decimal"
+                    aria-label="تخفیف (٪)"
+                    value={discountPercentStr}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setDiscountPercentStr(val)
+                      const pct = Math.min(100, Math.max(0, parseFloat(val) || 0))
+                      if (pct > 0 && resolvedFinance.balance > 0) {
+                        setAmountStr(String(Math.round(resolvedFinance.balance * (1 - pct / 100))))
+                      }
+                    }}
+                    placeholder="۰"
+                    dir="ltr"
+                    className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                  {preview.discountAmount > 0 && (
+                    <p className="text-2xs font-bold text-indigo-700 dark:text-indigo-300 mt-1">
+                      کسر تخفیف: {toPersianDigits(formatCurrency(preview.discountAmount))} ت
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* 7. Status (when editing) & Reference Number */}
+          <div className={`grid grid-cols-1 ${editingPayment ? 'sm:grid-cols-2' : ''} gap-3 items-start`}>
+            {editingPayment && (
+              <div className="min-w-0">
+                <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+                  وضعیت پرداخت
+                </label>
+                <WheelSelectField
+                  label=""
+                  value={paymentStatus}
+                  onChange={(v) =>
+                    setPaymentStatus(
+                      v === 'pending' || v === 'cancelled' ? v : 'completed'
+                    )
+                  }
+                  accentColor="#059669"
+                  options={[
+                    { value: 'completed', label: 'تکمیل شده' },
+                    { value: 'pending', label: 'در انتظار' },
+                    { value: 'cancelled', label: 'لغو شده' },
+                  ]}
+                />
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+                شماره پیگیری / RRN
+              </label>
+              <input
+                type="text"
+                value={referenceNumber}
+                onChange={(e) => setReferenceNumber(e.target.value)}
+                placeholder="کد پیگیری کارتخوان یا انتقال"
+                dir="ltr"
+                className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-mono text-slate-900 dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          {/* 8. Notes / Description */}
+          <div className="min-w-0">
+            <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 mb-1.5 text-right">
+              توضیحات و بابت پرداخت
+            </label>
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="مثلاً: بیعانه درمان روکش، تسویه ایمپلنت، پرداخت کارتخوان مطب..."
+              className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-medium text-slate-900 dark:text-slate-100"
+            />
+          </div>
+
+          {/* Footer Submit Bar */}
+          <div className="pt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-slate-800">
+            {onSendToPos && !editingPayment && !splitMode && (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handlePosTrigger}
+                className="min-h-[44px] px-3.5 py-2.5 rounded-2xl bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800 font-bold text-xs flex items-center gap-1.5 cursor-pointer touch-manipulation"
+              >
+                <CreditCard size={15} />
+                <span>ارسال به کارتخوان</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                h.cancel()
+                onClose()
+              }}
+              className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer touch-manipulation"
+            >
+              انصراف
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 min-h-[48px] px-4 py-3 rounded-2xl bg-gradient-to-l from-emerald-700 to-teal-700 hover:opacity-95 text-white font-black text-sm shadow-md flex items-center justify-center gap-2 press-scale cursor-pointer disabled:opacity-60 touch-manipulation"
+            >
+              {isSubmitting ? (
+                <FileCheck size={18} className="animate-pulse" />
+              ) : (
+                <CheckCircle2 size={18} />
+              )}
+              <span>
+                {isSubmitting
+                  ? 'در حال ثبت...'
+                  : editingPayment
+                    ? 'ذخیره تغییرات پرداخت'
+                    : 'ثبت پرداخت و اعمال در مالی'}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent
+}

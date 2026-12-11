@@ -1,0 +1,82 @@
+/* ============================================================================
+   Minadent Modular Layer — Mobile Density, 60fps GPU Opt-Out & Dark-Mode Polish
+   Extracted from monolithic index.css (Phase 3 CSS Architecture).
+   Imported immediately after index.css in main.tsx to preserve exact cascade.
+   ============================================================================ */
+
+/* Mobile Data-First Density: clean spacing without CLS jumps or CSS conflicts */
+@media (max-width: 639px) {
+  /* Keep hero stat strips readable in 2 balanced columns on narrow phones instead of 4 cramped micro-columns */
+  :where(#root) .obsidian-hero-banner .grid-cols-2:not(.patient-action-grid),
+  :where(#root) [data-testid$="-quick-stats"] {
+    gap: 0.45rem !important;
+  }
+  :where(#root) .obsidian-hero-banner .grid-cols-2:not(.patient-action-grid) > *,
+  :where(#root) [data-testid$="-quick-stats"] > * {
+    min-width: 0;
+    padding: 0.5rem 0.65rem !important;
+    border-radius: 14px !important;
+  }
+
+  /* Keep section subheaders visible but compact on mobile to eliminate CLS jump vs skeletons */
+  :where(#root) [data-testid$="-section-header"] {
+    padding-bottom: 0.35rem !important;
+    gap: 0.5rem !important;
+  }
+  :where(#root) [data-testid$="-section-header"] h2 {
+    font-size: 0.875rem !important;
+  }
+
+  /* Compact EmptyState cards on mobile so zero-result states never consume 300px+ */
+  .module-surface .py-12 {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  /* Tighten vertical stack gaps on mobile so primary content sits higher above the fold */
+  :where(#root) main .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  :where(#root) main .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+  :where(#root) main .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.55rem !important;
+  }
+
+  /* Hide redundant decorative pill badges next to h1 on narrow phones (<640px) while keeping title + CTAs clear */
+  :where(#root) .obsidian-hero-banner h1 + span {
+    display: none !important;
+  }
+}
+
+/* Mobile GPU/Battery Optimization + Safe Responsive Tables */
+@media (max-width: 767px) {
+  :where(#root) :is(.module-surface, .card-tactile-3d, .gemini-ambient-card) {
+    animation: none !important;
+    background-size: 100% 100% !important;
+  }
+
+  /* Guarantee smooth touch horizontal scroll and legible non-squished columns on all data tables */
+  :where(#root) main div:has(> table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    max-width: 100%;
+  }
+  :where(#root) main table th {
+    white-space: nowrap;
+  }
+  :where(#root) main table td {
+    vertical-align: middle;
+  }
+}
+
+/* Dark mode: preserve crisp light-pill CTA contrast inside obsidian hero banners and bottom dock */
+.dark :where(#root) .obsidian-hero-banner button.bg-white,
+.dark :where(#root) .obsidian-hero-banner a.bg-white,
+.dark :where(#root) .clinical-mobile-dock .bg-white {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  color: #064e3b !important;
+}
+.dark :where(#root) .obsidian-hero-banner button.bg-white svg,
+.dark :where(#root) .obsidian-hero-banner a.bg-white svg,
+.dark :where(#root) .clinical-mobile-dock .bg-white svg {
+  color: #0f766e !important;
+}

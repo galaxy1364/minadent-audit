@@ -69,10 +69,7 @@ export function normalizeEmailIdentifier(raw: string): string {
   const normalizedDomain = /^(gmail\.(cim|con|co|cm)|gamil\.com|gmial\.com|gmal\.com)$/i.test(domainPart || '')
     ? 'gmail.com'
     : domainPart
-  const normalizedLocal = /^(mosrafa\.hasanvand|mostafa\.hasanvad)$/i.test(localPart || '')
-    ? 'mostafa.hasanvand'
-    : localPart
-  return `${normalizedLocal}@${normalizedDomain}`
+  return `${localPart}@${normalizedDomain}`
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
@@ -637,9 +634,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           storeRealRefreshToken(data.session)
           if (data.session.user) await loadProfile(data.session.user.id)
         } else {
-          // If Supabase session is empty or offline, check if we have an active cached profile
+          // If Supabase session is empty or offline, restore cached profile ONLY when genuinely offline
           const cached = getCachedProfile()
-          if (cached && localStorage.getItem(OFFLINE_AUTH_KEY) === 'true') {
+          if (
+            cached &&
+            typeof navigator !== 'undefined' &&
+            !navigator.onLine &&
+            localStorage.getItem(OFFLINE_AUTH_KEY) === 'true'
+          ) {
             setActivePrincipal(cached)
             setSession(createSyntheticOfflineSession(cached))
             setProfile(cached)
@@ -711,7 +713,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  function signInOffline(_role?: string, _name?: string, _email?: string): boolean {
+  function signInOffline(_role?: string, _name?: string, email?: string): boolean {
+    // Passwordless offline sign-in is strictly forbidden when online or after sign-out.
+    if (typeof navigator !== 'undefined' && navigator.onLine) {
+      return false
+    }
     let cachedRaw: string | null = null
     try {
       cachedRaw = localStorage.getItem(LAST_VERIFIED_PROFILE_KEY) || localStorage.getItem(CACHED_PROFILE_KEY)
@@ -733,6 +739,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!prof) {
       return false
     }
+    if (email && prof.email && normalizeEmailIdentifier(email) !== normalizeEmailIdentifier(prof.email)) {
+      return false
+    }
     setActivePrincipal(prof)
     const syntheticSession = createSyntheticOfflineSession(prof)
     setSession(syntheticSession)
@@ -748,8 +757,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true
   }
 
-  function offlineFallbackSignIn(): { error: string | null } {
-    const ok = signInOffline()
+  function offlineFallbackSignIn(identifier?: string): { error: string | null } {
+    const ok = signInOffline(undefined, undefined, identifier)
     if (!ok) {
       return { error: 'در حالت آفلاین، ابتدا باید یک بار با اتصال اینترنت وارد حساب کاربری خود شده باشید.' }
     }
@@ -762,9 +771,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isPhone = identifier.startsWith('+')
     const normalizedIdentifier = isPhone ? identifier : normalizeEmailIdentifier(identifier)
 
-    // If offline, enter offline mode only if a verified profile is already cached on this device
+    // If offline, enter offline mode only if a matching verified profile is already cached on this device
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      return offlineFallbackSignIn()
+      return offlineFallbackSignIn(isPhone ? undefined : normalizedIdentifier)
     }
 
     try {
@@ -783,12 +792,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           error.status === 503 ||
           error.status === 504
 
-        if (isNetworkErr) {
+        if (isNetworkErr && typeof navigator !== 'undefined' && !navigator.onLine) {
           console.warn(
             '[auth] Supabase network disruption detected, activating resilient offline session:',
             error.message
           )
-          return offlineFallbackSignIn()
+          return offlineFallbackSignIn(isPhone ? undefined : normalizedIdentifier)
         }
         console.error('[auth] signIn failed:', error.status, error.message)
         logError(error, 'react', `signIn status=${error.status ?? 'none'}`)
@@ -808,10 +817,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { error: null }
     } catch (err: any) {
-      // Network exception fallback: never lock staff out, but never
-      // invent a role either.
-      console.warn('[auth] signIn exception fallback to offline:', err)
-      return offlineFallbackSignIn()
+      // Network exception fallback when genuinely offline
+      console.warn('[auth] signIn exception:', err)
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        return offlineFallbackSignIn(isPhone ? undefined : normalizedIdentifier)
+      }
+      return { error: 'اتصال به سرور برقرار نشد — اینترنت را بررسی کنید' }
     }
   }
 
@@ -836,6 +847,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.removeItem('minadent-auth')
       localStorage.removeItem(CACHED_PROFILE_KEY)
+      localStorage.removeItem(LAST_VERIFIED_PROFILE_KEY)
+      localStorage.removeItem(OFFLINE_AUTH_KEY)
       localStorage.removeItem(REAL_REFRESH_TOKEN_KEY)
       sessionStorage.removeItem('minadent-auth')
       for (let i = localStorage.length - 1; i >= 0; i--) {

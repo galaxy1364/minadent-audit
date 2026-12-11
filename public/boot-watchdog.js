@@ -29,12 +29,17 @@
     }
   }
 
-  // 1. Capture chunk loading failures
+  // 1. Capture same-origin /assets/ chunk loading failures ONLY while online.
+  // Never wipe offline PWA caches when third-party CDNs (e.g. fonts) or offline requests fail.
   window.addEventListener('error', function (event) {
     var target = event.target;
     if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
       var src = target.src || target.href || '';
-      console.warn('[Minadent Boot Watchdog] Failed to load asset:', src);
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      var isSameOrigin = src.charAt(0) === '/' || src.indexOf(window.location.origin + '/') === 0;
+      var isAppAsset = src.indexOf('/assets/') !== -1;
+      if (!isSameOrigin || !isAppAsset) return;
+      console.warn('[Minadent Boot Watchdog] Failed to load app asset:', src);
       var now = Date.now();
       var lastReload = 0;
       try {

@@ -173,9 +173,12 @@ function nowISO(): string {
 export async function generateFileNumber(manual?: string): Promise<string> {
   requireClinicId()
   if (manual) {
-    const existing = await db.patients.where('file_number').equals(manual).count()
-    if (existing > 0) throw new Error('شماره پرونده تکراری است')
-    return manual
+    const cleanManual = manual.trim()
+    const clinicPatients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
+    if (clinicPatients.some((p) => (p.file_number || '').trim() === cleanManual)) {
+      throw new Error('شماره پرونده تکراری است')
+    }
+    return cleanManual
   }
   // Scan all patients and find the maximum numeric suffix (including manually entered numbers)
   const all = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
@@ -326,7 +329,7 @@ export async function createPatient(p: PatientInput): Promise<Patient> {
   if (dupMatch) {
     throw new Error(dupMatch.message)
   }
-  const fileNumber = p.file_number || (await generateFileNumber(p.file_number))
+  const fileNumber = await generateFileNumber(p.file_number || undefined)
   const { clinic_id, file_number_manual, file_number, ...rest } = p
   const id = uid()
   const patient: Patient = {
@@ -906,7 +909,14 @@ export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
   await assertTenantReferences(l)
   const { clinic_id, ...rest } = l
   const id = uid()
-  const order: LabOrder = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as LabOrder
+  const order: LabOrder = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as LabOrder
   await db.lab_orders.put(order)
   await queueOperation('lab_orders', 'insert', id, order)
   await logToTimeline(
@@ -983,6 +993,7 @@ export async function createPrescription(p: PrescriptionInput): Promise<Prescrip
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as Prescription
   await db.prescriptions.put(rx)
   await queueOperation('prescriptions', 'insert', id, rx)
@@ -1115,6 +1126,7 @@ export async function createWaitingEntry(w: WaitingListEntryInput): Promise<Wait
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as WaitingListEntry
   await db.waiting_list.put(entry)
   await queueOperation('waiting_list', 'insert', id, entry)
@@ -1156,7 +1168,7 @@ export async function createStaff(s: StaffInput): Promise<Staff> {
   await assertTenantReferences(s)
   const { clinic_id, ...rest } = s
   const id = uid()
-  const staff: Staff = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const staff: Staff = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
   await db.staff.put(staff)
   await queueOperation('staff', 'insert', id, staff)
   await syncDoctorRecordForStaff(staff)
@@ -1271,7 +1283,14 @@ export async function createExpense(e: ExpenseInput): Promise<Expense> {
   await assertTenantReferences(e)
   const { clinic_id, ...rest } = e
   const id = uid()
-  const expense: Expense = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() } as Expense
+  const expense: Expense = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  } as Expense
   await db.expenses.put(expense)
   await queueOperation('expenses', 'insert', id, expense)
   return expense
@@ -1303,6 +1322,7 @@ export async function createToothRecord(t: ToothRecordInput): Promise<ToothRecor
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as ToothRecord
   await db.tooth_records.put(record)
   await queueOperation('tooth_records', 'insert', id, record)
@@ -1603,6 +1623,7 @@ export async function createImplantCostItem(item: ImplantCostItemInput): Promise
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   }
   await db.implant_cost_items.put(row)
   await queueOperation('implant_cost_items', 'insert', id, row)
@@ -1645,6 +1666,7 @@ export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCas
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as ImplantCase
   await db.implant_cases.put(ic)
   await queueOperation('implant_cases', 'insert', id, ic)
@@ -1689,6 +1711,7 @@ export async function createImplantComponent(c: ImplantComponentInput): Promise<
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as ImplantComponent
   await db.implant_components.put(comp)
   await queueOperation('implant_components', 'insert', id, comp)
@@ -1949,6 +1972,7 @@ export async function createPerioExam(input: PerioExamInput): Promise<PerioExam>
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   }
   await db.perio_exams.put(exam)
   await queueOperation('perio_exams', 'insert', id, exam)
@@ -1998,6 +2022,7 @@ export async function createOrthoExam(input: OrthoExamInput): Promise<OrthoExam>
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   }
   await db.ortho_exams.put(exam)
   await queueOperation('ortho_exams', 'insert', id, exam)
@@ -2047,6 +2072,7 @@ export async function createSmileDesignCase(input: SmileDesignCaseInput): Promis
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as SmileDesignCase
   await db.smile_design_cases.put(record)
   await queueOperation('smile_design_cases', 'insert', id, record)
@@ -2076,6 +2102,7 @@ export async function createPerioPlasticCase(input: PerioPlasticCaseInput): Prom
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as PerioPlasticCase
   await db.perio_plastic_cases.put(record)
   await queueOperation('perio_plastic_cases', 'insert', id, record)
@@ -2105,6 +2132,7 @@ export async function createTScanRecording(input: TScanRecordingInput): Promise<
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as TScanRecording
   await db.tscan_recordings.put(record)
   await queueOperation('tscan_recordings', 'insert', id, record)
@@ -2471,6 +2499,7 @@ export async function createInsuranceCompany(c: InsuranceCompanyInput): Promise<
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as InsuranceCompany
   await db.insurance_companies.put(company)
   await queueOperation('insurance_companies', 'insert', id, company)
@@ -2524,6 +2553,7 @@ export async function createInsuranceClaim(c: InsuranceClaimInput): Promise<Insu
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as InsuranceClaim
   await db.insurance_claims.put(claim)
   await queueOperation('insurance_claims', 'insert', id, claim)
@@ -2571,6 +2601,7 @@ export async function createRadiologyImage(r: RadiologyImageInput): Promise<Radi
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as RadiologyImage
   await db.radiology_images.put(img)
   await queueOperation('radiology_images', 'insert', id, img)
@@ -2598,7 +2629,7 @@ export async function updateRadiologyImage(id: string, updates: Partial<Radiolog
  * is history the clinic may need to explain a number later. */
 export async function cancelRadiologyImage(id: string): Promise<void> {
   requireClinicId()
-  await updateRadiologyImage(id, { status: 'cancelled' } as never)
+  await updateRadiologyImage(id, { is_active: false } as never)
 }
 
 // ── Treatment Phases CRUD ────────────────────────────────────
@@ -2617,6 +2648,7 @@ export async function createTreatmentPhase(t: TreatmentPhaseInput): Promise<Trea
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as TreatmentPhase
   await db.treatment_phases.put(phase)
   await queueOperation('treatment_phases', 'insert', id, phase)
@@ -2657,7 +2689,7 @@ export async function createSmsTemplate(t: SmsTemplateInput): Promise<SmsTemplat
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
-  const tpl: SmsTemplate = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const tpl: SmsTemplate = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
   await db.sms_templates.put(tpl)
   await queueOperation('sms_templates', 'insert', id, tpl)
   return tpl
@@ -2701,7 +2733,7 @@ export async function createTreatmentPackage(t: TreatmentPackageInput): Promise<
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
-  const pkg: TreatmentPackage = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const pkg: TreatmentPackage = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO(), sync_version: 1 }
   await db.treatment_packages.put(pkg)
   await queueOperation('treatment_packages', 'insert', id, pkg)
   return pkg
@@ -2754,6 +2786,7 @@ export async function createInventoryCategory(c: InventoryCategoryInput): Promis
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as InventoryCategory
   await db.inventory_categories.put(cat)
   await queueOperation('inventory_categories', 'insert', id, cat)
@@ -2808,6 +2841,7 @@ export async function createConsentForm(c: ConsentFormInput): Promise<ConsentFor
     id,
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
+    sync_version: 1,
   } as ConsentForm
   await db.consent_forms.put(form)
   await queueOperation('consent_forms', 'insert', id, form)
@@ -2857,6 +2891,7 @@ export async function createDoctorSchedule(s: DoctorScheduleInput): Promise<Doct
     clinic_id: CLINIC_ID,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   } as DoctorSchedule
   await db.doctor_schedules.put(sched)
   await queueOperation('doctor_schedules', 'insert', id, sched)
@@ -2907,7 +2942,14 @@ export async function createPersonalFinanceItem(item: PersonalFinanceItemInput):
   await assertTenantReferences(item)
   const { clinic_id, ...rest } = item
   const id = uid()
-  const record: PersonalFinanceItem = { ...rest, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const record: PersonalFinanceItem = {
+    ...rest,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  }
   await db.personal_finance_items.put(record)
   await queueOperation('personal_finance_items', 'insert', id, record)
   return record
@@ -2983,6 +3025,7 @@ export async function openCashRegisterSession(openingBalance: number): Promise<C
     notes: null,
     created_at: nowISO(),
     updated_at: nowISO(),
+    sync_version: 1,
   }
   await db.cash_register_sessions.put(session)
   await queueOperation('cash_register_sessions', 'insert', id, session)
@@ -3228,9 +3271,8 @@ export async function loadRolePermissionOverrides(): Promise<void> {
   const rows = await fetchRolePermissions()
   const map: Record<string, string[]> = {}
   for (const row of rows) {
-    if (!row.allowed) continue
     if (!map[row.role_key]) map[row.role_key] = []
-    map[row.role_key].push(row.module_path)
+    if (row.allowed) map[row.role_key].push(row.module_path)
   }
   setPermissionOverrides(map)
 }
@@ -3301,7 +3343,14 @@ export async function createPatientPolicy(p: PatientPolicyInput): Promise<Patien
   requireClinicId()
   await assertTenantReferences(p)
   const id = uid()
-  const row: PatientPolicy = { ...p, id, clinic_id: CLINIC_ID, created_at: nowISO(), updated_at: nowISO() }
+  const row: PatientPolicy = {
+    ...p,
+    id,
+    clinic_id: CLINIC_ID,
+    created_at: nowISO(),
+    updated_at: nowISO(),
+    sync_version: 1,
+  }
   await db.patient_policies.put(row)
   await queueOperation('patient_policies', 'insert', id, row)
   return row

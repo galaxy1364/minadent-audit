@@ -42,6 +42,7 @@ import {
   toPersianDigits,
 } from '../lib/persianDate'
 import { createPatientRadiologyZip, downloadBlob } from '../lib/zipArchive'
+import { isSafeMediaUrl } from '../lib/securitySanitizer'
 import { RadiologyImage, RadiologyImageInput, Patient } from '../types'
 import {
   Card,
@@ -743,7 +744,7 @@ export default function Radiology() {
                       </button>
 
                       {/* Download */}
-                      {img.image_url && (
+                      {img.image_url && isSafeMediaUrl(img.image_url) && (
                         <a
                           href={img.image_url}
                           target="_blank"
@@ -1245,7 +1246,7 @@ export default function Radiology() {
                         </a>
                       )}
 
-                      {img.image_url && (
+                      {img.image_url && isSafeMediaUrl(img.image_url) && (
                         <a
                           href={img.image_url}
                           target="_blank"
@@ -1537,7 +1538,7 @@ export default function Radiology() {
                 <Eye size={14} className="inline ml-1" />
                 مشاهده پرونده
               </Button>
-              {selectedImage.image_url && (
+              {selectedImage.image_url && isSafeMediaUrl(selectedImage.image_url) && (
                 <a
                   href={selectedImage.image_url}
                   target="_blank"
@@ -1634,7 +1635,12 @@ export default function Radiology() {
             label: 'تصویر و تاریخ',
             // A radiology "image" record with no actual image_url is a
             // completely blank, useless entry — nothing to view, ever.
-            validate: () => (!uploadForm.image_url.trim() ? 'آدرس تصویر الزامی است' : null),
+            validate: () => {
+              const u = uploadForm.image_url.trim()
+              if (!u) return 'آدرس تصویر الزامی است'
+              if (!isSafeMediaUrl(u)) return 'فرمت آدرس تصویر نامعتبر است (فقط https:// یا تصویر مجاز است)'
+              return null
+            },
             content: (
               <>
                 <Input

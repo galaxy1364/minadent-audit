@@ -11,6 +11,8 @@ import { db } from '../lib/db'
 import { createPatient } from '../lib/api'
 import { toothLabel } from '../lib/toothLabel'
 import { CLINIC_ID } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
+import { canAccess } from '../lib/permissions'
 import { showToast } from './ui'
 import { rankResults, parseQuery, groupByKind, flattenGroups, KIND_LABELS } from '../lib/globalSearch'
 import type { GlobalResult, SearchableRecord } from '../lib/globalSearch'
@@ -186,6 +188,8 @@ export default function AICommandBar() {
     }
   }, [])
 
+  const { profile } = useAuth()
+  const role = profile?.role || 'other'
   const [input, setInput] = useState('')
   const [result, setResult] = useState<CommandMatch | null>(null)
   const [listening, setListening] = useState(false)
@@ -212,20 +216,7 @@ export default function AICommandBar() {
     }
   }, [open])
 
-  // Ctrl/Cmd+K from anywhere. Bound on the window rather than a wrapper
-  // so it works no matter which page or field currently has focus.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        h.tap()
-        chimes.playPop()
-        setOpen((v) => !v)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  // Ctrl/Cmd+K is handled once by Layout's CommandPalette; AICommandBar opens via 'minadent-open-ai-command'.
 
   // Build the searchable index when the bar opens, not on mount: this
   // reads several tables and most sessions never open the bar at all.
@@ -236,14 +227,14 @@ export default function AICommandBar() {
   // worse than a search that takes an extra 100ms. The previous list is
   // left in place while the rebuild runs, so results stay usable.
   useEffect(() => {
-    if (!open) return
+    if (!open || !CLINIC_ID) return
     let cancelled = false
     void (async () => {
       const [patients, appointments, treatments, labOrders] = await Promise.all([
-        db.patients.toArray(),
-        db.appointments.toArray(),
-        db.treatments.toArray(),
-        db.lab_orders.toArray(),
+        canAccess(role, '/patients') ? db.patients.where('clinic_id').equals(CLINIC_ID).toArray() : Promise.resolve([]),
+        canAccess(role, '/appointments') ? db.appointments.where('clinic_id').equals(CLINIC_ID).toArray() : Promise.resolve([]),
+        canAccess(role, '/treatments') ? db.treatments.where('clinic_id').equals(CLINIC_ID).toArray() : Promise.resolve([]),
+        canAccess(role, '/laboratory') ? db.lab_orders.where('clinic_id').equals(CLINIC_ID).toArray() : Promise.resolve([]),
       ])
       if (cancelled) return
       const nameOf = (pid: string) => {
@@ -297,7 +288,7 @@ export default function AICommandBar() {
     return () => {
       cancelled = true
     }
-  }, [open])
+  }, [open, role])
 
   // Ranking is derived, never stored. Storing it meant a query typed
   // while the index was still loading stayed stuck on "no match" after
@@ -327,9 +318,14 @@ export default function AICommandBar() {
       // explicit "بیمار:" prefix means the user asked for a search, so no
       // command is attempted in that case.
       const { kind } = parseQuery(text)
-      setResult(kind ? null : parseCommand(text, navigate, () => {}))
+      const match = kind ? null : parseCommand(text, navigate, () => {})
+      if (match?.route && !canAccess(role, match.route)) {
+        setResult(null)
+        return
+      }
+      setResult(match)
     },
-    [navigate]
+    [navigate, role]
   )
 
   const handleExecute = async () => {

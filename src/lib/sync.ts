@@ -448,10 +448,12 @@ async function pushQueue(): Promise<number> {
             : rawBody
         const { error } = await supabase.from(entry.table_name).upsert(body, { onConflict: 'id' })
         if (error) throw error
-        if (body && typeof body === 'object' && 'updated_at' in body) {
+        if (body && typeof body === 'object') {
           const localTable = (db as any)[entry.table_name]
           if (typeof localTable?.update === 'function') {
-            await Promise.resolve(localTable.update(entry.record_id, { updated_at: freshUpdatedAt })).catch(() => {})
+            const patch: Record<string, unknown> = { sync_version: 1 }
+            if ('updated_at' in body) patch.updated_at = freshUpdatedAt
+            await Promise.resolve(localTable.update(entry.record_id, patch)).catch(() => {})
           }
         }
       } else if (entry.operation === 'update') {
@@ -530,7 +532,11 @@ async function pushQueue(): Promise<number> {
           continue
         }
       } else if (entry.operation === 'delete') {
-        const { error } = await supabase.from(entry.table_name).delete().eq('id', entry.record_id)
+        const { error } = await supabase
+          .from(entry.table_name)
+          .delete()
+          .eq('id', entry.record_id)
+          .eq('clinic_id', CLINIC_ID)
         if (error) throw error
       }
       if (entry.id) await db.sync_queue.delete(entry.id)
@@ -972,10 +978,66 @@ export async function queueOperation(
         baseSyncVersion = Number(existing.sync_version) || 1
       }
     } catch {
-      // A row we cannot read cannot give us a base version. Leave it null and
-      // let the push fall back to an unguarded write — but record that we did,
-      // so the conflict check knows it had nothing to compare against.
       baseSyncVersion = null
+    }
+  }
+
+  // Coalesce sequential offline edits to the same record before sync so
+  // multiple local updates never create competing base_sync_version entries.
+  if (operation === 'update') {
+    const existingEntries = await db.sync_queue
+      .where('table_name')
+      .equals(tableName)
+      .and((e) => !e.failed && e.record_id === recordId && (e.clinic_id || e.data?.clinic_id) === CLINIC_ID)
+      .toArray()
+
+    const pendingInsert = existingEntries.find((e) => e.operation === 'insert')
+    if (pendingInsert?.id != null) {
+      const mergedData = { ...(pendingInsert.data || {}), ...(data || {}), sync_version: pendingInsert.data?.sync_version ?? 1 }
+      await db.sync_queue.update(pendingInsert.id, { data: mergedData })
+      const publishCoalescedInsert = () =>
+        Dexie.ignoreTransaction(async () => {
+          await refreshPendingCount()
+          void logAudit(tableName, operation, recordId)
+          notifyDataChanged(tableName, operation, recordId, data)
+          if (typeof navigator !== 'undefined' && navigator.onLine) enqueueSync(150)
+        })
+      let tx = Dexie.currentTransaction
+      while (tx?.parent) tx = tx.parent
+      if (tx) {
+        tx.on('complete', () => {
+          void publishCoalescedInsert().catch((error) => console.warn('[sync] committed-write notification failed:', error))
+        })
+      } else {
+        await publishCoalescedInsert()
+      }
+      return
+    }
+
+    const pendingUpdate = existingEntries.find((e) => e.operation === 'update')
+    if (pendingUpdate?.id != null) {
+      const mergedUpdateData = { ...(pendingUpdate.data || {}), ...(data || {}) }
+      await db.sync_queue.update(pendingUpdate.id, {
+        data: mergedUpdateData,
+        base_sync_version: pendingUpdate.base_sync_version ?? baseSyncVersion ?? undefined,
+      })
+      const publishCoalescedUpdate = () =>
+        Dexie.ignoreTransaction(async () => {
+          await refreshPendingCount()
+          void logAudit(tableName, operation, recordId)
+          notifyDataChanged(tableName, operation, recordId, data)
+          if (typeof navigator !== 'undefined' && navigator.onLine) enqueueSync(150)
+        })
+      let tx = Dexie.currentTransaction
+      while (tx?.parent) tx = tx.parent
+      if (tx) {
+        tx.on('complete', () => {
+          void publishCoalescedUpdate().catch((error) => console.warn('[sync] committed-write notification failed:', error))
+        })
+      } else {
+        await publishCoalescedUpdate()
+      }
+      return
     }
   }
 

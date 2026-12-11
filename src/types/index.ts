@@ -471,6 +471,7 @@ export interface Staff {
   specialty: string | null
   license_number: string | null
   is_clinic_owner: boolean | null
+  sync_version?: number
 }
 
 export interface Expense {
@@ -497,6 +498,7 @@ export interface TreatmentPackage {
   is_active: boolean
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 export interface ConsentForm {
@@ -547,6 +549,7 @@ export interface PerioExam {
   notes: string | null
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 export type AngleMolarClass = 'class_1' | 'class_2_div_1' | 'class_2_div_2' | 'class_3' | 'not_applicable'
@@ -598,6 +601,7 @@ export interface OrthoExam {
   notes: string | null
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 export interface ToothRecord {
@@ -856,6 +860,7 @@ export interface SmsTemplate {
   is_active: boolean
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 // ============================================================================
@@ -1119,6 +1124,7 @@ export interface PersonalFinanceItem {
   notes: string | null
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 export type PersonalFinanceItemInput = Omit<PersonalFinanceItem, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
@@ -1192,6 +1198,7 @@ export interface CashRegisterSession {
   notes: string | null
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 export type CashRegisterSessionInput = Omit<CashRegisterSession, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
@@ -1217,6 +1224,7 @@ export interface ImplantCostItem {
   is_active: boolean
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 export type ImplantCostItemInput = Omit<ImplantCostItem, 'id' | 'created_at' | 'updated_at' | 'clinic_id'> & {
   clinic_id?: string

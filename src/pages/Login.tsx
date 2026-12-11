@@ -31,7 +31,7 @@ function normalizeEmail(raw: string): string {
 }
 
 export default function Login() {
-  const { signIn, notice, clearNotice, isOffline, signInOffline } = useAuth()
+  const { signIn, notice, clearNotice, isOffline } = useAuth()
   const [mode, setMode] = useState<Mode>('email')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -220,22 +220,12 @@ export default function Login() {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-bold text-slate-700 dark:text-slate-300">ایمیل کاربر</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        h.tap()
-                        setEmail('mostafa.hasanvand@gmail.com')
-                      }}
-                      className="text-2xs text-emerald-600 dark:text-emerald-400 hover:underline font-mono cursor-pointer"
-                    >
-                      mostafa.hasanvand@gmail.com
-                    </button>
                   </div>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="mostafa.hasanvand@gmail.com"
+                    placeholder="name@clinic.ir"
                     dir="ltr"
                     autoFocus
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/80 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
@@ -328,18 +318,6 @@ export default function Login() {
               </Button>
 
               <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-2">
-                <button
-                  type="button"
-                  data-testid="quick-owner-login-btn"
-                  onClick={() => {
-                    h.success()
-                    chimes.playSuccess()
-                    signInOffline?.('owner', 'Mostafa Hasanvand', 'mostafa.hasanvand@gmail.com')
-                  }}
-                  className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
-                >
-                  <span>ورود مستقیم مدیر کلینیک (دسترسی کامل)</span>
-                </button>
                 <button
                   type="button"
                   data-testid="demo-mode-login-btn"

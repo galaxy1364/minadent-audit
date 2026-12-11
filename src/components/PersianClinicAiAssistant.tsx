@@ -41,6 +41,8 @@ import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { showToast } from './ui'
 import { CLINIC_ID } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
+import { canAccess } from '../lib/permissions'
 
 interface SpeechRecognitionEvent {
   results: {
@@ -300,9 +302,27 @@ export function PersianClinicAiAssistant() {
     handleParse(prompt)
   }
 
+  const { profile } = useAuth()
+  const role = profile?.role || 'other'
+
   // Execute Action on IndexedDB after confirmation
   const handleConfirmAndExecute = async () => {
     if (!parsedAction) return
+    const intentModuleMap: Partial<Record<ClinicAiIntentType, string>> = {
+      create_appointment: '/appointments',
+      record_payment: '/billing',
+      create_installment_plan: '/billing',
+      record_treatment: '/treatments',
+    }
+    const requiredRoute = intentModuleMap[parsedAction.intent]
+    if (requiredRoute && !canAccess(role, requiredRoute)) {
+      showToast('error', 'نقش کاربری شما مجوز اجرای این عملیات را ندارد')
+      return
+    }
+    if (!canAccess(role, '/patients')) {
+      showToast('error', 'نقش کاربری شما مجوز دسترسی به پرونده بیماران را ندارد')
+      return
+    }
     setIsExecuting(true)
     h.select()
 

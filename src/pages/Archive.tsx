@@ -56,8 +56,16 @@ import { Card, Button, Tabs, showToast, HighlightText, Badge, EmptyState } from 
 import { ModuleHeader } from '../components/ModuleHeader'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { scoreFields } from '../lib/fuzzySearch'
+import { useAuth } from '../lib/auth'
+import { canAccess, canArchiveRecord } from '../lib/permissions'
+import { recordAuditLog } from '../lib/auditLogger'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+
+function sanitizeCsvCell(val: string | null | undefined): string {
+  const s = String(val ?? '').replace(/"/g, '""')
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
+}
 
 const AVATAR_BG_COLORS = [
   'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
@@ -87,6 +95,10 @@ function getInitials(name?: string) {
 
 export default function Archive() {
   const navigate = useNavigate()
+  const { profile } = useAuth()
+  const canRestoreArchive = canArchiveRecord(profile?.role)
+  const canRestoreStaff = canRestoreArchive && canAccess(profile?.role, '/staff')
+  const canRestoreConfig = canRestoreArchive && canAccess(profile?.role, '/settings')
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
   const [tab, setTab] = useState<'patients' | 'staff' | 'insurance' | 'implants' | 'labs' | 'config'>('patients')
   const [patients, setPatients] = useState<Patient[]>([])
@@ -235,6 +247,10 @@ export default function Archive() {
   }, [patients, search, selectedYear])
 
   const handleExportCsv = () => {
+    if (!canRestoreArchive) {
+      showToast('error', 'فقط مدیر کلینیک مجاز به خروجی گرفتن اطلاعات بیماران است')
+      return
+    }
     if (filteredPatients.length === 0) {
       showToast('info', 'موردی برای خروجی در این فیلتر وجود ندارد')
       return
@@ -245,7 +261,7 @@ export default function Archive() {
     const rows = filteredPatients
       .map((p) => {
         const dateStr = p.created_at ? toJalaliString(p.created_at) : '-'
-        return `"${p.first_name}","${p.last_name}","${p.file_number || ''}","${p.phone || ''}","${p.national_id || ''}","${dateStr}"`
+        return `"${sanitizeCsvCell(p.first_name)}","${sanitizeCsvCell(p.last_name)}","${sanitizeCsvCell(p.file_number)}","${sanitizeCsvCell(p.phone)}","${sanitizeCsvCell(p.national_id)}","${sanitizeCsvCell(dateStr)}"`
       })
       .join('\n')
 
@@ -256,6 +272,12 @@ export default function Archive() {
     link.download = `minadent-archive-patients-${selectedYear === 'all' ? 'all' : selectedYear}.csv`
     link.click()
     URL.revokeObjectURL(url)
+    void recordAuditLog({
+      table_name: 'patients',
+      operation: 'export',
+      record_id: `archive-${selectedYear}`,
+      summary: `خروجی CSV بیماران بایگانی (${filteredPatients.length} پرونده)`,
+    })
     showToast('success', 'فایل اکسل/CSV بیماران بایگانی با موفقیت دانلود شد')
   }
 
@@ -302,6 +324,10 @@ export default function Archive() {
   }, [labs, search])
 
   const handleRestorePatient = (p: Patient) => {
+    if (!canRestoreArchive) {
+      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی از بایگانی است')
+      return
+    }
     h.tap()
     confirmAction({
       type: 'status',
@@ -320,6 +346,10 @@ export default function Archive() {
   }
 
   const handleRestoreStaff = (s: StaffType) => {
+    if (!canRestoreStaff) {
+      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی پرسنل است')
+      return
+    }
     h.tap()
     confirmAction({
       type: 'status',
@@ -336,6 +366,10 @@ export default function Archive() {
   }
 
   const handleRestoreCompany = (c: InsuranceCompany) => {
+    if (!canRestoreArchive) {
+      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی از بایگانی است')
+      return
+    }
     h.tap()
     confirmAction({
       type: 'status',
@@ -352,6 +386,10 @@ export default function Archive() {
   }
 
   const handleRestoreImplantCase = (c: ImplantCaseWithRelations) => {
+    if (!canRestoreArchive) {
+      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی از بایگانی است')
+      return
+    }
     h.tap()
     confirmAction({
       type: 'status',
@@ -375,6 +413,10 @@ export default function Archive() {
   }
 
   const handleRestoreLab = (l: Laboratory) => {
+    if (!canRestoreArchive) {
+      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی از بایگانی است')
+      return
+    }
     h.tap()
     confirmAction({
       type: 'status',
@@ -598,6 +640,10 @@ export default function Archive() {
                   size="sm"
                   variant="secondary"
                   onClick={() => {
+                    if (!canRestoreConfig) {
+                      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی تنظیمات سیستم است')
+                      return
+                    }
                     h.tap()
                     confirmAction({
                       type: 'status',
@@ -650,6 +696,10 @@ export default function Archive() {
                   key={yr}
                   type="button"
                   onClick={() => {
+                    if (!canRestoreConfig) {
+                      showToast('error', 'فقط مدیر کلینیک مجاز به بازیابی تنظیمات سیستم است')
+                      return
+                    }
                     h.tap()
                     setSelectedYear(yr)
                   }}

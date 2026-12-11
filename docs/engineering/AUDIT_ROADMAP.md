@@ -11,7 +11,7 @@
 - Configure isolated Git branch `aistudio-v3.8.250-remediation` (preserving `origin/main` v3.8.68 untouched) and explicit `.vercel/project.json` lock to `minadent-audit`.
 - Establish `AUDIT_ROADMAP.md`, `MODULE_REGISTRY.md`, expanded `BUG_REGISTRY.md`, and `scripts/audit-system-health.mjs`.
 
-### Phase 1 — P0 Security, Auth, RBAC, Sync Engine & Boot Stability (`GATE-000` A/C)
+### Phase 1 — P0 Security, Auth, RBAC, Sync Engine & Boot Stability (`GATE-000` A/C) — `COMPLETED`
 - **Bug IDs**: `MD-BUG-G00-0001` (Passwordless owner takeover), `MD-BUG-G00-0002` (26-table missing `sync_version: 1` & sequential update self-conflict), `MD-BUG-G00-0003` (`boot-watchdog.js` offline/CDN cache wipe), `MD-BUG-G00-0004` (`RbacMatrixTab` lockout & `ConfirmActionModal` missing), `MD-BUG-G00-0005` (Dashboard/AI/Alarm/API RBAC bypass + fail-open `'owner'` fallbacks), `MD-BUG-G00-0006` (Stored XSS in 5 print windows + `javascript:` radiology URLs), `MD-BUG-G00-0007` (`DoctorShares` fail-open leak & `Archive` unguarded restore), `MD-BUG-G00-0008` (`AppLockScreen` listener/throttling, `FailedSyncTab` data-loss text, `/login` 404 on logout, duplicate manual `file_number`, `QuickBackupButton`, `cancelRadiologyImage`).
 - **Verification Categories**: `CAT03`, `CAT04`, `CAT05`, `CAT06`, `CAT21`, `CAT22`, `CAT24`, `CAT41`, `CAT42`, `CAT43` (`src/test/securitySyncRbac.real.test.ts`, `src/test/syncStressConcurrency.real.test.ts`).
 - **Release**: Deploy #1 to `minadent-audit`.

@@ -68,7 +68,7 @@ import { PersianClinicAiAssistant } from './PersianClinicAiAssistant'
 import Login from '../pages/Login'
 import { useAuth } from '../lib/auth'
 import { canAccess, REQUIRE_LOGIN, roleLabel } from '../lib/permissions'
-import { isAppLockEnabled } from '../lib/appLock'
+import { isAppLockEnabled, APP_LOCK_CHANGED_EVENT } from '../lib/appLock'
 import { AppLockScreen } from './AppLockScreen'
 import { labOpenWork, appointmentsOpenWork, billingOpenWork, LEVEL_COLORS, type OpenWork } from '../lib/openWork'
 import { APP_VERSION } from '../lib/appVersion'
@@ -1098,26 +1098,6 @@ function SecurityShieldButton() {
   )
 }
 
-// ── Elevated Quick Backup Download Button ──
-function QuickBackupButton() {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        h.confirm()
-        window.dispatchEvent(new CustomEvent('minadent-trigger-quick-backup'))
-        showToast('success', 'پشتیبان رمزنگاری‌شده کلینیک دانلود شد')
-      }}
-      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 text-amber-600 dark:text-amber-400 border border-amber-300/80 dark:border-amber-700/80 shadow-[0_2px_8px_rgba(245,158,11,0.12)] transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
-      aria-label="پشتیبان‌گیری سریع از داده‌ها"
-      title="دانلود نسخه پشتیبان امن (Backup)"
-      data-testid="dock-quick-backup"
-    >
-      <Download size={17} strokeWidth={2.4} />
-    </button>
-  )
-}
-
 // ── Elevated Dock Lock and Save Button ──
 function DockLockAndSaveButton() {
   return (
@@ -1427,7 +1407,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   const isPatientDetailRoute = location.pathname.startsWith('/patients/') && location.pathname !== '/patients'
   const displayRole = (r: string | null | undefined): string => {
-    if (!r || r === 'owner' || r === 'manager') return 'مدیر'
+    if (r === 'owner' || r === 'manager') return 'مدیر'
     if (r === 'doctor') return 'پزشک'
     if (r === 'receptionist') return 'پذیرش'
     if (r === 'assistant') return 'دستیار'
@@ -1508,7 +1488,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
     setLoggingOut(true)
     try {
       await signOut()
-      navigate('/login')
+      navigate('/')
     } finally {
       setLoggingOut(false)
       setLogoutConfirmOpen(false)
@@ -1628,7 +1608,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
               >
                 <User size={15} strokeWidth={2.2} className="shrink-0" />
                 <span className="font-bold text-xs whitespace-nowrap" data-testid="dock-active-role">
-                  {displayRole(profile?.role || 'owner')}
+                  {displayRole(profile?.role)}
                 </span>
                 <ChevronDown size={13} className={`opacity-75 transition-transform ${roleMenuOpen ? 'rotate-180' : ''}`} />
                 {privacyMode && (
@@ -1646,7 +1626,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                         {profile?.full_name || 'مدیر کلینیک'}
                       </p>
                       <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                        نقش فعال: {displayRole(profile?.role || 'owner')}
+                        نقش فعال: {displayRole(profile?.role)}
                       </p>
                     </div>
                     <div className="sm:hidden flex items-center gap-1 shrink-0">
@@ -1713,6 +1693,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                         ?
                       </kbd>
                     </button>
+                    {canAccess(profile?.role, '/staff') && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1725,6 +1706,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                       <User size={14} className="text-slate-500 dark:text-slate-300" />
                       مدیریت کارکنان
                     </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -1969,16 +1951,21 @@ export function Layout() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Re-lock when returning to the app after being backgrounded — the
-  // whole point of a biometric/PIN lock is that it re-engages after
-  // the phone was put down, not just once at cold start.
+  // Re-lock when returning to the app after being backgrounded — check isAppLockEnabled() dynamically
+  // so enabling App Lock in Settings takes effect immediately without requiring a page reload.
   useEffect(() => {
-    if (!isAppLockEnabled()) return
     const onVisible = () => {
-      if (document.visibilityState === 'visible') setLocked(true)
+      if (document.visibilityState === 'visible' && isAppLockEnabled()) setLocked(true)
+    }
+    const onLockChange = () => {
+      if (!isAppLockEnabled()) setLocked(false)
     }
     document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
+    window.addEventListener(APP_LOCK_CHANGED_EVENT, onLockChange)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener(APP_LOCK_CHANGED_EVENT, onLockChange)
+    }
   }, [])
 
   // Public online booking form (نوبت‌دهی آنلاین) — must bypass the auth

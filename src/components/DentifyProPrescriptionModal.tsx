@@ -226,7 +226,7 @@ export function DentifyProPrescriptionModal({
           </tbody>
         </table>
         <div style="font-size: 13px; background: #fffbeb; border: 1px solid #fef3c7; padding: 10px; border-radius: 6px;">
-          <strong>توضیحات و مراقبت‌های بالینی:</strong> ${prescriptionNotes}
+          <strong>توضیحات و مراقبت‌های بالینی:</strong> ${escapeHtml(prescriptionNotes)}
         </div>
         <div class="footer">
           <div>سامانه یکپارچه بالینی مینادنتال • استانداردهای سلامت و فارماکوپه دهان و دندان</div>

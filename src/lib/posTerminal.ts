@@ -1,6 +1,7 @@
 // posTerminal.ts — POS Card Terminal Banking Integration, Shaparak RRN Validation & Reconciliation
 import { Payment, Patient } from '../types'
 import { toEnglishDigits, toPersianDigits, formatCurrency, toJalaliStringPretty } from './persianDate'
+import { escapeHtml } from './securitySanitizer'
 
 export interface PosBankInfo {
   name: string
@@ -239,9 +240,9 @@ export function generatePosReceiptHtml(
     <div style="direction: rtl; font-family: Tahoma, 'IRANSans', Arial, sans-serif; width: 76mm; margin: 0 auto; padding: 12px 8px; font-size: 11px; line-height: 1.5; color: #000000; background: #ffffff;">
       <!-- Clinic Header -->
       <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
-        <h2 style="font-size: 14px; font-weight: bold; margin: 0 0 4px 0;">${clinicInfo?.name || 'کلینیک دندانپزشکی مینادنت'}</h2>
+        <h2 style="font-size: 14px; font-weight: bold; margin: 0 0 4px 0;">${escapeHtml(clinicInfo?.name || 'کلینیک دندانپزشکی مینادنت')}</h2>
         <div style="font-size: 10px; color: #333;">رسید رسمی تراکنش کارتخوان (POS Slip)</div>
-        ${clinicInfo?.phone ? `<div style="font-size: 9px; margin-top: 2px;">تلفن: ${toPersianDigits(clinicInfo.phone)}</div>` : ''}
+        ${clinicInfo?.phone ? `<div style="font-size: 9px; margin-top: 2px;">تلفن: ${escapeHtml(toPersianDigits(clinicInfo.phone))}</div>` : ''}
       </div>
 
       <!-- Transaction Status Banner -->
@@ -253,19 +254,19 @@ export function generatePosReceiptHtml(
       <table style="width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 8px;">
         <tr>
           <td style="padding: 2px 0;">پذیرنده / پایانه:</td>
-          <td style="text-align: left; font-family: monospace; font-weight: bold;">${toPersianDigits(termId)}</td>
+          <td style="text-align: left; font-family: monospace; font-weight: bold;">${escapeHtml(toPersianDigits(termId))}</td>
         </tr>
         <tr>
           <td style="padding: 2px 0;">شماره مرجع (RRN):</td>
-          <td style="text-align: left; font-family: monospace; font-weight: bold;">${toPersianDigits(rrn)}</td>
+          <td style="text-align: left; font-family: monospace; font-weight: bold;">${escapeHtml(toPersianDigits(rrn))}</td>
         </tr>
         <tr>
           <td style="padding: 2px 0;">شماره کارت:</td>
-          <td style="text-align: left; font-family: monospace;" dir="ltr">${cardMasked}</td>
+          <td style="text-align: left; font-family: monospace;" dir="ltr">${escapeHtml(cardMasked)}</td>
         </tr>
         <tr>
           <td style="padding: 2px 0;">سامانه پرداخت:</td>
-          <td style="text-align: left;">${bankName}</td>
+          <td style="text-align: left;">${escapeHtml(bankName)}</td>
         </tr>
       </table>
 
@@ -275,22 +276,22 @@ export function generatePosReceiptHtml(
       <table style="width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 8px;">
         <tr>
           <td style="padding: 2px 0;">بیمار:</td>
-          <td style="text-align: left; font-weight: bold;">${patientName}</td>
+          <td style="text-align: left; font-weight: bold;">${escapeHtml(patientName)}</td>
         </tr>
         <tr>
           <td style="padding: 2px 0;">شماره پرونده:</td>
-          <td style="text-align: left;">${patient.file_number ? toPersianDigits(patient.file_number) : '—'}</td>
+          <td style="text-align: left;">${patient.file_number ? escapeHtml(toPersianDigits(patient.file_number)) : '—'}</td>
         </tr>
         <tr>
           <td style="padding: 2px 0;">تاریخ و زمان:</td>
-          <td style="text-align: left;">${dateFormatted}</td>
+          <td style="text-align: left;">${escapeHtml(dateFormatted)}</td>
         </tr>
         ${
           payment.notes
             ? `
         <tr>
           <td style="padding: 2px 0;">بابت:</td>
-          <td style="text-align: left;">${payment.notes}</td>
+          <td style="text-align: left;">${escapeHtml(payment.notes)}</td>
         </tr>
         `
             : ''
@@ -302,7 +303,7 @@ export function generatePosReceiptHtml(
       <!-- Amount Section -->
       <div style="text-align: center; margin: 10px 0; padding: 6px; background: #f5f5f5; border-radius: 4px;">
         <div style="font-size: 10px; color: #555;">مبلغ تراکنش:</div>
-        <div style="font-size: 16px; font-weight: 800; color: #000;">
+        <div style="font-size: 16px; font-weight: 800; color: #000;">${escapeHtml(amountStr)} تومان</div>
           ${amountStr}
         </div>
       </div>

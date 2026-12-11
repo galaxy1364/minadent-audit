@@ -23,6 +23,7 @@ import {
 } from '../lib/unifiedPayment'
 import { recordAuditLog } from '../lib/auditLogger'
 import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { isSafeMediaUrl } from '../lib/securitySanitizer'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPatientAlerts, alertChips, isNegativeValue } from '../lib/patientAlerts'
 import { buildDoctorLedger } from '../lib/doctorLedger'
@@ -2098,17 +2099,17 @@ export default function PatientDetail() {
         <div class="header"><h1>کلینیک دندانپزشکی مینا</h1><p>پرونده‌ی کامل بیمار — تاریخ چاپ: ${toJalaliStringPretty(new Date().toISOString())}</p></div>
 
         <div class="meta-grid">
-          <span><b>نام:</b> ${patient.first_name} ${patient.last_name}</span>
-          <span><b>شماره پرونده:</b> ${patient.file_number || '—'}</span>
-          <span><b>تلفن:</b> ${patient.phone || '—'}</span>
-          <span><b>کد ملی:</b> ${patient.national_id || '—'}</span>
+          <span><b>نام:</b> ${escapeHtml(`${patient.first_name} ${patient.last_name}`)}</span>
+          <span><b>شماره پرونده:</b> ${escapeHtml(patient.file_number || '—')}</span>
+          <span><b>تلفن:</b> ${escapeHtml(patient.phone || '—')}</span>
+          <span><b>کد ملی:</b> ${escapeHtml(patient.national_id || '—')}</span>
         </div>
 
         <div class="section">
           <h2>سوابق درمانی (${sortedTreatments.length} مورد)</h2>
           <table>
             <thead><tr><th>تاریخ</th><th>دندان</th><th>رویه</th><th>پزشک انجام‌دهنده</th><th>هزینه</th></tr></thead>
-            <tbody>${rows(sortedTreatments.map((t) => `<tr><td>${toJalaliStringPretty(t.created_at)}</td><td>${t.tooth_number ? toothLabel(t.tooth_number) : '—'}</td><td>${t.procedure_name || '—'}</td><td>${doctorName(t.doctor_id)}</td><td>${formatCurrency(t.total_price || 0)} ت</td></tr>`).join(''))}</tbody>
+            <tbody>${rows(sortedTreatments.map((t) => `<tr><td>${escapeHtml(toJalaliStringPretty(t.created_at))}</td><td>${t.tooth_number ? escapeHtml(toothLabel(t.tooth_number)) : '—'}</td><td>${escapeHtml(t.procedure_name || '—')}</td><td>${escapeHtml(doctorName(t.doctor_id))}</td><td>${escapeHtml(formatCurrency(t.total_price || 0))} ت</td></tr>`).join(''))}</tbody>
           </table>
         </div>
 
@@ -2121,7 +2122,7 @@ export default function PatientDetail() {
                 .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
                 .map(
                   (o) =>
-                    `<tr><td>${toJalaliStringPretty(o.created_at)}</td><td>${o.tooth_number ? toothLabel(o.tooth_number) : '—'}</td><td>${o.work_type || '—'}</td><td>${o.status === 'delivered' ? 'تحویل شده' : o.status === 'cancelled' ? 'لغو شده' : 'در جریان'}</td></tr>`
+                    `<tr><td>${escapeHtml(toJalaliStringPretty(o.created_at))}</td><td>${o.tooth_number ? escapeHtml(toothLabel(o.tooth_number)) : '—'}</td><td>${escapeHtml(o.work_type || '—')}</td><td>${o.status === 'delivered' ? 'تحویل شده' : o.status === 'cancelled' ? 'لغو شده' : 'در جریان'}</td></tr>`
                 )
                 .join('')
             )}</tbody>
@@ -2132,7 +2133,7 @@ export default function PatientDetail() {
           <h2>موارد ایمپلنت (${sortedImplants.length} مورد)</h2>
           <table>
             <thead><tr><th>تاریخ جراحی</th><th>دندان</th><th>پزشک جراح</th><th>پزشک پروتز</th><th>هزینه</th></tr></thead>
-            <tbody>${rows(sortedImplants.map((c) => `<tr><td>${c.surgery_date ? toJalaliStringPretty(c.surgery_date) : '—'}</td><td>${c.tooth_number ? toothLabel(c.tooth_number) : '—'}</td><td>${doctorName(c.doctor_id)}</td><td>${doctorName(c.prosthesis_doctor_id)}</td><td>${formatCurrency(c.total_cost || 0)} ت</td></tr>`).join(''))}</tbody>
+            <tbody>${rows(sortedImplants.map((c) => `<tr><td>${c.surgery_date ? escapeHtml(toJalaliStringPretty(c.surgery_date)) : '—'}</td><td>${c.tooth_number ? escapeHtml(toothLabel(c.tooth_number)) : '—'}</td><td>${escapeHtml(doctorName(c.doctor_id))}</td><td>${escapeHtml(doctorName(c.prosthesis_doctor_id))}</td><td>${escapeHtml(formatCurrency(c.total_cost || 0))} ت</td></tr>`).join(''))}</tbody>
           </table>
         </div>
 
@@ -2140,7 +2141,7 @@ export default function PatientDetail() {
           <h2>سوابق پرداخت (${sortedPayments.length} مورد)</h2>
           <table>
             <thead><tr><th>تاریخ</th><th>روش</th><th>مبلغ</th></tr></thead>
-            <tbody>${rows(sortedPayments.map((p) => `<tr><td>${toJalaliStringPretty(p.payment_date)}</td><td>${p.payment_method}</td><td>${formatCurrency(p.amount)} ت</td></tr>`).join(''))}</tbody>
+            <tbody>${rows(sortedPayments.map((p) => `<tr><td>${escapeHtml(toJalaliStringPretty(p.payment_date))}</td><td>${escapeHtml(p.payment_method)}</td><td>${escapeHtml(formatCurrency(p.amount))} ت</td></tr>`).join(''))}</tbody>
           </table>
           <div class="balance-box">
             <span>مجموع هزینه‌ی درمان و ایمپلنت: <b>${formatCurrency(totalTreatmentCost)} ت</b></span>
@@ -2223,9 +2224,9 @@ export default function PatientDetail() {
         <p>کلینیک دندانپزشکی مینا</p>
       </div>
       <div class="info-grid">
-        <div><strong>نام بیمار:</strong> ${patient.first_name} ${patient.last_name}</div>
-        <div><strong>شماره پرونده:</strong> ${patient.file_number || '—'}</div>
-        <div><strong>تاریخ صدور:</strong> ${toJalaliStringPretty(new Date().toISOString())}</div>
+        <div><strong>نام بیمار:</strong> ${escapeHtml(`${patient.first_name} ${patient.last_name}`)}</div>
+        <div><strong>شماره پرونده:</strong> ${escapeHtml(patient.file_number || '—')}</div>
+        <div><strong>تاریخ صدور:</strong> ${escapeHtml(toJalaliStringPretty(new Date().toISOString()))}</div>
       </div>
       
       ${phasesHtml}
@@ -2267,17 +2268,17 @@ export default function PatientDetail() {
     const consentBody = `
         <div class="header"><h1>کلینیک دندانپزشکی مینا</h1><p>فرم رضایت‌نامه‌ی آگاهانه‌ی درمان</p></div>
         <div class="meta">
-          <span><b>بیمار:</b> ${patient ? `${patient.first_name} ${patient.last_name}` : '-'}</span>
-          <span><b>پزشک:</b> ${doc ? `دکتر ${doc.name || doc.specialty}` : '-'}</span>
-          <span><b>تاریخ:</b> ${toJalaliStringPretty(c.created_at)}</span>
+          <span><b>بیمار:</b> ${patient ? escapeHtml(`${patient.first_name} ${patient.last_name}`) : '-'}</span>
+          <span><b>پزشک:</b> ${doc ? escapeHtml(`دکتر ${doc.name || doc.specialty || ''}`) : '-'}</span>
+          <span><b>تاریخ:</b> ${escapeHtml(toJalaliStringPretty(c.created_at))}</span>
         </div>
-        <div class="section"><h2>شرح درمان</h2><p>${c.treatment_description || '-'}</p></div>
-        ${c.risks ? `<div class="section"><h2>خطرات و عوارض احتمالی</h2><p>${c.risks}</p></div>` : ''}
-        ${c.notes ? `<div class="section"><h2>یادداشت</h2><p>${c.notes}</p></div>` : ''}
+        <div class="section"><h2>شرح درمان</h2><p>${escapeHtml(c.treatment_description || '-')}</p></div>
+        ${c.risks ? `<div class="section"><h2>خطرات و عوارض احتمالی</h2><p>${escapeHtml(c.risks)}</p></div>` : ''}
+        ${c.notes ? `<div class="section"><h2>یادداشت</h2><p>${escapeHtml(c.notes)}</p></div>` : ''}
         <div class="section"><p>اینجانب با آگاهی کامل از شرح درمان و خطرات احتمالی ذکرشده در بالا، رضایت خود را برای انجام این درمان اعلام می‌کنم.</p></div>
         <div class="sign-row">
           <div class="sign-box">
-            ${signature.image ? `<img src="${signature.image}" style="max-height: 55px; margin: 0 auto 6px; display: block;" />` : ''}
+            ${signature.image && isSafeMediaUrl(signature.image) ? `<img src="${escapeHtml(signature.image)}" style="max-height: 55px; margin: 0 auto 6px; display: block;" />` : ''}
             ${signature.image ? `<p>${integrity ? escapeHtml(integrity.statusMessageFa) : 'تصویر امضا بدون اثر انگشت ثبت‌شده'}</p>` : ''}
             امضای بیمار / ولی بیمار
           </div>
@@ -4702,10 +4703,10 @@ export default function PatientDetail() {
           <span>تاریخ: ${toJalaliStringPretty(pres.created_at)}</span>
         </div>
         <div class="meta">
-          <div><b>نام بیمار:</b> ${patient ? `${patient.first_name} ${patient.last_name}` : '—'}</div>
-          <div><b>پزشک معالج:</b> ${doc ? `دکتر ${doc.name || doc.specialty || 'پزشک'}` : '—'}</div>
-          <div><b>کد پرونده:</b> ${patient?.file_number || '—'}</div>
-          <div><b>کد ملی:</b> ${patient?.national_id || '—'}</div>
+          <div><b>نام بیمار:</b> ${patient ? escapeHtml(`${patient.first_name} ${patient.last_name}`) : '—'}</div>
+          <div><b>پزشک معالج:</b> ${doc ? escapeHtml(`دکتر ${doc.name || doc.specialty || 'پزشک'}`) : '—'}</div>
+          <div><b>کد پرونده:</b> ${escapeHtml(patient?.file_number || '—')}</div>
+          <div><b>کد ملی:</b> ${escapeHtml(patient?.national_id || '—')}</div>
         </div>
         <table>
           <thead>
@@ -4722,16 +4723,16 @@ export default function PatientDetail() {
                 (m, idx) => `
               <tr>
                 <td>${toPersianDigits(idx + 1)}</td>
-                <td>${m.name || '—'}</td>
-                <td>${m.dose || '—'}</td>
-                <td>${m.frequency || '—'}</td>
+                <td>${escapeHtml(m.name || '—')}</td>
+                <td>${escapeHtml(m.dose || '—')}</td>
+                <td>${escapeHtml(m.frequency || '—')}</td>
               </tr>
             `
               )
               .join('')}
           </tbody>
         </table>
-        ${pres.notes ? `<div class="notes"><b>توضیحات و دستورات پزشک:</b> ${pres.notes}</div>` : ''}
+        ${pres.notes ? `<div class="notes"><b>توضیحات و دستورات پزشک:</b> ${escapeHtml(pres.notes)}</div>` : ''}
         <div class="footer">
           <span>کلینیک دندانپزشکی مینا</span>
           <span>مهر و امضای پزشک معالج</span>

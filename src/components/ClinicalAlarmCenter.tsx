@@ -44,6 +44,8 @@ import { pushIslandNotification } from './DynamicIsland'
 import { showToast } from './ui'
 import { h } from '../lib/haptics'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
+import { canAccess } from '../lib/permissions'
 import { BellRing } from 'lucide-react'
 
 type FilterTab =
@@ -108,6 +110,8 @@ export function saveClinicAlarmPrefs(next: ClinicAlarmPrefs): void {
 }
 
 export function useClinicAlarmSummary() {
+  const { profile } = useAuth()
+  const role = profile?.role || 'other'
   const [bundle, setBundle] = useState<ClinicAlarmBundle>({
     all: [],
     counts: {
@@ -153,17 +157,25 @@ export function useClinicAlarmSummary() {
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
+      const canPatients = canAccess(role, '/patients')
+      const canBilling = canAccess(role, '/billing')
+      const canLab = canAccess(role, '/laboratory')
+      const canImplants = canAccess(role, '/implants')
+      const canAppts = canAccess(role, '/appointments')
+      const canTreatments = canAccess(role, '/treatments')
+      const canReminders = canAccess(role, '/reminders')
+
       const [pats, chqs, insts, labs, impls, appts, trts, pays, encs, manualRems] = await Promise.all([
-        fetchPatients(),
-        fetchCheques(),
-        fetchAllInstallments(),
-        fetchLabOrders(),
-        fetchImplantCases(),
-        fetchAppointments(),
-        fetchTreatments(),
-        fetchPayments(),
-        fetchEncounters(),
-        fetchManualReminders().catch(() => []),
+        canPatients ? fetchPatients() : Promise.resolve([]),
+        canBilling ? fetchCheques() : Promise.resolve([]),
+        canBilling ? fetchAllInstallments() : Promise.resolve([]),
+        canLab ? fetchLabOrders() : Promise.resolve([]),
+        canImplants ? fetchImplantCases() : Promise.resolve([]),
+        canAppts ? fetchAppointments() : Promise.resolve([]),
+        canTreatments ? fetchTreatments() : Promise.resolve([]),
+        canBilling ? fetchPayments() : Promise.resolve([]),
+        canTreatments ? fetchEncounters() : Promise.resolve([]),
+        canReminders ? fetchManualReminders().catch(() => []) : Promise.resolve([]),
       ])
 
       const b = getUrgentClinicAlarms({
@@ -238,7 +250,7 @@ export function useClinicAlarmSummary() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [role])
 
   useDataRefresh(
     ['cheques', 'installments', 'payments', 'lab_orders', 'implant_cases', 'appointments', 'treatments', 'manual_reminders'],

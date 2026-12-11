@@ -5,7 +5,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Fingerprint, Delete } from 'lucide-react'
 import { MinadentLogo } from './MinadentLogo'
-import { verifyAppLockPin, hasBiometricRegistered, verifyBiometric } from '../lib/appLock'
+import {
+  verifyAppLockPin,
+  hasBiometricRegistered,
+  verifyBiometric,
+  isAppLockLockedOut,
+  getLockoutRemainingSeconds,
+} from '../lib/appLock'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { toPersianDigits } from '../lib/persianDate'
@@ -13,8 +19,17 @@ import { toPersianDigits } from '../lib/persianDate'
 export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState('')
   const [error, setError] = useState(false)
+  const [lockoutSeconds, setLockoutSeconds] = useState(() => getLockoutRemainingSeconds())
   const [tryingBiometric, setTryingBiometric] = useState(false)
   const attemptedAutoBiometric = useRef(false)
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return
+    const timer = window.setInterval(() => {
+      setLockoutSeconds(getLockoutRemainingSeconds())
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [lockoutSeconds])
 
   const tryBiometric = useCallback(async () => {
     setTryingBiometric(true)
@@ -35,7 +50,7 @@ export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
   }, [tryBiometric])
 
   useEffect(() => {
-    if (pin.length !== 4) return
+    if (pin.length !== 4 || isAppLockLockedOut()) return
     verifyAppLockPin(pin).then((ok) => {
       if (ok) {
         h.success()
@@ -45,6 +60,7 @@ export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
         h.error()
         chimes.playWarning()
         setError(true)
+        setLockoutSeconds(getLockoutRemainingSeconds())
         setTimeout(() => {
           setPin('')
           setError(false)
@@ -54,6 +70,10 @@ export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
   }, [pin, onUnlock])
 
   const press = (d: string) => {
+    if (isAppLockLockedOut()) {
+      setLockoutSeconds(getLockoutRemainingSeconds())
+      return
+    }
     h.tap()
     chimes.playPop()
     if (pin.length < 4) setPin((p) => p + d)
@@ -71,7 +91,11 @@ export function AppLockScreen({ onUnlock }: { onUnlock: () => void }) {
     >
       <MinadentLogo size={56} />
       <p className="text-sm font-bold text-slate-700 dark:text-slate-200 mt-4 mb-1">مینادنت قفل است</p>
-      <p className="text-xs text-slate-400 mb-6">رمز ۴ رقمی را وارد کنید</p>
+      <p className="text-xs text-slate-400 mb-6">
+        {lockoutSeconds > 0
+          ? `تلاش ناموفق بیش از حد — ${toPersianDigits(lockoutSeconds)} ثانیه صبر کنید`
+          : 'رمز ۴ رقمی را وارد کنید'}
+      </p>
 
       <div className={`flex gap-3 mb-8 ${error ? 'animate-pulse' : ''}`}>
         {[0, 1, 2, 3].map((i) => (

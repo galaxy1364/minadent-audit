@@ -53,7 +53,7 @@ import {
   type DoctorShareWorkRow,
 } from '../lib/doctorShareLedgerEngine'
 import { currentDoctorWorkMonth, validateDoctorWorkPeriod, type DoctorWorkPeriod } from '../lib/doctorWorkPeriod'
-import { formatDoctorTitle } from '../lib/doctorName'
+import { formatDoctorTitle, normalizeDoctorIdentityName } from '../lib/doctorName'
 import { toothLabel } from '../lib/toothLabel'
 import { clinicLocalDate } from '../lib/clinicDate'
 import {
@@ -236,14 +236,13 @@ export default function DoctorShares() {
         } as Doctor
       })
 
-    if (profile?.role === 'doctor' && profile.full_name) {
-      const cleanName = normalizeName(profile.full_name)
-      const own = relevantDocs.filter((d) => {
+    if (profile?.role === 'doctor') {
+      const cleanName = normalizeDoctorIdentityName(profile.full_name)
+      return relevantDocs.filter((d) => {
         if (profile.doctor_id && d.id === profile.doctor_id) return true
-        const dn = normalizeName(d.name)
-        return cleanName ? dn.includes(cleanName) : false
+        const dn = normalizeDoctorIdentityName(d.name)
+        return Boolean(cleanName && dn && dn === cleanName)
       })
-      if (own.length > 0) return own
     }
     return relevantDocs
   }, [doctors, staffMembers, treatments, encounters, profile])

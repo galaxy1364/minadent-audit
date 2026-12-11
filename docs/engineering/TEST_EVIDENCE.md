@@ -97,3 +97,43 @@
 - **Playwright Live Browser E2E (`CAT16`, `CAT29`, `CAT35`)**: `NOT_RUN` in this turn.
 - **Real Physical Mobile Devices (`CAT36`)**: `NOT_RUN` — must be tested on physical iPhone/Android hardware.
 - **Live Production Supabase RLS (`CAT23`)**: `BLOCKED / NOT_RUN` — production data is never mutated during tests.
+
+---
+
+## Execution Entry `MD-EVD-0003` — Phase 1: P0 Security, Auth, RBAC, Sync Engine, XSS & Boot Stability
+
+- **Date (UTC)**: `2026-12-11T22:12:25Z`
+- **Branch**: `aistudio-v3.8.250-remediation`
+- **Bug IDs Covered**: `MD-BUG-G00-0001` through `MD-BUG-G00-0008`
+
+### 1. RED Baseline -> GREEN Real Test Execution
+- **RED Baseline (`securitySyncRbac.real.test.ts`)**: Executed prior to Phase 1 fixes -> `7 failed | 0 passed (7)` (`Exit Code: 1`).
+- **GREEN Command (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (`4 passed (4)` files, `16 passed (16)` tests, `0` skipped, duration `5.36s`):
+  - `src/test/doctorShare.real.test.ts` — `6/6 PASS` (`107ms`)
+  - `src/test/treatmentsAndBilling.real.test.ts` — `2/2 PASS` (`182ms`)
+  - `src/test/securitySyncRbac.real.test.ts` — `7/7 PASS` (`205ms`) — covers `MD-TST-G00-CAT21-0001`, `MD-TST-G00-CAT21-0002`, `MD-TST-G00-CAT22-0001`, `MD-TST-G00-CAT22-0002`, `MD-TST-G00-CAT22-0003`, `MD-TST-G00-CAT24-0001`, `MD-TST-G00-CAT41-0001`, `MD-TST-G00-CAT42-0001`, `MD-TST-G00-CAT43-0001`
+  - `src/test/syncStressConcurrency.real.test.ts` — `1/1 PASS` (`1316ms`) — `MD-TST-G00-CAT38-0001` (200 rapid sequential & concurrent edits across patients/encounters/treatments without queue bloat or self-conflict)
+
+### 2. Static Checks, Build & Automated Health Scanner
+- **Typecheck (`npm run typecheck`)**: `Exit Code: 0`
+- **Lint (`npm run lint`)**: `Exit Code: 0` (`0 errors`, `348` pre-existing unused-var warnings)
+- **Production Build (`npm run build`)**: `Exit Code: 0` (`vite build` succeeded in `11.62s`)
+- **Automated Health Scanner (`node scripts/audit-system-health.mjs`)**: `Exit Code: 0`
+  - `failOpenOwnerFallback`: `1` (down from `6`; only `src/lib/demoData.ts:25`)
+  - `hardcodedPersonalPii`: `1` (down from `7`; remaining `src/pages/Appointments.tsx:1270` scheduled in Phase 3)
+
+### 3. Verified Phase 1 File SHA-256 Hashes
+- `src/pages/Login.tsx`: `A3AE79D59B3B659298E72C252848ABB34EBE961164894F3C64F5E46AC56116F3`
+- `src/lib/auth.ts`: `AC939BA0C520A42A8DC2FA441A0F1ED2B51A9225274F39276473C55B53D423B6`
+- `src/lib/appLock.ts`: `ED024BFA41BA23CAD64F29834447A54EA23EC908C2A69EE58C32A84229963222`
+- `src/components/AppLockScreen.tsx`: `7B10644F06416CFF8E9B44F494E08E6C09B66232B2EBA1BFD632A73A2834C340`
+- `public/boot-watchdog.js`: `47E29995FF5C3D4429569AAD131546892924D79F77450BD16B984A6BE286293E`
+- `public/sw.js`: `DE0B14AA482E4EE0493CC0789AD9C0D1700ABE041DF988357ACD71D785E203B7`
+- `src/lib/api.ts`: `61874A32A098A32B682E0D0FC5D6BFFC0D103CCC0B43EF65940367D1B18EDD37`
+- `src/lib/sync.ts`: `E4BB97D4DCA73D388A7D4766A78198EFCD297A04D756AD8A7BB1985EA11A9015`
+- `src/lib/permissions.ts`: `C00108A7E1D1CC14961F6BDBE159A4700C288A545D3326F7AF723A4BBB469F13`
+- `src/pages/Settings.tsx`: `39401F04013932586A1450FD1802A08C4083BFE42D5FE9EE7A9096D514D508DA`
+- `src/pages/DoctorShares.tsx`: `FCAAB0489D523D4087CB69ECA9A076964B0F531FE12A6420BE02699F9A51FF29`
+- `src/pages/Archive.tsx`: `8724BDE865017960A0A787C28ABA0C3F7BBD2B27944B03688F650CED972B6C95`
+- `src/lib/securitySanitizer.ts`: `FA21D46C24D4BC0EC2CE90E0BAA6CC0AD695CF5261666EBDF37E823637A17EB9`
+- `src/test/securitySyncRbac.real.test.ts`: `9C33A8D5BB539DA456F58339E5E39C2F19C3B446775407798D9F6EBA586E9877`

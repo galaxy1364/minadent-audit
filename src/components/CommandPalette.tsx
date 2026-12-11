@@ -14,7 +14,7 @@ import {
   Command,
 } from 'lucide-react'
 import { modules } from '../theme/modules'
-import { canAccess } from '../lib/permissions'
+import { canAccess, canOpenSettingsSection } from '../lib/permissions'
 import { useAuth } from '../lib/auth'
 import { usePrivacyMode } from '../lib/privacyMask'
 import { h } from '../lib/haptics'
@@ -33,7 +33,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  const role = profile?.role || 'owner'
+  const role = profile?.role || 'other'
 
   useEffect(() => {
     if (!open) return undefined
@@ -101,7 +101,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
           onClose()
         },
       },
-      ...(onQuickBackup
+      ...(onQuickBackup && canOpenSettingsSection(role, 'backup')
         ? [
             {
               id: 'act-backup',

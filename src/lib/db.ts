@@ -79,7 +79,7 @@ export interface SyncMeta {
 export interface AuditLogEntry {
   id?: number
   table_name: string
-  operation: 'insert' | 'update' | 'delete'
+  operation: 'insert' | 'update' | 'delete' | 'export'
   record_id: string
   summary: string
   actor_name: string

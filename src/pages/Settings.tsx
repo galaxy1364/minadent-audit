@@ -151,6 +151,7 @@ import { allModules } from '../theme/modules'
 import {
   ROLES,
   getAllModulePaths,
+  allowedPaths,
   canOpenSettingsSection,
   SettingsSection,
   allowedSettingsSections,
@@ -208,7 +209,7 @@ function getCatLabel(cat: string | null) {
 
 export default function Settings() {
   const auth = useOptionalAuth()
-  const profile = auth?.profile || { full_name: 'دکتر مصطفی حسنوند', role: 'owner' }
+  const profile = auth?.profile || null
 
   const [subView, setSubView] = useState('general')
 
@@ -238,9 +239,9 @@ export default function Settings() {
   const [loading, setLoading] = useState(true)
 
   const [generalForm, setGeneralForm] = useState({
-    clinic_name: 'کلینیک دندانپزشکی دکتر مینا مازندرانی',
+    clinic_name: 'کلینیک دندانپزشکی مینادنتال',
     address: '',
-    phone: '09105306142',
+    phone: '',
     email: '',
     currency: 'تومان',
     default_duration: '30',
@@ -3172,7 +3173,7 @@ const AUDIT_CATEGORIES: { key: string; label: string; tables: string[] }[] = [
 // ============================================================================
 
 function RbacMatrixTab() {
-  const { confirmAction } = useConfirmAction()
+  const { confirmAction, ConfirmActionModal } = useConfirmAction()
   const [activeRole, setActiveRole] = useState<string>('owner')
   const [permissions, setPermissions] = useState<RolePermission[]>([])
   const [customRoles, setCustomRoles] = useState<CustomRole[]>([])
@@ -3196,28 +3197,46 @@ function RbacMatrixTab() {
   const builtInRoleEntries = Object.entries(ROLES) // [key, label][]
   const allRoleEntries: { key: string; label: string; isCustom: boolean }[] = [
     ...builtInRoleEntries.map(([key, label]) => ({ key, label, isCustom: false })),
-    ...customRoles.map((r) => ({ key: r.role_key, label: r.label, isCustom: true })),
+    ...customRoles.filter((r) => (r as CustomRole & { is_active?: boolean }).is_active !== false).map((r) => ({ key: r.role_key, label: r.label, isCustom: true })),
   ]
 
-  const isAllowed = (roleKey: string, modulePath: string) =>
-    permissions.find((p) => p.role_key === roleKey && p.module_path === modulePath)?.allowed ?? false
+  const hasSavedRowsForRole = (roleKey: string) => permissions.some((p) => p.role_key === roleKey)
 
-  const moduleCountForRole = (roleKey: string) => permissions.filter((p) => p.role_key === roleKey && p.allowed).length
+  const isAllowed = (roleKey: string, modulePath: string) => {
+    const row = permissions.find((p) => p.role_key === roleKey && p.module_path === modulePath)
+    if (row) return row.allowed
+    if (hasSavedRowsForRole(roleKey)) return false
+    return allowedPaths(roleKey).includes(modulePath)
+  }
+
+  const moduleCountForRole = (roleKey: string) =>
+    allModules.filter((m) => isAllowed(roleKey, m.path)).length
 
   const handleToggle = async (modulePath: string) => {
-    // Safety net: the owner role must always be able to reach Settings —
-    // otherwise turning this off is a one-way trip to permanently locking
-    // every admin out of the only screen that could turn it back on.
     if (activeRole === 'owner' && modulePath === '/settings' && isAllowed(activeRole, modulePath)) {
       showToast('error', 'دسترسی مدیر کلینیک به تنظیمات را نمی‌توان غیرفعال کرد')
       return
     }
     const cellKey = `${activeRole}|${modulePath}`
     const next = !isAllowed(activeRole, modulePath)
+    const hadRows = hasSavedRowsForRole(activeRole)
+    const effectiveBefore = new Set(allModules.filter((m) => isAllowed(activeRole, m.path)).map((m) => m.path))
     setSavingKey(cellKey)
     h.tap()
-    // Optimistic update so the toggle feels instant.
     setPermissions((prev) => {
+      if (!hadRows) {
+        const seeded: RolePermission[] = allModules.map((m) => ({
+          id: `${activeRole}|${m.path}`,
+          clinic_id: CLINIC_ID,
+          role_key: activeRole,
+          module_path: m.path,
+          allowed: m.path === modulePath ? next : effectiveBefore.has(m.path),
+          created_at: '',
+          updated_at: '',
+          sync_version: 1,
+        }))
+        return [...prev, ...seeded]
+      }
       const existing = prev.find((p) => p.role_key === activeRole && p.module_path === modulePath)
       if (existing) return prev.map((p) => (p === existing ? { ...p, allowed: next } : p))
       return [
@@ -3235,11 +3254,20 @@ function RbacMatrixTab() {
       ]
     })
     try {
-      await setRolePermission(activeRole, modulePath, next)
-      await loadRolePermissionOverrides() // live-refresh canAccess() everywhere, no reload needed
+      if (!hadRows) {
+        // Seed all built-in defaults first so toggling one cell never locks a role out of everything else.
+        for (const m of allModules) {
+          const val = m.path === modulePath ? next : effectiveBefore.has(m.path)
+          await setRolePermission(activeRole, m.path, val)
+        }
+      } else {
+        await setRolePermission(activeRole, modulePath, next)
+      }
+      await loadRolePermissionOverrides()
+      await load()
     } catch {
       showToast('error', 'خطا در ذخیره — بازگردانده شد')
-      await load() // roll back to real state on failure
+      await load()
     } finally {
       setSavingKey(null)
     }
@@ -3405,6 +3433,7 @@ function RbacMatrixTab() {
           </Button>
         </div>
       </Modal>
+      {ConfirmActionModal}
     </div>
   )
 }
@@ -4097,14 +4126,14 @@ function FailedSyncTab() {
   const handleClearAllFailed = async () => {
     if (
       !window.confirm(
-        'آیا مایلید تمام هشدارهای صف خطا پاکسازی شوند؟ (داده‌ها به صورت ۱۰۰٪ امن در حافظه آفلاین دستگاه و تمام صفحات برنامه باقی می‌مانند)'
+        'آیا مطمئنید تمام موارد صف خطا نادیده گرفته شوند؟ هشدار: با حذف از صف همگام‌سازی، در همگام‌سازی بعدی نسخه سرور جایگزین تغییرات همگام‌نشده این دستگاه خواهد شد.'
       )
     )
       return
     for (const entry of entries) {
       if (entry.id) await discardFailedEntry(entry.id)
     }
-    showToast('success', 'صف خطاهای معوق پاکسازی شد — داده‌های محلی در امنیت کامل هستند.')
+    showToast('info', 'صف خطاها پاکسازی شد و در همگام‌سازی بعدی وضعیت سرور دریافت می‌شود.')
     load()
   }
 

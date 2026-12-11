@@ -81,10 +81,11 @@ import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantP
 import { DentifyProLabWorkOrderModal } from '../components/DentifyProLabWorkOrderModal'
 import { APP_VERSION } from '../lib/appVersion'
 import { usePrivacyMode } from '../lib/privacyMask'
+import { canAccess } from '../lib/permissions'
 
 export default function Dashboard() {
   const { profile } = useAuth()
-  const role = profile?.role || 'owner'
+  const role = profile?.role || 'other'
 
   if (role === 'doctor' && profile?.doctor_id) {
     return <DoctorDashboard doctorId={profile.doctor_id} doctorName={profile.full_name || 'پزشک'} />
@@ -271,18 +272,22 @@ function AdminDashboard({ role }: { role: string }) {
     return 'مرکز فرماندهی کلینیک'
   }, [role])
 
+  const canBilling = canAccess(role, '/billing')
+  const canAppointments = canAccess(role, '/appointments')
+
   const moduleShortcuts = useMemo(
-    () => [
-      { key: 'appts', label: 'نوبت‌دهی', sub: 'تقویم و یونیت‌ها', path: '/appointments', color: '#d97706', icon: GlyphAppointments },
-      { key: 'patients', label: 'پرونده بیماران', sub: 'پذیرش و سوابق', path: '/patients', color: '#4f46e5', icon: GlyphPatients },
-      { key: 'treatments', label: 'درمان و چارت', sub: 'FDI و طرح درمان', path: '/treatments', color: '#e11d48', icon: GlyphTreatments },
-      { key: 'billing', label: 'صندوق و اقساط', sub: 'دفتر مطب و چک‌ها', path: '/billing', color: '#059669', icon: GlyphBilling },
-      { key: 'lab', label: 'لابراتوار', sub: 'پروتز و سفارشات', path: '/laboratory', color: '#0891b2', icon: GlyphLaboratory },
-      { key: 'implants', label: 'ایمپلنت', sub: 'فیکسچر و پروتز', path: '/implants', color: '#2563eb', icon: GlyphImplants },
-      { key: 'radiology', label: 'رادیولوژی', sub: 'OPG و تصویربرداری', path: '/radiology', color: '#0284c7', icon: GlyphRadiology },
-      { key: 'reminders', label: 'یادآوری‌ها', sub: 'فراخوان و پیگیری', path: '/reminders', color: '#0d9488', icon: GlyphReminders },
-    ],
-    []
+    () =>
+      [
+        { key: 'appts', label: 'نوبت‌دهی', sub: 'تقویم و یونیت‌ها', path: '/appointments', color: '#d97706', icon: GlyphAppointments },
+        { key: 'patients', label: 'پرونده بیماران', sub: 'پذیرش و سوابق', path: '/patients', color: '#4f46e5', icon: GlyphPatients },
+        { key: 'treatments', label: 'درمان و چارت', sub: 'FDI و طرح درمان', path: '/treatments', color: '#e11d48', icon: GlyphTreatments },
+        { key: 'billing', label: 'صندوق و اقساط', sub: 'دفتر مطب و چک‌ها', path: '/billing', color: '#059669', icon: GlyphBilling },
+        { key: 'lab', label: 'لابراتوار', sub: 'پروتز و سفارشات', path: '/laboratory', color: '#0891b2', icon: GlyphLaboratory },
+        { key: 'implants', label: 'ایمپلنت', sub: 'فیکسچر و پروتز', path: '/implants', color: '#2563eb', icon: GlyphImplants },
+        { key: 'radiology', label: 'رادیولوژی', sub: 'OPG و تصویربرداری', path: '/radiology', color: '#0284c7', icon: GlyphRadiology },
+        { key: 'reminders', label: 'یادآوری‌ها', sub: 'فراخوان و پیگیری', path: '/reminders', color: '#0d9488', icon: GlyphReminders },
+      ].filter((m) => canAccess(role, m.path)),
+    [role]
   )
 
   const [queueFilter, setQueueFilter] = useState<'all' | 'pending' | 'done'>('all')
@@ -339,7 +344,7 @@ function AdminDashboard({ role }: { role: string }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="text-[11px] font-bold text-emerald-100/95">
-                درآمد امروز • {toJalaliStringPretty(todayStr)}
+                {canBilling ? `درآمد امروز • ${toJalaliStringPretty(todayStr)}` : `وضعیت روز • ${toJalaliStringPretty(todayStr)}`}
               </span>
               {profile?.full_name && (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white">
@@ -347,16 +352,24 @@ function AdminDashboard({ role }: { role: string }) {
                 </span>
               )}
             </div>
-            <p className="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums min-h-[2rem] flex items-center">
-              {loading ? (
-                <span className="inline-block h-7 w-32 rounded-lg bg-white/25 animate-pulse" aria-label="در حال بارگذاری" />
-              ) : privacyMode ? (
-                '••••••'
-              ) : (
-                toPersianDigits(formatCurrency(todayRevenue))
-              )}
-            </p>
-            <p className="text-[11px] text-emerald-100/90 mt-0.5">تومان</p>
+            {canBilling ? (
+              <>
+                <p className="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums min-h-[2rem] flex items-center">
+                  {loading ? (
+                    <span className="inline-block h-7 w-32 rounded-lg bg-white/25 animate-pulse" aria-label="در حال بارگذاری" />
+                  ) : privacyMode ? (
+                    '••••••'
+                  ) : (
+                    toPersianDigits(formatCurrency(todayRevenue))
+                  )}
+                </p>
+                <p className="text-[11px] text-emerald-100/90 mt-0.5">تومان</p>
+              </>
+            ) : (
+              <p className="text-base sm:text-lg font-black text-white mt-1">
+                {roleTitle}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
@@ -370,19 +383,21 @@ function AdminDashboard({ role }: { role: string }) {
             >
               <RefreshCw size={17} className={refreshing ? 'animate-spin' : ''} />
             </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                h.tap()
-                setPaymentModalOpen(true)
-              }}
-              aria-label="پرداخت سریع"
-              title="پرداخت سریع"
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all cursor-pointer touch-manipulation"
-            >
-              <Wallet size={22} />
-            </button>
+            {canBilling && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  h.tap()
+                  setPaymentModalOpen(true)
+                }}
+                aria-label="پرداخت سریع"
+                title="پرداخت سریع"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all cursor-pointer touch-manipulation"
+              >
+                <Wallet size={22} />
+              </button>
+            )}
           </div>
         </div>
 
@@ -409,6 +424,7 @@ function AdminDashboard({ role }: { role: string }) {
 
       {/* ── 2. Exact Bolt Dental Care 2-Col Pastel Bento Tiles ────────────────── */}
       <section className="bento shrink-0">
+        {canAccess(role, '/patients') && (
         <button
           type="button"
           onClick={() => {
@@ -434,7 +450,9 @@ function AdminDashboard({ role }: { role: string }) {
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">بیماران</p>
           <p className="text-[11px] text-gray-700">پرونده ثبت‌شده</p>
         </button>
+        )}
 
+        {canAppointments && (
         <button
           type="button"
           onClick={() => {
@@ -460,7 +478,9 @@ function AdminDashboard({ role }: { role: string }) {
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">نوبت امروز</p>
           <p className="text-[11px] text-gray-700">{toPersianDigits(completedTodayCount)} تکمیل‌شده</p>
         </button>
+        )}
 
+        {canAccess(role, '/treatments') && (
         <button
           type="button"
           onClick={() => {
@@ -486,7 +506,9 @@ function AdminDashboard({ role }: { role: string }) {
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">درمان فعال</p>
           <p className="text-[11px] text-gray-700">در حال انجام</p>
         </button>
+        )}
 
+        {canAccess(role, '/laboratory') && (
         <button
           type="button"
           onClick={() => {
@@ -512,7 +534,9 @@ function AdminDashboard({ role }: { role: string }) {
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">لابراتوار</p>
           <p className="text-[11px] text-gray-700">سفارش در انتظار</p>
         </button>
+        )}
 
+        {canAccess(role, '/implants') && (
         <button
           type="button"
           onClick={() => {
@@ -538,7 +562,9 @@ function AdminDashboard({ role }: { role: string }) {
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">ایمپلنت</p>
           <p className="text-[11px] text-gray-700">پرونده فعال</p>
         </button>
+        )}
 
+        {canAccess(role, '/inventory') && (
         <button
           type="button"
           onClick={() => {
@@ -566,7 +592,9 @@ function AdminDashboard({ role }: { role: string }) {
             {lowStockCount > 0 ? `${toPersianDigits(lowStockCount)} قلم کمبود` : 'موجودی و مصرف'}
           </p>
         </button>
+        )}
 
+        {canAccess(role, '/reminders') && (
         <button
           type="button"
           onClick={() => {
@@ -586,13 +614,16 @@ function AdminDashboard({ role }: { role: string }) {
             {loading ? (
               <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
             ) : (
-              toPersianDigits(unscheduledPlannedCount + dueChequesCount)
+              toPersianDigits(unscheduledPlannedCount + (canBilling ? dueChequesCount : 0))
             )}
           </p>
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">یادآوری</p>
           <p className="text-[11px] text-gray-700">پیگیری در انتظار</p>
         </button>
+        )}
 
+        {canAccess(role, '/doctor-shares') && (
+        <>
         <button
           type="button"
           onClick={() => {
@@ -642,9 +673,12 @@ function AdminDashboard({ role }: { role: string }) {
             <ArrowUpLeft size={14} />
           </div>
         </button>
+        </>
+        )}
       </section>
 
       {/* ── 3. Bolt Today's Appointments (.glass-card p-4) ──────────────── */}
+      {canAppointments && (
       <section className="glass-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
@@ -739,6 +773,7 @@ function AdminDashboard({ role }: { role: string }) {
           </div>
         )}
       </section>
+      )}
 
       {/* ── 4. Alerts Card (.glass-card p-4) ─────── */}
       {(tomorrowLabConflictCount > 0 || unscheduledPlannedCount > 0 || dueChequesCount > 0 || pendingLabsCount > 0) && (

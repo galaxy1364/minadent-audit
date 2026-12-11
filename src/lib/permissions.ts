@@ -94,14 +94,16 @@ const ROLE_ACCESS: Record<Role, string[]> = {
     '/reminders',
     '/roadmap',
   ],
-  // Receptionists need patients, appointments, billing, waiting-list, treatments (for chair readiness),
-  // insurance, reminders, calendar, and SMS.
+  // Receptionists manage front-desk scheduling, patients, billing, lab couriers/shelving,
+  // implant scheduling/payments, waiting-list, insurance, reminders, calendar, and SMS.
   receptionist: [
     '/',
     '/patients',
     '/appointments',
     '/treatments',
     '/billing',
+    '/laboratory',
+    '/implants',
     '/waiting-list',
     '/insurance',
     '/archive',
@@ -296,7 +298,7 @@ export function canOpenSettingsSection(role: string | null | undefined, section:
 }
 
 export function allowedSettingsSections(role: string | null | undefined): SettingsSection[] {
-  if (!REQUIRE_LOGIN) return Object.keys(SETTINGS_ACCESS.owner) as never
+  if (!REQUIRE_LOGIN) return [...SETTINGS_ACCESS.owner]
   if (!role || !(role in SETTINGS_ACCESS)) return PERSONAL
   return SETTINGS_ACCESS[role as Role]
 }

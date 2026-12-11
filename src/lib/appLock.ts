@@ -1,16 +1,13 @@
-// appLock.ts — local app-lock: PIN is the always-works primary
-// mechanism (hashed, never stored in plaintext); WebAuthn platform
-// authenticator (Face ID / Touch ID / Android fingerprint) is an
-// optional quick-unlock shortcut on top of it, IF the device supports
-// it. Important honesty note: without a server verifying a WebAuthn
-// challenge, this isn't cryptographic "authentication" in the strict
-// sense — it's a genuine trigger of the device's own biometric prompt
-// used as a local gate, which is what an app-lock actually needs. The
-// PIN always works as a fallback if biometric isn't available/fails,
-// so nobody can be permanently locked out.
+// appLock.ts — local app-lock with salted SHA-256 PIN hashing and brute-force throttling
 const PIN_HASH_KEY = 'minadent-app-lock-pin-hash'
 const LOCK_ENABLED_KEY = 'minadent-app-lock-enabled'
 const WEBAUTHN_CRED_KEY = 'minadent-app-lock-webauthn-id'
+const FAILED_ATTEMPTS_KEY = 'minadent-app-lock-failed-attempts'
+const LOCKOUT_UNTIL_KEY = 'minadent-app-lock-lockout-until'
+export const APP_LOCK_CHANGED_EVENT = 'minadent-app-lock-changed'
+
+const MAX_FAILED_ATTEMPTS = 5
+const LOCKOUT_DURATION_MS = 60_000
 
 async function sha256(text: string): Promise<string> {
   const data = new TextEncoder().encode(text)
@@ -20,26 +17,87 @@ async function sha256(text: string): Promise<string> {
     .join('')
 }
 
+function generateSaltHex(bytes = 16): string {
+  const buf = crypto.getRandomValues(new Uint8Array(bytes))
+  return Array.from(buf)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
 export function isAppLockEnabled(): boolean {
   return localStorage.getItem(LOCK_ENABLED_KEY) === 'true'
 }
 
+export function isAppLockLockedOut(now = Date.now()): boolean {
+  const until = Number(localStorage.getItem(LOCKOUT_UNTIL_KEY) || '0')
+  if (!Number.isFinite(until) || until <= now) {
+    if (until > 0 && until <= now) {
+      localStorage.removeItem(LOCKOUT_UNTIL_KEY)
+      localStorage.setItem(FAILED_ATTEMPTS_KEY, '0')
+    }
+    return false
+  }
+  return true
+}
+
+export function getLockoutRemainingSeconds(now = Date.now()): number {
+  const until = Number(localStorage.getItem(LOCKOUT_UNTIL_KEY) || '0')
+  if (!Number.isFinite(until) || until <= now) return 0
+  return Math.ceil((until - now) / 1000)
+}
+
 export async function setAppLockPin(pin: string): Promise<void> {
-  const hash = await sha256(pin)
-  localStorage.setItem(PIN_HASH_KEY, hash)
+  const salt = generateSaltHex(16)
+  const hash = await sha256(`${salt}:${pin}`)
+  localStorage.setItem(PIN_HASH_KEY, `${salt}:${hash}`)
   localStorage.setItem(LOCK_ENABLED_KEY, 'true')
+  localStorage.removeItem(FAILED_ATTEMPTS_KEY)
+  localStorage.removeItem(LOCKOUT_UNTIL_KEY)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(APP_LOCK_CHANGED_EVENT))
+  }
 }
 
 export async function verifyAppLockPin(pin: string): Promise<boolean> {
+  if (isAppLockLockedOut()) return false
   const stored = localStorage.getItem(PIN_HASH_KEY)
   if (!stored) return false
-  return (await sha256(pin)) === stored
+
+  let matched = false
+  if (stored.includes(':')) {
+    const [salt, expectedHash] = stored.split(':')
+    matched = Boolean(salt && expectedHash && (await sha256(`${salt}:${pin}`)) === expectedHash)
+  } else {
+    // Legacy unsalted migration path: verify once, then upgrade to salted hash
+    matched = (await sha256(pin)) === stored
+    if (matched) {
+      await setAppLockPin(pin)
+    }
+  }
+
+  if (matched) {
+    localStorage.removeItem(FAILED_ATTEMPTS_KEY)
+    localStorage.removeItem(LOCKOUT_UNTIL_KEY)
+    return true
+  }
+
+  const attempts = Number(localStorage.getItem(FAILED_ATTEMPTS_KEY) || '0') + 1
+  localStorage.setItem(FAILED_ATTEMPTS_KEY, String(attempts))
+  if (attempts >= MAX_FAILED_ATTEMPTS) {
+    localStorage.setItem(LOCKOUT_UNTIL_KEY, String(Date.now() + LOCKOUT_DURATION_MS))
+  }
+  return false
 }
 
 export function disableAppLock(): void {
   localStorage.removeItem(LOCK_ENABLED_KEY)
   localStorage.removeItem(PIN_HASH_KEY)
   localStorage.removeItem(WEBAUTHN_CRED_KEY)
+  localStorage.removeItem(FAILED_ATTEMPTS_KEY)
+  localStorage.removeItem(LOCKOUT_UNTIL_KEY)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(APP_LOCK_CHANGED_EVENT))
+  }
 }
 
 export async function isBiometricAvailable(): Promise<boolean> {
@@ -51,8 +109,6 @@ export async function isBiometricAvailable(): Promise<boolean> {
   }
 }
 
-/** Registers a platform-authenticator (Face ID/Touch ID/fingerprint)
- * credential purely as a local unlock trigger — no server round-trip. */
 export async function registerBiometric(): Promise<boolean> {
   try {
     const challenge = crypto.getRandomValues(new Uint8Array(32))
@@ -81,10 +137,8 @@ export function hasBiometricRegistered(): boolean {
   return !!localStorage.getItem(WEBAUTHN_CRED_KEY)
 }
 
-/** Triggers the OS biometric prompt to unlock. Returns false (never
- * throws to the caller) on any cancellation/failure so the UI can
- * cleanly fall back to PIN entry. */
 export async function verifyBiometric(): Promise<boolean> {
+  if (isAppLockLockedOut()) return false
   const credId = localStorage.getItem(WEBAUTHN_CRED_KEY)
   if (!credId) return false
   try {

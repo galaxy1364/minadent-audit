@@ -211,10 +211,9 @@ self.addEventListener('fetch', (event) => {
   if (FONT_ORIGINS.includes(url.origin)) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        // An opaque (no-cors) response is still worth caching: the
-        // browser can replay it for the same request even though this
-        // script cannot read it.
-        if (response) {
+        // An opaque (no-cors) response is still worth caching, whereas HTTP 404/500
+        // CORS error responses must never be poisoned into the font cache.
+        if (response && (response.ok || response.type === 'opaque')) {
           const clone = response.clone()
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
         }

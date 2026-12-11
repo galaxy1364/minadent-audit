@@ -32,6 +32,7 @@ export interface PatientPolicy {
   notes: string | null
   created_at: string
   updated_at: string
+  sync_version?: number
 }
 
 /** Rial is the smallest unit in use — fractions of a rial do not exist,

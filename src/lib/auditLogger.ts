@@ -6,7 +6,7 @@ export type { AuditLogEntry }
 
 export interface RecordAuditParams {
   table_name: string
-  operation: 'insert' | 'update' | 'delete'
+  operation: 'insert' | 'update' | 'delete' | 'export'
   record_id: string
   summary: string
   actor_name?: string
@@ -35,6 +35,7 @@ export const OPERATION_LABELS: Record<string, { label: string; color: string }> 
   insert: { label: 'ایجاد', color: 'success' },
   update: { label: 'ویرایش', color: 'primary' },
   delete: { label: 'حذف/لغو', color: 'error' },
+  export: { label: 'خروجی', color: 'info' },
 }
 
 export const TABLE_PERSIAN_LABELS: Record<string, string> = {

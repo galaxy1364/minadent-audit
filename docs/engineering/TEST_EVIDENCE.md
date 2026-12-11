@@ -137,3 +137,7 @@
 - `src/pages/Archive.tsx`: `8724BDE865017960A0A787C28ABA0C3F7BBD2B27944B03688F650CED972B6C95`
 - `src/lib/securitySanitizer.ts`: `FA21D46C24D4BC0EC2CE90E0BAA6CC0AD695CF5261666EBDF37E823637A17EB9`
 - `src/test/securitySyncRbac.real.test.ts`: `9C33A8D5BB539DA456F58339E5E39C2F19C3B446775407798D9F6EBA586E9877`
+
+### 4. Production Deployment #1 Verification (`2026-12-11T22:33:43Z`)
+- **GitHub Commit**: `d786998` pushed to `origin/aistudio-v3.8.250-remediation`
+- **Vercel Deployment**: `dpl_DLzVPi6KUK4Qg3qzrWc5ZwQTaNA1` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)

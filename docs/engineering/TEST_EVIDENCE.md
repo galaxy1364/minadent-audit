@@ -271,3 +271,39 @@
 - `src/pages/PatientDetail.tsx`: `51A5FB39EFFF489000AD1D762AEC6972E057FA935C6C7F297B574BA581F4BA23`
 - `src/pages/Radiology.tsx`: `4967DA6C4F1D3E426AA51605B91A9F3088A63292B83A5D04E66EBD508C850763`
 - `src/test/mobileUiA11yRtl.real.test.ts`: `094EC25E99992949988FFAE582BE6D0066758A5DF00A42A25AF78436026AA27A`
+
+### 4. Production Deployment #4 Verification (`2026-12-12T10:08:05Z`)
+- **GitHub Commit**: `699a795` pushed to `origin/aistudio-v3.8.250-remediation`
+- **Vercel Deployment**: `dpl_EiANy3zHJnDsE6rSeTdrWkxV7UrF` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)
+
+---
+
+## Run ID: `MD-EVD-0007` (Phase 5 — Jalali Reports, Contiguous Jalali DoctorShares, Clean Dashboard Stats, Battery & Mic Policy)
+- **Timestamp**: `2026-12-12T10:17:34Z`
+- **Environment**: Windows 11, Node.js, Vitest `5.1.2` (`fake-indexeddb`, zero production Supabase mutation), TypeScript, ESLint, Vite production build
+
+### 1. Real Automated Test Suite (RED -> FIX -> GREEN)
+- **RED Command (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run src/test/reportsDoctorSharesFinal.real.test.ts`, `task-928`)**: `Exit Code: 1` (`3 failed` proving contiguous Jalali previous month bug, `fetchDashboardStats` counting inactive patients/cancelled appointments, and 1-second `clinicDate` timer + `vercel.json` `microphone=()` block)
+- **GREEN Command (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`, `task-946`)**: `Exit Code: 0` (`11 passed (11)` files, `41 passed (41)` tests, `0` skipped, duration `4.90s`):
+  - `src/test/reportsDoctorSharesFinal.real.test.ts` — `3/3 PASS` (`156ms`) — covers `MD-TST-G05-CAT33-0002`, `MD-TST-G05-CAT46-0015`, `MD-TST-G05-CAT37-0001`
+  - All Phase 1–4 suites (`38/38 PASS`, including 200-edit sync concurrency stress & 1,000-op financial fuzz + 10,000-row benchmark)
+
+### 2. Static Checks, Build & Automated Health Scanner
+- **Typecheck (`npm run typecheck`)**: `Exit Code: 0`
+- **Lint (`npm run lint`)**: `Exit Code: 0` (`0 errors`)
+- **Production Build (`npm run build`)**: `Exit Code: 0` (`✓ built in 9.01s`)
+- **Automated Health Scanner (`node scripts/audit-system-health.mjs`)**: `Exit Code: 0` (`hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`, `failOpenOwnerFallback: 1` [intentional `src/lib/demoData.ts:25`])
+
+### 3. Verified Phase 5 File SHA-256 Hashes
+- `src/lib/doctorWorkPeriod.ts`: `AD54C7283A2F72CFF0D7B5BCDA50B7C94F4F1EB5AF38960970F4E42FA6E83ACB`
+- `src/pages/DoctorShares.tsx`: `A17E40F3D7739BF86ABD45E80024CCC64FEDFD34FF8CC15F7B60B592A6C6681D`
+- `src/pages/Billing.tsx`: `34EFEA9C31649FCA32219BD2B349B9672DB7BDB5C804C30705397883F4BC6CEE`
+- `src/pages/Reports.tsx`: `06B90A87F5D82A26AA4FEBB54FAED8CC596BBB393222821BC27B1BC185B61D18`
+- `src/lib/api.ts`: `AC5B72C19EB46FEB65343EB1456A150BDF472FD13AD530CB714E984B374053E2`
+- `src/lib/clinicDate.ts`: `908BC7E6B05CCFE36409D229422EB48DD495846E0BB7AFCD88CA52DBAB91A812`
+- `vercel.json`: `FE8853C673B0C37E8E608BED86298EE4AE55CB2A33A09105DEC47E2FF80E4C10`
+- `src/test/reportsDoctorSharesFinal.real.test.ts`: `255DB7C04780AFC3EA588AF6048B404AA97A52DBF9F6B8CCB0F365CFD06C6817`
+
+### 4. Honest Verification Boundaries
+- **Zero Production Supabase Mutations**: All 41 automated tests run against isolated `fake-indexeddb` synthetic fixtures (`MD-ENG-MASTER-019`). Live production Supabase RLS policies and production patient records were intentionally never mutated.
+- **Physical Mobile Hardware**: Automated DOM/CSS/viewport/touch-target checks were verified in Vitest and static analysis; physical iPhone Safari and Android Chrome gesture/soft-keyboard checks should be confirmed directly on the live production URL `https://minadent-audit.vercel.app`.

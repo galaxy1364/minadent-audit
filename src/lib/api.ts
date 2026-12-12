@@ -1,6 +1,7 @@
 // Minadent - Offline-first API layer
 // All reads come from local IndexedDB (instant). All writes go to local DB + sync queue.
 import { toJalaliDisplay } from './persianDate'
+import { clinicLocalDate } from './clinicDate'
 import { toothLabel } from './toothLabel'
 import { supabase, CLINIC_ID, getActivePrincipal } from './supabase'
 import { assertConsentSignatureIntegrity } from './signatureSecurity'
@@ -2203,23 +2204,35 @@ export async function createTScanRecording(input: TScanRecordingInput): Promise<
 // ── Dashboard Stats ──────────────────────────────────────────
 export async function fetchDashboardStats(): Promise<DashboardStats> {
   requireClinicId()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = clinicLocalDate()
   const [patients, appts, encounters, payments, labOrders, implants] = await Promise.all([
-    db.patients.where('clinic_id').equals(CLINIC_ID).count(),
+    db.patients
+      .where('clinic_id')
+      .equals(CLINIC_ID)
+      .and((p) => p.is_active !== false)
+      .count(),
     db.appointments
       .where('clinic_id')
       .equals(CLINIC_ID)
-      .and((a) => a.date === today)
+      .and((a) => a.date === today && a.status !== 'cancelled')
       .count(),
-    db.encounters.where('clinic_id').equals(CLINIC_ID).count(),
+    db.encounters
+      .where('clinic_id')
+      .equals(CLINIC_ID)
+      .and((e) => e.status !== 'cancelled')
+      .count(),
     // MOD-MONEY-003 | Realised revenue, so it reads the canonical predicate.
     db.payments.where('clinic_id').equals(CLINIC_ID).filter(isPaymentCounted).toArray(),
     db.lab_orders
       .where('clinic_id')
       .equals(CLINIC_ID)
-      .and((l) => l.status !== 'delivered')
+      .and((l) => l.status !== 'delivered' && l.status !== 'cancelled')
       .count(),
-    db.implant_cases.where('clinic_id').equals(CLINIC_ID).count(),
+    db.implant_cases
+      .where('clinic_id')
+      .equals(CLINIC_ID)
+      .and((ic) => ic.is_active !== false && (ic as ImplantCase & { status?: string }).status !== 'cancelled')
+      .count(),
   ])
   const totalRevenue = payments.reduce((sum, p) => sum + (p.amount ?? 0), 0)
   return {

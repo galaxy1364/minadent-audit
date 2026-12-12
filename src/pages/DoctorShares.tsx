@@ -52,7 +52,12 @@ import {
   type DoctorShareLedgerReport,
   type DoctorShareWorkRow,
 } from '../lib/doctorShareLedgerEngine'
-import { currentDoctorWorkMonth, validateDoctorWorkPeriod, type DoctorWorkPeriod } from '../lib/doctorWorkPeriod'
+import {
+  currentDoctorWorkMonth,
+  previousDoctorWorkMonth,
+  validateDoctorWorkPeriod,
+  type DoctorWorkPeriod,
+} from '../lib/doctorWorkPeriod'
 import { formatDoctorTitle, normalizeDoctorIdentityName } from '../lib/doctorName'
 import { toothLabel } from '../lib/toothLabel'
 import { clinicLocalDate } from '../lib/clinicDate'
@@ -98,13 +103,7 @@ type PeriodPreset = 'current_month' | 'prev_month' | 'all_time' | 'custom'
 type RowFilter = 'all' | 'with_lab' | 'unpriced'
 
 function getPreviousMonthPeriod(): DoctorWorkPeriod {
-  const curr = currentDoctorWorkMonth()
-  const [y, m] = curr.start.split('-').map(Number)
-  const prevEnd = new Date(Date.UTC(y, (m || 1) - 1, 0))
-  const prevStart = new Date(Date.UTC(prevEnd.getUTCFullYear(), prevEnd.getUTCMonth(), 1))
-  const fmt = (d: Date) =>
-    `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`
-  return { start: fmt(prevStart), end: fmt(prevEnd) }
+  return previousDoctorWorkMonth()
 }
 
 export default function DoctorShares() {

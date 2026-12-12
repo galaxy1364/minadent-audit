@@ -16,6 +16,17 @@ export function currentDoctorWorkMonth(today = clinicLocalDate()): DoctorWorkPer
   }
 }
 
+export function previousDoctorWorkMonth(today = clinicLocalDate()): DoctorWorkPeriod {
+  if (!isValidISODate(today)) throw new Error('تاریخ گزارش معتبر نیست')
+  const { year, month } = getJalaliMonthYear(today)
+  const prevYear = month === 1 ? year - 1 : year
+  const prevMonth = month === 1 ? 12 : month - 1
+  return {
+    start: jalaliToGregorian(prevYear, prevMonth, 1),
+    end: jalaliToGregorian(prevYear, prevMonth, jalaliMonthLength(prevYear, prevMonth)),
+  }
+}
+
 export function validateDoctorWorkPeriod(period: DoctorWorkPeriod): void {
   if (!isValidISODate(period.start) || !isValidISODate(period.end) || period.start > period.end)
     throw new Error('بازهٔ کارکرد معتبر نیست؛ تاریخ پایان باید پس از شروع باشد')

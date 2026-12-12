@@ -68,6 +68,8 @@ import { toothCode } from '../lib/toothLabel'
 import {
   toJalaliString,
   toJalaliStringPretty,
+  jalaliToGregorian,
+  jalaliMonthLength,
   getJalaliMonthYear,
   formatCurrency,
   formatNumber,
@@ -234,22 +236,27 @@ export default function Reports() {
   const isDateInPeriod = useCallback(
     (dateStr?: string | null, period: PeriodFilter = quickPeriod): boolean => {
       if (period === 'all' || !dateStr) return true
-      const d = new Date(dateStr)
-      if (isNaN(d.getTime())) return true
-      const now = new Date()
+      const isoDay = dateStr.slice(0, 10)
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDay)) return true
+      const todayIso = clinicLocalDate()
+      const curJ = getJalaliMonthYear(todayIso)
+      const rowJ = getJalaliMonthYear(isoDay)
       if (period === 'this_month') {
-        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+        return rowJ.year === curJ.year && rowJ.month === curJ.month
       }
       if (period === 'last_month') {
-        const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-        return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()
+        const py = curJ.month === 1 ? curJ.year - 1 : curJ.year
+        const pm = curJ.month === 1 ? 12 : curJ.month - 1
+        return rowJ.year === py && rowJ.month === pm
       }
       if (period === 'this_quarter') {
+        const now = new Date(`${todayIso}T12:00:00`)
+        const d = new Date(`${isoDay}T12:00:00`)
         const qStart = new Date(now.getTime() - 90 * 24 * 3600 * 1000)
         return d >= qStart && d <= now
       }
       if (period === 'this_year') {
-        return d.getFullYear() === now.getFullYear()
+        return rowJ.year === curJ.year
       }
       return true
     },
@@ -264,25 +271,31 @@ export default function Reports() {
   // ===========================================================================
 
   const revenue12MonthData = useMemo(() => {
-    const now = new Date()
+    const curJ = getJalaliMonthYear(clinicLocalDate())
     const months: { label: string; revenue: number; expenses: number }[] = []
     for (let i = 11; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-      const next = new Date(now.getFullYear(), now.getMonth() - i + 1, 1)
+      let jm = curJ.month - i
+      let jy = curJ.year
+      while (jm <= 0) {
+        jm += 12
+        jy -= 1
+      }
+      const startIso = jalaliToGregorian(jy, jm, 1)
+      const endIso = jalaliToGregorian(jy, jm, jalaliMonthLength(jy, jm))
       const rev = payments
         .filter((p) => {
-          const pd = new Date(p.payment_date)
-          return pd >= d && pd < next && p.status === 'completed'
+          const pd = (p.payment_date || '').slice(0, 10)
+          return pd >= startIso && pd <= endIso && p.status === 'completed'
         })
         .reduce((sum, p) => sum + (p.amount || 0), 0)
       const exp = expenses
         .filter((e) => {
-          const ed = new Date(e.date)
-          return ed >= d && ed < next
+          if (e.is_active === false) return false
+          const ed = (e.date || '').slice(0, 10)
+          return ed >= startIso && ed <= endIso
         })
         .reduce((sum, e) => sum + (e.amount || 0), 0)
-      const { month, year } = getJalaliMonthYear(d.toISOString())
-      months.push({ label: `${persianMonths[month - 1]} ${toPersianDigits(year)}`, revenue: rev, expenses: exp })
+      months.push({ label: `${persianMonths[jm - 1]} ${toPersianDigits(jy)}`, revenue: rev, expenses: exp })
     }
     return months
   }, [payments, expenses])

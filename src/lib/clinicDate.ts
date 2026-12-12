@@ -13,11 +13,16 @@ export function useClinicDate(): string {
   const [date, setDate] = useState(() => clinicLocalDate())
   useEffect(() => {
     const tick = () => setDate(clinicLocalDate())
-    const timer = setInterval(tick, 1000)
+    const timer = setInterval(tick, 60_000)
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
     window.addEventListener('focus', tick)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       clearInterval(timer)
       window.removeEventListener('focus', tick)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
   return date

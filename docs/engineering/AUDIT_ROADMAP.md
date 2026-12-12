@@ -31,6 +31,6 @@
 - **Verification Categories**: `CAT27`, `CAT28`, `CAT29`, `CAT30`, `CAT31`, `CAT32`, `CAT34`, `CAT35`, `CAT16` (`src/test/mobileUiA11yRtl.real.test.ts`, Playwright `390x844`/`360x800`/`1280x800`).
 - **Release**: Deploy #4 to `minadent-audit`.
 
-### Phase 5 — Jalali Reports, Unified Doctor Shares, Final Full-Suite Verification & Production Sign-Off (`GATE-005` & `GATE-006`)
+### Phase 5 — Jalali Reports, Unified Doctor Shares, Final Full-Suite Verification & Production Sign-Off (`GATE-005` & `GATE-006`) — `COMPLETED`
 - **Bug IDs**: `MD-BUG-G05-0008` (`Billing` Gregorian chart labels & `Reports` Jalali/pending/method/aging mismatches), `MD-BUG-G05-0009` (`Staff`/`DoctorShares` `localStorage` split-ledger, historical payouts in current month, `getPreviousMonthPeriod` Gregorian jump, implant share missing in KPI/payout modal, remaining Mina 50%/Mehdi 100% overrides, inactive staff in payroll), `MD-BUG-G05-0010` (`PersonalFinance` overdue lock, `fetchDashboardStats` UTC/inactive counts, `autoBackup` quota/radiology bloat & checksum enforcement, `clinicDate` timer optimization, `vercel.json` microphone policy).
 - **Verification Categories**: Full `CAT01–CAT51` local verification + Playwright E2E + Health Scanner + Production Deploy #5 to `https://minadent-audit.vercel.app`.

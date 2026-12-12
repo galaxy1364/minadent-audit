@@ -131,6 +131,8 @@ import {
   toJalaliDisplay,
   toJalaliStringPretty,
   getJalaliMonthYear,
+  jalaliToGregorian,
+  jalaliMonthLength,
   formatCurrency,
   formatNumber,
   toPersianDigits,
@@ -689,18 +691,23 @@ export default function Billing() {
     }
   }, [payments, cheques, expenses, patientBalancesMap])
 
-  // Revenue chart data - last 6 months
+  // Revenue chart data - last 6 true Jalali months
   const revenueChartData = useMemo(() => {
-    const now = new Date()
+    const cur = getJalaliMonthYear(clinicLocalDate())
     const data: { month: string; revenue: number }[] = []
     for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-      const monthStart = clinicLocalDate(d)
-      const monthEnd = clinicLocalDate(new Date(d.getFullYear(), d.getMonth() + 1, 0))
+      let jm = cur.month - i
+      let jy = cur.year
+      while (jm <= 0) {
+        jm += 12
+        jy -= 1
+      }
+      const monthStart = jalaliToGregorian(jy, jm, 1)
+      const monthEnd = jalaliToGregorian(jy, jm, jalaliMonthLength(jy, jm))
       const monthRevenue = payments
         .filter((p) => p.status === 'completed' && p.payment_date >= monthStart && p.payment_date <= monthEnd)
         .reduce((sum, p) => sum + p.amount, 0)
-      data.push({ month: persianMonthNames[d.getMonth()], revenue: monthRevenue })
+      data.push({ month: persianMonthNames[jm - 1], revenue: monthRevenue })
     }
     return data
   }, [payments])

@@ -873,21 +873,25 @@ export default function Insurance() {
         const company = companyMap.get(c.company_id || '') || c.company
         const patientNameStr = claimPatientName(c)
         const policyNumber =
-          c.claim_number || (company?.code ? `${company.code}-${c.id.slice(0, 6)}` : 'DAN-984210')
-        const nationalId = patient?.national_id || '۰۰۱۸۳۷۴۶۲۱'
+          c.claim_number || (company?.code ? `${company.code}-${c.id.slice(0, 6)}` : '—')
+        const nationalId = patient?.national_id || '—'
 
-        // Parse procedures from notes or fallback
+        // Parse real procedures from notes only — never fabricate demo procedures
         const rawNotes = c.notes || ''
         const procedureLines = rawNotes.split('\n').filter((l) => l.trim().length > 0)
-        const procedures =
-          procedureLines.length > 0
-            ? procedureLines
-            : [
-                'ترمیم کامپوزیت ۳ سطحی MOD (دندان ۶ بالا راست) - ۲٬۴۰۰٬۰۰۰ تومان',
-                'جرم‌گیری کامل دو فک (هر دو فک) - ۸۵۰٬۰۰۰ تومان',
-              ]
+        const procedures = procedureLines
 
-        const isApproved = c.status === 'approved' || c.status === 'paid'
+        const claimStatusMeta: Record<string, { label: string; cls: string }> = {
+          paid: { label: 'تسویه‌شده', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' },
+          approved: { label: 'تاییدشده', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' },
+          submitted: { label: 'ارسال به بیمه', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800' },
+          under_review: { label: 'در حال بررسی', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800' },
+          pending: { label: 'در انتظار', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800' },
+          rejected: { label: 'ردشده', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800' },
+          cancelled: { label: 'لغوشده', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700' },
+          draft: { label: 'پیش‌نویس', cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700' },
+        }
+        const statusInfo = claimStatusMeta[c.status] || { label: c.status, cls: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200' }
 
         return (
           <div
@@ -912,7 +916,7 @@ export default function Insurance() {
                     </span>
                   </div>
                   <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span>{company?.name || 'بیمه دانا'}</span>
+                    <span>{company?.name || 'بیمه ثبت‌نشده'}</span>
                     <span>•</span>
                     <span>
                       بیمه‌نامه: <bdi dir="ltr" className="inline-block font-mono font-bold">{policyNumber}</bdi>
@@ -927,29 +931,25 @@ export default function Insurance() {
                 </div>
 
                 <div className="flex flex-col items-end gap-0.5 shrink-0">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-2xs font-black shrink-0 ${
-                      isApproved
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200'
-                        : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200'
-                    }`}
-                  >
-                    {isApproved ? 'تایید و تسویه‌شده' : 'ارسال به بیمه تکمیلی'}
+                  <span className={`px-2.5 py-0.5 rounded-full text-2xs font-black shrink-0 ${statusInfo.cls}`}>
+                    {statusInfo.label}
                   </span>
-                  <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 font-mono">
+                  <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
                     {formatCurrency(c.approved_amount || c.amount || 0)} ت
                   </span>
                 </div>
               </div>
 
-              {/* Procedures Breakdown Box (Compact Single-Line Preview) */}
-              <div className="mt-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 space-y-1 text-2xs text-right">
-                {procedures.slice(0, 2).map((line, idx) => (
-                  <div key={idx} className="font-bold text-slate-700 dark:text-slate-200 truncate">
-                    {line}
-                  </div>
-                ))}
-              </div>
+              {/* Procedures Breakdown Box (Real Notes Only) */}
+              {procedures.length > 0 && (
+                <div className="mt-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 space-y-1 text-2xs text-right">
+                  {procedures.slice(0, 2).map((line, idx) => (
+                    <div key={idx} className="font-bold text-slate-700 dark:text-slate-200 truncate">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Merged Single-Row Action Rail */}

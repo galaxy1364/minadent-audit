@@ -120,9 +120,10 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
   }
 
   return (
-    <div className="w-full h-[300px]">
+    <div className="w-full space-y-2">
+      <div className="w-full h-[250px]" dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={filteredData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+        <AreaChart data={filteredData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor={colorTokens.success[500]} stopOpacity={0.3} />
@@ -133,7 +134,7 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
               <stop offset="95%" stopColor={colorTokens.error[500]} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.28)" vertical={false} />
           <XAxis
             dataKey="date"
             tickFormatter={(value) => toJalaliStringPretty(value).slice(0, 7)}
@@ -142,7 +143,8 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
             axisLine={false}
           />
           <YAxis
-            tickFormatter={(value) => formatCurrency(value)}
+            width={52}
+            tickFormatter={(value) => (value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)}M` : formatCurrency(value))}
             tick={{ fontSize: 10, fill: CHART_AXIS_COLOR }}
             tickLine={false}
             axisLine={false}
@@ -167,6 +169,7 @@ export function CashFlowChart({ payments, expenses, startDate, endDate }: CashFl
           />
         </AreaChart>
       </ResponsiveContainer>
+      </div>
 
       {/* Summary */}
       <div className="mt-4 flex items-center justify-between text-xs">

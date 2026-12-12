@@ -725,14 +725,14 @@ export default function Inventory() {
                 <div className="hidden md:block overflow-x-auto no-scrollbar">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50">
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">نام</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">برند</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">تعداد</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">حداقل</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">قیمت واحد</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500">وضعیت</th>
-                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500"></th>
+                    <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80">
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300">نام</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300">برند</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300">تعداد</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300">حداقل</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300">قیمت واحد</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300">وضعیت</th>
+                      <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-300"></th>
                     </tr>
                   </thead>
                   <tbody>

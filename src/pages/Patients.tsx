@@ -16,7 +16,7 @@ import {
 } from '../lib/api'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { syncNow } from '../lib/sync'
-import { toPersianDigits } from '../lib/persianDate'
+import { toPersianDigits, toEnglishDigits } from '../lib/persianDate'
 import { formatDoctorTitle } from '../lib/doctorName'
 import {
   Patient,
@@ -410,13 +410,13 @@ export default function Patients() {
           credit_limit: null,
           referral_source: formData.referral_source || null,
           anticoagulant_use: formData.anticoagulant_use || false,
-          inr_value: formData.inr_value ? Number(formData.inr_value) : null,
+          inr_value: (() => { const n = Number(toEnglishDigits(String(formData.inr_value || '')).replace(/[^\d.]/g, '')); return formData.inr_value && Number.isFinite(n) ? n : null })(),
           bisphosphonate_use: formData.bisphosphonate_use || false,
-          bp_systolic: formData.bp_systolic ? Number(formData.bp_systolic) : null,
-          bp_diastolic: formData.bp_diastolic ? Number(formData.bp_diastolic) : null,
-          diabetes_hba1c: formData.diabetes_hba1c ? Number(formData.diabetes_hba1c) : null,
+          bp_systolic: (() => { const n = Number(toEnglishDigits(String(formData.bp_systolic || '')).replace(/[^\d.]/g, '')); return formData.bp_systolic && Number.isFinite(n) ? n : null })(),
+          bp_diastolic: (() => { const n = Number(toEnglishDigits(String(formData.bp_diastolic || '')).replace(/[^\d.]/g, '')); return formData.bp_diastolic && Number.isFinite(n) ? n : null })(),
+          diabetes_hba1c: (() => { const n = Number(toEnglishDigits(String(formData.diabetes_hba1c || '')).replace(/[^\d.]/g, '')); return formData.diabetes_hba1c && Number.isFinite(n) ? n : null })(),
           endocarditis_prophylaxis: formData.endocarditis_prophylaxis || false,
-          pregnancy_trimester: formData.pregnancy_trimester ? Number(formData.pregnancy_trimester) : null,
+          pregnancy_trimester: (() => { const n = Number(toEnglishDigits(String(formData.pregnancy_trimester || '')).replace(/[^\d]/g, '')); return formData.pregnancy_trimester && Number.isFinite(n) ? n : null })(),
           family_head_id: formData.family_head_id || null,
         }
         setSaving(true)

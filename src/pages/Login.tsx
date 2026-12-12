@@ -128,7 +128,7 @@ export default function Login() {
           <MinadentLogo size={42} />
           <div>
             <span className="block text-lg font-black tracking-tight text-white">مینادنتال پرو</span>
-            <span className="block text-2xs font-semibold text-emerald-400">Obsidian & Ivory Clinical OS</span>
+            <span className="block text-2xs font-semibold text-emerald-400">سامانه جامع مدیریت کلینیک دندانپزشکی</span>
           </div>
         </div>
 
@@ -157,7 +157,7 @@ export default function Login() {
 
         <div className="relative z-10 flex items-center justify-between text-2xs text-slate-400 border-t border-white/10 pt-4">
           <span>استاندارد دسترس‌پذیری WCAG 2.2 AA</span>
-          <span className="font-mono">minadent-audit</span>
+          <span className="font-mono">MinaDental Pro</span>
         </div>
       </div>
 

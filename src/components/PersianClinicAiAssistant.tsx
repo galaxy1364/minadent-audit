@@ -571,14 +571,17 @@ export function PersianClinicAiAssistant() {
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in"
+            className="app-modal-overlay fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md animate-fade-in"
             onClick={() => {
               h.cancel()
               setIsOpen(false)
             }}
           >
             <div
-              className="w-full sm:max-w-xl rounded-t-[26px] sm:rounded-2xl bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl border-t sm:border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh] pb-safe sm:pb-0 animate-scale-in"
+              role="dialog"
+              aria-modal="true"
+              aria-label="دستیار گفتگویی هوش مصنوعی مینا"
+              className="w-full sm:max-w-xl rounded-t-[26px] sm:rounded-2xl bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl border-t sm:border border-slate-200/80 dark:border-slate-800/80 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90dvh] pb-safe sm:pb-0 animate-scale-in"
               dir="rtl"
               onClick={(e) => e.stopPropagation()}
             >

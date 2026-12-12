@@ -297,7 +297,7 @@ export default function CalendarPage() {
               type="button"
               onClick={() => {
                 h.tap()
-                navigate('/appointments')
+                navigate('/appointments', { state: { quickStartDate: selectedDate, openWizard: true } })
               }}
               className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-xs shadow-md shadow-purple-950/30 press-scale cursor-pointer flex items-center justify-center gap-1 shrink-0 touch-manipulation whitespace-nowrap"
             >
@@ -383,7 +383,7 @@ export default function CalendarPage() {
           type="button"
           onClick={() => {
             h.tap()
-            navigate('/appointments')
+            navigate('/appointments', { state: { quickStartDate: selectedDate, openWizard: true } })
           }}
           data-testid="calendar-quick-add"
           className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 flex items-center gap-1 cursor-pointer press-scale"

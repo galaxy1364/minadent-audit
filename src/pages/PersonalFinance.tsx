@@ -384,38 +384,38 @@ export default function PersonalFinance() {
           </div>
         </div>
 
-        {/* 4 Live Personal Finance Capsules (Obsidian Glass) */}
-        <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-right">
-          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/25 flex flex-col justify-between min-w-0 overflow-hidden">
-            <span className="text-2xs sm:text-2xs font-bold text-rose-200 block truncate">
+        {/* 4 Live Personal Finance Capsules */}
+        <div data-testid="personal-finance-quick-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/70 dark:border-white/10 text-right">
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/25 flex flex-col justify-between min-w-0 overflow-hidden">
+            <span className="text-2xs sm:text-2xs font-bold text-rose-700 dark:text-rose-200 block truncate">
               <span className="sm:hidden">بدهی فعال</span>
               <span className="hidden sm:inline">مانده بدهی فعال</span>
             </span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums max-w-full">
+            <span className="text-xs sm:text-sm font-black text-rose-900 dark:text-white font-mono mt-0.5 block truncate tabular-nums max-w-full">
               {formatCurrency(stats.totalOwed)} <span className="sm:hidden">ت</span><span className="hidden sm:inline">تومان</span>
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex flex-col justify-between min-w-0 overflow-hidden">
-            <span className="text-2xs sm:text-2xs font-bold text-emerald-300 block truncate">
+          <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/25 flex flex-col justify-between min-w-0 overflow-hidden">
+            <span className="text-2xs sm:text-2xs font-bold text-emerald-700 dark:text-emerald-300 block truncate">
               <span className="sm:hidden">پرداخت‌شده</span>
               <span className="hidden sm:inline">کل پرداخت‌شده</span>
             </span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums max-w-full">
+            <span className="text-xs sm:text-sm font-black text-emerald-900 dark:text-white font-mono mt-0.5 block truncate tabular-nums max-w-full">
               {formatCurrency(stats.totalPaid)} <span className="sm:hidden">ت</span><span className="hidden sm:inline">تومان</span>
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-300/20 flex flex-col justify-between">
-            <span className="text-2xs sm:text-2xs font-bold text-amber-200 block truncate">تعهدات فعال</span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
+          <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-400/10 border border-amber-200 dark:border-amber-300/20 flex flex-col justify-between">
+            <span className="text-2xs sm:text-2xs font-bold text-amber-800 dark:text-amber-200 block truncate">تعهدات فعال</span>
+            <span className="text-xs sm:text-sm font-black text-amber-950 dark:text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.activeCount)} مورد
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col justify-between">
-            <span className="text-2xs sm:text-2xs font-bold text-stone-300 block truncate">تسویه کامل</span>
-            <span className="text-xs sm:text-sm font-black text-white font-mono mt-0.5 block truncate tabular-nums">
+          <div className="p-2.5 rounded-xl bg-slate-100/90 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 flex flex-col justify-between">
+            <span className="text-2xs sm:text-2xs font-bold text-slate-600 dark:text-stone-300 block truncate">تسویه کامل</span>
+            <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono mt-0.5 block truncate tabular-nums">
               {toPersianDigits(stats.completedCount)} مورد
             </span>
           </div>
@@ -703,7 +703,8 @@ export default function PersonalFinance() {
           {itemsForTab.map((item) => {
             const remaining = item.total_amount - item.paid_amount
             const progress = item.total_amount > 0 ? Math.min(100, (item.paid_amount / item.total_amount) * 100) : 0
-            const meta = statusMeta[item.status] || statusMeta.active
+            const isOverdue = item.status === 'active' && Boolean(item.due_date && item.due_date < clinicLocalDate())
+            const meta = isOverdue ? statusMeta.overdue : statusMeta[item.status] || statusMeta.active
             return (
               <Card
                 key={item.id}
@@ -778,12 +779,14 @@ export default function PersonalFinance() {
                   >
                     <Edit2 size={12} className="inline ml-1" /> ویرایش
                   </button>
-                  <button
-                    onClick={() => handleDelete(item)}
-                    className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 dark:text-error-400 text-xs font-bold hover:bg-error-100 transition-colors touch-manipulation cursor-pointer"
-                  >
-                    <Ban size={12} className="inline ml-1" /> لغو
-                  </button>
+                  {item.status !== 'cancelled' && (
+                    <button
+                      onClick={() => handleDelete(item)}
+                      className="shrink-0 whitespace-nowrap min-h-[44px] px-2.5 py-1.5 rounded-xl bg-error-50 dark:bg-error-950/40 text-error-600 dark:text-error-400 text-xs font-bold hover:bg-error-100 transition-colors touch-manipulation cursor-pointer"
+                    >
+                      <Ban size={12} className="inline ml-1" /> لغو
+                    </button>
+                  )}
                 </div>
               </Card>
             )

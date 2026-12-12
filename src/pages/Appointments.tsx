@@ -1676,10 +1676,11 @@ export default function Appointments() {
             type="button"
             onClick={() => {
               h.confirm()
-              const todayAppts = appointments
-                .filter((a) => a.date === todayStr)
+              const targetDate = selectedCalDate || todayStr
+              const dayAppts = appointments
+                .filter((a) => a.date === targetDate)
                 .sort((a, b) => a.start_time.localeCompare(b.start_time))
-              const rows = todayAppts
+              const rows = dayAppts
                 .map((a) => {
                   const p = escapeHtml(a.patient ? `${a.patient.first_name} ${a.patient.last_name}` : 'نامشخص')
                   const d = escapeHtml(a.doctor?.name ? `دکتر ${a.doctor.name.replace(/^(دکتر\s+)+/g, '')}` : '—')
@@ -1690,8 +1691,9 @@ export default function Appointments() {
                 })
                 .join('')
               const doc = buildPrintDocument({
-                title: `نوبت‌نامه ${toJalaliStringPretty(todayStr)}`,
+                title: `نوبت‌نامه ${toJalaliStringPretty(targetDate)}`,
                 styles: `
+                  body { padding: 28px; direction: rtl; font-family: Tahoma, Arial, sans-serif; color: #1e293b; }
                   h1 { font-size: 16px; margin-bottom: 12px; border-bottom: 2px solid #0d9488; padding-bottom: 6px; color: #0d9488; }
                   table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
                   th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
@@ -1699,7 +1701,7 @@ export default function Appointments() {
                   tr:nth-child(even) { background: #f8fafc; }
                 `,
                 bodyHtml: `
-                  <h1>نوبت‌نامه — ${toJalaliStringPretty(todayStr)} (${toPersianDigits(todayAppts.length)} نوبت)</h1>
+                  <h1>کلینیک دندانپزشکی مینادنتال — نوبت‌نامه ${toJalaliStringPretty(targetDate)} (${toPersianDigits(dayAppts.length)} نوبت)</h1>
                   <table>
                     <thead>
                       <tr><th>ساعت</th><th>بیمار</th><th>پزشک</th><th>نوع</th><th>وضعیت</th><th>یونیت</th></tr>
@@ -1707,7 +1709,7 @@ export default function Appointments() {
                     <tbody>${rows}</tbody>
                   </table>
                 `,
-                shareText: `نوبت‌نامه روزانه کلینیک دندانپزشکی مینا — ${toJalaliStringPretty(todayStr)}\nتعداد نوبت‌ها: ${toPersianDigits(todayAppts.length)}`,
+                shareText: `نوبت‌نامه روزانه کلینیک دندانپزشکی مینادنتال — ${toJalaliStringPretty(targetDate)}\nتعداد نوبت‌ها: ${toPersianDigits(dayAppts.length)}`,
               })
               const w = window.open('', '_blank')
               if (w) {

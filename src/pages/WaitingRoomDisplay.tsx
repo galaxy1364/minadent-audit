@@ -120,7 +120,7 @@ export default function WaitingRoomDisplay() {
 
       setActiveCall({
         ...callData,
-        patientName: displayedName,
+        patientName: callData.patientName,
         timestamp: Date.now(),
       })
 
@@ -375,7 +375,7 @@ export default function WaitingRoomDisplay() {
                     </span>
                   )}
                 </div>
-                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-white mt-1">
+                <h2 className="text-2xl sm:text-4xl xl:text-5xl 2xl:text-6xl font-black tracking-tight text-white mt-1" aria-live="assertive">
                   بیمار محترم:{' '}
                   <span className="text-amber-300 underline decoration-amber-300/40 underline-offset-8">
                     {privacyMode ? maskPatientNameForPublicDisplay(activeCall.patientName) : activeCall.patientName}

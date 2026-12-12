@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Split, Columns, RotateCcw, X, Sparkles } from 'lucide-react'
+import { Split, Columns, RotateCcw, X, Sparkles, MoveHorizontal } from 'lucide-react'
 import { toJalaliStringPretty } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -48,9 +48,9 @@ export function BeforeAfterViewer({
   }
 
   return createPortal(
-    <div className="app-modal-overlay fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col justify-between p-3 md:p-6 select-none animate-fade-in">
+    <div className="app-modal-overlay fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col justify-between p-3 pt-safe pb-safe md:p-6 select-none animate-fade-in">
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-white pb-3 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary-600/30 border border-primary-500/40 flex items-center justify-center text-primary-300">
             <Sparkles size={20} />
@@ -108,7 +108,7 @@ export function BeforeAfterViewer({
                 h.cancel()
                 onClose()
               }}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 transition-colors"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white/80 transition-colors touch-manipulation"
               aria-label="بستن پنجره"
             >
               <X size={20} />
@@ -122,7 +122,7 @@ export function BeforeAfterViewer({
         {mode === 'slider' ? (
           <div
             ref={containerRef}
-            className="relative w-full max-w-4xl h-[70vh] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-slate-950 cursor-ew-resize select-none"
+            className="relative w-full max-w-4xl h-[70dvh] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-slate-950 cursor-ew-resize select-none touch-none"
             onMouseDown={() => setIsDragging(true)}
             onMouseUp={() => setIsDragging(false)}
             onMouseLeave={() => setIsDragging(false)}
@@ -141,12 +141,15 @@ export function BeforeAfterViewer({
               بعد از درمان {afterDate && `(${toJalaliStringPretty(afterDate)})`}
             </div>
 
-            {/* Before Image (Foreground, Clipped) */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ width: `${sliderPos}%` }}>
+            {/* Before Image (Foreground, Clipped from Left even in RTL) */}
+            <div
+              className="absolute top-0 bottom-0 left-0 overflow-hidden pointer-events-none"
+              style={{ width: `${sliderPos}%`, right: 'auto' }}
+            >
               <img
                 src={beforeUrl}
                 alt="قبل از درمان"
-                className="absolute inset-0 w-full h-full object-contain"
+                className="absolute top-0 left-0 h-full object-contain"
                 style={{ width: containerRef.current?.clientWidth || '100%', maxWidth: 'none' }}
               />
               <div className="absolute top-4 right-4 z-10 px-3 py-1 rounded-lg bg-amber-600/90 text-white text-xs font-bold shadow-lg backdrop-blur-sm">
@@ -157,15 +160,15 @@ export function BeforeAfterViewer({
             {/* Divider Handle */}
             <div
               className="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)] z-20 flex items-center justify-center pointer-events-none"
-              style={{ left: `${sliderPos}%`, transform: 'translateX(-50%)' }}
+              style={{ left: `${sliderPos}%`, right: 'auto', transform: 'translateX(-50%)' }}
             >
-              <div className="w-8 h-8 rounded-full bg-white text-slate-900 shadow-xl flex items-center justify-center text-xs font-black border-2 border-primary-500">
-                ⮂ ⮃
+              <div className="w-9 h-9 rounded-full bg-white text-slate-900 shadow-xl flex items-center justify-center border-2 border-primary-500">
+                <MoveHorizontal size={16} />
               </div>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-5xl h-[70vh]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-5xl h-[70dvh]">
             {/* Before Card */}
             <div className="relative rounded-2xl overflow-hidden border border-white/20 bg-slate-950 flex items-center justify-center shadow-xl">
               <img src={beforeUrl} alt="قبل از درمان" className="max-h-full max-w-full object-contain" />

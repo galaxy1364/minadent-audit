@@ -39,6 +39,11 @@ body,
   color: #1a2234;
 }
 
+.dark body,
+.dark :where(#root) .qbank-app-shell {
+  color: #e2e8f0;
+}
+
 body::before {
   display: none !important;
 }
@@ -118,12 +123,21 @@ body::before {
   75% { transform: translate(18px, 16px) scale(1.04); }
 }
 
-/* Note 8 / Lite-GPU mode: static orbs without heavy blur animation */
+/* Note 8 / Lite-GPU mode & mobile phones: static orbs without heavy blur animation */
 html[data-perf-mode='lite'] .gemini-orb,
 .perf-lite .gemini-orb {
   animation: none !important;
   filter: blur(48px);
   opacity: 0.22;
+}
+
+@media (max-width: 767px) {
+  .gemini-orb {
+    animation: none !important;
+    filter: blur(52px);
+    opacity: 0.22;
+    will-change: auto;
+  }
 }
 
 .section-glow {
@@ -285,8 +299,8 @@ textarea:focus:not(:focus-visible) {
 /* ── 5. Frosted Glass Cards & Bento Tiles (.glass-card, .bento) ──────────── */
 .glass-card {
   background: var(--glass-card-bg);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%);
   border: 1.5px solid var(--glass-card-border);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.82);
   border-radius: 24px;
@@ -513,6 +527,19 @@ textarea:focus:not(:focus-visible) {
   }
 }
 
+/* Signature Cyan-to-Sky Hero Card (iOS Reference Dashboard & Finance Match) */
+.dt-cyan-hero-card {
+  background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 52%, #0284c7 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 24px !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 34px rgba(2, 132, 199, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+.dt-cyan-hero-card > * {
+  color: inherit;
+}
+
 /* Signature Purple Doctor-Share Card (Exact Bolt Finance & Dashboard Match) */
 .dt-purple-hero-card {
   background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 55%, #6d28d9 100%) !important;
@@ -533,8 +560,8 @@ textarea:focus:not(:focus-visible) {
 /* ── 6. Bottom-Sheet Modals — Exact Bolt Frosted Sheet Match ─────────────── */
 .dt-modal-sheet {
   background: var(--glass-sheet-bg) !important;
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(180%);
   border-top: 4px solid var(--modal-accent, var(--module-color, #10b981)) !important;
   border-left: 1px solid rgba(255, 255, 255, 0.65) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.65) !important;
@@ -594,8 +621,8 @@ textarea:focus:not(:focus-visible) {
 :where(#root) main > div > div > h3.text-slate-800,
 :where(#root) main > div > div > div > h2.text-slate-800,
 :where(#root) main > div > div > div > h3.text-slate-800,
-:where(#root) main > div > div h2:not(.glass-card h2):not(.bento-tile h2):not(.dt-modal-sheet h2),
-:where(#root) main > div > div h3:not(.glass-card h3):not(.bento-tile h3):not(.dt-modal-sheet h3),
+:where(#root) main > div > div h2:not(.glass-card h2):not(.bento-tile h2):not(.dt-modal-sheet h2):not(.clinical-bento-card h2):not(.module-surface h2):not(.surface-card h2):not(.bg-white h2),
+:where(#root) main > div > div h3:not(.glass-card h3):not(.bento-tile h3):not(.dt-modal-sheet h3):not(.clinical-bento-card h3):not(.module-surface h3):not(.surface-card h3):not(.bg-white h3),
 :where(#root) main > div > div > [data-testid$="-section-header"] h2,
 :where(#root) main > div > div > [data-testid$="-section-header"] h3 {
   color: #e2e8f0 !important;

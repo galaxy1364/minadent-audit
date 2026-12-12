@@ -1048,8 +1048,8 @@ export default function Staff() {
       {/* Configured Doctor Share Rules (Exact Bolt Screenshot 001603 Match — Always visible immediately) */}
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <Percent size={17} className="text-indigo-400" />
-          <h2 className="text-sm font-black text-slate-100">سهم‌بندی درآمد پزشکان</h2>
+          <Percent size={17} className="text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">سهم‌بندی درآمد پزشکان</h2>
         </div>
         <button
           type="button"
@@ -2014,6 +2014,11 @@ export default function Staff() {
                             {s.is_clinic_owner && (
                               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/90 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
                                 مالک
+                              </span>
+                            )}
+                            {Number(s.salary || 0) > 0 && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100/90 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 tabular-nums">
+                                حقوق: {formatCurrency(Number(s.salary))} ت
                               </span>
                             )}
                           </div>

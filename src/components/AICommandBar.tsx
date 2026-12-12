@@ -471,7 +471,7 @@ export default function AICommandBar() {
 
   return createPortal(
     <div
-      className="app-modal-overlay fixed inset-0 z-50 flex flex-col items-center justify-start pt-[5vh] px-4"
+      className="app-modal-overlay fixed inset-0 z-50 flex flex-col items-center justify-start pt-[max(5dvh,env(safe-area-inset-top,16px))] px-4"
       role="dialog"
       aria-modal="true"
       aria-label="دستیار هوشمند و جستجوی سراسری"
@@ -536,7 +536,7 @@ export default function AICommandBar() {
           )}
 
           {/* Results / Suggestions */}
-          <div className="p-4 max-h-[50vh] overflow-y-auto">
+          <div className="p-4 max-h-[50dvh] overflow-y-auto">
             {/* Matched result */}
             {result && (
               <button
@@ -553,14 +553,14 @@ export default function AICommandBar() {
                     <p className="text-2xs text-slate-500 dark:text-slate-400">برای اجرا کلیک کنید یا Enter بزنید</p>
                   </div>
                 </div>
-                <ArrowRight size={18} className="text-primary-600 dark:text-primary-400" />
+                <ArrowRight size={18} className="text-primary-600 dark:text-primary-400 rotate-180" />
               </button>
             )}
 
             {/* Record results — sectioned by kind so a patient and a
                 treatment with the same name stay distinguishable. */}
             {displayResults.length > 0 && (
-              <div className="max-h-[45vh] overflow-y-auto">
+              <div className="max-h-[45dvh] overflow-y-auto">
                 {groups.map((group) => (
                   <div key={group.kind}>
                     <div className="px-4 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border-y border-slate-100 dark:border-slate-800">
@@ -582,7 +582,7 @@ export default function AICommandBar() {
                               <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{r.subtitle}</p>
                             )}
                           </div>
-                          <ArrowRight size={16} className="text-slate-300 flex-shrink-0" />
+                          <ArrowRight size={16} className="text-slate-300 flex-shrink-0 rotate-180" />
                         </button>
                       )
                     })}

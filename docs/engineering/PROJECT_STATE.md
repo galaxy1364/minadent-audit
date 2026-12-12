@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `007`
-- **Last Updated**: `2026-12-12T10:19:00Z`
+- **Continuity Number**: `008`
+- **Last Updated**: `2026-12-12T10:59:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -12,5 +12,5 @@
   - `MD-CHG-G04-0001`: Enabled multi-tooth + multi-procedure basket registration (`buildMultiToothBasketItems`, `ToothArchSelect` `multiSelect`, 3-mode `+` launcher & direct `چنددندانی` header CTA in `Treatments.tsx`) with per-batch/per-item status (`completed` / `in_progress` / `planned`) and proper `doctor_id` propagation into Doctor Share calculation.
   - `MD-CHG-G03-0004`: Added `describeFinancialStanding` & `calcClinicCreditTotal` in `finance.ts`, wired live overpayment/credit notices in `DentifyProPaymentModal.tsx`, added `بستانکاران` filter + credit totals to `Billing.tsx` payments & balances tabs, and replaced mislabeled `تسویه کامل` on `balance < 0` across `Billing.tsx`, `PatientDetail.tsx`, `Treatments.tsx`, `TreatmentNestedDetailDrawer.tsx`, and `ImplantNestedDossierDrawer.tsx`.
   - `MD-CHG-G05-0001`: Unified mobile root typography proportional to the `10.5px` bottom dock, refined active dock lift (`-4px`) & scale (`1.12`), restyled `EnterpriseChipToolbar.tsx` pills to `36px` Bolt-matched frosted pills, fixed Billing mobile date clipping, and added `whitespace-nowrap` to `Staff.tsx` Doctor Share table rows.
-- **Verified Automated Suite**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> `41/41 PASS` (`11/11` files covering Phases 1–5, fuzz & stress), `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors`, `npm run build` -> `PASS`, `hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`.
-- **Next Exact Action**: All 5 remediation phases are verified (`41/41 PASS`) and live on `https://minadent-audit.vercel.app` (`Deploy #5: dpl_9SX1XW9A96Gs73Z3fqddJ38afwVd`). Ready for physical iPhone/Android acceptance testing on production.
+- **Verified Automated Suite**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> `45/45 PASS` (`12/12` files covering Phases 1–6, fuzz & stress), `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors`, `npm run build` -> `PASS`, `fixedVhHeightModals: 10`, `hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`.
+- **Next Exact Action**: Push Phase 6 to GitHub and deploy Final Release #6 to `https://minadent-audit.vercel.app`.

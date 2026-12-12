@@ -148,9 +148,9 @@ export function ReminderNestedDetailDrawer({
                 href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${reminder.patientName} عزیز،\nیادآوری کلینیک دندانپزشکی مینا:\n${reminder.title}`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                className="min-h-[44px] py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors touch-manipulation"
               >
-                <MessageSquare size={13} /> پیامک
+                <MessageSquare size={13} /> پیامک گوشی
               </a>
             ) : null}
 
@@ -160,9 +160,9 @@ export function ReminderNestedDetailDrawer({
                 h.tap()
                 setNestedSubDrawer('sms_template')
               }}
-              className="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
             >
-              <Send size={13} /> پیامک
+              <Send size={13} /> قالب پیامک
             </button>
           </div>
         </div>

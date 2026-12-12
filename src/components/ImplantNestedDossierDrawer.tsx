@@ -370,15 +370,15 @@ export function ImplantNestedDossierDrawer({
                   {surgeon?.name ? `دکتر ${surgeon.name}` : 'جراح مطب'}
                 </span>
               </div>
-              <p className="text-3xs text-slate-500">
-                طبق دستورالعمل ۲۶ اکتبر مدیریت مطب: دستمزد جراح با انجام مرحله کاشت تعلق می‌گیرد و مستقل از زمان پرداخت قسط یا چک بیمار است.
+              <p className="text-3xs text-slate-500 dark:text-slate-400">
+                دستمزد جراح با انجام مرحله کاشت تعلق می‌گیرد و مستقل از زمان پرداخت قسط یا چک بیمار محاسبه می‌شود.
               </p>
               <div className="flex items-center justify-between pt-2">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   وضعیت تسویه جراحی:
                 </span>
                 {implantCase.surgery_settled ? (
-                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-3xs font-black">
+                  <span className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-3xs font-black">
                     تسویه شده با پزشک
                   </span>
                 ) : (
@@ -387,9 +387,9 @@ export function ImplantNestedDossierDrawer({
                     onClick={() => {
                       h.confirm()
                       if (onSettleSurgery) onSettleSurgery()
-                      else showToast('success', 'تسویه دستمزد جراح ثبت شد')
+                      else showToast('info', 'برای ثبت تسویه، از صفحه اصلی ایمپلنت اقدام کنید')
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-2xs font-black shadow-xs press-scale cursor-pointer"
+                    className="min-h-[44px] px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-2xs font-black shadow-xs press-scale cursor-pointer touch-manipulation"
                   >
                     ثبت تسویه با جراح
                   </button>

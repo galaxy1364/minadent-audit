@@ -116,6 +116,9 @@ export function BottomSheet({ open, onClose, title, detent = 'medium', onDetentC
         style={{ animation: 'page-in 0.25s ease-out' }}
       />
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title || 'پنل'}
         className="app-modal-overlay fixed bottom-0 left-0 right-0 z-[56] clinical-bento-card rounded-t-3xl shadow-2xl pb-safe"
         style={{
           height: heightWithDrag,
@@ -142,7 +145,7 @@ export function BottomSheet({ open, onClose, title, detent = 'medium', onDetentC
                   onClose()
                 }}
                 aria-label="بستن"
-                className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all-smooth press-scale"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all-smooth press-scale touch-manipulation"
               >
                 <svg
                   width="16"

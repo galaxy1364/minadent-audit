@@ -1458,56 +1458,64 @@ export default function Billing() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
       {/* Revenue Chart */}
       <Card className="p-4 md:p-6 lg:col-span-2">
-        <h3 className="text-sm font-bold text-slate-700 mb-3">درآمد ۶ ماه اخیر</h3>
-        <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={revenueChartData}>
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }} axisLine={false} tickLine={false} />
-            <YAxis
-              tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) => formatNumber(v)}
-            />
-            <RTooltip
-              contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-              formatter={(value: number) => [`${formatCurrency(value)} تومان`, 'درآمد']}
-            />
-            <Bar dataKey="revenue" fill={colorTokens.success[500]} radius={[8, 8, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-100 mb-3">درآمد ۶ ماه اخیر</h3>
+        <div dir="ltr">
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={revenueChartData}>
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }} axisLine={false} tickLine={false} />
+              <YAxis
+                width={50}
+                tick={{ fontSize: 11, fill: CHART_AXIS_COLOR }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : formatNumber(v))}
+              />
+              <RTooltip
+                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.18)', backgroundColor: '#0f172a', color: '#f8fafc' }}
+                formatter={(value: number) => [`${formatCurrency(value)} تومان`, 'درآمد']}
+              />
+              <Bar dataKey="revenue" fill={colorTokens.success[500]} radius={[8, 8, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </Card>
 
       {/* Payment Methods Pie */}
       <Card className="p-4 md:p-6">
-        <h3 className="text-sm font-bold text-slate-700 mb-3">روش‌های پرداخت</h3>
+        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-100 mb-3">روش‌های پرداخت</h3>
         {pieChartData.length === 0 ? (
           <div className="flex items-center justify-center h-[220px] text-sm text-slate-400">داده‌ای موجود نیست</div>
         ) : (
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie
-                data={pieChartData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                outerRadius={70}
-                innerRadius={40}
-              >
-                {pieChartData.map((_, i) => (
-                  <RCell key={i} fill={pieColors[i % pieColors.length]} />
-                ))}
-              </Pie>
-              <RTooltip formatter={(value: number) => `${formatCurrency(value)} ت`} />
-            </PieChart>
-          </ResponsiveContainer>
+          <div dir="ltr">
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie
+                  data={pieChartData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={70}
+                  innerRadius={40}
+                >
+                  {pieChartData.map((_, i) => (
+                    <RCell key={i} fill={pieColors[i % pieColors.length]} />
+                  ))}
+                </Pie>
+                <RTooltip
+                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.18)', backgroundColor: '#0f172a', color: '#f8fafc' }}
+                  formatter={(value: number) => `${formatCurrency(value)} ت`}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
         )}
         <div className="mt-2 space-y-1">
           {pieChartData.map((d, i) => (
             <div key={i} className="flex items-center gap-2 text-xs">
               <span className="w-3 h-3 rounded-full" style={{ backgroundColor: pieColors[i % pieColors.length] }} />
-              <span className="text-slate-600">{d.name}</span>
-              <span className="text-slate-400 mr-auto">{formatCurrency(d.value)} ت</span>
+              <span className="text-slate-600 dark:text-slate-300">{d.name}</span>
+              <span className="text-slate-500 dark:text-slate-400 mr-auto tabular-nums">{formatCurrency(d.value)} ت</span>
             </div>
           ))}
         </div>

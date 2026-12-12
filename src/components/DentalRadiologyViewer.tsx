@@ -249,10 +249,11 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
               h.tap()
               setIsFullscreen(!isFullscreen)
             }}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all press-scale"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all press-scale touch-manipulation"
             title={isFullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'}
+            aria-label={isFullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'}
           >
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </button>
           {onClose && (
             <button
@@ -261,7 +262,8 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
                 h.cancel()
                 onClose()
               }}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-400 transition-all press-scale"
+              aria-label="بستن نمایشگر رادیولوژی"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-300 transition-all press-scale touch-manipulation"
             >
               ✕
             </button>
@@ -272,14 +274,21 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
       {/* Main Viewport */}
       <div
         ref={containerRef}
-        className={`relative w-full overflow-hidden bg-black flex items-center justify-center select-none ${
+        className={`relative w-full overflow-hidden bg-black flex items-center justify-center select-none touch-none ${
           isFullscreen ? 'flex-1' : 'h-[440px]'
         } ${isCaliperActive ? 'cursor-crosshair' : isLoupeActive ? 'cursor-none' : 'cursor-grab active:cursor-grabbing'}`}
         onWheel={handleWheel}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={() => setLoupePos(null)}
+        onPointerDown={(e) => {
+          ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+          handleMouseDown(e as unknown as React.MouseEvent)
+        }}
+        onPointerMove={(e) => handleMouseMove(e as unknown as React.MouseEvent)}
+        onPointerUp={() => handleMouseUp()}
+        onPointerCancel={() => {
+          handleMouseUp()
+          setLoupePos(null)
+        }}
+        onPointerLeave={() => setLoupePos(null)}
       >
         {/* The X-Ray Image */}
         <div
@@ -293,7 +302,7 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
           <img
             src={imageUrl}
             alt="Dental Radiograph"
-            className="max-h-[85vh] max-w-full object-contain pointer-events-none rounded shadow-2xl"
+            className="max-h-[85dvh] max-w-full object-contain pointer-events-none rounded shadow-2xl"
             draggable={false}
           />
         </div>

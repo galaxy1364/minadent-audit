@@ -330,22 +330,16 @@ function AdminDashboard({ role }: { role: string }) {
       onTouchMove={ptr.handlers.onTouchMove}
       onTouchEnd={ptr.handlers.onTouchEnd}
     >
-      {/* ── 1. Bolt Dental Care Green Income Hero Tile + Quick Actions ─────────── */}
-      <section
-        className="bento-tile shrink-0"
-        style={{
-          background: 'linear-gradient(135deg, #10B981, #059669)',
-          boxShadow: '0 8px 28px rgba(16, 185, 129, 0.28)',
-        }}
-      >
+      {/* ── 1. Cyan-to-Sky Hero Card (iOS Reference Match inside Bolt Canvas) + 3 Quick Actions ── */}
+      <section className="bento-tile dt-cyan-hero-card shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-[11px] font-bold text-emerald-100/95">
+              <span className="text-[11px] font-bold text-cyan-50/95">
                 {canBilling ? `درآمد امروز • ${toJalaliStringPretty(todayStr)}` : `وضعیت روز • ${toJalaliStringPretty(todayStr)}`}
               </span>
               {profile?.full_name && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">
                   {profile.full_name} ({roleTitle})
                 </span>
               )}
@@ -361,7 +355,7 @@ function AdminDashboard({ role }: { role: string }) {
                     toPersianDigits(formatCurrency(todayRevenue))
                   )}
                 </p>
-                <p className="text-[11px] text-emerald-100/90 mt-0.5">تومان</p>
+                <p className="text-[11px] text-cyan-50/90 mt-0.5">تومان</p>
               </>
             ) : (
               <p className="text-base sm:text-lg font-black text-white mt-1">
@@ -374,6 +368,18 @@ function AdminDashboard({ role }: { role: string }) {
               type="button"
               onClick={(e) => {
                 e.stopPropagation()
+                setSecurityModalOpen(true)
+              }}
+              aria-label="وضعیت امنیت و دو دفتر مالی"
+              title="امنیت و دو دفتر مالی"
+              className="px-2.5 h-11 min-h-[44px] rounded-2xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer touch-manipulation"
+            >
+              <span>امنیت</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
                 handleRefresh()
               }}
               aria-label="بروزرسانی داشبورد"
@@ -381,41 +387,68 @@ function AdminDashboard({ role }: { role: string }) {
             >
               <RefreshCw size={17} className={refreshing ? 'animate-spin' : ''} />
             </button>
-            {canBilling && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  h.tap()
-                  setPaymentModalOpen(true)
-                }}
-                aria-label="پرداخت سریع"
-                title="پرداخت سریع"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all cursor-pointer touch-manipulation"
-              >
-                <Wallet size={22} />
-              </button>
-            )}
           </div>
         </div>
 
+        {/* 3 Reference Quick Action Cards inside Hero */}
+        <div className="mt-3.5 grid grid-cols-3 gap-2">
+          {canBilling && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                h.tap()
+                setPaymentModalOpen(true)
+              }}
+              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 min-h-[56px] rounded-2xl bg-amber-50/95 hover:bg-white text-amber-900 shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
+            >
+              <Wallet size={18} className="text-amber-600" />
+              <span className="text-[11px] font-black whitespace-nowrap">ثبت پرداخت</span>
+            </button>
+          )}
+          {canAccess(role, '/patients') && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                h.tap()
+                navigate('/patients')
+              }}
+              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 min-h-[56px] rounded-2xl bg-emerald-50/95 hover:bg-white text-emerald-900 shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
+            >
+              <Users size={18} className="text-emerald-600" />
+              <span className="text-[11px] font-black whitespace-nowrap">بیمار جدید</span>
+            </button>
+          )}
+          {canAppointments && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                h.tap()
+                navigate('/appointments')
+              }}
+              className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 min-h-[56px] rounded-2xl bg-sky-50/95 hover:bg-white text-sky-900 shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
+            >
+              <Calendar size={18} className="text-sky-600" />
+              <span className="text-[11px] font-black whitespace-nowrap">نوبت جدید</span>
+            </button>
+          )}
+        </div>
+
         {/* Bottom Summary */}
-        <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center gap-4 sm:gap-5">
+        <div className="mt-3 pt-2.5 border-t border-white/20 flex flex-wrap items-center gap-4 sm:gap-5">
           <div>
-            <p className="text-[11px] text-emerald-100/90 font-semibold">نوبت‌های امروز</p>
+            <p className="text-[11px] text-cyan-50/90 font-semibold">نوبت‌های امروز</p>
             <p className="text-xs font-black text-white tabular-nums">
               {toPersianDigits(todayAppointments.length)} ({toPersianDigits(completionPct)}٪ تکمیل)
             </p>
           </div>
           <div>
-            <p className="text-[11px] text-emerald-100/90 font-semibold">کل بیماران</p>
+            <p className="text-[11px] text-cyan-50/90 font-semibold">کل بیماران</p>
             <p className="text-xs font-black text-white tabular-nums">
               {toPersianDigits(patients.length || (stats as any)?.totalPatients || 0)} پرونده
             </p>
-          </div>
-          <div>
-            <p className="text-[11px] text-emerald-100/90 font-semibold">ثبت آنلاین</p>
-            <p className="text-xs font-black text-white tabular-nums">فعال</p>
           </div>
         </div>
       </section>
@@ -641,7 +674,7 @@ function AdminDashboard({ role }: { role: string }) {
             {loading ? (
               <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
             ) : (
-              toPersianDigits(treatments.length)
+              toPersianDigits(treatments.filter((t) => t.status !== 'cancelled').length)
             )}
           </p>
           <p className="text-xs font-extrabold text-gray-800 mt-0.5">کارکرد پزشک</p>
@@ -790,7 +823,7 @@ function AdminDashboard({ role }: { role: string }) {
             </button>
           </div>
           <div className="space-y-2">
-            {tomorrowLabConflictCount > 0 && (
+            {tomorrowLabConflictCount > 0 && canAccess(role, '/laboratory') && (
               <button
                 type="button"
                 onClick={() => navigate('/laboratory')}
@@ -802,7 +835,7 @@ function AdminDashboard({ role }: { role: string }) {
                 </span>
               </button>
             )}
-            {unscheduledPlannedCount > 0 && (
+            {unscheduledPlannedCount > 0 && canAccess(role, '/treatments') && (
               <button
                 type="button"
                 onClick={() => navigate('/treatments')}
@@ -814,7 +847,7 @@ function AdminDashboard({ role }: { role: string }) {
                 </span>
               </button>
             )}
-            {dueChequesCount > 0 && (
+            {dueChequesCount > 0 && canBilling && (
               <button
                 type="button"
                 onClick={() => navigate('/billing')}
@@ -826,7 +859,7 @@ function AdminDashboard({ role }: { role: string }) {
                 </span>
               </button>
             )}
-            {pendingLabsCount > 0 && (
+            {pendingLabsCount > 0 && canAccess(role, '/laboratory') && (
               <button
                 type="button"
                 onClick={() => navigate('/laboratory')}

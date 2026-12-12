@@ -311,3 +311,13 @@
 ### 5. Production Deployment #5 Verification (`2026-12-12T10:21:49Z`)
 - **GitHub Commit**: `dd4f916` pushed to `origin/aistudio-v3.8.250-remediation`
 - **Vercel Deployment**: `dpl_9SX1XW9A96Gs73Z3fqddJ38afwVd` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)
+
+---
+
+## Run ID: `MD-EVD-0008` (Phase 6 — Bolt Dark-Teal Glass + iOS Reference Visual Alignment & Critical UI/UX Audit Remediation)
+- **Timestamp**: `2026-12-12T10:58:35Z`
+- **Environment**: Windows 11, Node.js, Vitest `5.1.2` (`fake-indexeddb`, zero production Supabase mutation), TypeScript, ESLint, Vite production build
+- **Automated Test Suite (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`, `task-1133`)**: `Exit Code: 0` (`12 passed (12)` files, `45 passed (45)` tests, `0` skipped, duration `4.74s`):
+  - `src/test/phase6VisualDesignAudit.real.test.ts` — `4/4 PASS` (`7ms`) — covers `MD-TST-G06-CAT27-0001`, `MD-TST-G06-CAT34-0001`, `MD-TST-G06-CAT47-0001`, `MD-TST-G06-CAT33-0001`
+  - All Phase 1–5 suites (`41/41 PASS`)
+- **Static Checks & Build**: `npm run typecheck` (`Exit Code: 0`), `npm run lint` (`Exit Code: 0`, `0 errors`), `npm run build` (`Exit Code: 0`, `✓ built in 8.94s`), `audit-system-health.mjs` (`fixedVhHeightModals: 20 -> 10`, `hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`)

@@ -905,8 +905,8 @@ export default function DoctorShares() {
       {/* ── Doctor Selector Summary Cards ── */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-sm font-black text-white flex items-center gap-1.5">
-            <UserCheck size={16} className="text-emerald-400" />
+          <h2 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+            <UserCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
             انتخاب پزشک و خلاصه فرمول قراردادی
           </h2>
           {selectedDoctorId !== 'all' && (

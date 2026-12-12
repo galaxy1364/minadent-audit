@@ -2219,7 +2219,19 @@ export default function PatientDetail() {
           <h2>سوابق پرداخت (${sortedPayments.length} مورد)</h2>
           <table>
             <thead><tr><th>تاریخ</th><th>روش</th><th>مبلغ</th></tr></thead>
-            <tbody>${rows(sortedPayments.map((p) => `<tr><td>${escapeHtml(toJalaliStringPretty(p.payment_date))}</td><td>${escapeHtml(p.payment_method)}</td><td>${escapeHtml(formatCurrency(p.amount))} ت</td></tr>`).join(''))}</tbody>
+            <tbody>${rows(sortedPayments.map((p) => {
+              const pmLabel: Record<string, string> = {
+                cash: 'نقدی',
+                pos: 'کارتخوان',
+                card_to_card: 'کارت‌به‌کارت',
+                transfer: 'حواله بانکی',
+                cheque: 'چک',
+                cheque_endorsement: 'خرج چک',
+                installment: 'قسط',
+                insurance: 'بیمه',
+              }
+              return `<tr><td>${escapeHtml(toJalaliStringPretty(p.payment_date))}</td><td>${escapeHtml(pmLabel[p.payment_method] || p.payment_method)}</td><td>${escapeHtml(formatCurrency(p.amount))} ت</td></tr>`
+            }).join(''))}</tbody>
           </table>
           <div class="balance-box">
             <span>مجموع هزینه‌ی درمان و ایمپلنت: <b>${formatCurrency(totalTreatmentCost)} ت</b></span>
@@ -2279,9 +2291,9 @@ export default function PatientDetail() {
         <table>
           <tr>
             <th>شرح درمان‌ها</th>
-            <td>${escapeHtml(p.procedures || '—').replace(/\\n/g, '<br/>')}</td>
+            <td>${escapeHtml(p.procedures || '—').replace(/\n/g, '<br/>')}</td>
           </tr>
-          ${p.description ? `<tr><th>توضیحات تکمیلی</th><td>${escapeHtml(p.description).replace(/\\n/g, '<br/>')}</td></tr>` : ''}
+          ${p.description ? `<tr><th>توضیحات تکمیلی</th><td>${escapeHtml(p.description).replace(/\n/g, '<br/>')}</td></tr>` : ''}
           <tr>
             <th>هزینه برآوردی فاز</th>
             <td>${p.estimated_cost ? formatCurrency(p.estimated_cost) + ' تومان' : 'ثبت نشده'}</td>
@@ -2294,7 +2306,7 @@ export default function PatientDetail() {
       'پیش‌فاکتور طرح درمان مرحله‌ای',
       `بیمار: ${patient.first_name} ${patient.last_name}`,
       `هزینه برآوردی کل: ${formatCurrency(totalEstimated)} تومان`,
-    ].join('\\n')
+    ].join('\n')
 
     const bodyHtml = `
       <div class="header">
@@ -7586,9 +7598,13 @@ export default function PatientDetail() {
               />
               <Input
                 label="تعداد اقساط (ماهانه) *"
-                type="number"
-                value={String(planForm.number_of_installments)}
-                onChange={(v) => setPlanForm({ ...planForm, number_of_installments: parseInt(v) || 2 })}
+                type="text"
+                inputMode="numeric"
+                value={planForm.number_of_installments ? String(planForm.number_of_installments) : ''}
+                onChange={(v) => {
+                  const cleaned = toEnglishDigits(v).replace(/[^\d]/g, '')
+                  setPlanForm({ ...planForm, number_of_installments: cleaned ? Math.min(60, parseInt(cleaned, 10)) : 0 })
+                }}
               />
               <PersianDateInput
                 label="تاریخ اولین سررسید *"

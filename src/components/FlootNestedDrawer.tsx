@@ -96,7 +96,7 @@ export function FlootNestedDrawer({
       <div
         ref={drawerRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidthClass} mx-auto clinical-bento-card rounded-none sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92dvh] pb-safe overflow-hidden transition-transform duration-300 transform translate-y-0`}
+        className={`relative w-full ${maxWidthClass} mx-auto clinical-bento-card rounded-none sm:rounded-t-[32px] border-t border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92dvh] pt-safe sm:pt-0 pb-safe overflow-hidden transition-transform duration-300 transform translate-y-0`}
       >
         {/* Grab Handle */}
         <div className="flex justify-center pt-2 pb-0.5 shrink-0">
@@ -113,7 +113,7 @@ export function FlootNestedDrawer({
                   h.tap()
                   onBack()
                 }}
-                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition-colors shrink-0 touch-manipulation"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition-colors shrink-0 touch-manipulation"
                 aria-label="بازگشت به سطح قبلی"
               >
                 <ChevronRight size={18} />
@@ -121,7 +121,7 @@ export function FlootNestedDrawer({
             )}
 
             {icon && (
-              <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-300 border border-teal-200/60 flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/60 flex items-center justify-center shrink-0 shadow-2xs">
                 {icon}
               </div>
             )}

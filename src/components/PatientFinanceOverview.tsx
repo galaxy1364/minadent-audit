@@ -283,14 +283,14 @@ export function PatientFinanceOverview({
           label="همه تراکنش‌ها"
           active={activeChip === 'all'}
           onClick={() => setActiveChip('all')}
-          count={payments.length + (cheques?.length || 0) + (paymentPlans?.length || 0) + treatments.length}
+          count={mine.length + myCheques.length + myPlans.length + treatments.length}
         />
         <FilterChip
           id="chip-fin-payments"
           label="پرداخت‌ها"
           active={activeChip === 'payments'}
           onClick={() => setActiveChip('payments')}
-          count={payments.length}
+          count={mine.length}
           color="emerald"
         />
         <FilterChip
@@ -298,7 +298,7 @@ export function PatientFinanceOverview({
           label="چک‌ها"
           active={activeChip === 'cheques'}
           onClick={() => setActiveChip('cheques')}
-          count={cheques?.length || 0}
+          count={myCheques.length}
           color="amber"
         />
         <FilterChip
@@ -306,7 +306,7 @@ export function PatientFinanceOverview({
           label="اقساط"
           active={activeChip === 'installments'}
           onClick={() => setActiveChip('installments')}
-          count={paymentPlans?.length || 0}
+          count={myPlans.length}
           color="indigo"
         />
         <FilterChip
@@ -320,6 +320,16 @@ export function PatientFinanceOverview({
       </div>
 
       <div className="space-y-4">
+        {activeChip === 'installments' && myPlans.length === 0 && (
+          <div className="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs font-bold text-slate-500 dark:text-slate-400">
+            طرح اقساطی برای این بیمار ثبت نشده است.
+          </div>
+        )}
+        {activeChip === 'cheques' && myCheques.length === 0 && (
+          <div className="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs font-bold text-slate-500 dark:text-slate-400">
+            چکی برای این بیمار ثبت نشده است.
+          </div>
+        )}
         {/* ── طرح‌های اقساط بیمار (Installment Plans) ────────────────── */}
         {(activeChip === 'all' || activeChip === 'installments') && myPlans.length > 0 && (
           <section id="section-payment-plans" className="space-y-2.5">

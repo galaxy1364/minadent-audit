@@ -148,14 +148,14 @@ export default function PublicBooking() {
           {/* کارت کد رهگیری */}
           <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 flex items-center justify-between">
             <div className="text-right">
-              <span className="text-2xs text-slate-400 block">کد رهگیری نوبت:</span>
-              <span className="font-mono font-black text-slate-800 text-base tracking-wider">{trackingCode}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 block">کد رهگیری نوبت:</span>
+              <span className="font-mono font-black text-slate-900 dark:text-slate-100 text-base tracking-wider">{trackingCode}</span>
             </div>
             <button
               onClick={handleCopyTrackingCode}
               type="button"
               aria-label={copied ? 'کد رهگیری کپی شد' : 'کپی کد رهگیری نوبت'}
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 transition-colors shadow-xs touch-manipulation"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 transition-colors shadow-xs touch-manipulation"
             >
               {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
               <span>{copied ? 'کپی شد' : 'کپی کد'}</span>
@@ -256,26 +256,28 @@ export default function PublicBooking() {
             <span className="text-xs font-black text-slate-800 dark:text-slate-100">رزرو ۲۴ ساعته</span>
           </div>
           <div>
-            <h2 className="text-sm font-black">پورتال نوبت‌دهی آنلاین اختصاصی بیمار</h2>
-            <p className="text-2xs opacity-90 mt-0.5">
-              انتخاب نوع خدمت درمانی، پزشک معالج، زمان نوبت و پرداخت بیعانه آنلاین
+            <h2 className="text-sm font-black text-slate-900 dark:text-slate-100">پورتال نوبت‌دهی آنلاین مستقیم کلینیک</h2>
+            <p className="text-2xs text-slate-600 dark:text-slate-300 mt-0.5">
+              ثبت مستقیم درخواست در سامانه پذیرش کلینیک با دریافت کد رهگیری معتبر
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
               h.select()
-              setSelfBookingModalOpen(true)
+              const formEl = document.getElementById('public-booking-form')
+              formEl?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              ;(formEl?.querySelector('input') as HTMLInputElement | null)?.focus()
             }}
-            className="w-full py-2.5 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 active:scale-98 font-black text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full min-h-[44px] py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white active:scale-98 font-black text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 touch-manipulation"
             data-testid="public-booking-self-booking-btn"
           >
-            <span>ورود به پورتال هوشمند نوبت‌دهی بیمار</span>
-            <ArrowRight size={14} className="rotate-180 text-emerald-700" />
+            <span>شروع ثبت نوبت آنلاین</span>
+            <ArrowRight size={14} className="rotate-180 text-white" />
           </button>
         </div>
 
-        <div className="clinical-bento-card rounded-2xl p-5 space-y-4">
+        <div id="public-booking-form" className="clinical-bento-card rounded-2xl p-5 space-y-4">
           <div>
             <label className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
               <User size={14} /> نام و نام خانوادگی *

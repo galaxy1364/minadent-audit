@@ -688,7 +688,10 @@ export default function Reports() {
         pos: 'کارتخوان (POS)',
         cash: 'نقدی',
         card: 'کارت‌به‌کارت',
+        card_to_card: 'کارت‌به‌کارت',
+        transfer: 'حواله بانکی',
         cheque: 'چک صیادی',
+        cheque_endorsement: 'خرج چک',
         installment: 'اقساط',
         insurance: 'سهم بیمه',
         other: 'سایر',
@@ -1812,7 +1815,9 @@ export default function Reports() {
     fontSize: 12,
     borderRadius: 12,
     border: 'none',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+    backgroundColor: '#0f172a',
+    color: '#f8fafc',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
   }
 
   return (
@@ -2142,11 +2147,11 @@ export default function Reports() {
                 <span className="text-xs font-extrabold text-teal-800 dark:text-teal-300">
                   ۱. دفتر صندوق، بانک و هزینه‌های عملیاتی مطب
                 </span>
-                <span className="text-2xs font-mono px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 whitespace-nowrap shrink-0">
-                  MD-REP-CLINIC-LEDGER
+                <span className="text-2xs font-bold px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 whitespace-nowrap shrink-0">
+                  دفتر کلینیک
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center pt-1">
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
                   <div className="text-2xs text-slate-500">ورودی نقد و بانک</div>
                   <div
@@ -2185,11 +2190,11 @@ export default function Reports() {
                 <span className="text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
                   ۲. دفتر مستقل کارکرد و تسویه پزشکان با مدیر (بدون ارتباط با پرداخت بیمار)
                 </span>
-                <span className="text-2xs font-mono px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 whitespace-nowrap shrink-0">
-                  MD-REP-DOCTOR-LEDGER
+                <span className="text-2xs font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 whitespace-nowrap shrink-0">
+                  دفتر پزشکان
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center pt-1">
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60">
                   <div className="text-2xs text-slate-500">کارکرد قطعی پزشکان</div>
                   <div

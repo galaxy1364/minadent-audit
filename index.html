@@ -34,12 +34,11 @@
   <link rel="manifest" href="/manifest.json?v=3.8.250" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مینادنتال" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="theme-color" content="#059669" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fb" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#060a12" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#040a14" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#040a14" />
   <!-- MOD-FIX-020 | Apply the colour scheme before first paint.
        The `dark` class used to be toggled only inside the header toggle's
        onClick, so it was never applied during boot: a user whose system asked
@@ -76,7 +75,7 @@
         animation: minadentFadeIn 3s ease forwards;
       }
     </style>
-    <div id="minadent-boot-fallback" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:system-ui,-apple-system,sans-serif;background:#060a12;">
+    <div id="minadent-boot-fallback" style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:system-ui,-apple-system,sans-serif;background:#040a14;">
       <div style="background:rgba(14,21,37,0.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.09);border-radius:24px;padding:32px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px -12px rgba(0,0,0,0.6);">
         <div style="width:56px;height:56px;margin:0 auto 18px;border-radius:16px;background:linear-gradient(135deg,#059669,#0d9488);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:0 8px 24px rgba(5,150,105,0.35);">◆</div>
         <h2 style="font-size:18px;font-weight:800;color:#f8fafc;margin-bottom:6px;letter-spacing:-0.01em;">مینادنتال کلینیک پرو</h2>

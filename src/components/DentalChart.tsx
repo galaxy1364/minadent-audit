@@ -360,7 +360,7 @@ function ToothDetailPanel({
               </div>
 
               {/* Individual Surface Buttons */}
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                 {(Object.keys(surfaceLabels) as ToothSurface[]).map((surface) => {
                   const sc = getSurfaceCondition(surface)
                   const meta = conditionMeta[sc]
@@ -373,8 +373,8 @@ function ToothDetailPanel({
                         chimes.playPop()
                         setActiveSurface(isActive ? null : surface)
                       }}
-                      className={`min-h-[48px] flex flex-col justify-center items-center gap-1 py-2 rounded-xl border-2 transition-all-smooth press-scale ${
-                        isActive ? 'border-primary-400 bg-primary-50 scale-105' : `${meta.border} ${meta.bg}`
+                      className={`min-h-[48px] flex flex-col justify-center items-center gap-1 py-2 px-1 rounded-xl border-2 transition-all-smooth press-scale touch-manipulation ${
+                        isActive ? 'border-primary-400 bg-primary-50 dark:bg-primary-950/50 scale-[1.02]' : `${meta.border} ${meta.bg}`
                       }`}
                     >
                       <span className={`w-3 h-3 rounded-full ${meta.dot}`} />

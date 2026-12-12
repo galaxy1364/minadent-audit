@@ -1998,10 +1998,10 @@ export default function Treatments() {
               const firstTreat = patTreats[0]
               const proc = (firstTreat as any)?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
               const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'ثبت درمان'
-              const toothNum = firstTreat?.tooth_number || '46'
-              const toothPalmer = toothLabel(toothNum) || 'پالمر 6┐ - پایین راست'
-              const patientNameShort = p?.first_name ? `${p.first_name}` : name.split(' ')[0] || 'مهدی'
-              const fileNumber = p?.file_number ? toPersianDigits(p.file_number) : '۱'
+              const toothNum = firstTreat?.tooth_number || ''
+              const toothPalmer = toothNum ? toothLabel(toothNum) || toPersianDigits(toothNum) : 'بدون دندان مشخص'
+              const patientNameShort = p?.first_name ? `${p.first_name}` : name.split(' ')[0] || 'بیمار'
+              const fileNumber = p?.file_number ? toPersianDigits(p.file_number) : '—'
 
               return (
                 <div

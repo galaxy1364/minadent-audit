@@ -56,15 +56,17 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
   }, [])
 
   return createPortal(
-    <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col">
+    <div className="app-modal-overlay fixed inset-0 z-[200] bg-black flex flex-col pt-safe pb-safe">
       <div className="flex items-center justify-between p-4">
         <button
+          type="button"
           onClick={() => {
             h.tap()
             chimes.playPop()
             onClose()
           }}
-          className="p-2 rounded-full bg-white/10 text-white transition-all press-scale"
+          aria-label="بستن اسکنر بارکد"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/15 text-white transition-all press-scale touch-manipulation"
         >
           <X size={20} />
         </button>

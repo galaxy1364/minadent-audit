@@ -141,7 +141,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
 
   return createPortal(
     <div
-      className="app-modal-overlay fixed inset-0 z-[100] flex items-start justify-center pt-[10vh] px-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-150"
+      className="app-modal-overlay fixed inset-0 z-[100] flex items-start justify-center pt-[max(10dvh,env(safe-area-inset-top,16px))] px-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-150"
       dir="rtl"
       onClick={onClose}
       role="dialog"
@@ -188,7 +188,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
           </button>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto p-2 space-y-1">
+        <div className="max-h-[55dvh] overflow-y-auto p-2 space-y-1">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
               نتیجه‌ای برای «{query}» یافت نشد

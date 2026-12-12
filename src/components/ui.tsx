@@ -417,9 +417,8 @@ export function EmptyState({
 
       <div className="relative z-10">
         <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition-transform duration-500 group-hover:scale-110"
+          className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 transition-transform duration-500 group-hover:scale-110 bg-slate-100 dark:bg-slate-800/90"
           style={{
-            background: 'color-mix(in srgb, var(--module-color, #64748b) 14%, white)',
             color: 'var(--module-color, #64748b)',
           }}
         >
@@ -563,7 +562,7 @@ export function Modal({
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
         style={modalStyle}
-        className={`dt-modal-sheet w-full ${sizes[size]} overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 flex flex-col rounded-t-[32px] sm:rounded-[28px] max-h-[93dvh] sm:max-h-[90vh] transition-transform duration-200 drawer-in`}
+        className={`dt-modal-sheet w-full ${sizes[size]} overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 flex flex-col rounded-t-[32px] sm:rounded-[28px] max-h-[93dvh] sm:max-h-[90dvh] transition-transform duration-200 drawer-in`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Bolt Dental Care Centered Grab Handle Pill */}
@@ -595,7 +594,7 @@ export function Modal({
               onClose()
             }}
             aria-label="بستن پنجره"
-            className="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-slate-200/75 dark:bg-slate-800/90 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 transition-all press-scale touch-manipulation cursor-pointer shrink-0"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-200/75 dark:bg-slate-800/90 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 transition-all press-scale touch-manipulation cursor-pointer shrink-0"
           >
             <X size={18} strokeWidth={2.2} />
           </button>
@@ -1210,7 +1209,7 @@ export function Tabs({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="app-modal-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150"
+            className="app-modal-overlay fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-3 sm:p-4 pb-safe bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 h.cancel()
@@ -1219,7 +1218,7 @@ export function Tabs({
             }}
           >
             <div
-              className="relative w-full max-w-2xl max-h-[85vh] flex flex-col bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl rounded-2xl shadow-2xl border-2 border-primary-500/30 dark:border-primary-500/40 overflow-hidden animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-2xl max-h-[85dvh] flex flex-col bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl rounded-2xl shadow-2xl border-2 border-primary-500/30 dark:border-primary-500/40 overflow-hidden animate-in zoom-in-95 duration-200"
               role="dialog"
               aria-modal="true"
               aria-label="دسترسی سریع به بخش‌های پرونده"
@@ -1243,7 +1242,7 @@ export function Tabs({
                     h.cancel()
                     setQuickMenuOpen(false)
                   }}
-                  className="w-8 h-8 rounded-xl bg-slate-200/70 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all press-scale"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-200/70 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all press-scale touch-manipulation"
                   aria-label="بستن"
                 >
                   <X size={16} />
@@ -1251,7 +1250,7 @@ export function Tabs({
               </div>
 
               {/* Tabs Grid: 100% Colorful tactile pills */}
-              <div className="p-4 overflow-y-auto dock-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh]">
+              <div className="p-4 overflow-y-auto dock-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60dvh]">
                 {tabs.map((tab) => {
                   const isCurrent = active === tab.key
                   const theme = (tab.color && colorMap[tab.color]) || defaultTheme
@@ -1314,9 +1313,12 @@ export function ConfirmDialog({
   message: string
 }) {
   if (!open) return null
-  return (
+  const dialogContent = (
     <div
-      className="app-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+      className="app-modal-overlay fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       onClick={() => {
         h.cancel()
         onClose()
@@ -1357,6 +1359,7 @@ export function ConfirmDialog({
       </div>
     </div>
   )
+  return typeof document !== 'undefined' ? createPortal(dialogContent, document.body) : dialogContent
 }
 
 type ToastMsg = { id: number; type: 'success' | 'error' | 'info'; message: string }
@@ -1441,8 +1444,8 @@ export function ToastContainer() {
     error: 'bg-error-50 dark:bg-error-900/40 text-error-700 dark:text-error-300 border-error-200 dark:border-error-700',
     info: 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-700',
   }
-  return (
-    <div className="fixed bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-md z-[70] space-y-2 pointer-events-none">
+  const toastLayer = (
+    <div className="fixed bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-md z-[250] space-y-2 pointer-events-none">
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -1454,6 +1457,7 @@ export function ToastContainer() {
       ))}
     </div>
   )
+  return typeof document !== 'undefined' ? createPortal(toastLayer, document.body) : toastLayer
 }
 
 export function MultiSelectChips({

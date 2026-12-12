@@ -1,16 +1,17 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `008`
-- **Last Updated**: `2026-12-12T10:59:00Z`
+- **Continuity Number**: `009`
+- **Last Updated**: `2026-12-12T12:16:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #11 `dpl_U5d1WNWr7GTUhDRQfd1mijLPiCQQ`, HTTP `200`, `READY`, Git Commit `4f4276d`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts` so edited `share_percentage` / `share_type` / `fixed_share_amount` apply accurately everywhere (`Staff.tsx`, `DoctorShares.tsx`, `Billing.tsx`).
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`), eliminating duplicate doctor creation on edit and restoring missing treatments/lab orders.
   - `MD-CHG-G03-0003`: Fixed `Staff.tsx` share period default to true Persian Jalali month (`۱ آذر`–`۳۰ آذر`), added `ماه جاری شمسی` / `کل سوابق` toggle, hid unrelated staff list clutter on the `سهم‌بندی` tab, and added transparent diagnostics for pending treatments and attributed payments (preserving Dual Ledger isolation).
   - `MD-CHG-G04-0001`: Enabled multi-tooth + multi-procedure basket registration (`buildMultiToothBasketItems`, `ToothArchSelect` `multiSelect`, 3-mode `+` launcher & direct `چنددندانی` header CTA in `Treatments.tsx`) with per-batch/per-item status (`completed` / `in_progress` / `planned`) and proper `doctor_id` propagation into Doctor Share calculation.
   - `MD-CHG-G03-0004`: Added `describeFinancialStanding` & `calcClinicCreditTotal` in `finance.ts`, wired live overpayment/credit notices in `DentifyProPaymentModal.tsx`, added `بستانکاران` filter + credit totals to `Billing.tsx` payments & balances tabs, and replaced mislabeled `تسویه کامل` on `balance < 0` across `Billing.tsx`, `PatientDetail.tsx`, `Treatments.tsx`, `TreatmentNestedDetailDrawer.tsx`, and `ImplantNestedDossierDrawer.tsx`.
-  - `MD-CHG-G05-0001`: Unified mobile root typography proportional to the `10.5px` bottom dock, refined active dock lift (`-4px`) & scale (`1.12`), restyled `EnterpriseChipToolbar.tsx` pills to `36px` Bolt-matched frosted pills, fixed Billing mobile date clipping, and added `whitespace-nowrap` to `Staff.tsx` Doctor Share table rows.
-- **Verified Automated Suite**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> `45/45 PASS` (`12/12` files covering Phases 1–6, fuzz & stress), `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors`, `npm run build` -> `PASS`, `fixedVhHeightModals: 10`, `hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`.
-- **Next Exact Action**: Push Phase 6 to GitHub and deploy Final Release #6 to `https://minadent-audit.vercel.app`.
+  - `MD-CHG-G05-0001`..`MD-CHG-G06-0006`: Completed Phases 1–6 + full Bolt `New folder (4)` visual alignment across Deploys #1–#11 (`#05080f -> #0a1128 -> #080e22` canvas, 4 ambient orbs, frosted white `.glass-card`, floating `.glass-dark` topbar, exact 12-icon Bolt mobile dock with `MoreDrawer` in header, emerald Dashboard hero, top-accent Billing Cheques/Plans/Safteh summary cards, persisted `BoltSaftehTab.tsx`, 7-circle Implant stage stepper, single-page frosted Sheet `Wizard`, and PatientDetail 2-button edit/archive footer).
+- **Verified Final Automated Suite (`MD-EVD-0009` on `4f4276d`)**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> `45/45 PASS` (`12/12` files, `6.06s`), `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors`, `npm run build` -> `PASS` (`9.02s`), `audit-system-health.mjs` -> `hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`, `failOpenOwnerFallback: 1` (`demoData.ts:25`), `fixedVhHeightModals: 9`.
+- **Next Exact Action**: Physical iPhone Safari & Android Chrome acceptance check on `https://minadent-audit.vercel.app`, and optional cleanup of remaining legacy `DentifyPro*` modal `vh` heights (`9`) or specialty `type="number"` inputs (`48`) if requested.

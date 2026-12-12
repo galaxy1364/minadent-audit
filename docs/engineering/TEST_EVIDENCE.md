@@ -321,3 +321,40 @@
   - `src/test/phase6VisualDesignAudit.real.test.ts` — `4/4 PASS` (`7ms`) — covers `MD-TST-G06-CAT27-0001`, `MD-TST-G06-CAT34-0001`, `MD-TST-G06-CAT47-0001`, `MD-TST-G06-CAT33-0001`
   - All Phase 1–5 suites (`41/41 PASS`)
 - **Static Checks & Build**: `npm run typecheck` (`Exit Code: 0`), `npm run lint` (`Exit Code: 0`, `0 errors`), `npm run build` (`Exit Code: 0`, `✓ built in 8.94s`), `audit-system-health.mjs` (`fixedVhHeightModals: 20 -> 10`, `hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`)
+
+---
+
+## Run ID: `MD-EVD-0009` (Final End-to-End Verification Audit on `HEAD` `4f4276d` — Deploys #6–#11 Bolt `New folder (4)` Parity)
+- **Timestamp (UTC)**: `2026-12-12T12:15:38Z`
+- **Git Commit / Branch**: `4f4276d` on `aistudio-v3.8.250-remediation` (clean working tree)
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — Deploy #11 (`dpl_U5d1WNWr7GTUhDRQfd1mijLPiCQQ`, `READY`, HTTP `200`)
+- **Command (`task-1469`)**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test; npm run typecheck; npm run lint; npm run build; node scripts/audit-system-health.mjs` -> `Exit Code: 0` (duration `56s`)
+- **Automated Test Suite (`vitest run`)**: `12 passed (12)` files, `45 passed (45)` tests, `0 failed`, `0 skipped` (`6.06s`):
+  - `src/test/securitySyncRbac.real.test.ts` — `7/7 PASS` (`129ms`)
+  - `src/test/syncStressConcurrency.real.test.ts` — `1/1 PASS` (`516ms` — 200 concurrent/sequential edits)
+  - `src/test/treatmentsAndBilling.real.test.ts` — `2/2 PASS` (`83ms`)
+  - `src/test/financeChequesInstallments.real.test.ts` — `6/6 PASS` (`121ms`)
+  - `src/test/financialPropertyFuzzStress.real.test.ts` — `2/2 PASS` (`44ms` — 1,000-op fuzz + 10,000-row benchmark)
+  - `src/test/mobileUiA11yRtl.real.test.ts` — `5/5 PASS` (`20ms`)
+  - `src/test/reportsDoctorSharesFinal.real.test.ts` — `3/3 PASS` (`74ms`)
+  - `src/test/phase6VisualDesignAudit.real.test.ts` — `4/4 PASS` (`17ms`)
+  - `src/test/clinicalWorkflows.real.test.ts` — `4/4 PASS` (`48ms`)
+  - `src/test/appointmentsRemindersLab.real.test.ts` — `3/3 PASS` (`38ms`)
+  - `src/test/doctorShare.real.test.ts` — `6/6 PASS` (`43ms`)
+  - `src/test/implantLabAccounting.real.test.ts` — `2/2 PASS` (`58ms`)
+- **Static Checks & Production Build**:
+  - `npm run typecheck` (`tsc --noEmit`): `Exit Code: 0`
+  - `npm run lint` (`eslint .`): `Exit Code: 0` (`0 errors`)
+  - `npm run build` (`vite build`): `Exit Code: 0` (`✓ built in 9.02s`)
+- **Tier-3 Automated Health Scanner (`node scripts/audit-system-health.mjs`)**:
+  - `hoverOnlyOpacity: 0`
+  - `hardcodedPersonalPii: 0`
+  - `invalidDirLtrClass: 0`
+  - `failOpenOwnerFallback: 1` (intentional `src/lib/demoData.ts:25`)
+  - `fixedVhHeightModals: 9` (legacy `DentifyPro*` modals & `DentalRadiologyViewer.tsx:369`)
+  - `utcIsoDateSlice: 11` (utility/backup/passport/calendar helpers)
+  - `rawDocumentWrite: 28` (print popup windows)
+  - `rawTypeNumberInputs: 48` (specialty modals)
+- **Honest Verification Boundaries**:
+  - All 45 automated tests execute against isolated `fake-indexeddb` synthetic fixtures (`NO PRODUCTION DATA TESTING`); live production Supabase data was never mutated.
+  - Physical iPhone Safari & Android Chrome hardware touch/keyboard checks remain to be visually confirmed by the user on `https://minadent-audit.vercel.app`.

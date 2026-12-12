@@ -95,7 +95,7 @@ import {
   fetchAppointments,
   fetchPayments,
   createPayment,
-  updatePayment,
+  cancelPayment,
   fetchToothRecords,
   createToothRecord,
   updateToothRecord,
@@ -105,6 +105,7 @@ import {
   fetchEncounters,
   fetchDoctors,
   fetchImplantCases,
+  fetchImplantCostItems,
   updateImplantCase,
   fetchTreatmentPhases,
   createTreatmentPhase,
@@ -185,10 +186,12 @@ import { PersianDateInput } from '../components/PersianDateInput'
 import {
   validateChequeTransfer,
   validateGuaranteeReturn,
+  planChequeStatusTransition,
   formatSayadId,
   type ChequeTransferDraft,
   type GuaranteeReturnDraft,
 } from '../lib/chequeValidation'
+import { executeCanonicalPaymentSubmission } from '../lib/paymentSubmission'
 import { calcPlanProgress, groupByTooth, nextStatus } from '../lib/treatmentPlan'
 import { evaluateClinicalPrerequisites, PrerequisiteEvaluation } from '../lib/clinicalPrerequisites'
 import { groupPhasesByPlan, comparePlanOptions, generateComparativePlanPrintData } from '../lib/alternativePlans'
@@ -477,6 +480,7 @@ export default function PatientDetail() {
   const [compareAfterUrl, setCompareAfterUrl] = useState<string>('')
   const [viewingComparison, setViewingComparison] = useState(false)
   const [encounters, setEncounters] = useState<Encounter[]>([])
+  const [implantCostItems, setImplantCostItems] = useState<Awaited<ReturnType<typeof fetchImplantCostItems>>>([])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const activeLabOrder = useMemo(() => {
     return labOrders.find((o) => o.status !== 'delivered' && o.status !== 'cancelled') || null
@@ -723,6 +727,7 @@ export default function PatientDetail() {
         instAll,
         allPm,
         allTr,
+        implCostItems,
       ] = await Promise.all([
         fetchTimeline(id),
         fetchTreatments(undefined, id),
@@ -745,6 +750,7 @@ export default function PatientDetail() {
         fetchAllInstallments(),
         fetchPayments(),
         fetchTreatments(),
+        fetchImplantCostItems(),
       ])
       setTimeline(tl)
       setCheques(chq.filter((c) => c.patient_id === id))
@@ -754,6 +760,7 @@ export default function PatientDetail() {
       setAllPayments(allPm)
       setAllTreatments(allTr)
       setAllImplantCases(implAll)
+      setImplantCostItems(implCostItems)
       setToothRecords(tr_records)
       setPrescriptions(pres as unknown as Prescription[])
       setRadiologyImages(radio)
@@ -992,7 +999,7 @@ export default function PatientDetail() {
 
   // Shared with Dashboard/Billing/Patients (src/lib/finance.ts) so this
   // number can never silently diverge between pages again.
-  const patientBalance = calcPatientBalance(payments, treatments, implantCases)
+  const patientBalance = calcPatientBalance(payments, treatments, implantCases, implantCostItems)
   const { paid: totalPaid, totalCost: totalTreatmentCost, balance: patientOwed } = patientBalance
 
   // COMP-78: the same clinical facts as the floating cards, compressed to
@@ -1514,7 +1521,7 @@ export default function PatientDetail() {
         quantity: qty,
         discount,
         total_price: finalTotal,
-        patient_share: finalTotal,
+        patient_share: Math.max(0, finalTotal - (Number(editingTreatment.insurance_share) || 0)),
         status: treatmentEditForm.status,
         notes: treatmentEditForm.notes.trim() || null,
       })
@@ -1565,13 +1572,16 @@ export default function PatientDetail() {
     }
     setSavingImplantEdit(true)
     try {
+      const existingImplantPayments = payments.some((p) => p.implant_case_id === editingImplant.id)
       await updateImplantCase(editingImplant.id, {
         doctor_id: implantEditForm.doctor_id || null,
         prosthesis_doctor_id: implantEditForm.prosthesis_doctor_id || null,
         tooth_number: implantEditForm.tooth_number.trim() || null,
         brand: implantEditForm.brand.trim() || null,
         total_cost: parseOptNum(implantEditForm.total_cost),
-        paid_amount: parseOptNum(implantEditForm.paid_amount),
+        paid_amount: existingImplantPayments
+          ? editingImplant.paid_amount ?? null
+          : parseOptNum(implantEditForm.paid_amount),
         surgery_fee_amount: parseOptNum(implantEditForm.surgery_fee_amount),
         prosthesis_fee_amount: parseOptNum(implantEditForm.prosthesis_fee_amount),
         notes: implantEditForm.notes.trim() || null,
@@ -1900,6 +1910,11 @@ export default function PatientDetail() {
 
   const handleClearCheque = (cheque: any) => {
     if (!id || !cheque.id) return
+    const plan = planChequeStatusTransition(cheque, 'cleared', payments)
+    if (!plan.allowed) {
+      showToast('error', plan.error || 'تغییر وضعیت چک مجاز نیست')
+      return
+    }
     confirmAction({
       type: 'edit',
       title: 'ثبت وصول چک صیادی',
@@ -1911,27 +1926,41 @@ export default function PatientDetail() {
       confirmLabel: 'تایید وصول چک',
       onConfirm: async () => {
         try {
-          await updateCheque(cheque.id, {
-            status: 'cleared',
-          })
-          await createPayment({
-            clinic_id: '',
-            patient_id: id,
-            encounter_id: null,
-            implant_case_id: null,
-            treatment_id: null,
-            doctor_id: null,
-            reference: null,
-            created_by: null,
-            amount: cheque.amount || 0,
-            payment_method: 'cheque',
-            status: 'completed',
-            payment_date: clinicLocalDate(),
-            notes: `وصول چک صیادی ${cheque.bank_name || ''} - شماره ${cheque.cheque_number || ''}`,
-          })
+          await updateCheque(cheque.id, { status: 'cleared' })
+          if (plan.creditPaymentToCreate) {
+            const { createPayment: recordChequeCredit } = await import('../lib/api')
+            await recordChequeCredit({
+              clinic_id: '',
+              patient_id: id,
+              encounter_id: null,
+              implant_case_id: null,
+              treatment_id: null,
+              doctor_id: null,
+              reference: plan.creditPaymentToCreate.reference,
+              created_by: profile?.id || null,
+              amount: plan.creditPaymentToCreate.amount,
+              payment_method: plan.creditPaymentToCreate.payment_method,
+              status: 'completed',
+              payment_date: clinicLocalDate(),
+              notes:
+                plan.creditPaymentToCreate.notes ||
+                `وصول چک صیادی ${cheque.bank_name || ''} - شماره ${cheque.cheque_number || ''}`,
+            })
+          }
+          if (cheque.installment_id) {
+            await updateInstallment(cheque.installment_id, {
+              status: 'paid',
+              payment_date: clinicLocalDate(),
+            })
+          }
           h.confirm()
           chimes.playSuccess()
-          showToast('success', 'چک صیادی با موفقیت وصول شد و در حساب بیمار منظور گردید')
+          showToast(
+            'success',
+            cheque.purpose === 'guarantee'
+              ? 'وضعیت چک ضمانت به‌روز شد (بدون تغییر بدهی نقدی)'
+              : 'چک صیادی با موفقیت وصول شد و در حساب بیمار منظور گردید'
+          )
           loadTabData()
         } catch (err) {
           console.error(err)
@@ -1944,10 +1973,17 @@ export default function PatientDetail() {
 
   const handleBounceCheque = (cheque: any) => {
     if (!cheque.id) return
+    const plan = planChequeStatusTransition(cheque, 'bounced', payments)
+    if (!plan.allowed) {
+      showToast('error', plan.error || 'تغییر وضعیت چک مجاز نیست')
+      return
+    }
     confirmAction({
       type: 'status',
       title: 'ثبت برگشت چک صیادی',
-      warning: 'این چک به عنوان برگشتی علامت‌گذاری شده و در آلارم‌های کلینیک نمایش داده می‌شود.',
+      warning: plan.paymentIdToCancel
+        ? 'اعتبار ثبت‌شده قبلی این چک ابطال شده و بدهی به مانده حساب بیمار بازمی‌گردد.'
+        : 'این چک به عنوان برگشتی علامت‌گذاری شده و در آلارم‌های کلینیک نمایش داده می‌شود.',
       fields: [
         { label: 'بانک و سریال', value: `${cheque.bank_name || 'بانک'} — سریال ${cheque.cheque_number || '-'}` },
         { label: 'مبلغ چک', value: `${formatCurrency(cheque.amount || 0)} ت`, highlight: true },
@@ -1955,12 +1991,16 @@ export default function PatientDetail() {
       confirmLabel: 'ثبت برگشت چک',
       onConfirm: async () => {
         try {
-          await updateCheque(cheque.id, {
-            status: 'bounced',
-          })
+          await updateCheque(cheque.id, { status: 'bounced' })
+          if (plan.paymentIdToCancel) {
+            await cancelPayment(plan.paymentIdToCancel)
+            if (cheque.installment_id) {
+              await updateInstallment(cheque.installment_id, { status: 'pending', payment_date: null })
+            }
+          }
           h.warning()
           chimes.playAlarm()
-          showToast('error', 'چک به عنوان برگشتی علامت‌گذاری شد')
+          showToast('error', 'چک به عنوان برگشتی علامت‌گذاری شد و حساب بیمار به‌روز گردید')
           loadTabData()
         } catch (err) {
           console.error(err)
@@ -1983,10 +2023,15 @@ export default function PatientDetail() {
   }
 
   const handleSaveTransfer = async () => {
-    if (!chequeToTransfer) return
-    const check = validateChequeTransfer(transferForm)
+    if (!chequeToTransfer || !id) return
+    const check = validateChequeTransfer(chequeToTransfer, transferForm)
     if (!check.isValid) {
       showToast('error', check.error || 'خطا در اطلاعات واگذاری')
+      return
+    }
+    const plan = planChequeStatusTransition(chequeToTransfer, 'transferred', payments, transferForm)
+    if (!plan.allowed) {
+      showToast('error', plan.error || 'واگذاری چک مجاز نیست')
       return
     }
     h.confirm()
@@ -1999,6 +2044,24 @@ export default function PatientDetail() {
         transferred_date: transferForm.transferred_date,
         transferred_notes: transferForm.transferred_notes?.trim() || null,
       })
+      if (plan.creditPaymentToCreate) {
+        const { createPayment: recordEndorsement } = await import('../lib/api')
+        await recordEndorsement({
+          clinic_id: '',
+          patient_id: plan.creditPaymentToCreate.patient_id,
+          encounter_id: null,
+          implant_case_id: null,
+          treatment_id: null,
+          doctor_id: null,
+          amount: plan.creditPaymentToCreate.amount,
+          payment_method: plan.creditPaymentToCreate.payment_method,
+          reference: plan.creditPaymentToCreate.reference,
+          notes: plan.creditPaymentToCreate.notes || null,
+          status: plan.creditPaymentToCreate.status,
+          payment_date: clinicLocalDate(),
+          created_by: profile?.id || null,
+        })
+      }
       chimes.playSuccess()
       showToast('success', `چک با موفقیت خرج شد و به ${transferForm.transferred_to_name} واگذار گردید`)
       setTransferModalOpen(false)
@@ -8085,54 +8148,14 @@ export default function PatientDetail() {
               sourceLabel="پرونده بیمار"
               onSendToPos={posConfig.enabled ? handleSendToPos : undefined}
               onSuccess={async (payload) => {
-                const notes = buildCanonicalPaymentNotes(payload.description, payload.toothNumber)
-                const toothDisplay = formatToothForPaymentDisplay(payload.toothNumber)
-                if (payload.editingPaymentId) {
-                  await updatePayment(payload.editingPaymentId, {
-                    amount: payload.amount,
-                    payment_method: payload.dbMethod,
-                    status: payload.status,
-                    payment_date: payload.paymentDate || clinicLocalDate(),
-                    doctor_id: payload.doctorId || null,
-                    treatment_id: payload.treatmentId || null,
-                    implant_case_id: payload.implantCaseId || null,
-                    encounter_id: payload.encounterId || null,
-                    reference: payload.referenceNumber?.trim() || null,
-                    notes,
-                  })
-                  await recordAuditLog({
-                    table_name: 'payments',
-                    operation: 'update',
-                    record_id: payload.editingPaymentId,
-                    summary: `ویرایش پرداخت ${formatCurrency(payload.amount)} ت (دندان ${toothDisplay}) در پرونده بیمار`,
-                  })
-                  setEditingPayment(null)
-                  setPaymentInitialValues(undefined)
-                  setPaymentModalOpen(false)
-                  await loadTabData()
-                  return
-                }
-                const created = await createPayment({
-                  clinic_id: '',
-                  patient_id: patient.id,
-                  encounter_id: payload.encounterId || null,
-                  implant_case_id: payload.implantCaseId || null,
-                  treatment_id: payload.treatmentId || null,
-                  doctor_id: payload.doctorId || patient.primary_doctor_id || doctors[0]?.id || null,
-                  amount: payload.amount,
-                  payment_method: payload.dbMethod,
-                  status: payload.status || 'completed',
-                  payment_date: payload.paymentDate || clinicLocalDate(),
-                  reference: payload.referenceNumber?.trim() || null,
-                  notes,
-                  created_by: null,
+                await executeCanonicalPaymentSubmission({
+                  payload,
+                  patientId: patient.id,
+                  sourceLabel: 'پرونده بیمار',
+                  defaultDoctorId: patient.primary_doctor_id || doctors[0]?.id || null,
+                  createdBy: profile?.id || null,
                 })
-                await recordAuditLog({
-                  table_name: 'payments',
-                  operation: 'insert',
-                  record_id: created.id,
-                  summary: `ثبت پرداخت یکپارچه ${formatCurrency(payload.amount)} ت (دندان ${toothDisplay}) از پرونده بیمار`,
-                })
+                setEditingPayment(null)
                 setPaymentInitialValues(undefined)
                 setPaymentModalOpen(false)
                 await loadTabData()

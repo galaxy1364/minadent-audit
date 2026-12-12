@@ -94,6 +94,7 @@ import {
   fetchPayments,
   createPayment,
   updatePayment,
+  cancelPayment,
   fetchEncounters,
   fetchCheques,
   createCheque,
@@ -101,6 +102,7 @@ import {
   fetchPaymentPlans,
   createPaymentPlan,
   updatePaymentPlan,
+  cancelPaymentPlan,
   updateInstallment,
   fetchPatients,
   fetchExpenses,
@@ -109,10 +111,12 @@ import {
   deactivateExpense,
   fetchTreatments,
   fetchImplantCases,
+  fetchImplantCostItems,
   fetchDoctors,
   fetchStaff,
   fetchLabOrders,
 } from '../lib/api'
+import { executeCanonicalPaymentSubmission } from '../lib/paymentSubmission'
 import { normalizeDoctorIdentityName } from '../lib/doctorName'
 import { buildDoctorShareConfigFromRecord, calculateDoctorShare } from '../lib/doctorShare'
 import { buildDoctorSettlementSummary, type DoctorSettlementEntry } from '../lib/doctorSettlementLedger'
@@ -194,6 +198,7 @@ const paymentMethods: { value: string; label: string; color: string }[] = [
   { value: 'transfer', label: 'انتقال بانکی', color: 'accent' },
   { value: 'installment', label: 'اقساط', color: 'warning' },
   { value: 'cheque', label: 'چک', color: 'warning' },
+  { value: 'cheque_endorsement', label: 'واگذاری چک (خرج شده)', color: 'info' },
   { value: 'insurance', label: 'بیمه', color: 'secondary' },
 ]
 
@@ -201,6 +206,8 @@ const paymentStatuses: { value: string; label: string; color: string }[] = [
   { value: 'completed', label: 'تکمیل شده', color: 'success' },
   { value: 'pending', label: 'در انتظار', color: 'warning' },
   { value: 'failed', label: 'ناموفق', color: 'error' },
+  { value: 'cancelled', label: 'لغو شده', color: 'error' },
+  { value: 'voided', label: 'باطل شده', color: 'error' },
 ]
 
 const chequeStatuses: { value: string; label: string; color: string }[] = [
@@ -257,6 +264,7 @@ export default function Billing() {
   const [doctors, setDoctors] = useState<Array<{ id: string; name: string | null } & Partial<Doctor>>>([])
   const [staffMembers, setStaffMembers] = useState<Array<{ id: string; full_name: string; share_type?: string | null; share_percentage?: number | null; fixed_share_amount?: number | null }>>([])
   const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
+  const [implantCostItems, setImplantCostItems] = useState<Awaited<ReturnType<typeof fetchImplantCostItems>>>([])
   const [cheques, setCheques] = useState<Cheque[]>([])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
@@ -435,7 +443,7 @@ export default function Billing() {
     setLoading(!initialLoadSettledRef.current)
     setInitialLoadError(false)
     try {
-      const [pays, encs, chqs, plans, pats, exps, trts, implCases, cashSess, docs, staffList, labs] = await Promise.all([
+      const [pays, encs, chqs, plans, pats, exps, trts, implCases, implCostItems, cashSess, docs, staffList, labs] = await Promise.all([
         fetchPayments(),
         fetchEncounters(),
         fetchCheques(),
@@ -446,6 +454,7 @@ export default function Billing() {
         fetchExpenses(),
         fetchTreatments(),
         fetchImplantCases(),
+        fetchImplantCostItems(),
         fetchCashRegisterSessions(),
         fetchDoctors(),
         fetchStaff().catch(() => []),
@@ -468,6 +477,7 @@ export default function Billing() {
       setExpenses(exps)
       setTreatments(trts)
       setImplantCases(implCases)
+      setImplantCostItems(implCostItems)
       setDoctors(docs as never)
       setStaffMembers(staffList || [])
       setCashSessions(cashSess)
@@ -515,6 +525,7 @@ export default function Billing() {
       'payments',
       'treatments',
       'implant_cases',
+      'implant_cost_items',
       'cheques',
       'payment_plans',
       'installments',
@@ -633,9 +644,9 @@ export default function Billing() {
   const patientBalancesMap = useMemo(
     () =>
       financialPatientCosts === null
-        ? calcAllPatientBalances(payments, treatments, implantCases).byPatient
+        ? calcAllPatientBalances(payments, treatments, implantCases, implantCostItems).byPatient
         : projectedPatientBalances(financialPatientCosts, payments),
-    [payments, treatments, implantCases, financialPatientCosts]
+    [payments, treatments, implantCases, implantCostItems, financialPatientCosts]
   )
 
   const stats = useMemo(() => {
@@ -876,7 +887,7 @@ export default function Billing() {
       onConfirm: async () => {
         setSavingCheque(true)
         try {
-          await createCheque({
+          const createdCheque = await createCheque({
             patient_id: chequeForm.patient_id,
             amount: Number(chequeForm.amount),
             bank_name: chequeForm.bank_name || null,
@@ -889,15 +900,31 @@ export default function Billing() {
             sayad_id: toEnglishDigits(chequeForm.sayad_id || '').trim() || null,
             notes: chequeForm.notes || null,
             sayad_status: chequeForm.sayad_status || 'white',
-            // MOD-FEAT-029: the کind is now the user's choice. Guarantee
-            // cheques used to be creatable only inside createPaymentPlan,
-            // so a guarantee taken on its own had to be recorded as a
-            // payment cheque — the one kind that is expected to clear.
             purpose: chequeForm.isGuarantee ? 'guarantee' : 'payment',
             payment_plan_id: chequeForm.isGuarantee ? chequeForm.payment_plan_id || null : null,
             status: chequeForm.status,
-            created_by: null,
+            created_by: profile?.id || null,
           })
+          if (chequeForm.status === 'cleared' && !chequeForm.isGuarantee) {
+            const directPlan = planChequeStatusTransition(
+              { ...createdCheque, status: 'pending' },
+              'cleared',
+              payments
+            )
+            if (directPlan.allowed && directPlan.creditPaymentToCreate) {
+              await createPayment({
+                patient_id: directPlan.creditPaymentToCreate.patient_id,
+                encounter_id: null,
+                amount: directPlan.creditPaymentToCreate.amount,
+                payment_method: directPlan.creditPaymentToCreate.payment_method,
+                reference: directPlan.creditPaymentToCreate.reference,
+                notes: directPlan.creditPaymentToCreate.notes || `وصول چک شماره ${createdCheque.cheque_number || '-'}`,
+                status: directPlan.creditPaymentToCreate.status,
+                payment_date: clinicLocalDate(),
+                created_by: profile?.id || null,
+              })
+            }
+          }
           chimes.playSuccess()
           showToast('success', 'چک ثبت شد')
           setChequeModalOpen(false)
@@ -1047,7 +1074,14 @@ export default function Billing() {
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
         try {
+          const cancelPlan = planChequeStatusTransition(cheque, 'cancelled', payments)
           await updateCheque(cheque.id, { status: 'cancelled' })
+          if (cancelPlan.paymentIdToCancel) {
+            await cancelPayment(cancelPlan.paymentIdToCancel)
+            if (cheque.installment_id) {
+              await updateInstallment(cheque.installment_id, { status: 'pending', payment_date: null })
+            }
+          }
           chimes.playPop()
           showToast('success', 'چک لغو شد — در سوابق باقی ماند')
           await loadData()
@@ -1075,9 +1109,9 @@ export default function Billing() {
       confirmLabel: 'تایید لغو',
       onConfirm: async () => {
         try {
-          await updatePaymentPlan(plan.id, { status: 'cancelled' })
+          await cancelPaymentPlan(plan.id)
           chimes.playPop()
-          showToast('success', 'طرح قسطی لغو شد — در سوابق باقی ماند')
+          showToast('success', 'طرح قسطی و اقساط پرداخت‌نشده آن لغو شد — در سوابق باقی ماند')
           await loadData()
         } catch {
           chimes.playWarning()
@@ -1193,7 +1227,7 @@ export default function Billing() {
     }
     const plan = planChequeStatusTransition(
       cheque,
-      newStatus as 'pending' | 'cleared' | 'transferred' | 'bounced' | 'returned',
+      newStatus as 'pending' | 'deposited' | 'cleared' | 'transferred' | 'bounced' | 'returned' | 'cancelled',
       payments
     )
     if (!plan.allowed) {
@@ -1202,7 +1236,7 @@ export default function Billing() {
     }
     const meta = chequeStatuses.find((s) => s.value === newStatus) || chequeStatuses[0]
     const willCredit = !!plan.creditPaymentToCreate
-    const willReverse = !!plan.reversalPaymentToCreate
+    const willReverse = Boolean(plan.paymentIdToCancel || plan.reversalPaymentToCreate)
     confirmAction({
       type: 'status',
       title: 'تغییر وضعیت چک',
@@ -1213,7 +1247,7 @@ export default function Billing() {
         { label: 'وضعیت جدید', value: meta.label, highlight: true },
         ...(willCredit ? [{ label: 'اثر روی مانده‌حساب', value: 'مانده‌حساب بیمار به همین میزان کاهش می‌یابد' }] : []),
         ...(willReverse
-          ? [{ label: 'سند معکوس برگشت چک', value: 'سند معکوس صادر شده و بدهی به مانده بیمار بازمی‌گردد' }]
+          ? [{ label: 'اثر روی مانده‌حساب', value: 'اعتبار ثبت‌شده چک ابطال شده و بدهی به حساب بیمار بازمی‌گردد' }]
           : []),
       ],
       confirmLabel: 'تایید',
@@ -1230,27 +1264,29 @@ export default function Billing() {
               notes: plan.creditPaymentToCreate.notes || `وصول چک شماره ${cheque.cheque_number || '-'}`,
               status: plan.creditPaymentToCreate.status,
               payment_date: clinicLocalDate(),
-              created_by: null,
+              created_by: profile?.id || null,
             })
             if (cheque.installment_id) {
               await updateInstallment(cheque.installment_id, {
                 status: 'paid',
                 payment_date: clinicLocalDate(),
               })
+              const ownerPlan = paymentPlans.find(
+                (pl) => pl.id === cheque.payment_plan_id || pl.installments?.some((x: any) => x.id === cheque.installment_id)
+              )
+              if (ownerPlan && ownerPlan.installments?.every((x: any) => x.id === cheque.installment_id || x.status === 'paid')) {
+                await updatePaymentPlan(ownerPlan.id, { status: 'completed' })
+              }
             }
           }
-          if (plan.reversalPaymentToCreate) {
-            await createPayment({
-              patient_id: plan.reversalPaymentToCreate.patient_id,
-              encounter_id: null,
-              amount: plan.reversalPaymentToCreate.amount,
-              payment_method: plan.reversalPaymentToCreate.payment_method,
-              reference: plan.reversalPaymentToCreate.reference,
-              notes: plan.reversalPaymentToCreate.notes || `سند معکوس برگشت چک شماره ${cheque.cheque_number || '-'}`,
-              status: plan.reversalPaymentToCreate.status,
-              payment_date: clinicLocalDate(),
-              created_by: null,
-            })
+          if (plan.paymentIdToCancel) {
+            await cancelPayment(plan.paymentIdToCancel)
+            if (cheque.installment_id) {
+              await updateInstallment(cheque.installment_id, {
+                status: 'pending',
+                payment_date: null,
+              })
+            }
           }
           chimes.playSuccess()
           showToast(
@@ -1258,7 +1294,7 @@ export default function Billing() {
             willCredit
               ? 'چک وصول شد و مانده‌حساب به‌روز شد'
               : willReverse
-                ? 'وضعیت چک به برگشتی تغییر یافت و سند معکوس ثبت شد'
+                ? 'وضعیت چک تغییر یافت و اعتبار چک در مانده بیمار معکوس گردید'
                 : 'وضعیت تغییر کرد'
           )
           await loadData()
@@ -1271,6 +1307,14 @@ export default function Billing() {
   }
 
   const markInstallmentPaid = (installment: Installment, plan: PaymentPlanWithRelations) => {
+    const linkedActiveCheque = cheques.find(
+      (c) => c.installment_id === installment.id && (c.status === 'pending' || c.status === 'deposited')
+    )
+    if (linkedActiveCheque) {
+      chimes.playWarning()
+      showToast('error', `برای این قسط چک شماره ${linkedActiveCheque.cheque_number || ''} ثبت شده و در انتظار وصول است`)
+      return
+    }
     h.confirm()
     confirmAction({
       type: 'status',
@@ -2243,11 +2287,17 @@ export default function Billing() {
   // payments from an earlier, already-closed session on the same day.
   const expectedCashInDrawer = useMemo(() => {
     if (!openSession) return 0
-    const cashSincOpen = payments
+    const cashSinceOpen = payments
       .filter((p) => p.status === 'completed' && p.payment_method === 'cash' && p.created_at >= openSession.opened_at)
       .reduce((s, p) => s + p.amount, 0)
-    return openSession.opening_balance + cashSincOpen
-  }, [openSession, payments])
+    const cashExpensesSinceOpen = expenses
+      .filter((e) => {
+        if (e.is_active === false || e.payment_method !== 'cash') return false
+        return e.created_at ? e.created_at >= openSession.opened_at : (e.date || '') >= openSession.opened_at.slice(0, 10)
+      })
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0)
+    return openSession.opening_balance + cashSinceOpen - cashExpensesSinceOpen
+  }, [openSession, payments, expenses])
 
   const handleCloseRegister = () => {
     if (!openSession) return
@@ -2924,38 +2974,50 @@ export default function Billing() {
                                 <Badge color="success">
                                   <CheckCircle2 size={10} /> پرداخت شده
                                 </Badge>
-                              ) : inst.status === 'overdue' ? (
-                                <Badge color="error">نکول</Badge>
+                              ) : inst.status === 'cancelled' ? (
+                                <Badge color="error">لغو شده</Badge>
                               ) : (
                                 <>
-                                  <Badge color="warning">در انتظار</Badge>
-                                  <Button
-                                    size="sm"
-                                    variant="success"
-                                    onClick={() => markInstallmentPaid(inst, plan)}
-                                    className="min-h-[44px]"
-                                  >
-                                    نقدی
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="secondary"
-                                    onClick={() => {
-                                      h.tap()
-                                      setChequeInstallment({ inst, plan })
-                                      setInstChequeForm({
-                                        bank_name: '',
-                                        cheque_number: '',
-                                        account_number: '',
-                                        sayad_id: '',
-                                        due_date: inst.due_date,
-                                        payee_name: '',
-                                      })
-                                    }}
-                                    className="min-h-[44px]"
-                                  >
-                                    با چک
-                                  </Button>
+                                  {inst.status === 'overdue' ? (
+                                    <Badge color="error">سررسید گذشته</Badge>
+                                  ) : (
+                                    <Badge color="warning">در انتظار</Badge>
+                                  )}
+                                  {cheques.some(
+                                    (ch) => ch.installment_id === inst.id && (ch.status === 'pending' || ch.status === 'deposited')
+                                  ) ? (
+                                    <Badge color="primary">چک در انتظار وصول</Badge>
+                                  ) : (
+                                    <>
+                                      <Button
+                                        size="sm"
+                                        variant="success"
+                                        onClick={() => markInstallmentPaid(inst, plan)}
+                                        className="min-h-[44px]"
+                                      >
+                                        نقدی
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={() => {
+                                          h.tap()
+                                          setChequeInstallment({ inst, plan })
+                                          setInstChequeForm({
+                                            bank_name: '',
+                                            cheque_number: '',
+                                            account_number: '',
+                                            sayad_id: '',
+                                            due_date: inst.due_date,
+                                            payee_name: '',
+                                          })
+                                        }}
+                                        className="min-h-[44px]"
+                                      >
+                                        با چک
+                                      </Button>
+                                    </>
+                                  )}
                                   <button
                                     onClick={() => {
                                       h.tap()
@@ -5021,55 +5083,13 @@ export default function Billing() {
         onSuccess={async (payload) => {
           const targetId = payload.patientId || selectedPaymentPatientId
           if (!targetId) return
-          const notes = buildCanonicalPaymentNotes(payload.description, payload.toothNumber)
-          const toothDisplay = formatToothForPaymentDisplay(payload.toothNumber)
-
-          if (payload.editingPaymentId) {
-            await updatePayment(payload.editingPaymentId, {
-              amount: payload.amount,
-              payment_method: payload.dbMethod,
-              status: payload.status,
-              payment_date: payload.paymentDate || clinicLocalDate(),
-              doctor_id: payload.doctorId || null,
-              treatment_id: payload.treatmentId || null,
-              implant_case_id: payload.implantCaseId || null,
-              encounter_id: payload.encounterId || null,
-              reference: payload.referenceNumber?.trim() || null,
-              notes,
-            })
-            await recordAuditLog({
-              table_name: 'payments',
-              operation: 'update',
-              record_id: payload.editingPaymentId,
-              summary: `ویرایش پرداخت ${formatCurrency(payload.amount)} ت (دندان ${toothDisplay}) در مالی`,
-            })
-            setEditingPayment(null)
-            setPaymentInitialValues(undefined)
-            setPaymentModalOpen(false)
-            await loadData()
-            return
-          }
-
-          const created = await createPayment({
-            patient_id: targetId,
-            encounter_id: payload.encounterId || null,
-            implant_case_id: payload.implantCaseId || null,
-            treatment_id: payload.treatmentId || null,
-            doctor_id: payload.doctorId || null,
-            amount: payload.amount,
-            payment_method: payload.dbMethod,
-            status: payload.status || 'completed',
-            payment_date: payload.paymentDate || clinicLocalDate(),
-            reference: payload.referenceNumber?.trim() || null,
-            notes,
-            created_by: null,
+          await executeCanonicalPaymentSubmission({
+            payload,
+            patientId: targetId,
+            sourceLabel: 'بخش مالی',
+            createdBy: profile?.id || null,
           })
-          await recordAuditLog({
-            table_name: 'payments',
-            operation: 'insert',
-            record_id: created.id,
-            summary: `ثبت پرداخت یکپارچه ${formatCurrency(payload.amount)} ت (دندان ${toothDisplay}) از بخش مالی`,
-          })
+          setEditingPayment(null)
           setPaymentInitialValues(undefined)
           setPaymentModalOpen(false)
           await loadData()

@@ -71,7 +71,7 @@ import {
   updateTreatment,
   updateImplantCase,
   fetchPayments,
-  createPayment,
+  createExpense,
   fetchImplantCases,
   fetchCheques,
 } from '../lib/api'
@@ -2643,25 +2643,23 @@ export default function Laboratory() {
         onSuccess={async (payload) => {
           const targetPatientId = payload.patientId || labPaymentTarget?.patient_id
           if (!targetPatientId) return
-          const created = await createPayment({
-            patient_id: targetPatientId,
-            encounter_id: payload.encounterId || null,
-            implant_case_id: payload.implantCaseId || null,
-            treatment_id: payload.treatmentId || null,
-            doctor_id: payload.doctorId || null,
+          const patientTitle = getPatientName(targetPatientId)
+          const createdExp = await createExpense({
+            clinic_id: '',
+            category: 'لابراتوار',
             amount: payload.amount,
+            date: payload.paymentDate || clinicLocalDate(),
             payment_method: payload.dbMethod,
-            status: payload.status || 'completed',
-            payment_date: payload.paymentDate || clinicLocalDate(),
-            reference: payload.referenceNumber?.trim() || null,
-            notes: buildCanonicalPaymentNotes(payload.description, payload.toothNumber),
-            created_by: null,
+            doctor_id: payload.doctorId || labPaymentTarget?.doctor_id || null,
+            description: `${buildCanonicalPaymentNotes(payload.description, payload.toothNumber)} — بیمار: ${patientTitle}`,
+            notes: payload.referenceNumber?.trim() || null,
+            is_active: true,
           })
           await recordAuditLog({
-            table_name: 'payments',
+            table_name: 'expenses',
             operation: 'insert',
-            record_id: created.id,
-            summary: `ثبت پرداخت یکپارچه ${formatCurrency(payload.amount)} ت (دندان ${formatToothForPaymentDisplay(payload.toothNumber)}) از لابراتوار`,
+            record_id: createdExp.id,
+            summary: `ثبت هزینه پرداخت به لابراتوار ${formatCurrency(payload.amount)} ت (${patientTitle})`,
           })
           setLabPaymentTarget(null)
           await loadData()

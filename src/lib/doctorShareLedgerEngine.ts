@@ -256,6 +256,30 @@ export function buildClinicDoctorSharesReport(params: {
     return directDoc !== lo.doctor_id ? { ...lo, doctor_id: directDoc } : lo
   })
 
+  // Lab orders attached to an active implant case (via ic.lab_order_id or lo.implant_case_id)
+  // are deducted inside the implant section once; exclude them from general lab deduction so
+  // the surgeon never gets double-deducted.
+  const implantLinkedLabIds = new Set<string>()
+  for (const ic of implantCases) {
+    if (ic.is_active === false || (ic as { status?: string }).status === 'cancelled') continue
+    if (ic.lab_order_id) implantLinkedLabIds.add(ic.lab_order_id)
+  }
+  for (const lo of resolvedLabOrders) {
+    if ((lo as LabOrder & { implant_case_id?: string | null }).implant_case_id) {
+      implantLinkedLabIds.add(lo.id)
+    }
+  }
+  const nonImplantLabOrders = resolvedLabOrders.filter((lo) => !implantLinkedLabIds.has(lo.id))
+
+  const workDateCache = new Map<string, string | null>()
+  const cachedWorkDate = (raw: string | null | undefined): string | null => {
+    const key = raw ?? ''
+    if (workDateCache.has(key)) return workDateCache.get(key) ?? null
+    const val = doctorWorkDate(raw)
+    workDateCache.set(key, val)
+    return val
+  }
+
   const inPeriod = (dateStr: string | null): boolean => {
     if (!period) return true
     if (!dateStr) return false
@@ -265,14 +289,14 @@ export function buildClinicDoctorSharesReport(params: {
   const reports: DoctorShareLedgerReport[] = doctors.map((doc) => {
     const config = buildDoctorShareConfigFromRecord(doc)
     const formulaLabel = describeDoctorFormula(config)
-    const breakdown = calculateDoctorShare(config, resolvedTreatments, resolvedLabOrders, period)
+    const breakdown = calculateDoctorShare(config, resolvedTreatments, nonImplantLabOrders, period)
 
     const pendingTreatments = resolvedTreatments
       .filter(
         (t) =>
           t.doctor_id === doc.id &&
           (t.status === 'planned' || t.status === 'in_progress') &&
-          inPeriod(doctorWorkDate(t.created_at))
+          inPeriod(cachedWorkDate(t.created_at))
       )
       .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
     const pendingTreatmentsCount = pendingTreatments.length
@@ -281,17 +305,13 @@ export function buildClinicDoctorSharesReport(params: {
       const pat = patientMap.get(t.patient_id)
       const patientName = pat ? `${pat.first_name} ${pat.last_name}`.trim() : 'بیمار نامشخص'
       const grossPrice = parseAgreedTreatmentFee(t.total_price) ?? 0
-      const earnedDate = doctorWorkDate(t.created_at)
+      const earnedDate = cachedWorkDate(t.created_at)
       const pct = resolveEffectiveRowPercent(config, earnedDate)
       const isImplantPart = Boolean((t as { is_implant_part?: boolean }).is_implant_part)
       const estShare =
-        config.role === 'mehdi'
-          ? grossPrice
-          : config.role === 'mina'
-            ? isImplantPart
-              ? 0
-              : Math.round(grossPrice / 2)
-            : Math.round((grossPrice * pct) / 100)
+        isImplantPart && config.role !== 'mehdi'
+          ? 0
+          : Math.round((grossPrice * pct) / 100)
       return {
         id: `pending-${t.id}`,
         treatmentId: t.id,
@@ -332,8 +352,8 @@ export function buildClinicDoctorSharesReport(params: {
 
     const completedTreatmentIds = new Set(earnedTreatments.map((t) => t.id))
 
-    const periodLabs = resolvedLabOrders
-      .filter((l) => l.doctor_id === doc.id && l.status !== 'cancelled' && inPeriod(doctorWorkDate(l.created_at)))
+    const periodLabs = nonImplantLabOrders
+      .filter((l) => l.doctor_id === doc.id && l.status !== 'cancelled' && inPeriod(cachedWorkDate(l.created_at)))
       .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
 
     // Map lab costs linked directly to a completed treatment in this period
@@ -594,11 +614,7 @@ export function buildClinicDoctorSharesReport(params: {
             ? Math.max(0, Math.round(Number(ic.surgery_fee_amount || 0))) + explicitSurgeonFeeItems
             : Number(ic.surgery_fee_amount || 0) > 0
               ? Math.round(Number(ic.surgery_fee_amount || 0))
-              : config.role === 'mehdi'
-                ? Math.round(netBase)
-                : config.role === 'mina'
-                  ? Math.round(netBase / 2)
-                  : Math.round((netBase * pct) / 100)
+              : Math.round((netBase * pct) / 100)
 
         implantRows.push({
           id: `${ic.id}-surgery`,

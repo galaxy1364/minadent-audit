@@ -6,8 +6,6 @@ const DIST_DIR = path.join(ROOT, 'dist')
 const VERCEL_DIR = path.join(ROOT, '.vercel')
 const OUTPUT_DIR = path.join(VERCEL_DIR, 'output')
 const STAGE_ROOT = path.join(VERCEL_DIR, 'stage')
-const STAGE_ROOT_VERCEL = path.join(STAGE_ROOT, '.vercel')
-const STAGE_ARTIFACT_VERCEL = path.join(STAGE_ROOT, 'artifacts', 'minadent', '.vercel')
 const ALT_STAGE_ROOT = path.join(ROOT, 'test-results', 'vercel-stage')
 
 function toRouteRegex(source) {
@@ -80,6 +78,5 @@ for (const base of [STAGE_ROOT, ALT_STAGE_ROOT]) {
   fs.cpSync(OUTPUT_DIR, path.join(baseVercel, 'output'), { recursive: true })
   fs.cpSync(OUTPUT_DIR, path.join(artifactVercel, 'output'), { recursive: true })
 }
-void STAGE_ROOT_VERCEL
 
 console.log('Prepared Vercel Build Output API v3 in .vercel/output and .vercel/stage')

@@ -66,8 +66,7 @@ import { printImplantPassport } from '../lib/implantPassport'
 import { ImplantNestedDossierDrawer } from '../components/ImplantNestedDossierDrawer'
 import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
-import { buildCanonicalPaymentNotes, formatToothForPaymentDisplay } from '../lib/unifiedPayment'
-import { recordAuditLog } from '../lib/auditLogger'
+import { executeCanonicalPaymentSubmission } from '../lib/paymentSubmission'
 import {
   fetchImplantCases,
   createImplantCase,
@@ -83,12 +82,12 @@ import {
   updateImplantCostItem,
   fetchLabOrders,
   fetchPayments,
-  createPayment,
   fetchTreatments,
   fetchCheques,
 } from '../lib/api'
 import { calcAllPatientBalances } from '../lib/finance'
 import { validateImplantCase, caseFinancials } from '../lib/implants'
+import { buildDoctorShareConfigFromRecord } from '../lib/doctorShare'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CLINIC_ID } from '../lib/supabase'
 import {
@@ -245,14 +244,6 @@ export default function Implants() {
   const [cheques, setCheques] = useState<Cheque[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Fast O(1) patient balance map for immediate clinical and financial clarity
-  const patientBalancesMap = useMemo(() => {
-    const balances = calcAllPatientBalances(payments, treatments, cases).byPatient
-    return new Map(
-      patients.map((patient) => [patient.id, balances.get(patient.id) || { totalCost: 0, paid: 0, balance: 0 }])
-    )
-  }, [patients, treatments, payments, cases])
-
   // Dual View Modes ('grid' vs 'table') standardized with Patients.tsx
   const [viewMode, setViewMode] = useViewMode<'grid' | 'table'>('minadent-implants-view', 'grid')
 
@@ -298,6 +289,12 @@ export default function Implants() {
   // Case form state
   const [costItems, setCostItems] = useState<EditableCostItem[]>([])
   const [allCostItems, setAllCostItems] = useState<ImplantCostItem[]>([])
+  const patientBalancesMap = useMemo(() => {
+    const balances = calcAllPatientBalances(payments, treatments, cases, allCostItems).byPatient
+    return new Map(
+      patients.map((patient) => [patient.id, balances.get(patient.id) || { totalCost: 0, paid: 0, balance: 0 }])
+    )
+  }, [patients, treatments, payments, cases, allCostItems])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const { profile } = useAuth()
   const canManagerEdit = canEditFinancialPrice(profile?.role)
@@ -759,11 +756,16 @@ export default function Implants() {
 
   const handleSettleSurgery = (c: ImplantCaseWithRelations) => {
     h.tap()
-    // The whole split is shown at the moment of settling, not just the
-    // surgeon's slice: paying out a share of a case the patient has
-    // barely paid for is a decision, and it should be made with the
-    // remaining balance visible rather than looked up afterwards.
-    const fin = caseFinancials(c)
+    const surgDoc = doctors.find((d) => d.id === c.doctor_id)
+    const surgConfig = surgDoc ? buildDoctorShareConfigFromRecord(surgDoc) : undefined
+    const linkedLab = c.lab_order_id ? labOrders.find((lo) => lo.id === c.lab_order_id) : undefined
+    const linkedLabCost = linkedLab && linkedLab.status !== 'cancelled' ? Number(linkedLab.cost) || 0 : 0
+    const caseItems = allCostItems.filter((ci) => ci.implant_case_id === c.id && ci.is_active !== false)
+    const fin = caseFinancials(c, {
+      commissionPercent: surgConfig?.commissionPercent,
+      linkedLabCost,
+      costItems: caseItems,
+    })
     const amount = fin.surgeryShare
     const doctorName = c.doctor?.name || 'پزشک جراح'
     confirmAction({
@@ -787,7 +789,8 @@ export default function Implants() {
         try {
           await createExpense({
             clinic_id: CLINIC_ID,
-            category: 'دستمزد جراحی ایمپلنت',
+            category: 'سهم پزشک',
+            doctor_id: c.doctor_id || null,
             amount,
             date: clinicLocalDate(),
             payment_method: 'cash',
@@ -822,7 +825,8 @@ export default function Implants() {
         try {
           await createExpense({
             clinic_id: CLINIC_ID,
-            category: 'دستمزد پروتز ایمپلنت',
+            category: 'سهم پزشک',
+            doctor_id: c.prosthesis_doctor_id || null,
             amount,
             date: clinicLocalDate(),
             payment_method: 'cash',
@@ -865,7 +869,7 @@ export default function Implants() {
       healing_months: caseForm.healing_months ? Number(caseForm.healing_months) : null,
       opg_reminder_date: caseForm.opg_reminder_date || null,
       total_cost: lockImplantFinancials ? editingCase?.total_cost ?? null : caseForm.total_cost ? Number(caseForm.total_cost) : null,
-      paid_amount: lockImplantFinancials ? editingCase?.paid_amount ?? null : caseForm.paid_amount ? Number(caseForm.paid_amount) : null,
+      paid_amount: editingCase ? editingCase.paid_amount ?? null : caseForm.paid_amount ? Number(caseForm.paid_amount) : null,
       warranty_years: caseForm.warranty_years ? Number(caseForm.warranty_years) : null,
       torque_ncm: caseForm.torque_ncm ? Number(caseForm.torque_ncm) : null,
       isq_value: caseForm.isq_value ? Number(caseForm.isq_value) : null,
@@ -2664,25 +2668,11 @@ export default function Implants() {
         onSuccess={async (payload) => {
           const targetPatientId = payload.patientId || implantPaymentTarget?.caseItem.patient_id
           if (!targetPatientId) return
-          const created = await createPayment({
-            patient_id: targetPatientId,
-            encounter_id: payload.encounterId || null,
-            implant_case_id: payload.implantCaseId || implantPaymentTarget?.caseItem.id || null,
-            treatment_id: payload.treatmentId || null,
-            doctor_id: payload.doctorId || null,
-            amount: payload.amount,
-            payment_method: payload.dbMethod,
-            status: payload.status || 'completed',
-            payment_date: payload.paymentDate || clinicLocalDate(),
-            reference: payload.referenceNumber?.trim() || null,
-            notes: buildCanonicalPaymentNotes(payload.description, payload.toothNumber),
-            created_by: null,
-          })
-          await recordAuditLog({
-            table_name: 'payments',
-            operation: 'insert',
-            record_id: created.id,
-            summary: `ثبت پرداخت یکپارچه ${formatCurrency(payload.amount)} ت (دندان ${formatToothForPaymentDisplay(payload.toothNumber)}) از ایمپلنت`,
+          await executeCanonicalPaymentSubmission({
+            payload,
+            patientId: targetPatientId,
+            sourceLabel: 'ایمپلنت',
+            createdBy: profile?.id || null,
           })
           setImplantPaymentTarget(null)
           await loadData()

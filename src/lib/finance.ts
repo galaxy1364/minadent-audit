@@ -5,9 +5,19 @@ import { formatCurrency, toPersianDigits } from './persianDate'
 /** Minimal shape needed from an implant case — accepts the full
  * ImplantCase/ImplantCaseWithRelations type too since both satisfy this. */
 interface ImplantCaseLike {
+  id?: string
   patient_id: string
   total_cost: number | null
   paid_amount: number | null
+  is_active?: boolean | null
+  status?: string | null
+}
+
+export interface ImplantCostItemLike {
+  implant_case_id: string
+  quantity?: number | null
+  unit_price?: number | null
+  is_active?: boolean | null
 }
 
 /**
@@ -119,32 +129,21 @@ export interface PatientBalance {
 export function calcPatientBalance(
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCaseLike[] = []
+  implantCases: ImplantCaseLike[] = [],
+  implantCostItems: ImplantCostItemLike[] = []
 ): PatientBalance {
-  // Cancelled treatments must never count toward what a patient owes —
-  // this used to be automatic because "delete" meant the row was gone
-  // entirely; now that cancelling a treatment keeps the row (clinic
-  // policy: nothing is ever permanently deleted), it has to be filtered
-  // out explicitly or a cancelled treatment would inflate the balance
-  // forever with no way to correct it.
   const billableTreatments = treatments.filter((t) => t.status !== 'cancelled')
   const treatmentCost = billableTreatments.reduce((s, t) => s + (t.patient_share ?? (t.total_price || 0)), 0)
-  // Implant-linked payments are excluded here because they are already
-  // counted through implant_cases.paid_amount below.
-  //
-  // createPayment() adds the amount onto the case's paid_amount, so the
-  // case mirrors the payment ledger rather than being an independent
-  // figure. Summing both counted every implant payment twice: a patient
-  // who paid 5m toward an implant read as having paid 10m, and their
-  // balance came out 5m LOWER than the truth — the clinic believing it
-  // is owed less than it is. Found by the ledger invariant test in
-  // doctorLedger.test.ts, which requires the per-doctor rows to sum to
-  // exactly this function's result.
   const paid = payments
     .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
     .reduce((s, p) => s + (p.amount || 0), 0)
-  const implantCost = implantCases.reduce((s, c) => s + (c.total_cost || 0), 0)
-  const implantPaid = implantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)
+  const activeImplantCases = implantCases.filter((c) => c.is_active !== false && c.status !== 'cancelled')
+  const activeCaseIds = new Set(activeImplantCases.map((c) => c.id).filter(Boolean) as string[])
+  const costItemsSum = implantCostItems
+    .filter((ci) => ci.is_active !== false && activeCaseIds.has(ci.implant_case_id))
+    .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+  const implantCost = activeImplantCases.reduce((s, c) => s + (c.total_cost || 0), 0) + costItemsSum
+  const implantPaid = activeImplantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)
   const totalCost = treatmentCost + implantCost
   return { balance: treatmentCost - paid + (implantCost - implantPaid), paid: paid + implantPaid, totalCost }
 }
@@ -153,11 +152,26 @@ export function calcPatientBalance(
 export function calcAllPatientBalances(
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCaseLike[] = []
+  implantCases: ImplantCaseLike[] = [],
+  implantCostItems: ImplantCostItemLike[] = []
 ): { byPatient: Map<string, PatientBalance>; totalOutstanding: number } {
   const groupedPayments = groupRowsByPatient(payments)
   const groupedTreatments = groupRowsByPatient(treatments)
-  const groupedImplants = groupRowsByPatient(implantCases)
+  const activeImplantCases = implantCases.filter((c) => c.is_active !== false && c.status !== 'cancelled')
+  const groupedImplants = groupRowsByPatient(activeImplantCases)
+  const casePatientMap = new Map<string, string>()
+  for (const ic of activeImplantCases) {
+    if (ic.id) casePatientMap.set(ic.id, ic.patient_id)
+  }
+  const groupedCostItems = new Map<string, ImplantCostItemLike[]>()
+  for (const ci of implantCostItems) {
+    if (ci.is_active === false) continue
+    const pid = casePatientMap.get(ci.implant_case_id)
+    if (!pid) continue
+    const arr = groupedCostItems.get(pid)
+    if (arr) arr.push(ci)
+    else groupedCostItems.set(pid, [ci])
+  }
   const patientIds = new Set([...groupedTreatments.keys(), ...groupedPayments.keys(), ...groupedImplants.keys()])
   const byPatient = new Map<string, PatientBalance>()
   let totalOutstanding = 0
@@ -165,7 +179,8 @@ export function calcAllPatientBalances(
     const fin = calcPatientBalance(
       groupedPayments.get(id) || [],
       groupedTreatments.get(id) || [],
-      groupedImplants.get(id) || []
+      groupedImplants.get(id) || [],
+      groupedCostItems.get(id) || []
     )
     byPatient.set(id, fin)
     if (fin.balance > 0) totalOutstanding += fin.balance
@@ -356,7 +371,7 @@ export function checkDuplicatePayment(
   // as in the balance — see isPaymentCounted above.
   const matched = existingPayments.find((p) => {
     if (p.patient_id !== candidate.patient_id) return false
-    if (!isPaymentCounted(p)) return false
+    if (isPaymentVoided(p)) return false
     if (Math.round(p.amount || 0) !== candidateAmount) return false
 
     // Check time diff based on created_at timestamp

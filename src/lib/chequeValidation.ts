@@ -204,7 +204,7 @@ export function validateChequeTransfer(
     if (cheque.purpose === 'guarantee') {
       return { isValid: false, valid: false, error: 'چک ضمانت امانی است و قابل واگذاری به غیر نیست' }
     }
-    if (cheque.status !== 'pending') {
+    if (cheque.status !== 'pending' && cheque.status !== 'transferred') {
       return { isValid: false, valid: false, error: 'تنها چک‌های موجود نزد صندوق قابل واگذاری هستند' }
     }
   }
@@ -268,6 +268,7 @@ export interface ChequeStatusTransitionPlan {
   error: string | null
   creditPaymentToCreate: Omit<ChequeLedgerPayment, 'id'> | null
   reversalPaymentToCreate: Omit<ChequeLedgerPayment, 'id'> | null
+  paymentIdToCancel: string | null
 }
 
 function findActiveCreditedChequePayment(
@@ -316,7 +317,7 @@ export function planChequeStatusTransition(
     status: string
     purpose?: 'payment' | 'guarantee' | string | null
   },
-  newStatus: 'pending' | 'cleared' | 'transferred' | 'bounced' | 'returned',
+  newStatus: 'pending' | 'deposited' | 'cleared' | 'transferred' | 'bounced' | 'returned' | 'cancelled',
   existingPayments: ChequeLedgerPayment[],
   transferDraft?: Partial<ChequeTransferDraft>
 ): ChequeStatusTransitionPlan {
@@ -330,6 +331,7 @@ export function planChequeStatusTransition(
         error: check.error || 'واگذاری چک معتبر نیست',
         creditPaymentToCreate: null,
         reversalPaymentToCreate: null,
+        paymentIdToCancel: null,
       }
     }
   }
@@ -341,6 +343,7 @@ export function planChequeStatusTransition(
       error: null,
       creditPaymentToCreate: null,
       reversalPaymentToCreate: null,
+      paymentIdToCancel: null,
     }
   }
 
@@ -354,6 +357,7 @@ export function planChequeStatusTransition(
         error: null,
         creditPaymentToCreate: null,
         reversalPaymentToCreate: null,
+        paymentIdToCancel: null,
       }
     }
     const method = newStatus === 'transferred' ? 'cheque_endorsement' : 'cheque'
@@ -373,23 +377,24 @@ export function planChequeStatusTransition(
         notes: note,
       },
       reversalPaymentToCreate: null,
+      paymentIdToCancel: null,
     }
   }
 
-  if (newStatus === 'bounced' || newStatus === 'returned' || newStatus === 'pending') {
+  if (
+    newStatus === 'bounced' ||
+    newStatus === 'returned' ||
+    newStatus === 'pending' ||
+    newStatus === 'deposited' ||
+    newStatus === 'cancelled'
+  ) {
     if (activeCredit) {
       return {
         allowed: true,
         error: null,
         creditPaymentToCreate: null,
-        reversalPaymentToCreate: {
-          patient_id: cheque.patient_id,
-          amount: -Math.abs(activeCredit.amount),
-          payment_method: activeCredit.payment_method,
-          reference: `REV:CHQ:${cheque.id}:${activeCredit.id}`,
-          status: 'completed',
-          notes: `سند معکوس برگشت چک شماره ${cheque.cheque_number || cheque.id}`,
-        },
+        reversalPaymentToCreate: null,
+        paymentIdToCancel: activeCredit.id,
       }
     }
   }
@@ -399,6 +404,7 @@ export function planChequeStatusTransition(
     error: null,
     creditPaymentToCreate: null,
     reversalPaymentToCreate: null,
+    paymentIdToCancel: null,
   }
 }
 

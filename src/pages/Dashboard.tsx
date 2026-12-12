@@ -49,8 +49,8 @@ import {
   fetchImplantCases,
   fetchCheques,
   fetchInventoryItems,
-  createPayment,
 } from '../lib/api'
+import { executeCanonicalPaymentSubmission } from '../lib/paymentSubmission'
 import { calcAllPatientBalances, isPaymentCounted } from '../lib/finance'
 import { subscribeSync } from '../lib/sync'
 import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
@@ -74,8 +74,6 @@ import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartM
 import { DentifyProCampaignsModal } from '../components/DentifyProCampaignsModal'
 import { DentifyProSmsSettingsModal } from '../components/DentifyProSmsSettingsModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
-import { buildCanonicalPaymentNotes, formatToothForPaymentDisplay } from '../lib/unifiedPayment'
-import { recordAuditLog } from '../lib/auditLogger'
 import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptionModal'
 import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
 import { DentifyProLabWorkOrderModal } from '../components/DentifyProLabWorkOrderModal'
@@ -897,26 +895,12 @@ function AdminDashboard({ role }: { role: string }) {
         sourceLabel="داشبورد"
         onSuccess={async (payload) => {
           if (!payload.patientId) return
-          const created = await createPayment({
-            clinic_id: profile?.clinic_id || '',
-            patient_id: payload.patientId,
-            amount: payload.amount,
-            payment_method: payload.dbMethod,
-            payment_date: payload.paymentDate || clinicLocalDate(),
-            reference: payload.referenceNumber?.trim() || null,
-            notes: buildCanonicalPaymentNotes(payload.description, payload.toothNumber),
-            status: payload.status || 'completed',
-            created_by: profile?.id || null,
-            treatment_id: payload.treatmentId || null,
-            doctor_id: payload.doctorId || null,
-            encounter_id: payload.encounterId || null,
-            implant_case_id: payload.implantCaseId || null,
-          })
-          await recordAuditLog({
-            table_name: 'payments',
-            operation: 'insert',
-            record_id: created.id,
-            summary: `ثبت پرداخت یکپارچه ${formatCurrency(payload.amount)} ت (دندان ${formatToothForPaymentDisplay(payload.toothNumber)}) از داشبورد`,
+          await executeCanonicalPaymentSubmission({
+            payload,
+            patientId: payload.patientId,
+            sourceLabel: 'داشبورد',
+            clinicId: profile?.clinic_id || '',
+            createdBy: profile?.id || null,
           })
           await loadData(false, true)
         }}

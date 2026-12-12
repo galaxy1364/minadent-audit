@@ -21,13 +21,26 @@ export function validateDoctorWorkPeriod(period: DoctorWorkPeriod): void {
     throw new Error('بازهٔ کارکرد معتبر نیست؛ تاریخ پایان باید پس از شروع باشد')
 }
 
+const doctorWorkDateCache = new Map<string, string | null>()
+
 /** Registration date or explicit earned-at completion timestamp. */
 export function doctorWorkDate(value?: string | null): string | null {
-  if (!value || !isValidISODate(value.slice(0, 10))) return null
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
-  if (!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null
-  const date = new Date(value)
-  return Number.isFinite(date.getTime()) ? clinicLocalDate(date) : null
+  if (!value) return null
+  if (doctorWorkDateCache.has(value)) return doctorWorkDateCache.get(value) ?? null
+  let resolved: string | null = null
+  if (isValidISODate(value.slice(0, 10))) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      resolved = value
+    } else if (/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
+      const date = new Date(value)
+      resolved = Number.isFinite(date.getTime()) ? clinicLocalDate(date) : null
+    }
+  }
+  if (doctorWorkDateCache.size >= 4096) {
+    doctorWorkDateCache.clear()
+  }
+  doctorWorkDateCache.set(value, resolved)
+  return resolved
 }
 
 /**

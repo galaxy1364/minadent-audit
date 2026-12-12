@@ -1285,7 +1285,7 @@ export default function Treatments() {
     const qty = Number(treatForm.quantity) || 1
     const price = Number(treatForm.unit_price) || 0
     const disc = Number(treatForm.discount) || 0
-    return qty * price - disc
+    return Math.max(0, qty * price - disc)
   }
 
   const handleSaveTreatment = () => {
@@ -1293,6 +1293,14 @@ export default function Treatments() {
     if (!treatForm.procedure_name.trim()) {
       chimes.playWarning()
       showToast('error', 'نام رویه الزامی است')
+      return
+    }
+    const qty = Number(treatForm.quantity) || 1
+    const price = Number(treatForm.unit_price) || 0
+    const disc = Number(treatForm.discount) || 0
+    if (price < 0 || disc < 0 || disc > qty * price) {
+      chimes.playWarning()
+      showToast('error', 'مبلغ یا تخفیف درمان نمی‌تواند منفی یا بیشتر از هزینه کل باشد')
       return
     }
     const total = calcTotal()

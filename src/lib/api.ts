@@ -2,7 +2,7 @@
 // All reads come from local IndexedDB (instant). All writes go to local DB + sync queue.
 import { toJalaliDisplay } from './persianDate'
 import { toothLabel } from './toothLabel'
-import { supabase, CLINIC_ID } from './supabase'
+import { supabase, CLINIC_ID, getActivePrincipal } from './supabase'
 import { assertConsentSignatureIntegrity } from './signatureSecurity'
 import { validateConsentModification } from './consentValidation'
 import Dexie, { type Table } from 'dexie'
@@ -429,6 +429,35 @@ function assertPositivePayment(amount: number) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('مبلغ پرداخت باید عدد مثبت و معتبر باشد')
 }
 
+function assertValidTreatmentFinancials(t: {
+  quantity?: number | null
+  unit_price?: number | null
+  discount?: number | null
+  total_price?: number | null
+  patient_share?: number | null
+}) {
+  if (t.total_price != null && (!Number.isFinite(t.total_price) || t.total_price < 0)) {
+    throw new Error('مبلغ نهایی درمان نمی‌تواند منفی باشد')
+  }
+  if (t.patient_share != null && (!Number.isFinite(t.patient_share) || t.patient_share < 0)) {
+    throw new Error('سهم بیمار نمی‌تواند منفی باشد')
+  }
+  if (t.discount != null && (!Number.isFinite(t.discount) || t.discount < 0)) {
+    throw new Error('تخفیف درمان نمی‌تواند منفی باشد')
+  }
+  if (
+    t.unit_price != null &&
+    t.discount != null &&
+    Number.isFinite(t.unit_price) &&
+    Number.isFinite(t.discount)
+  ) {
+    const qty = Math.max(1, Number(t.quantity) || 1)
+    if (t.discount > t.unit_price * qty) {
+      throw new Error('مبلغ تخفیف نمی‌تواند از جمع کل هزینه بیشتر باشد')
+    }
+  }
+}
+
 function assertAppointmentTimeOrder(start: string, end: string) {
   const seconds = (value: string) => {
     const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(value || '')
@@ -667,6 +696,7 @@ export async function createTreatment(t: TreatmentInput): Promise<Treatment> {
     return db.transaction('rw', db.tables, async () => createTreatment(t))
 
   requireClinicId()
+  assertValidTreatmentFinancials(t)
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()
@@ -725,6 +755,7 @@ export async function updateTreatment(id: string, updates: Partial<TreatmentInpu
     ...(transitioningToCompleted && !existingCompletedAt ? { completed_at: ts } : {}),
     updated_at: ts,
   } as Treatment
+  assertValidTreatmentFinancials(updated)
 
   // Auto-deplete inventory if changing to completed with materials (simple one-way depletion for phase 4)
   if (
@@ -772,6 +803,7 @@ export async function createPayment(p: PaymentInput): Promise<Payment> {
     ...rest,
     id,
     clinic_id: CLINIC_ID,
+    created_by: rest.created_by || getActivePrincipal()?.id || null,
     created_at: nowISO(),
     updated_at: nowISO(),
     sync_version: 1,
@@ -1271,7 +1303,9 @@ async function syncDoctorRecordForStaff(staff: Staff): Promise<void> {
 export async function fetchExpenses(): Promise<Expense[]> {
   requireClinicId()
   const items = await db.expenses.where('clinic_id').equals(CLINIC_ID).toArray()
-  return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  return items
+    .filter((e) => e.is_active !== false)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 }
 
 export async function createExpense(e: ExpenseInput): Promise<Expense> {
@@ -1528,6 +1562,7 @@ export async function createCheque(c: ChequeInput): Promise<Cheque> {
     ...rest,
     id,
     clinic_id: CLINIC_ID,
+    created_by: rest.created_by || getActivePrincipal()?.id || null,
     created_at: nowISO(),
     updated_at: nowISO(),
     sync_version: 1,
@@ -1897,8 +1932,21 @@ export async function updatePaymentPlan(id: string, updates: Partial<PaymentPlan
  * public.payment_plans, so destroying it is no longer possible — and the row
  * is history the clinic may need to explain a number later. */
 export async function cancelPaymentPlan(id: string): Promise<void> {
+  if (!Dexie.currentTransaction?.active || Dexie.currentTransaction.db !== db)
+    return db.transaction('rw', db.tables, async () => cancelPaymentPlan(id))
+
   requireClinicId()
   await updatePaymentPlan(id, { status: 'cancelled' } as never)
+  const insts = await db.installments
+    .where('payment_plan_id')
+    .equals(id)
+    .and((row) => row.clinic_id === CLINIC_ID)
+    .toArray()
+  for (const inst of insts) {
+    if (inst.status !== 'paid' && inst.status !== 'cancelled') {
+      await updateInstallment(inst.id, { status: 'cancelled' } as never)
+    }
+  }
 }
 /** Resets a tooth to healthy rather than removing its row.
  *
@@ -2730,6 +2778,7 @@ export async function createTreatmentPackage(t: TreatmentPackageInput): Promise<
     return db.transaction('rw', db.tables, async () => createTreatmentPackage(t))
 
   requireClinicId()
+  assertValidTreatmentFinancials(t)
   await assertTenantReferences(t)
   const { clinic_id, ...rest } = t
   const id = uid()

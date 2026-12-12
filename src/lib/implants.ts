@@ -28,6 +28,8 @@ export interface ImplantCaseLike {
   healing_abutment_date?: string | null
   impression_date?: string | null
   crown_delivery_date?: string | null
+  is_active?: boolean | null
+  status?: string | null
 }
 
 /**
@@ -61,10 +63,31 @@ export function deductibleComponentCost(components: ImplantComponentLike[] = [])
  * the clinic absorbs that. Handing the surgeon a negative share would
  * mean billing them for the privilege of operating.
  */
-export function calcSurgeryShare(c: ImplantCaseLike): number {
+export function calcSurgeryShare(
+  c: ImplantCaseLike,
+  options?: {
+    commissionPercent?: number
+    linkedLabCost?: number
+    costItems?: Array<{ kind?: string; quantity?: number | null; unit_price?: number | null; is_active?: boolean | null }>
+  }
+): number {
   if (c.surgery_fee_mode === 'negotiated') return Math.round(c.surgery_fee_amount || 0)
-  const net = (c.total_cost || 0) - deductibleComponentCost(c.components)
-  return Math.max(0, Math.round(net / 2))
+  const activeItems = (options?.costItems || []).filter((ci) => ci.is_active !== false)
+  const itemsTotal = activeItems.reduce(
+    (s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0),
+    0
+  )
+  const consumablesAndParts = activeItems
+    .filter((ci) => ['fixture', 'abutment', 'bone_graft', 'membrane', 'sinus_lift', 'gbr', 'other'].includes(ci.kind || ''))
+    .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+  const compDeductions = deductibleComponentCost(c.components)
+  const extraBoneSinus =
+    (Number(c.bone_graft_cost) || 0) + (Number(c.sinus_lift_cost) || 0)
+  const labDeduction = Math.max(0, Number(options?.linkedLabCost) || 0)
+  const fullTotal = (c.total_cost || 0) + itemsTotal
+  const net = fullTotal - compDeductions - consumablesAndParts - extraBoneSinus - labDeduction
+  const pct = options?.commissionPercent != null ? Math.max(0, Math.min(100, options.commissionPercent)) : 50
+  return Math.max(0, Math.round((net * pct) / 100))
 }
 
 /** The prosthetics doctor's share is always a negotiated figure — there
@@ -83,10 +106,22 @@ export interface CaseFinancials {
   clinicShare: number
 }
 
-export function caseFinancials(c: ImplantCaseLike): CaseFinancials {
-  const totalCost = Math.round(c.total_cost || 0)
+export function caseFinancials(
+  c: ImplantCaseLike,
+  options?: {
+    commissionPercent?: number
+    linkedLabCost?: number
+    costItems?: Array<{ kind?: string; quantity?: number | null; unit_price?: number | null; is_active?: boolean | null }>
+  }
+): CaseFinancials {
+  const activeItems = (options?.costItems || []).filter((ci) => ci.is_active !== false)
+  const itemsTotal = activeItems.reduce(
+    (s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0),
+    0
+  )
+  const totalCost = Math.round((c.total_cost || 0) + itemsTotal)
   const paid = Math.round(c.paid_amount || 0)
-  const surgeryShare = calcSurgeryShare(c)
+  const surgeryShare = calcSurgeryShare(c, options)
   const prosthesisShare = calcProsthesisShare(c)
   return {
     totalCost,

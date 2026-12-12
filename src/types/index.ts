@@ -483,6 +483,9 @@ export interface Expense {
   date: string
   payment_method: string | null
   reference: string | null
+  doctor_id?: string | null
+  notes?: string | null
+  is_active?: boolean
   created_at: string
   updated_at: string
 }

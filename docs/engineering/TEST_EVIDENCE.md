@@ -141,3 +141,48 @@
 ### 4. Production Deployment #1 Verification (`2026-12-11T22:33:43Z`)
 - **GitHub Commit**: `d786998` pushed to `origin/aistudio-v3.8.250-remediation`
 - **Vercel Deployment**: `dpl_DLzVPi6KUK4Qg3qzrWc5ZwQTaNA1` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)
+
+---
+
+## Execution Entry `MD-EVD-0004` — Phase 2: P0 Financial, Payments, Cheques, Installments, Implants & Lab Accounting
+
+- **Date (UTC)**: `2026-12-12T09:11:43Z`
+- **Branch**: `aistudio-v3.8.250-remediation`
+- **Bug IDs Covered**: `MD-BUG-G03-0005` through `MD-BUG-G03-0016`
+
+### 1. RED Baseline -> GREEN Real Test Execution
+- **RED Baseline (`task-534`)**: Executed `npx vitest run src/test/financeChequesInstallments.real.test.ts src/test/implantLabAccounting.real.test.ts src/test/financialPropertyFuzzStress.real.test.ts` prior to Phase 2 fixes -> `10 failed | 0 passed (10)` (`Exit Code: 1`).
+- **GREEN Command (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`, `task-720`)**: `Exit Code: 0` (`7 passed (7)` files, `26 passed (26)` tests, `0` skipped, duration `4.60s`):
+  - `src/test/doctorShare.real.test.ts` — `6/6 PASS` (`43ms`)
+  - `src/test/treatmentsAndBilling.real.test.ts` — `2/2 PASS` (`68ms`)
+  - `src/test/securitySyncRbac.real.test.ts` — `7/7 PASS` (`81ms`)
+  - `src/test/syncStressConcurrency.real.test.ts` — `1/1 PASS` (`283ms`)
+  - `src/test/financeChequesInstallments.real.test.ts` — `6/6 PASS` (`76ms`) — covers `MD-TST-G03-CAT46-0004`..`0011`, `0014`, `CAT18-0008`
+  - `src/test/implantLabAccounting.real.test.ts` — `2/2 PASS` (`47ms`) — covers `MD-TST-G03-CAT46-0012`, `0013`
+  - `src/test/financialPropertyFuzzStress.real.test.ts` — `2/2 PASS` (`36ms`) — `MD-TST-G03-CAT38-0001` (1,000-op ledger/cheque fuzz conservation) & `MD-TST-G03-CAT38-0002` (10,000-row balance & doctor share benchmark under `36ms` after `doctorWorkDate` memoization)
+
+### 2. Static Checks, Build & Automated Health Scanner
+- **Typecheck (`npm run typecheck`)**: `Exit Code: 0`
+- **Lint (`npm run lint`)**: `Exit Code: 0` (`0 errors`)
+- **Production Build (`npm run build`)**: `Exit Code: 0`
+- **Automated Health Scanner (`node scripts/audit-system-health.mjs`)**: `Exit Code: 0`
+
+### 3. Verified Phase 2 File SHA-256 Hashes
+- `src/lib/chequeValidation.ts`: `1CCEF0F474441882C87EA8181945C9DBC52FD8FA8F41DFFEDA93C117B03CAE37`
+- `src/lib/finance.ts`: `A190811D5CA5CF20CEF6577A2CBC56E722F1DBCED2F7C047836F8234440A5692`
+- `src/lib/api.ts`: `77A322F6D0053A484CE2C9AD283ACB6AB86ECAC47375C25562EE96114AAA1E23`
+- `src/lib/doctorShareLedgerEngine.ts`: `3BED7D87668F566110F1401E7F1B33BF30F7C7C67BF500B7DD439DB1C8A6C7ED`
+- `src/lib/doctorWorkPeriod.ts`: `A70972A7551586A16AD7D4548F5B0858A424CD1887FE9A0A8D6895B5D3AB8567`
+- `src/lib/implants.ts`: `9CC735F76AF1BE0E2304139CE27A04FD036D6C6C9E846D75220F6168C11ADA03`
+- `src/lib/paymentSubmission.ts`: `6C20B2C08EB74BD3A45916870B9450F72067CE42E63E607DF166AD59B3B3F2F0`
+- `src/components/DentifyProPaymentModal.tsx`: `FAEF95CF1FD98A8E8C0EF08D40A31DDFB56A792CC536D19D0A573BD7804A4C3D`
+- `src/pages/Billing.tsx`: `88BE86B9EFC5018CA63B77FE66DC2477AA9A4618F650A66719158B3598F87703`
+- `src/pages/PatientDetail.tsx`: `237D635482746F99E2AFFD3BC0DCA6C470FCF4DAA16737CA32E736733F11610E`
+- `src/pages/Laboratory.tsx`: `E2286B66A0F1B452119E6614ECAE5A0AA3A8774816A6D9D378422480A9473F2A`
+- `src/pages/Implants.tsx`: `CD320BF3008F6174AEA19C901C58BDA5209EF90143DFC3BC6BAFAD25F0CC5C8E`
+- `src/pages/Dashboard.tsx`: `70F785211F66F621598B6409D7C9AD5EF16ECE3DFBCD3D9D67EFFBC0EBCEFC95`
+- `src/pages/Treatments.tsx`: `AE1EAD92F134548BA3CF78E915846A2B327900B884C2CA646E5FBA6631C0EF69`
+- `src/types/index.ts`: `708DC680F42CCAD3F4D4045411A48341FCD2A5D39E2D81A1A041E856CE69A667`
+- `src/test/financeChequesInstallments.real.test.ts`: `8C114B7053EF2BF4071C51C5D89AE74A9ACC531BA9588372E65A297FB161A2AE`
+- `src/test/implantLabAccounting.real.test.ts`: `299E82FB3AD94DCB015ADEE96C470F4B769B7ADBAD0A978F712802B966162B69`
+- `src/test/financialPropertyFuzzStress.real.test.ts`: `ABAED842AE2207FA552743EED9C3CF12E86D50F4141E7A4618DA060D90C31A5B`

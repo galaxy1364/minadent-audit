@@ -29,7 +29,10 @@ import {
   fetchImplantCases,
   fetchLabOrders,
   fetchPayments,
+  createCheque,
 } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { canEditFinancialPrice } from '../lib/permissions'
 import {
   validateCanonicalPayment,
   deriveBestPaymentContext,
@@ -66,6 +69,8 @@ export interface UnifiedQuickPaymentPayload {
   status: 'completed' | 'pending' | 'cancelled'
   amount: number
   discountPercent?: number
+  discountAmount?: number
+  createdChequeId?: string
   referenceNumber: string
   description: string
   editingPaymentId?: string
@@ -129,6 +134,8 @@ export function DentifyProPaymentModal({
   onSendToPos,
   onSuccess,
 }: DentifyProPaymentModalProps) {
+  const { profile } = useAuth()
+  const canApplyDiscount = canEditFinancialPrice(profile?.role)
   const [selectedPatientId, setSelectedPatientId] = useState<string>(patientId || '')
   const [patientSearch, setPatientSearch] = useState<string>('')
   const [selectedMethod, setSelectedMethod] = useState<CanonicalUiPaymentMethod>('pos')
@@ -143,6 +150,10 @@ export function DentifyProPaymentModal({
   const [toothNumber, setToothNumber] = useState<string>('')
   const [toothPickerOpen, setToothPickerOpen] = useState<boolean>(false)
   const [paymentDate, setPaymentDate] = useState<string>(() => clinicLocalDate())
+  const [chequeNumber, setChequeNumber] = useState<string>('')
+  const [chequeBankName, setChequeBankName] = useState<string>('')
+  const [chequeDueDate, setChequeDueDate] = useState<string>(() => clinicLocalDate())
+  const [chequeSayadId, setChequeSayadId] = useState<string>('')
   const [referenceNumber, setReferenceNumber] = useState<string>('')
   const [description, setDescription] = useState<string>('تسویه درمان / بیعانه')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -268,6 +279,10 @@ export function DentifyProPaymentModal({
     setToothNumber(initTooth)
     setToothPickerOpen(false)
     setPaymentDate(initialValues?.paymentDate || clinicLocalDate())
+    setChequeNumber('')
+    setChequeBankName('')
+    setChequeDueDate(initialValues?.paymentDate || clinicLocalDate())
+    setChequeSayadId('')
     setReferenceNumber(initialValues?.referenceNumber || '')
     setDescription(initialValues?.description || 'تسویه درمان / بیعانه')
     setSplitMode(false)
@@ -387,7 +402,7 @@ export function DentifyProPaymentModal({
   ])
 
   const amountNumber = parseMoneyInput(amountStr)
-  const discountPercent = Math.min(100, Math.max(0, parseFloat(discountPercentStr) || 0))
+  const discountPercent = canApplyDiscount ? Math.min(100, Math.max(0, parseFloat(discountPercentStr) || 0)) : 0
   const splitTotal = splitRows.reduce((sum, r) => sum + parseMoneyInput(r.amountStr), 0)
   const effectiveEnteredAmount = splitMode ? splitTotal : amountNumber
 
@@ -446,7 +461,8 @@ export function DentifyProPaymentModal({
     dbMethod: normalizePaymentMethodToDb(uiMethod),
     status: paymentStatus,
     amount: normalizedAmount,
-    discountPercent: discountPercent > 0 ? discountPercent : undefined,
+    discountPercent: canApplyDiscount && discountPercent > 0 ? discountPercent : undefined,
+    discountAmount: canApplyDiscount && preview.discountAmount > 0 ? preview.discountAmount : undefined,
     referenceNumber: ref,
     description: notesText,
     editingPaymentId: editingPayment?.id,
@@ -547,6 +563,56 @@ export function DentifyProPaymentModal({
     h.success()
     setIsSubmitting(true)
     try {
+      if (!editingPayment && selectedMethod === 'cheque') {
+        if (!resolvedPatientId) {
+          h.error()
+          showToast('error', 'برای ثبت چک صیادی انتخاب بیمار الزامی است')
+          setIsSubmitting(false)
+          return
+        }
+        if (!chequeNumber.trim() || !chequeDueDate) {
+          h.error()
+          showToast('error', 'شماره چک و تاریخ سررسید برای ثبت چک الزامی است')
+          setIsSubmitting(false)
+          return
+        }
+        const createdCheque = await createCheque({
+          patient_id: resolvedPatientId,
+          amount: check.normalizedAmount,
+          bank_name: chequeBankName.trim() || null,
+          branch: null,
+          cheque_number: chequeNumber.trim(),
+          account_number: null,
+          issue_date: paymentDate || clinicLocalDate(),
+          due_date: chequeDueDate,
+          payee_name: null,
+          sayad_id: chequeSayadId.trim() || null,
+          notes: description || null,
+          purpose: 'payment',
+          status: 'pending',
+          created_by: profile?.id || null,
+        })
+        if (onSuccess) {
+          await onSuccess({
+            ...buildPayload(
+              'cheque',
+              check.normalizedAmount,
+              check.normalizedTooth,
+              chequeNumber.trim(),
+              description
+            ),
+            status: 'pending',
+            createdChequeId: createdCheque.id,
+          })
+        }
+        showToast('success', 'چک صیادی در وضعیت در انتظار وصول ثبت شد (پس از پاس شدن از مانده کسر می‌شود)')
+        setAmountStr('')
+        setChequeNumber('')
+        setChequeBankName('')
+        setChequeSayadId('')
+        onClose()
+        return
+      }
       if (onSuccess) {
         await onSuccess(
           buildPayload(
@@ -1184,9 +1250,12 @@ export function DentifyProPaymentModal({
                     min={0}
                     max={100}
                     inputMode="decimal"
+                    disabled={!canApplyDiscount}
+                    title={canApplyDiscount ? undefined : 'اعمال تخفیف فقط با مجوز مدیریت مجاز است'}
                     aria-label="تخفیف (٪)"
-                    value={discountPercentStr}
+                    value={canApplyDiscount ? discountPercentStr : ''}
                     onChange={(e) => {
+                      if (!canApplyDiscount) return
                       const val = e.target.value
                       setDiscountPercentStr(val)
                       const pct = Math.min(100, Math.max(0, parseFloat(val) || 0))
@@ -1194,17 +1263,65 @@ export function DentifyProPaymentModal({
                         setAmountStr(String(Math.round(resolvedFinance.balance * (1 - pct / 100))))
                       }
                     }}
-                    placeholder="۰"
+                    placeholder={canApplyDiscount ? '۰' : 'نیازمند مجوز مدیر'}
                     dir="ltr"
-                    className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base sm:text-sm font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-60"
                   />
-                  {preview.discountAmount > 0 && (
+                  {canApplyDiscount && preview.discountAmount > 0 && (
                     <p className="text-2xs font-bold text-indigo-700 dark:text-indigo-300 mt-1">
                       کسر تخفیف: {toPersianDigits(formatCurrency(preview.discountAmount))} ت
                     </p>
                   )}
                 </div>
               </div>
+
+              {!editingPayment && selectedMethod === 'cheque' && (
+                <div className="p-3 rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800/50 space-y-2.5">
+                  <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                    مشخصات چک صیادی (ثبت در دفتر چک‌های در انتظار وصول)
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">شماره چک *</label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={chequeNumber}
+                        onChange={(e) => setChequeNumber(e.target.value)}
+                        placeholder="شماره سریال چک"
+                        dir="ltr"
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">تاریخ سررسید *</label>
+                      <PersianDateInput value={chequeDueDate} onChange={setChequeDueDate} />
+                    </div>
+                    <div>
+                      <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">نام بانک</label>
+                      <input
+                        type="text"
+                        value={chequeBankName}
+                        onChange={(e) => setChequeBankName(e.target.value)}
+                        placeholder="مثال: ملت / ملی"
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">شناسه صیاد (اختیاری)</label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={chequeSayadId}
+                        onChange={(e) => setChequeSayadId(e.target.value)}
+                        placeholder="۱۶ رقمی"
+                        dir="ltr"
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
 

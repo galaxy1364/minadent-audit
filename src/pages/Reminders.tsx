@@ -1243,7 +1243,7 @@ export default function Reminders() {
               {cleanPhone && (
                 <a
                   href={`sms:+${cleanPhone}`}
-                  className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:text-emerald-700 border border-emerald-200/80 transition-colors"
+                  className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-300 hover:text-emerald-700 border border-emerald-200/80 dark:border-emerald-800/60 transition-colors touch-manipulation"
                   title="پیامک"
                 >
                   <MessageSquare size={15} />
@@ -1854,7 +1854,7 @@ export default function Reminders() {
         onClose={() => setAtRiskModalOpen(false)}
         title="مرکز پیشگیری از ریزش و فراخوان مراجعین (CRM Outreach)"
       >
-        <div className="space-y-3 p-1 max-h-[70vh] overflow-y-auto">
+        <div className="space-y-3 p-1 max-h-[70dvh] overflow-y-auto">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             بیمارانی که درمان نیمه‌کاره رها شده دارند، نوبت‌های متوالی لغو کرده‌اند یا فاصله طولانی از آخرین حضورشان
             سپری شده است:

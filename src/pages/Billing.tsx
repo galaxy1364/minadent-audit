@@ -2454,8 +2454,33 @@ export default function Billing() {
   // Render: Cheques Tab
   // ===========================================================================
 
-  const renderChequesTab = () => (
+  const renderChequesTab = () => {
+    const todayStr = clinicLocalDate()
+    const pendingCheques = cheques.filter((c) => c.status === 'pending' || c.status === 'deposited')
+    const pendingTotal = pendingCheques.reduce((s, c) => s + Number(c.amount || 0), 0)
+    const overdueChequesCount = pendingCheques.filter((c) => c.due_date && c.due_date < todayStr).length
+    return (
     <div className="space-y-3">
+      {/* Exact Bolt Top-Accent Amber Cheques Summary Card */}
+      <div className="glass-card dt-top-accent-amber p-4 flex items-center justify-between gap-3">
+        <div className="text-right min-w-0">
+          <p className="text-xs font-bold text-slate-600 dark:text-slate-300">چک‌های در جریان</p>
+          <p className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums mt-0.5 truncate">
+            {formatCurrency(pendingTotal)} ت
+          </p>
+        </div>
+        <div className="text-left shrink-0 space-y-1">
+          <p className="text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+            تعداد: {toPersianDigits(pendingCheques.length)}
+          </p>
+          {overdueChequesCount > 0 && (
+            <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+              {toPersianDigits(overdueChequesCount)} سررسید گذشته
+            </p>
+          )}
+        </div>
+      </div>
+
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -2814,7 +2839,8 @@ export default function Billing() {
       )}
       <ListPagination pagination={chequePagination} label="چک‌ها" />
     </div>
-  )
+    )
+  }
 
   // ===========================================================================
   // Render: Payment Plans Tab
@@ -2822,10 +2848,40 @@ export default function Billing() {
 
   const renderPlansTab = () => {
     const todayStr = clinicLocalDate()
+    const activePlans = paymentPlans.filter((p) => p.status === 'active')
+    const activeRemaining = activePlans.reduce((sum, p) => {
+      const pInsts = p.installments || []
+      const unpaid = pInsts.filter((i) => i.status !== 'paid' && i.status !== 'cancelled').reduce((s, i) => s + Number(i.amount || 0), 0)
+      return sum + (pInsts.length > 0 ? unpaid : Math.max(0, Number(p.total_amount || 0)))
+    }, 0)
+    const overdueInstCount = activePlans.reduce(
+      (count, p) => count + (p.installments || []).filter((i) => i.status === 'pending' && i.due_date && i.due_date < todayStr).length,
+      0
+    )
     return (
       <div className="space-y-3">
+        {/* Exact Bolt Top-Accent Green Installments Summary Card */}
+        <div className="glass-card dt-top-accent-green p-4 flex items-center justify-between gap-3">
+          <div className="text-right min-w-0">
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-300">باقی‌مانده اقساط فعال</p>
+            <p className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5 truncate">
+              {formatCurrency(activeRemaining)} ت
+            </p>
+          </div>
+          <div className="text-left shrink-0 space-y-1">
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+              اقساط فعال: {toPersianDigits(activePlans.length)}
+            </p>
+            {overdueInstCount > 0 && (
+              <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                {toPersianDigits(overdueInstCount)} سررسید گذشته
+              </p>
+            )}
+          </div>
+        </div>
+
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-700">طرح‌های قسطی</h3>
+          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">طرح‌های قسطی</h3>
           <Button
             onClick={() => {
               setPlanWizardStep(0)

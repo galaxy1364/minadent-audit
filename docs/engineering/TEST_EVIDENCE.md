@@ -307,3 +307,7 @@
 ### 4. Honest Verification Boundaries
 - **Zero Production Supabase Mutations**: All 41 automated tests run against isolated `fake-indexeddb` synthetic fixtures (`MD-ENG-MASTER-019`). Live production Supabase RLS policies and production patient records were intentionally never mutated.
 - **Physical Mobile Hardware**: Automated DOM/CSS/viewport/touch-target checks were verified in Vitest and static analysis; physical iPhone Safari and Android Chrome gesture/soft-keyboard checks should be confirmed directly on the live production URL `https://minadent-audit.vercel.app`.
+
+### 5. Production Deployment #5 Verification (`2026-12-12T10:21:49Z`)
+- **GitHub Commit**: `dd4f916` pushed to `origin/aistudio-v3.8.250-remediation`
+- **Vercel Deployment**: `dpl_9SX1XW9A96Gs73Z3fqddJ38afwVd` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)

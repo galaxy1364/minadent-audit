@@ -852,6 +852,12 @@ export function BottomTabBar() {
   const location = useLocation()
   const { profile, signOut } = useAuth()
   const [moreOpen, setMoreOpen] = useState(false)
+
+  useEffect(() => {
+    const onOpenMore = () => setMoreOpen(true)
+    window.addEventListener('minadent-open-more-drawer', onOpenMore)
+    return () => window.removeEventListener('minadent-open-more-drawer', onOpenMore)
+  }, [])
   const openWork = useOpenWorkCounts()
 
   // Auto-close MoreDrawer whenever route changes (deep-link, browser back/forward, or programmatic navigation)
@@ -996,26 +1002,6 @@ export function BottomTabBar() {
                 </button>
               )
             })}
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                setMoreOpen(true)
-              }}
-              aria-label="بیشتر"
-              aria-expanded={moreOpen}
-              data-testid="mobile-dock-more-btn"
-              className={`dock-item flex-1 min-w-0 min-h-[44px] touch-manipulation cursor-pointer ${
-                isMoreActive || moreOpen
-                  ? 'active text-primary-600 dark:text-primary-400'
-                  : 'text-slate-500/80 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-              }`}
-            >
-              <div className="dock-icon">
-                <MoreHorizontal size={22} strokeWidth={2} />
-              </div>
-              <span className="dock-label">بیشتر</span>
-            </button>
           </div>
         </nav>
       )}
@@ -1632,6 +1618,20 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
             <SyncIndicator />
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
+
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                window.dispatchEvent(new CustomEvent('minadent-open-more-drawer'))
+              }}
+              aria-label="سایر بخش‌ها و امکانات"
+              title="سایر بخش‌ها"
+              data-testid="mobile-dock-more-btn"
+              className="lg:hidden relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[40px] rounded-full text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
+            >
+              <MoreHorizontal size={18} strokeWidth={2} />
+            </button>
 
             {/* Desktop-only quick utilities (Dark mode & Account menu — on mobile lives cleanly in Settings) */}
             <div className="hidden lg:flex items-center gap-1 mr-1">

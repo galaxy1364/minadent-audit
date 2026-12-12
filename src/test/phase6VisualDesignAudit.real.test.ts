@@ -66,5 +66,20 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
     const loginSrc = read('src/pages/Login.tsx')
     expect(loginSrc).not.toContain('Obsidian & Ivory Clinical OS')
     expect(loginSrc).not.toContain('>minadent-audit<')
+
+    const billingSrc = read('src/pages/Billing.tsx')
+    expect(billingSrc).toContain('BoltSaftehTab')
+    expect(billingSrc).toContain('dt-top-accent-amber')
+    expect(billingSrc).toContain('dt-top-accent-green')
+
+    const saftehSrc = read('src/components/BoltSaftehTab.tsx')
+    expect(saftehSrc).toContain('dt-top-accent-indigo')
+    expect(saftehSrc).toContain('سفته‌های در جریان')
+
+    const implantsSrc = read('src/pages/Implants.tsx')
+    expect(implantsSrc).toContain('پیشرفت مراحل ایمپلنت')
+
+    const layoutSrc = read('src/components/Layout.tsx')
+    expect(layoutSrc).toContain('minadent-open-more-drawer')
   })
 })

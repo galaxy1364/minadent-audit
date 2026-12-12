@@ -1,5 +1,6 @@
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
+import { BoltSaftehTab } from '../components/BoltSaftehTab'
 import { DentifyProPaymentModal, type UnifiedPaymentInitialValues } from '../components/DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
 import { GlyphBilling } from '../components/ModuleGlyphs'
@@ -4558,7 +4559,8 @@ export default function Billing() {
           {[
             { key: 'payments', label: 'تراکنش‌ها', icon: <CreditCard size={13} /> },
             { key: 'plans', label: 'اقساط', icon: <Calendar size={13} /> },
-            { key: 'cheques', label: 'چک‌ها', alt: 'سفته', icon: <FileText size={13} /> },
+            { key: 'cheques', label: 'چک‌ها', icon: <FileText size={13} /> },
+            { key: 'safteh', label: 'سفته', icon: <FileText size={13} /> },
             { key: 'shares', label: 'کارکرد پزشک', icon: <Users size={13} /> },
             { key: 'register', label: 'صندوق', icon: <Wallet size={13} /> },
             { key: 'balances', label: 'مانده', icon: <Wallet size={13} /> },
@@ -4581,7 +4583,6 @@ export default function Billing() {
               >
                 {tab.icon}
                 <span>{tab.label}</span>
-                {tab.alt && <span className="sr-only">{tab.alt}</span>}
               </button>
             )
           })}
@@ -4848,6 +4849,7 @@ export default function Billing() {
       {activeTab === 'payments' && renderPaymentsTab()}
       {activeTab === 'register' && renderCashRegisterTab()}
       {activeTab === 'cheques' && renderChequesTab()}
+      {activeTab === 'safteh' && <BoltSaftehTab patients={patients} />}
       {activeTab === 'plans' && renderPlansTab()}
       {activeTab === 'expenses' && renderExpensesTab()}
       {activeTab === 'balances' && renderBalancesTab()}

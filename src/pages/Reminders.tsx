@@ -1331,10 +1331,10 @@ export default function Reminders() {
           }}
           className="glass-card p-3.5 flex flex-col items-center justify-center text-center cursor-pointer press-scale touch-manipulation"
         >
-          <span className="w-9 h-9 rounded-xl bg-slate-200/75 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-1.5">
+          <span className="w-9 h-9 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mb-1.5">
             <CalendarClock size={17} />
           </span>
-          <span className="text-xl font-black text-slate-800 dark:text-slate-100 tabular-nums leading-tight">
+          <span className="text-xl font-black text-amber-500 tabular-nums leading-tight">
             {toPersianDigits(items.filter((it) => it.daysLeft === 0).length)}
           </span>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">امروز</span>

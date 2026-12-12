@@ -19,6 +19,22 @@ import { useClinicDate } from '../lib/clinicDate'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { Doctor, Unit } from '../types'
 import { toJalaliStringPretty, toPersianDigits, formatTime } from '../lib/persianDate'
+import { formatDoctorTitle } from '../lib/doctorName'
+
+function formatWaitingClock(raw?: string | null): string {
+  if (!raw) return '—'
+  if (/^\d{1,2}:\d{2}/.test(raw.trim())) return toPersianDigits(formatTime(raw.trim()))
+  const d = new Date(raw)
+  if (!Number.isNaN(d.getTime())) {
+    return d.toLocaleTimeString('fa-IR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Tehran',
+    })
+  }
+  return toPersianDigits(formatTime(raw))
+}
 import {
   computeWaitingTimeMinutes,
   formatWaitingTime,
@@ -180,7 +196,7 @@ export default function WaitingRoomDisplay() {
   const getDoctorName = (doctorId?: string | null) => {
     if (!doctorId) return 'پزشک شیفت'
     const doc = doctors.find((d) => d.id === doctorId)
-    return doc ? `دکتر ${doc.name || doc.specialty}` : 'پزشک شیفت'
+    return doc ? formatDoctorTitle(doc.name || doc.specialty, 'پزشک شیفت') : 'پزشک شیفت'
   }
 
   const getUnitName = (unitId?: string | null) => {
@@ -370,7 +386,7 @@ export default function WaitingRoomDisplay() {
                   <b className="text-white text-base sm:text-xl bg-black/20 px-3 py-1 rounded-xl">
                     {activeCall.unitName || 'اتاق معاینه'}
                   </b>
-                  {activeCall.doctorName && <span>({`دکتر ${activeCall.doctorName}`})</span>}
+                  {activeCall.doctorName && <span>({formatDoctorTitle(activeCall.doctorName)})</span>}
                   <span>مراجعه فرمایید.</span>
                 </p>
               </div>
@@ -489,8 +505,8 @@ export default function WaitingRoomDisplay() {
                         <p className="text-2xs text-slate-300 mt-1">
                           زمان ورود:{' '}
                           {appt.check_in_time
-                            ? toPersianDigits(formatTime(appt.check_in_time))
-                            : toPersianDigits(appt.start_time)}
+                            ? formatWaitingClock(appt.check_in_time)
+                            : formatWaitingClock(appt.start_time)}
                         </p>
                       </div>
                     </div>
@@ -550,8 +566,8 @@ export default function WaitingRoomDisplay() {
                         <p className="text-2xs text-slate-300 mt-1">
                           شروع:{' '}
                           {currentAppt.chair_entry_time
-                            ? toPersianDigits(formatTime(currentAppt.chair_entry_time))
-                            : toPersianDigits(currentAppt.start_time)}
+                            ? formatWaitingClock(currentAppt.chair_entry_time)
+                            : formatWaitingClock(currentAppt.start_time)}
                         </p>
                       </div>
                     </div>

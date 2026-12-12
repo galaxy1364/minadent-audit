@@ -186,3 +186,49 @@
 - `src/test/financeChequesInstallments.real.test.ts`: `8C114B7053EF2BF4071C51C5D89AE74A9ACC531BA9588372E65A297FB161A2AE`
 - `src/test/implantLabAccounting.real.test.ts`: `299E82FB3AD94DCB015ADEE96C470F4B769B7ADBAD0A978F712802B966162B69`
 - `src/test/financialPropertyFuzzStress.real.test.ts`: `ABAED842AE2207FA552743EED9C3CF12E86D50F4141E7A4618DA060D90C31A5B`
+
+### 4. Production Deployment #2 Verification (`2026-12-12T09:21:47Z`)
+- **GitHub Commit**: `57171eb` pushed to `origin/aistudio-v3.8.250-remediation`
+- **Vercel Deployment**: `dpl_AhNxfhqfhDQwPY5t7Xheo9qtTNxN` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)
+
+---
+
+## Execution Entry `MD-EVD-0005` — Phase 3: Eliminate Mock Data/Actions & Fix Core Clinical Workflows
+
+- **Date (UTC)**: `2026-12-12T09:39:30Z`
+- **Branch**: `aistudio-v3.8.250-remediation`
+- **Bug IDs Covered**: `MD-BUG-G04-0002` through `MD-BUG-G04-0009`
+
+### 1. RED Baseline -> GREEN Real Test Execution
+- **RED Baseline (`task-767`)**: Executed `npx vitest run src/test/clinicalWorkflows.real.test.ts src/test/appointmentsRemindersLab.real.test.ts` prior to Phase 3 fixes -> `7 failed | 0 passed (7)` (`Exit Code: 1`).
+- **GREEN Command (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`, `task-816`)**: `Exit Code: 0` (`9 passed (9)` files, `33 passed (33)` tests, `0` skipped, duration `4.19s`):
+  - `src/test/clinicalWorkflows.real.test.ts` — `4/4 PASS` (`56ms`) — covers `MD-TST-G04-CAT47-0002`, `MD-TST-G04-CAT15-0001`, `MD-TST-G04-CAT47-0001`, `MD-TST-G04-CAT33-0001`
+  - `src/test/appointmentsRemindersLab.real.test.ts` — `3/3 PASS` (`33ms`) — covers `MD-TST-G04-CAT09-0001`, `MD-TST-G04-CAT15-0002`, `MD-TST-G04-CAT15-0003`, `MD-TST-G04-CAT15-0004`
+  - All Phase 1 & Phase 2 suites (`26/26 PASS`)
+
+### 2. Static Checks, Build & Automated Health Scanner
+- **Typecheck (`npm run typecheck`)**: `Exit Code: 0`
+- **Lint (`npm run lint`)**: `Exit Code: 0` (`0 errors`)
+- **Production Build (`npm run build`)**: `Exit Code: 0`
+- **Automated Health Scanner (`node scripts/audit-system-health.mjs`)**: `Exit Code: 0` (`hardcodedPersonalPii`: `0` — completely eliminated!)
+
+### 3. Verified Phase 3 File SHA-256 Hashes
+- `src/lib/api.ts`: `A75F213FE2E5FE698A7627E927D0F0CB80339C60473CAC3457FFD9C418137E60`
+- `src/lib/notifications.ts`: `6296BCFFF3F90AA786E4A1DAC478BBD0415405CAD447033EE2368BF20E943A89`
+- `src/components/ImplantNestedDossierDrawer.tsx`: `4D82C0D865205791E782D309669D26D6594DDB2A1782DA438CEF4B7AA8DDB32C`
+- `src/components/PersianCalendar.tsx`: `526BD0F77C24A5D73F4F526FE2E1AEB25FAD75333BD025E8BEA519A978D358D2`
+- `src/components/DentalChart.tsx`: `6E9F3921474B2CD400B72639D75C5EE83E35B80675427706742B45B3CDD267C9`
+- `src/components/TreatmentNestedDetailDrawer.tsx`: `F6777EBCFE49A45B559A157827FD52D1A91152DD3A529DC568516045D5E90E41`
+- `src/components/AppointmentNestedDetailDrawer.tsx`: `321F7D68129F3E4C04084BCD8DC3D63162CAE54F0793503FB1CFC9E52CDAD802`
+- `src/components/LabOrderNestedDetailDrawer.tsx`: `79349760FA10DE2B6640AC2E75C13A06DAE7E4FB6D052834E7E6BE1DCC605446`
+- `src/components/ReminderNestedDetailDrawer.tsx`: `3F3F66827019D0A89C3C62BB68CB2775D314465ED67A27A023BE051903F51B84`
+- `src/pages/Implants.tsx`: `D49B94756683562D08A2D4923592C97B6298EB248D1D19A239662536462FB7B1`
+- `src/pages/Insurance.tsx`: `8061C027A7D47063E970F45BD1A3D4E5FAD7E7D371548E4F44F3E0F109AB7428`
+- `src/pages/Appointments.tsx`: `529D7C93216542E25C71F1227B23692FB2D8F033FE0941524DFF9EDFF86C463C`
+- `src/pages/DoctorDashboard.tsx`: `26C7732D23DC6EA3F147C6B6D81A41BA98E155FFA923BFE67260895882185EA2`
+- `src/pages/Reminders.tsx`: `5BC5029A72B9BC062D9107DCE605C12B6344678F16CAA1DEC9E2C3175F914F01`
+- `src/pages/WaitingRoomDisplay.tsx`: `9FFC6DB33784B5ECCCC079F14A988FD63EEA957CAEE11BD3F2BC4AF439D56B6B`
+- `src/pages/PatientDetail.tsx`: `48F640FE036005B18002D4D8ED7BD5497C1D329A59F9F3648A43B32D9CB511C8`
+- `src/pages/Laboratory.tsx`: `CA9A67ABAD861E36D19A4A0813F22077B71730BB4A17EE27CACD70BC6D85014F`
+- `src/test/clinicalWorkflows.real.test.ts`: `4BE8786CF1ACBAF6DDD2308ADF7381DCB28C5A9615D54D4956443782E61AF73F`
+- `src/test/appointmentsRemindersLab.real.test.ts`: `CBE87A7EC9F16E3639205C2F67A9BAB07B3205A17DD9F342D4EE3BE83A35B716`

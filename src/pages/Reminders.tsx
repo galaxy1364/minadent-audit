@@ -351,7 +351,7 @@ export default function Reminders() {
               dueDate: l.deadline,
               daysLeft: daysLeft(l.deadline),
               reminderSentAt: l.reminder_sent_at || null,
-              actionPath: '/lab-orders',
+              actionPath: '/laboratory',
               actionNeeded: 'پیگیری دریافت کار از لابراتوار',
               priority: 4,
             })
@@ -369,7 +369,7 @@ export default function Reminders() {
                 dueDate: im.surgery_date,
                 daysLeft: daysLeft(im.surgery_date),
                 reminderSentAt: im.reminder_stage?.includes(im.surgery_date) ? im.reminder_sent_at : null,
-                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implants',
                 priority: 3,
               })
             }
@@ -383,7 +383,7 @@ export default function Reminders() {
                 dueDate: im.healing_abutment_date,
                 daysLeft: daysLeft(im.healing_abutment_date),
                 reminderSentAt: im.reminder_stage?.includes(im.healing_abutment_date) ? im.reminder_sent_at : null,
-                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implants',
                 priority: 4,
               })
             }
@@ -397,7 +397,7 @@ export default function Reminders() {
                 dueDate: im.impression_date,
                 daysLeft: daysLeft(im.impression_date),
                 reminderSentAt: im.reminder_stage?.includes(im.impression_date) ? im.reminder_sent_at : null,
-                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implants',
                 priority: 4,
               })
             }
@@ -411,7 +411,7 @@ export default function Reminders() {
                 dueDate: im.crown_delivery_date,
                 daysLeft: daysLeft(im.crown_delivery_date),
                 reminderSentAt: im.reminder_stage?.includes(im.crown_delivery_date) ? im.reminder_sent_at : null,
-                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implant-workflow',
+                actionPath: im.patient_id ? `/patients/${im.patient_id}` : '/implants',
                 priority: 3,
               })
             }
@@ -627,7 +627,7 @@ export default function Reminders() {
       }
       return true
     })
-  }, [items, filter, searchQuery, patientMap])
+  }, [items, filter, timingFilter, searchQuery, patientMap])
 
   const reminderPagination = useListPagination(filteredItems)
   const urgentCount = items.filter((it) => it.daysLeft <= Number(leadDays)).length

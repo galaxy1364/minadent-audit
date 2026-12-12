@@ -175,15 +175,26 @@ export function TreatmentNestedDetailDrawer({
                 اقلام مصرفی این خدمت به طور خودکار از موجودی انبار کسر و در بهای تمام‌شده ثبت شده است.
               </p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs space-y-1 text-slate-600 dark:text-slate-300">
-              <div className="flex justify-between">
-                <span>سرنگ کامپوزیت Filtek Z250 (A2):</span>
-                <span className="font-bold">۰.۲۵ سرنگ</span>
-              </div>
-              <div className="flex justify-between">
-                <span>باندینگ نسل ۵ سه‌ام:</span>
-                <span className="font-bold">۲ قطره</span>
-              </div>
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+              {(() => {
+                const mats = treatments.flatMap((t) => t.materials_used || [])
+                if (mats.length === 0) {
+                  return (
+                    <p className="text-center text-slate-400 py-2">
+                      هیچ قلم مصرفی برای این ویزیت ثبت نشده است
+                    </p>
+                  )
+                }
+                return mats.map((m, idx) => {
+                  const mat = m as { item_id?: string; item_name?: string; name?: string; quantity?: number }
+                  return (
+                    <div key={`${mat.item_id || idx}-${idx}`} className="flex justify-between">
+                      <span>{mat.item_name || mat.name || mat.item_id || 'قلم مصرفی'}</span>
+                      <span className="font-bold">{toPersianDigits(String(mat.quantity ?? 1))}</span>
+                    </div>
+                  )
+                })
+              })()}
             </div>
           </div>
         )}

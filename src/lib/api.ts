@@ -1131,7 +1131,16 @@ export async function fetchWaitingList(): Promise<WaitingListEntryWithRelations[
   requireClinicId()
   const items = await db.waiting_list.where('clinic_id').equals(CLINIC_ID).toArray()
   const priorityOrder: Record<string, number> = { urgent: 3, high: 2, normal: 1, low: 0 }
-  items.sort((a, b) => (priorityOrder[b.priority ?? 'normal'] ?? 1) - (priorityOrder[a.priority ?? 'normal'] ?? 1))
+  const rank = (raw: unknown): number => {
+    if (typeof raw === 'number' && Number.isFinite(raw)) return raw
+    if (typeof raw === 'string') {
+      const trimmed = raw.trim()
+      if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed)
+      return priorityOrder[trimmed] ?? 1
+    }
+    return 1
+  }
+  items.sort((a, b) => rank(b.priority) - rank(a.priority))
   const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
   const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
@@ -1595,7 +1604,9 @@ export async function fetchImplantCases(): Promise<ImplantCaseWithRelations[]> {
   items.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
   const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
   const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
-  const components = await db.implant_components.where('clinic_id').equals(CLINIC_ID).toArray()
+  const components = (await db.implant_components.where('clinic_id').equals(CLINIC_ID).toArray()).filter(
+    (c) => (c as ImplantComponent & { is_active?: boolean }).is_active !== false
+  )
   const byCase = new Map<string, ImplantComponent[]>()
   for (const component of components) {
     const group = byCase.get(component.implant_case_id)
@@ -1618,11 +1629,13 @@ export async function fetchImplantCase(id: string): Promise<ImplantCaseWithRelat
   if (!item) return null
   const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
   const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
-  const components = await db.implant_components
-    .where('implant_case_id')
-    .equals(id)
-    .and((row) => row.clinic_id === CLINIC_ID)
-    .toArray()
+  const components = (
+    await db.implant_components
+      .where('implant_case_id')
+      .equals(id)
+      .and((row) => row.clinic_id === CLINIC_ID)
+      .toArray()
+  ).filter((c) => (c as ImplantComponent & { is_active?: boolean }).is_active !== false)
   return {
     ...item,
     patient: patients.find((p) => p.id === item.patient_id) ?? null,

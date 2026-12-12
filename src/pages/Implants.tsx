@@ -1539,7 +1539,7 @@ export default function Implants() {
             { key: 'all', label: 'همه موارد', count: toPersianDigits(quickCounts.all) },
             { key: 'surgery', label: 'جراحی و فیکسچر', count: toPersianDigits(quickCounts.surgery) },
             { key: 'healing', label: 'هیلینگ', count: toPersianDigits(quickCounts.healing) },
-            { key: 'impression', label: 'قالب‌گیری روکش', count: toPersianDigits(quickCounts.crown) },
+            { key: 'crown', label: 'قالب‌گیری روکش', count: toPersianDigits(quickCounts.crown) },
             { key: 'completed', label: 'تکمیل‌شده', count: toPersianDigits(quickCounts.completed) },
           ]}
           activeKey={quickFilter}

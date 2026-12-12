@@ -353,7 +353,7 @@ export default function DoctorDashboard({ doctorId, doctorName }: DoctorDashboar
           className="p-3.5 cursor-pointer hover:card-shadow-sm transition-all-smooth press-scale relative overflow-hidden"
           onClick={() => {
             h.tap()
-            navigate('/billing')
+            navigate('/doctor-shares')
           }}
         >
           <div className="flex items-center justify-between mb-1.5">

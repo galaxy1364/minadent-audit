@@ -80,7 +80,7 @@ export function LabOrderNestedDetailDrawer({
           label:
             order.status === 'delivered'
               ? 'تحویل بیمار'
-              : order.status === 'ready'
+              : order.status === 'received' || order.status === 'ready'
                 ? 'دریافت‌شده'
                 : order.status === 'in_progress'
                   ? 'در حال ساخت'
@@ -88,7 +88,7 @@ export function LabOrderNestedDetailDrawer({
           variant:
             order.status === 'delivered'
               ? 'success'
-              : order.status === 'ready'
+              : order.status === 'received' || order.status === 'ready'
                 ? 'primary'
                 : order.status === 'in_progress'
                   ? 'warning'
@@ -98,12 +98,12 @@ export function LabOrderNestedDetailDrawer({
         footerActions={
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              {order.status !== 'ready' && order.status !== 'delivered' && (
+              {order.status !== 'received' && order.status !== 'ready' && order.status !== 'delivered' && (
                 <button
                   type="button"
                   onClick={() => {
                     h.confirm()
-                    if (onStatusChange) onStatusChange('ready')
+                    if (onStatusChange) onStatusChange('received')
                     showToast('success', 'وضعیت سفارش به «دریافت‌شده از لابراتوار» تغییر یافت')
                     onClose()
                   }}
@@ -113,7 +113,7 @@ export function LabOrderNestedDetailDrawer({
                 </button>
               )}
 
-              {order.status === 'ready' && (
+              {(order.status === 'received' || order.status === 'ready') && (
                 <button
                   type="button"
                   onClick={() => {
@@ -208,7 +208,7 @@ export function LabOrderNestedDetailDrawer({
               </div>
               <div className="flex items-center justify-between text-2xs">
                 <span className="text-slate-500">نوع سازه پروتزی:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-100">{order.work_type || 'روکش زیرکونیا'}</span>
+                <span className="font-bold text-slate-800 dark:text-slate-100">{order.work_type || 'ثبت نشده'}</span>
               </div>
               <div className="flex items-center justify-between text-2xs">
                 <span className="text-slate-500">دندان تحت درمان:</span>

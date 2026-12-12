@@ -763,7 +763,7 @@ export default function Laboratory() {
       cost: lockLabFinancials ? editingOrder?.cost ?? null : orderForm.cost ? Number(orderForm.cost) : null,
       notes: orderForm.notes || null,
       status: statusNow,
-      encounter_id: null,
+      encounter_id: editingOrder?.encounter_id ?? null,
       sent_at: editingOrder ? editingOrder.sent_at : null,
       received_at: editingOrder ? editingOrder.received_at : null,
       shelf: orderForm.shelf.trim() || null,

@@ -102,91 +102,6 @@ function getClaimStatusMeta(status: string) {
   return claimStatuses.find((s) => s.value === status) || claimStatuses[0]
 }
 
-const SAMPLE_DEMO_COMPANIES: InsuranceCompany[] = [
-  { id: 'c-dana', clinic_id: CLINIC_ID, name: 'بیمه دانا', code: 'DAN', tier: 'supplementary', coverage_percentage: 80, discount_percentage: 0, phone: '021-88776655', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
-  { id: 'c-iran', clinic_id: CLINIC_ID, name: 'بیمه ایران', code: 'IRN', tier: 'supplementary', coverage_percentage: 85, discount_percentage: 0, phone: '021-88554433', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
-  { id: 'c-asia', clinic_id: CLINIC_ID, name: 'بیمه آسیا', code: 'ASA', tier: 'supplementary', coverage_percentage: 75, discount_percentage: 0, phone: '021-88443322', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
-  { id: 'c-alborz', clinic_id: CLINIC_ID, name: 'بیمه البرز', code: 'ALB', tier: 'supplementary', coverage_percentage: 80, discount_percentage: 0, phone: '021-88332211', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
-  { id: 'c-tamin', clinic_id: CLINIC_ID, name: 'تامین اجتماعی', code: 'SSO', tier: 'primary', coverage_percentage: 70, discount_percentage: 0, phone: '021-1420', address: null, is_active: true, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
-]
-
-const SAMPLE_DEMO_CLAIMS: InsuranceClaimWithRelations[] = [
-  {
-    id: 'demo-claim-1',
-    clinic_id: CLINIC_ID,
-    patient_id: '33333333-3333-4333-8333-333333333333',
-    company_id: 'c-dana',
-    encounter_id: null,
-    claim_number: 'DAN-984210',
-    amount: 3250000,
-    approved_amount: 2925000,
-    status: 'approved',
-    submitted_at: new Date().toISOString(),
-    response_at: new Date().toISOString(),
-    payment_recorded_at: null,
-    notes: 'ترمیم کامپوزیت ۳ سطحی MOD (دندان ۶ بالا راست) - ۲٬۴۰۰٬۰۰۰ تومان\nجرم‌گیری کامل دو فک (هر دو فک) - ۸۵۰٬۰۰۰ تومان',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    patient: {
-      id: '33333333-3333-4333-8333-333333333333',
-      clinic_id: CLINIC_ID,
-      first_name: 'علی',
-      last_name: 'محمدی',
-      national_id: '0012345678',
-      phone: '09121234567',
-      file_number: 'MD-1000',
-      is_active: true,
-      created_at: new Date().toISOString(),
-    } as Patient,
-    company: {
-      id: 'c-dana',
-      clinic_id: CLINIC_ID,
-      name: 'بیمه دانا',
-      code: 'DANA-01',
-      tier: 'supplementary',
-      is_active: true,
-      created_at: new Date().toISOString(),
-    } as InsuranceCompany,
-  },
-  {
-    id: 'demo-claim-2',
-    clinic_id: CLINIC_ID,
-    patient_id: '33333333-3333-4333-8333-333333333334',
-    company_id: 'c-iran',
-    encounter_id: null,
-    claim_number: 'IRN-104928',
-    amount: 3800000,
-    approved_amount: null,
-    status: 'submitted',
-    submitted_at: new Date().toISOString(),
-    response_at: null,
-    payment_recorded_at: null,
-    notes: 'عصب‌کشی ۳ کانال (دندان ۶ پایین چپ) - ۳٬۸۰۰٬۰۰۰ تومان',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    patient: {
-      id: '33333333-3333-4333-8333-333333333334',
-      clinic_id: CLINIC_ID,
-      first_name: 'مریم',
-      last_name: 'رضوی',
-      national_id: '0023456789',
-      phone: '09123456789',
-      file_number: 'MD-1001',
-      is_active: true,
-      created_at: new Date().toISOString(),
-    } as Patient,
-    company: {
-      id: 'c-iran',
-      clinic_id: CLINIC_ID,
-      name: 'بیمه ایران',
-      code: 'IRAN-01',
-      tier: 'supplementary',
-      is_active: true,
-      created_at: new Date().toISOString(),
-    } as InsuranceCompany,
-  },
-]
-
 export default function Insurance() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -257,14 +172,14 @@ export default function Insurance() {
     if (!silent) setLoading(true)
     try {
       const [comps, cls, pats] = await Promise.all([fetchInsuranceCompanies(), fetchInsuranceClaims(), fetchPatients()])
-      setCompanies(comps.length > 0 ? comps : SAMPLE_DEMO_COMPANIES)
-      setClaims(cls.length > 0 ? cls : SAMPLE_DEMO_CLAIMS)
+      setCompanies(comps)
+      setClaims(cls)
       setPatients(pats)
     } catch (err) {
       console.error('Error loading insurance:', err)
       showToast('error', 'خطا در بارگذاری بیمه‌ها')
-      setCompanies(SAMPLE_DEMO_COMPANIES)
-      setClaims(SAMPLE_DEMO_CLAIMS)
+      setCompanies([])
+      setClaims([])
     } finally {
       setLoading(false)
     }

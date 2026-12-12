@@ -60,7 +60,7 @@ export function AppointmentNestedDetailDrawer({
     scheduled: { label: 'در انتظار', bg: 'bg-amber-50 dark:bg-amber-950/40', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800' },
     confirmed: { label: 'تایید شده', bg: 'bg-teal-50 dark:bg-teal-950/40', text: 'text-teal-700 dark:text-teal-300', border: 'border-teal-200 dark:border-teal-800' },
     arrived: { label: 'حضور در مطب', bg: 'bg-blue-50 dark:bg-blue-950/40', text: 'text-blue-700 dark:text-blue-300', border: 'border-blue-200 dark:border-blue-800' },
-    in_progress: { label: 'روی یونیت', bg: 'bg-purple-50 dark:bg-purple-950/40', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-800' },
+    in_chair: { label: 'روی یونیت', bg: 'bg-purple-50 dark:bg-purple-950/40', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-800' },
     completed: { label: 'پایان درمان', bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800' },
     cancelled: { label: 'لغو شده', bg: 'bg-rose-50 dark:bg-rose-950/40', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-800' },
   }
@@ -68,15 +68,35 @@ export function AppointmentNestedDetailDrawer({
   const currentStatusMeta = statusMap[appointment.status] || statusMap.scheduled
 
   const handleSendSms = () => {
+    if (!cleanPhone) {
+      showToast('error', 'شماره تماس معتبر برای این بیمار ثبت نشده است')
+      return
+    }
     h.confirm()
     setSmsSent(true)
-    showToast('success', 'پیامک یادآوری نوبت با موفقیت ارسال شد')
+    const msg = encodeURIComponent(
+      `سلام ${patientName} عزیز، یادآوری نوبت کلینیک دندانپزشکی مینا برای تاریخ ${toJalaliStringPretty(appointment.date)} ساعت ${toPersianDigits(appointment.start_time)}.`
+    )
+    window.open(`sms:+${cleanPhone}?body=${msg}`, '_self')
+  }
+
+  const shiftAppointmentDays = async (days: number) => {
+    h.confirm()
+    try {
+      const { updateAppointment } = await import('../lib/api')
+      const base = new Date(`${appointment.date}T12:00:00`)
+      base.setDate(base.getDate() + days)
+      const nextDate = base.toISOString().slice(0, 10)
+      await updateAppointment(appointment.id, { date: nextDate })
+      showToast('success', `نوبت با موفقیت به ${toJalaliStringPretty(nextDate)} منتقل شد`)
+      onClose()
+    } catch {
+      showToast('error', 'خطا در جابجایی تاریخ نوبت')
+    }
   }
 
   const handleQuickReschedule = () => {
-    h.confirm()
-    showToast('success', 'نوبت برای فردا در همان ساعت جابجا شد')
-    onClose()
+    void shiftAppointmentDays(1)
   }
 
   const modalContent = (
@@ -275,7 +295,7 @@ export function AppointmentNestedDetailDrawer({
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { status: 'confirmed', label: 'تایید شده', color: 'bg-teal-50 text-teal-800 border-teal-300 hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-200' },
-                    { status: 'in_progress', label: 'روی یونیت', color: 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100 dark:bg-purple-950/50 dark:text-purple-200' },
+                    { status: 'in_chair', label: 'روی یونیت', color: 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100 dark:bg-purple-950/50 dark:text-purple-200' },
                     { status: 'completed', label: 'پایان یافت', color: 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-200' },
                   ].map((btn) => (
                     <button
@@ -327,11 +347,7 @@ export function AppointmentNestedDetailDrawer({
 
                 <button
                   type="button"
-                  onClick={() => {
-                    h.confirm()
-                    showToast('success', 'نوبت برای ۲ روز بعد ثبت گردید')
-                    onClose()
-                  }}
+                  onClick={() => void shiftAppointmentDays(2)}
                   className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-800 dark:text-slate-100 flex items-center justify-between cursor-pointer transition shadow-2xs"
                 >
                   <div className="flex items-center gap-2">

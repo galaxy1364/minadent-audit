@@ -1267,7 +1267,7 @@ export default function Appointments() {
           <div className="text-right flex items-center gap-1.5">
             <span className="text-slate-400 font-medium">حساب: </span>
             <span className="font-extrabold text-slate-800 dark:text-slate-100">
-              {profile?.full_name || 'Mostafa Hasanvand'}
+              {profile?.full_name || 'کاربر کلینیک'}
             </span>
           </div>
           <div className="flex items-center gap-2 text-2xs">

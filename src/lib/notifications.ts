@@ -72,6 +72,8 @@ export function clearAppNotificationBadge(): void {
   }
 }
 
+import { clinicLocalDate } from './clinicDate'
+
 const NOTIFIED_KEY = 'minadent-notified-reminder-ids'
 
 function getNotifiedIds(): Set<string> {
@@ -91,7 +93,7 @@ function saveNotifiedIds(ids: Set<string>) {
  * the same alert repeatedly. */
 export function notifyOnceForReminder(id: string, title: string, body: string) {
   const notified = getNotifiedIds()
-  const key = `${id}:${new Date().toISOString().slice(0, 10)}`
+  const key = `${id}:${clinicLocalDate()}`
   if (notified.has(key)) return
   showReminderNotification(title, body, id)
   notified.add(key)

@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `004`
-- **Last Updated**: `2026-12-12T09:11:43Z`
+- **Continuity Number**: `005`
+- **Last Updated**: `2026-12-12T09:39:30Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -12,5 +12,5 @@
   - `MD-CHG-G04-0001`: Enabled multi-tooth + multi-procedure basket registration (`buildMultiToothBasketItems`, `ToothArchSelect` `multiSelect`, 3-mode `+` launcher & direct `چنددندانی` header CTA in `Treatments.tsx`) with per-batch/per-item status (`completed` / `in_progress` / `planned`) and proper `doctor_id` propagation into Doctor Share calculation.
   - `MD-CHG-G03-0004`: Added `describeFinancialStanding` & `calcClinicCreditTotal` in `finance.ts`, wired live overpayment/credit notices in `DentifyProPaymentModal.tsx`, added `بستانکاران` filter + credit totals to `Billing.tsx` payments & balances tabs, and replaced mislabeled `تسویه کامل` on `balance < 0` across `Billing.tsx`, `PatientDetail.tsx`, `Treatments.tsx`, `TreatmentNestedDetailDrawer.tsx`, and `ImplantNestedDossierDrawer.tsx`.
   - `MD-CHG-G05-0001`: Unified mobile root typography proportional to the `10.5px` bottom dock, refined active dock lift (`-4px`) & scale (`1.12`), restyled `EnterpriseChipToolbar.tsx` pills to `36px` Bolt-matched frosted pills, fixed Billing mobile date clipping, and added `whitespace-nowrap` to `Staff.tsx` Doctor Share table rows.
-- **Verified Automated Suite**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> `26/26 PASS` (`7/7` files including Phase 1 & Phase 2 regression, 1,000-op financial fuzz, and 10,000-row stress benchmark), `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors`, `npm run build` -> `PASS`.
-- **Next Exact Action**: Deploy Phase 2 to `minadent-audit` (`Deploy #2`), then begin Phase 3 (Replace Mock Modals & Fix Core Clinical Workflows).
+- **Verified Automated Suite**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> `33/33 PASS` (`9/9` files covering Phases 1–3, fuzz & stress benchmarks), `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors`, `npm run build` -> `PASS`, `hardcodedPersonalPii: 0`.
+- **Next Exact Action**: Deploy Phase 3 to `minadent-audit` (`Deploy #3`), then begin Phase 4 (Mobile iOS/Android UI/UX, Safe Area, PWA, Accessibility & Playwright E2E).

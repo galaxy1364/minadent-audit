@@ -214,8 +214,12 @@ export function ReminderNestedDetailDrawer({
                 type="button"
                 onClick={() => {
                   h.confirm()
-                  if (onPostpone) onPostpone(opt.days)
-                  showToast('success', `یادآوری برای ${opt.label} به تعویق افتاد`)
+                  if (onPostpone) {
+                    onPostpone(opt.days)
+                    showToast('success', `یادآوری برای ${opt.label} به تعویق افتاد`)
+                  } else {
+                    showToast('info', 'تعویق خودکار برای این نوع یادآوری سیستمی فعال نیست')
+                  }
                   setNestedSubDrawer('none')
                   onClose()
                 }}
@@ -246,8 +250,11 @@ export function ReminderNestedDetailDrawer({
                 type="button"
                 onClick={() => {
                   h.confirm()
-                  if (onSendSms) onSendSms()
-                  showToast('success', 'پیامک یادآوری در صف ارسال قرار گرفت')
+                  if (onSendSms) {
+                    onSendSms()
+                  } else {
+                    showToast('info', 'ارسال پیامک از بخش پیامک‌ها یا پرونده بیمار در دسترس است')
+                  }
                   setNestedSubDrawer('none')
                 }}
                 className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer"

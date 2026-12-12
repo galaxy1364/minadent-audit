@@ -22,7 +22,7 @@ export function PersianCalendar({
   selectedDate,
   onDateSelect,
   appointments = [],
-  highlightDates: _highlightDates = [],
+  highlightDates = [],
 }: CalendarProps) {
   const today = todayLocalISO()
   const initialJalali = getJalaliMonthYear(selectedDate || today)
@@ -40,7 +40,10 @@ export function PersianCalendar({
     return { jy: Number(jy), jm: Number(jm), jd: Number(jd) }
   }, [])
 
-  const apptDates = useMemo(() => new Set(appointments.map((a) => a.date)), [appointments])
+  const apptDates = useMemo(
+    () => new Set([...appointments.map((a) => a.date), ...highlightDates]),
+    [appointments, highlightDates]
+  )
 
   const prevMonth = () => {
     h.swipe()
@@ -125,7 +128,7 @@ export function PersianCalendar({
         {persianWeekdaysShort.map((wd, i) => (
           <div
             key={i}
-            className={`text-center text-3xs font-bold py-1 ${i === 5 ? 'text-error-500' : 'text-slate-400'}`}
+            className={`text-center text-3xs font-bold py-1 ${i === 6 ? 'text-error-500' : 'text-slate-400'}`}
           >
             {wd}
           </div>

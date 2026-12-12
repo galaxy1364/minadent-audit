@@ -771,7 +771,9 @@ export default function DentalChart({
 
   const getToothData = (number: number): ToothData => {
     const record = toothRecords.find((r) => r.tooth_number === String(number))
-    const toothTreatments = treatments.filter((t) => String(t.tooth_number) === String(number))
+    const toothTreatments = treatments.filter(
+      (t) => t.status !== 'cancelled' && String(t.tooth_number) === String(number)
+    )
 
     const derived = toothConditionsMap[number]
     const condition: ToothCondition = derived?.condition ?? 'healthy'

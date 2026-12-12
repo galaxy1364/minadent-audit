@@ -239,37 +239,37 @@ export function ImplantNestedDossierDrawer({
               <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-1">سیستم و برند</span>
                 <span className="text-xs font-black text-slate-800 dark:text-slate-100">
-                  {implantCase.brand || 'ITI Straumann'}
+                  {implantCase.brand || 'ثبت نشده'}
                 </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-1">مدل فیکسچر</span>
                 <span className="text-xs font-black text-slate-800 dark:text-slate-100">
-                  {implantCase.model || 'BLX Roxolid SLActive'}
+                  {implantCase.model || 'ثبت نشده'}
                 </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-1">قطر فیکسچر</span>
                 <span className="text-xs font-black text-teal-700 dark:text-teal-300">
-                  {implantCase.diameter ? `${toPersianDigits(implantCase.diameter)} میلی‌متر` : '۴.۱ میلی‌متر'}
+                  {implantCase.diameter ? `${toPersianDigits(implantCase.diameter)} میلی‌متر` : 'ثبت نشده'}
                 </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-1">طول فیکسچر</span>
                 <span className="text-xs font-black text-teal-700 dark:text-teal-300">
-                  {implantCase.length ? `${toPersianDigits(implantCase.length)} میلی‌متر` : '۱۰ میلی‌متر'}
+                  {implantCase.length ? `${toPersianDigits(implantCase.length)} میلی‌متر` : 'ثبت نشده'}
                 </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60">
                 <span className="text-3xs text-teal-600 block mb-1">تورک جایگذاری (Insertion Torque)</span>
                 <span className="text-sm font-black text-teal-800 dark:text-teal-200">
-                  {implantCase.torque_ncm != null ? `${toPersianDigits(implantCase.torque_ncm)} N.cm` : '۳۵ N.cm'}
+                  {implantCase.torque_ncm != null ? `${toPersianDigits(implantCase.torque_ncm)} N.cm` : 'ثبت نشده'}
                 </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60">
                 <span className="text-3xs text-teal-600 block mb-1">شاخص پایداری استخوان (ISQ)</span>
                 <span className="text-sm font-black text-teal-800 dark:text-teal-200">
-                  {implantCase.isq_value != null ? toPersianDigits(implantCase.isq_value) : '۷۲'}
+                  {implantCase.isq_value != null ? toPersianDigits(implantCase.isq_value) : 'ثبت نشده'}
                 </span>
               </div>
             </div>
@@ -299,7 +299,7 @@ export function ImplantNestedDossierDrawer({
                     سفارش روکش و پروتز لابراتوار
                   </h3>
                   <p className="text-2xs text-slate-500">
-                    متریال: {implantCase.crown_material || 'زیرکونیا کادکم (Zirconia CAD/CAM)'}
+                    متریال: {implantCase.crown_material || 'ثبت نشده'}
                   </p>
                 </div>
               </div>
@@ -311,7 +311,9 @@ export function ImplantNestedDossierDrawer({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-0.5">رنگ ویتا (Shade)</span>
-                <span className="font-bold text-slate-800 dark:text-slate-100">A2 • طبیعی</span>
+                <span className="font-bold text-slate-800 dark:text-slate-100">
+                  {(implantCase as { shade?: string | null }).shade || 'ثبت نشده'}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-0.5">پزشک پروتز</span>
@@ -432,7 +434,7 @@ export function ImplantNestedDossierDrawer({
             <div className="p-3 bg-white dark:bg-slate-900/90 rounded-xl text-3xs font-mono space-y-1 text-slate-700 dark:text-slate-200 border border-amber-100 dark:border-amber-900/40" dir="ltr">
               <div>PATIENT: {patientDisplayName}</div>
               <div>TOOTH: #{implantCase.tooth_number}</div>
-              <div>SYSTEM: {implantCase.brand || 'ITI Straumann BLX'}</div>
+              <div>SYSTEM: {implantCase.brand || 'ثبت نشده'}</div>
               <div>TORQUE: {implantCase.torque_ncm || 35} N.cm</div>
               <div>DATE: {implantCase.surgery_date || today}</div>
             </div>

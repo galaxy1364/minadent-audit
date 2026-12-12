@@ -885,13 +885,28 @@ export default function PatientDetail() {
               .filter(Boolean)
           : [],
         anticoagulant_use: formData.anticoagulant_use || false,
-        inr_value: formData.inr_value ? Number(formData.inr_value) : null,
+        inr_value: (() => {
+          const n = Number(toEnglishDigits(formData.inr_value || '').trim())
+          return formData.inr_value && Number.isFinite(n) ? n : null
+        })(),
         bisphosphonate_use: formData.bisphosphonate_use || false,
-        bp_systolic: formData.bp_systolic ? Number(formData.bp_systolic) : null,
-        bp_diastolic: formData.bp_diastolic ? Number(formData.bp_diastolic) : null,
-        diabetes_hba1c: formData.diabetes_hba1c ? Number(formData.diabetes_hba1c) : null,
+        bp_systolic: (() => {
+          const n = Number(toEnglishDigits(formData.bp_systolic || '').trim())
+          return formData.bp_systolic && Number.isFinite(n) ? n : null
+        })(),
+        bp_diastolic: (() => {
+          const n = Number(toEnglishDigits(formData.bp_diastolic || '').trim())
+          return formData.bp_diastolic && Number.isFinite(n) ? n : null
+        })(),
+        diabetes_hba1c: (() => {
+          const n = Number(toEnglishDigits(formData.diabetes_hba1c || '').trim())
+          return formData.diabetes_hba1c && Number.isFinite(n) ? n : null
+        })(),
         endocarditis_prophylaxis: formData.endocarditis_prophylaxis || false,
-        pregnancy_trimester: formData.pregnancy_trimester ? Number(formData.pregnancy_trimester) : null,
+        pregnancy_trimester: (() => {
+          const n = Number(toEnglishDigits(formData.pregnancy_trimester || '').trim())
+          return formData.pregnancy_trimester && Number.isFinite(n) ? n : null
+        })(),
         family_head_id: formData.family_head_id || null,
         family_relationship: formData.family_relationship || null,
       }

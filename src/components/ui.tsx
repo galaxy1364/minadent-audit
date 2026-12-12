@@ -641,6 +641,7 @@ export function Wizard({
   onFinish,
   finishLabel = 'ثبت',
   saving = false,
+  mode = 'sheet',
 }: {
   open: boolean
   onClose: () => void
@@ -651,9 +652,62 @@ export function Wizard({
   onFinish: () => void
   finishLabel?: string
   saving?: boolean
+  mode?: 'sheet' | 'steps'
 }) {
   if (!open) return null
   const last = steps.length - 1
+
+  const handleSheetFinish = () => {
+    for (let i = 0; i < steps.length; i++) {
+      const err = steps[i]?.validate?.()
+      if (err) {
+        h.error()
+        showToast('error', err)
+        return
+      }
+    }
+    onFinish()
+  }
+
+  if (mode === 'sheet') {
+    return (
+      <Modal open={open} onClose={onClose} title={title} size="lg">
+        <div data-testid="minadent-wizard" className="flex flex-col min-h-full space-y-3">
+          <div className="space-y-4 min-w-0 flex-1 py-0.5 pb-16 sm:pb-6">
+            {steps.map((s, i) => (
+              <div key={i} className="space-y-2.5">
+                {steps.length > 1 && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <span className="w-5 h-5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-[10px] font-black flex items-center justify-center shrink-0">
+                      {toPersianDigits(i + 1)}
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-600 dark:text-slate-300">{s.label}</span>
+                    <div className="flex-1 h-px bg-slate-200/70 dark:bg-slate-700/60" />
+                  </div>
+                )}
+                {s.content}
+              </div>
+            ))}
+          </div>
+
+          <div className="sticky bottom-0 -mx-3.5 sm:-mx-6 mt-auto px-3.5 sm:px-6 py-2.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 pb-safe">
+            <button
+              type="button"
+              onClick={handleSheetFinish}
+              disabled={saving}
+              className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl min-h-[48px] text-sm font-black text-white shadow-lg press-scale cursor-pointer disabled:opacity-60 touch-manipulation"
+              style={{
+                background: 'var(--modal-accent, var(--module-color, #10b981))',
+              }}
+            >
+              {saving ? <Loader2 size={17} className="animate-spin" /> : <CheckCircle2 size={17} />}
+              <span>{finishLabel}</span>
+            </button>
+          </div>
+        </div>
+      </Modal>
+    )
+  }
 
   const goNext = () => {
     const err = steps[step]?.validate?.()

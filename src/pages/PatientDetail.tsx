@@ -8214,6 +8214,43 @@ export default function PatientDetail() {
             />
           </>
         )}
+
+        {/* Exact Bolt 2-Button Bottom Bar (ویرایش پرونده / حذف پرونده) */}
+        {patient && (
+          <div className="grid grid-cols-2 gap-2.5 pt-3 pb-2" data-testid="bolt-patient-bottom-actions">
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setEditModalOpen(true)
+              }}
+              className="min-h-[48px] rounded-2xl bg-white/95 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-white/90 dark:border-slate-700 font-black text-sm shadow-sm press-scale cursor-pointer touch-manipulation"
+            >
+              ویرایش پرونده
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.warning()
+                confirmAction({
+                  type: 'status',
+                  title: 'بایگانی پرونده بیمار',
+                  warning: 'پرونده حذف دائمی نمی‌شود — فقط از لیست فعال مخفی شده و در بخش آرشیو قابل بازیابی خواهد بود.',
+                  fields: [{ label: 'بیمار', value: `${patient.first_name} ${patient.last_name}`.trim(), highlight: true }],
+                  confirmLabel: 'تایید بایگانی',
+                  onConfirm: async () => {
+                    await updatePatient(patient.id, { is_active: false })
+                    showToast('success', 'پرونده بیمار با موفقیت بایگانی شد')
+                    navigate('/patients')
+                  },
+                })
+              }}
+              className="min-h-[48px] rounded-2xl bg-red-500 hover:bg-red-600 text-white font-black text-sm shadow-md shadow-red-500/25 press-scale cursor-pointer touch-manipulation"
+            >
+              حذف پرونده
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

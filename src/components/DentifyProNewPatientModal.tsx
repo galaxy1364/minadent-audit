@@ -136,7 +136,7 @@ export function DentifyProNewPatientModal({
       data-testid="dentify-pro-new-patient-modal"
     >
       <div
-        className="w-full max-w-xl clinical-bento-card rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92vh] transition-transform animate-slide-up"
+        className="w-full max-w-xl clinical-bento-card rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92dvh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header matching Photo 3 */}

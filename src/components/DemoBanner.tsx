@@ -39,7 +39,7 @@ export function DemoBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="relative z-40 max-w-lg sm:max-w-2xl lg:max-w-5xl mx-auto mt-1.5 px-3 py-1 rounded-2xl bg-amber-50/95 dark:bg-amber-950/95 backdrop-blur-md text-amber-950 dark:text-amber-100 text-[11px] font-bold border border-amber-200 dark:border-amber-700/70 flex items-center justify-between gap-2 select-none shadow-xs"
+      className="relative z-40 max-w-[calc(100vw-16px)] sm:max-w-2xl lg:max-w-5xl mx-auto mt-1.5 px-3 py-1 rounded-2xl bg-amber-50/95 dark:bg-amber-950/95 backdrop-blur-md text-amber-950 dark:text-amber-100 text-[11px] font-bold border border-amber-200 dark:border-amber-700/70 flex items-center justify-between gap-2 select-none shadow-xs"
     >
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
@@ -48,7 +48,7 @@ export function DemoBanner() {
       <button
         type="button"
         onClick={leave}
-        className="flex items-center justify-center px-2.5 py-0.5 rounded-full bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-extrabold text-[10px] transition-all shrink-0 cursor-pointer touch-manipulation"
+        className="inline-flex items-center justify-center h-7 min-h-0 min-w-0 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-extrabold text-[11px] transition-all shrink-0 cursor-pointer touch-manipulation whitespace-nowrap"
       >
         خروج
       </button>

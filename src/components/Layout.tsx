@@ -948,11 +948,11 @@ export function BottomTabBar() {
     <>
       {!keyboardOpen && (
         <nav
-          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2 right-2 sm:left-3 sm:right-3 z-40 tab-bar pb-safe"
+          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2 right-2 sm:left-3 sm:right-3 max-w-[calc(100vw-16px)] mx-auto z-40 tab-bar pb-safe"
           role="navigation"
           aria-label="ناوبری اصلی"
         >
-          <div className="flex items-center justify-between px-1 h-[62px] sm:h-[66px] w-full overflow-visible">
+          <div className="flex items-center justify-between px-1.5 h-[62px] sm:h-[66px] w-full max-w-full overflow-visible">
             {dockNavItems.map((item) => {
               const Icon = boltDockIcons[item.path] || item.icon
               const active = isActive(item.path)

@@ -77,9 +77,28 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
     expect(saftehSrc).toContain('سفته‌های در جریان')
 
     const implantsSrc = read('src/pages/Implants.tsx')
-    expect(implantsSrc).toContain('پیشرفت مراحل ایمپلنت')
+    expect(implantsSrc).toContain('data-testid="implant-7-stepper"')
 
     const layoutSrc = read('src/components/Layout.tsx')
     expect(layoutSrc).toContain('minadent-open-more-drawer')
+  })
+
+  it('MD-TST-G06-CAT34-0002: enforces zero 390px dock overflow, button inline-flex/contrast, PatientDetail Safteh & 7-stepper, mobile quadrant arch', () => {
+    const cssSrc = read('src/styles/deep-teal-glass.css')
+    expect(cssSrc).toContain('clamp(26px, 7.2vw, 34px)')
+    expect(cssSrc).toContain(":not([class*='bg-primary-'])")
+
+    const uiSrc = read('src/components/ui.tsx')
+    expect(uiSrc).toContain('inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-button')
+
+    const pdSrc = read('src/pages/PatientDetail.tsx')
+    expect(pdSrc).toContain("id: 'safteh'")
+    expect(pdSrc).toContain('scopedPatientId={patient.id}')
+    expect(pdSrc).toContain('data-testid="patient-implant-7stepper"')
+    expect(pdSrc).toContain('[unicode-bidi:isolate]')
+
+    const archSrc = read('src/components/ToothArchSelect.tsx')
+    expect(archSrc).toContain('فک بالا — راست بیمار')
+    expect(archSrc).toContain('فک بالا — چپ بیمار')
   })
 })

@@ -1062,12 +1062,12 @@ export default function Implants() {
     const labNext = order ? nextClinicAction(order as never) : null
 
     return (
-      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        {/* Continuous Interconnected Stepper + Inline Caption */}
-        <div className="flex-1 min-w-0 space-y-0.5">
-          <div dir="ltr" className="overflow-x-auto no-scrollbar touch-pan-x [overscroll-behavior-x:contain] py-0.5">
-            <div className="relative flex items-center justify-between min-w-[308px] w-full">
-              <div className="absolute top-1/2 left-5 right-5 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
+      <div className="flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()} data-testid="implant-7-stepper">
+        {/* Single Accurate Interconnected 7-Circle Stepper */}
+        <div className="w-full space-y-1">
+          <div dir="ltr" className="w-full py-0.5">
+            <div className="relative flex items-center justify-between w-full">
+              <div className="absolute top-1/2 left-4 right-4 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
 
               {chain.map((m, idx) => {
                 const isDone = m.done
@@ -1084,7 +1084,7 @@ export default function Implants() {
                     }}
                     title={isDone ? `${m.label} (تکمیل شده)` : `${m.label} — کلیک برای اقدام / تایید مرحله`}
                     aria-label={`${m.label} (${isDone ? 'تکمیل شده' : isActive ? 'مرحله جاری' : 'در انتظار'})`}
-                    className="relative z-10 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center cursor-pointer press-scale touch-manipulation"
+                    className="relative z-10 flex-1 min-w-0 min-h-[38px] flex flex-col items-center justify-center cursor-pointer press-scale touch-manipulation"
                   >
                     {isDone ? (
                       <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-2xs">
@@ -1105,7 +1105,7 @@ export default function Implants() {
             </div>
           </div>
 
-          <p className="text-2xs text-slate-500 truncate leading-none">
+          <p className="text-2xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">
             {doneCount ? chain.filter((m) => m.done).slice(-1)[0].label : 'برنامه‌ریزی'} · {toPersianDigits(doneCount)}/
             {toPersianDigits(chain.length)}
             {order && (
@@ -1705,36 +1705,6 @@ export default function Implants() {
                   <div className="shrink-0">
                     <Badge color={meta.color}>{meta.label}</Badge>
                   </div>
-                </div>
-
-                {/* Exact Bolt 7-Circle Connected Horizontal Stage Progress */}
-                <div className="flex items-center gap-1 px-1 py-1" aria-label="پیشرفت مراحل ایمپلنت">
-                  {implantStages.slice(0, 7).map((st, idx) => {
-                    const currentIdx = c.stage === 'failed' ? 0 : Math.max(0, implantStages.findIndex((x) => x.value === c.stage))
-                    const isDone = idx < currentIdx
-                    const isCurrent = idx === currentIdx
-                    return (
-                      <div key={st.value} className="flex items-center flex-1 last:flex-none">
-                        <div
-                          title={st.label}
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 transition-all"
-                          style={{
-                            background: isDone ? '#22C55E' : isCurrent ? '#8B5CF6' : 'rgba(148,163,184,0.22)',
-                            color: isDone || isCurrent ? '#ffffff' : '#94A3B8',
-                            boxShadow: isCurrent ? '0 0 0 3px rgba(139,92,246,0.22)' : undefined,
-                          }}
-                        >
-                          {isDone ? '✓' : '•'}
-                        </div>
-                        {idx < 6 && (
-                          <div
-                            className="flex-1 h-0.5 rounded-full mx-0.5"
-                            style={{ background: idx < currentIdx ? '#22C55E' : 'rgba(148,163,184,0.28)' }}
-                          />
-                        )}
-                      </div>
-                    )
-                  })}
                 </div>
 
                 {/* Row 2: Responsive Wrapping Specs Strip (zero clipped chips) */}

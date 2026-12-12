@@ -42,10 +42,16 @@ function saveSafteh(items: SaftehRecord[]) {
   }
 }
 
-export function BoltSaftehTab({ patients }: { patients: { id: string; first_name?: string | null; last_name?: string | null }[] }) {
-  const [items, setItems] = useState<SaftehRecord[]>(() => loadSafteh())
+export function BoltSaftehTab({
+  patients,
+  scopedPatientId,
+}: {
+  patients: { id: string; first_name?: string | null; last_name?: string | null }[]
+  scopedPatientId?: string
+}) {
+  const [allItems, setAllItems] = useState<SaftehRecord[]>(() => loadSafteh())
   const [modalOpen, setModalOpen] = useState(false)
-  const [patientId, setPatientId] = useState('')
+  const [patientId, setPatientId] = useState(scopedPatientId || '')
   const [saftehNumber, setSaftehNumber] = useState('')
   const [amount, setAmount] = useState('')
   const [dueDate, setDueDate] = useState(() => clinicLocalDate())
@@ -54,8 +60,17 @@ export function BoltSaftehTab({ patients }: { patients: { id: string; first_name
   const [notes, setNotes] = useState('')
 
   useEffect(() => {
-    saveSafteh(items)
-  }, [items])
+    saveSafteh(allItems)
+  }, [allItems])
+
+  useEffect(() => {
+    if (scopedPatientId) setPatientId(scopedPatientId)
+  }, [scopedPatientId])
+
+  const items = useMemo(
+    () => (scopedPatientId ? allItems.filter((s) => s.patient_id === scopedPatientId) : allItems),
+    [allItems, scopedPatientId]
+  )
 
   const todayStr = clinicLocalDate()
   const patientMap = useMemo(() => new Map(patients.map((p) => [p.id, p])), [patients])
@@ -68,16 +83,17 @@ export function BoltSaftehTab({ patients }: { patients: { id: string; first_name
   )
 
   const handleAdd = () => {
+    const effectivePatientId = scopedPatientId || patientId
     const numericAmount = Number(amount)
-    if (!patientId || !numericAmount || numericAmount <= 0) {
+    if (!effectivePatientId || !numericAmount || numericAmount <= 0) {
       showToast('error', 'لطفاً بیمار و مبلغ معتبر سفته را وارد کنید')
       return
     }
-    const nextNum = saftehNumber.trim() || `SF-${String(items.length + 1).padStart(4, '0')}`
+    const nextNum = saftehNumber.trim() || `SF-${String(allItems.length + 1).padStart(4, '0')}`
     const rec: SaftehRecord = {
       id: `sf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       safteh_number: nextNum,
-      patient_id: patientId,
+      patient_id: effectivePatientId,
       guarantor_name: guarantorName.trim() || undefined,
       guarantor_phone: guarantorPhone.trim() || undefined,
       amount: numericAmount,
@@ -87,9 +103,9 @@ export function BoltSaftehTab({ patients }: { patients: { id: string; first_name
       created_at: new Date().toISOString(),
     }
     h.success()
-    setItems((prev) => [rec, ...prev])
+    setAllItems((prev) => [rec, ...prev])
     setModalOpen(false)
-    setPatientId('')
+    if (!scopedPatientId) setPatientId('')
     setSaftehNumber('')
     setAmount('')
     setGuarantorName('')
@@ -100,13 +116,13 @@ export function BoltSaftehTab({ patients }: { patients: { id: string; first_name
 
   const updateStatus = (id: string, status: SaftehRecord['status']) => {
     h.confirm()
-    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, status } : it)))
+    setAllItems((prev) => prev.map((it) => (it.id === id ? { ...it, status } : it)))
     showToast('success', status === 'cleared' ? 'سفته تسویه شد' : 'وضعیت سفته به برگشتی تغییر یافت')
   }
 
   const removeItem = (id: string) => {
     h.delete()
-    setItems((prev) => prev.filter((it) => it.id !== id))
+    setAllItems((prev) => prev.filter((it) => it.id !== id))
     showToast('info', 'سفته حذف شد')
   }
 
@@ -117,7 +133,7 @@ export function BoltSaftehTab({ patients }: { patients: { id: string; first_name
   }
 
   return (
-    <div className="space-y-3" data-testid="bolt-safteh-tab">
+    <div className="space-y-3 pb-24 lg:pb-6" data-testid="bolt-safteh-tab">
       {/* Exact Bolt Top-Accent Indigo Summary Card */}
       <div className="glass-card dt-top-accent-indigo p-4 flex items-center justify-between gap-3">
         <div className="text-right min-w-0">
@@ -240,13 +256,15 @@ export function BoltSaftehTab({ patients }: { patients: { id: string; first_name
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="ثبت سفته جدید" size="md" accentColor="#6366F1" icon={<FileText size={20} />}>
         <div className="space-y-3 p-1">
-          <Select
-            label="بیمار *"
-            value={patientId}
-            onChange={setPatientId}
-            options={patients.map((p) => ({ value: p.id, label: `${p.first_name} ${p.last_name}`.trim() }))}
-            placeholder="انتخاب بیمار..."
-          />
+          {!scopedPatientId && (
+            <Select
+              label="بیمار *"
+              value={patientId}
+              onChange={setPatientId}
+              options={patients.map((p) => ({ value: p.id, label: `${p.first_name} ${p.last_name}`.trim() }))}
+              placeholder="انتخاب بیمار..."
+            />
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="شماره سفته" value={saftehNumber} onChange={setSaftehNumber} placeholder="مثلاً SF-0001" />
             <CurrencyInput label="مبلغ سفته (تومان) *" value={amount} onChange={setAmount} />

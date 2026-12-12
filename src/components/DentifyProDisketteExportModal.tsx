@@ -147,7 +147,7 @@ export function DentifyProDisketteExportModal({
       data-testid="dentify-pro-diskette-export-modal"
     >
       <div
-        className="w-full max-w-lg clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] sm:max-h-[90vh] transition-transform animate-slide-up"
+        className="w-full max-w-lg clinical-bento-card rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95dvh] sm:max-h-[90dvh] transition-transform animate-slide-up"
         dir="rtl"
       >
         {/* Header matching Photo 2 */}

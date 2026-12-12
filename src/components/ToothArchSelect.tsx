@@ -69,76 +69,101 @@ export function ToothArchSelect({
   const glyphSize = jawView === 'all' ? 36 : 42
 
   const renderRow = (row: ToothEntry[], jaw: 'upper' | 'lower') => {
+    const half = Math.floor(row.length / 2)
+    const rightQuad = row.slice(0, half)
+    const leftQuad = row.slice(half)
     const desktopGridClass = primary
       ? 'sm:grid sm:grid-cols-[repeat(5,minmax(0,1fr))_auto_repeat(5,minmax(0,1fr))] sm:overflow-visible'
       : 'sm:grid sm:grid-cols-[repeat(8,minmax(0,1fr))_auto_repeat(8,minmax(0,1fr))] sm:overflow-visible'
 
+    const renderToothBtn = (t: ToothEntry) => {
+      const isToothSelected = multiSelect ? selectedSet.has(t.fdi) : selected === t.fdi
+      return (
+        <button
+          key={t.fdi}
+          type="button"
+          aria-label={`دندان ${toothLabel(t.fdi)}`}
+          aria-pressed={isToothSelected}
+          onClick={() => {
+            chimes.playPop()
+            h.select()
+            if (multiSelect && onToggleMulti) {
+              onToggleMulti(String(t.fdi))
+            } else {
+              onChange(String(t.fdi))
+            }
+          }}
+          className={`w-full min-w-0 flex flex-col items-center justify-center rounded-lg p-0.5 transition-all-smooth press-scale [&_svg]:w-full [&_svg]:max-w-[32px] [&_svg]:h-auto ${
+            isToothSelected ? 'bg-violet-100 dark:bg-violet-950/60 ring-2 ring-violet-500' : ''
+          }`}
+        >
+          {jaw === 'lower' && (
+            <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mb-0.5 select-none">
+              {toPersianDigits(t.palmer)}
+            </span>
+          )}
+          <ToothGlyph
+            number={t.fdi}
+            condition={conditions?.[t.fdi]?.condition ?? 'healthy'}
+            surfaces={conditions?.[t.fdi]?.surfaces ?? []}
+            size={glyphSize}
+            selected={isToothSelected}
+          />
+          {jaw === 'upper' && (
+            <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mt-0.5 select-none">
+              {toPersianDigits(t.palmer)}
+            </span>
+          )}
+        </button>
+      )
+    }
+
     return (
       /* MOD-FIX-013: dir="ltr" is the whole fix for the mirrored arch.
-         A dental chart is drawn as if you are facing the patient, so the
-         patient's RIGHT belongs on the viewer's LEFT. On Windows/Desktop (sm+),
-         a responsive 8+1+8 (or 5+1+5) grid ensures ALL 32 teeth fit 100%
-         simultaneously with zero clipping or horizontal scroll. */
-      <div
-        dir="ltr"
-        data-testid={`tooth-arch-row-${jaw}`}
-        className={`flex items-center gap-0.5 dock-scroll overflow-x-auto touch-pan-x [overscroll-behavior-x:contain] py-1 ${desktopGridClass}`}
-      >
-        {row.map((t, i) => {
-          const isToothSelected = multiSelect ? selectedSet.has(t.fdi) : selected === t.fdi
-          return (
+         On mobile (< sm), render right & left quadrants as two full-width
+         8-column (or 5-column) rows with their own accurate clinical labels
+         so zero teeth clip offscreen and راست بیمار / چپ بیمار never collide.
+         On desktop (sm+), keep the full 8+1+8 (or 5+1+5) arch grid. */
+      <div data-testid={`tooth-arch-row-${jaw}`}>
+        <div className="sm:hidden space-y-1.5 py-1" dir="ltr">
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 text-right mb-0.5" dir="rtl">
+              {jaw === 'upper' ? 'فک بالا — راست بیمار' : 'فک پایین — راست بیمار'}
+            </p>
+            <div className={`grid gap-0.5 ${primary ? 'grid-cols-5' : 'grid-cols-8'}`}>
+              {rightQuad.map(renderToothBtn)}
+            </div>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 text-right mb-0.5" dir="rtl">
+              {jaw === 'upper' ? 'فک بالا — چپ بیمار' : 'فک پایین — چپ بیمار'}
+            </p>
+            <div className={`grid gap-0.5 ${primary ? 'grid-cols-5' : 'grid-cols-8'}`}>
+              {leftQuad.map(renderToothBtn)}
+            </div>
+          </div>
+        </div>
+        <div
+          dir="ltr"
+          className={`hidden sm:flex items-center gap-0.5 py-1 ${desktopGridClass}`}
+        >
+          {row.map((t, i) => (
             <React.Fragment key={t.fdi}>
-              {/* Same midline rule as the numeric picker — one divider, at the
-                  real boundary between the two sides. See MOD-FIX-006. */}
               {isMidlineStart(row, i) && (
-                <div className="flex items-center justify-center gap-0.5 sm:gap-0.5 shrink-0 px-0.5 sm:px-0.5">
-                  <span className={`text-base sm:text-sm font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
+                <div className="flex items-center justify-center gap-0.5 shrink-0 px-0.5">
+                  <span className={`text-sm font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
                     {jaw === 'upper' ? '┘' : '┐'}
                   </span>
-                  <div className="w-px h-10 sm:h-11 bg-slate-300 dark:bg-slate-500 mx-0.5 shrink-0" />
-                  <span className={`text-base sm:text-sm font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
+                  <div className="w-px h-11 bg-slate-300 dark:bg-slate-500 mx-0.5 shrink-0" />
+                  <span className={`text-sm font-bold select-none ${primary ? 'text-amber-500' : 'text-slate-400'}`}>
                     {jaw === 'upper' ? '└' : '┌'}
                   </span>
                 </div>
               )}
-              <button
-                type="button"
-                aria-label={`دندان ${toothLabel(t.fdi)}`}
-                aria-pressed={isToothSelected}
-                onClick={() => {
-                  chimes.playPop()
-                  h.select()
-                  if (multiSelect && onToggleMulti) {
-                    onToggleMulti(String(t.fdi))
-                  } else {
-                    onChange(String(t.fdi))
-                  }
-                }}
-                className={`shrink-0 sm:shrink sm:w-full sm:min-w-0 flex flex-col items-center justify-center rounded-lg p-0.5 sm:px-0 sm:py-0.5 transition-all-smooth press-scale sm:[&_svg]:w-full sm:[&_svg]:max-w-[34px] sm:[&_svg]:h-auto ${
-                  isToothSelected ? 'bg-violet-100 dark:bg-violet-950/60 ring-2 ring-violet-500' : ''
-                }`}
-              >
-                {jaw === 'lower' && (
-                  <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mb-0.5 select-none">
-                    {toPersianDigits(t.palmer)}
-                  </span>
-                )}
-                <ToothGlyph
-                  number={t.fdi}
-                  condition={conditions?.[t.fdi]?.condition ?? 'healthy'}
-                  surfaces={conditions?.[t.fdi]?.surfaces ?? []}
-                  size={glyphSize}
-                  selected={isToothSelected}
-                />
-                {jaw === 'upper' && (
-                  <span className="text-3xs font-bold text-slate-500 dark:text-slate-400 mt-0.5 select-none">
-                    {toPersianDigits(t.palmer)}
-                  </span>
-                )}
-              </button>
+              {renderToothBtn(t)}
             </React.Fragment>
-          )
-        })}
+          ))}
+        </div>
       </div>
     )
   }
@@ -222,7 +247,7 @@ export function ToothArchSelect({
       >
         {(jawView === 'all' || jawView === 'upper') && (
           <>
-            <div dir="ltr" className="flex items-center justify-between px-1 text-3xs text-slate-400">
+            <div dir="ltr" className="hidden sm:flex items-center justify-between px-1 text-3xs text-slate-400">
               <span>راست بیمار</span>
               <span className="font-medium text-xs">فک بالا</span>
               <span>چپ بیمار</span>
@@ -234,7 +259,7 @@ export function ToothArchSelect({
         {(jawView === 'all' || jawView === 'lower') && (
           <>
             {jawView === 'lower' && (
-              <div dir="ltr" className="flex items-center justify-between px-1 text-3xs text-slate-400">
+              <div dir="ltr" className="hidden sm:flex items-center justify-between px-1 text-3xs text-slate-400">
                 <span>راست بیمار</span>
                 <span className="font-medium text-xs">فک پایین</span>
                 <span>چپ بیمار</span>
@@ -242,7 +267,7 @@ export function ToothArchSelect({
             )}
             {renderRow(lower, 'lower')}
             {jawView === 'all' && (
-              <div dir="ltr" className="flex items-center justify-between px-1 text-3xs text-slate-400">
+              <div dir="ltr" className="hidden sm:flex items-center justify-between px-1 text-3xs text-slate-400">
                 <span>راست بیمار</span>
                 <span className="font-medium text-xs">فک پایین</span>
                 <span>چپ بیمار</span>

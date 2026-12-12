@@ -1508,25 +1508,23 @@ export default function Reminders() {
       {/* Floot Section Subheader */}
       <div
         data-testid="floot-reminders-section-header"
-        className="flex items-center justify-between gap-3 flex-wrap"
+        className="flex items-center justify-between gap-3 w-full"
       >
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <span>فهرست یادآوری‌ها</span>
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
-              {toPersianDigits(filteredItems.length)} مورد
-            </span>
-          </h2>
-          <button
-            type="button"
-            data-testid="reminders-quick-add"
-            onClick={openCreateModal}
-            className="min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
-          >
-            <Plus size={13} strokeWidth={2.6} />
-            <span>+ افزودن</span>
-          </button>
-        </div>
+        <h2 className="text-base font-black text-slate-800 dark:text-slate-100 flex items-center gap-2 min-w-0">
+          <span className="truncate">فهرست یادآوری‌ها</span>
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full shrink-0">
+            {toPersianDigits(filteredItems.length)} مورد
+          </span>
+        </h2>
+        <button
+          type="button"
+          data-testid="reminders-quick-add"
+          onClick={openCreateModal}
+          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-black inline-flex items-center gap-1 cursor-pointer press-scale shrink-0 whitespace-nowrap"
+        >
+          <Plus size={13} strokeWidth={2.6} />
+          <span>افزودن</span>
+        </button>
       </div>
 
       {/* Reminders List (Table or Grid) — Data-first immediately below filter chips */}

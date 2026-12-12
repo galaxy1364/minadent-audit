@@ -215,36 +215,37 @@ html.dark #root nav.floot-dock-floating {
 }
 
 .dock-item {
-  transition: transform 0.38s var(--spring), color 0.2s ease;
+  transition: transform 0.32s var(--spring), color 0.2s ease;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4px 1px;
+  padding: 2px 0;
+  min-width: 0;
   -webkit-user-select: none;
   user-select: none;
   overflow: visible;
 }
 
 .dock-item:active {
-  transform: scale(0.82) !important;
+  transform: scale(0.86) !important;
 }
 
 .dock-item.active {
-  transform: translateY(-7px) scale(1.14);
+  transform: translateY(-5px) scale(1.08);
   z-index: 5;
 }
 
 .dock-icon {
   position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: 16px;
+  width: clamp(26px, 7.2vw, 34px);
+  height: clamp(26px, 7.2vw, 34px);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.38s var(--spring);
+  transition: all 0.32s var(--spring);
 }
 
 .dock-label {
@@ -403,7 +404,7 @@ textarea:focus:not(:focus-visible) {
   color: #64748b !important;
 }
 
-:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) :is(.text-white, .text-stone-100, .text-slate-100):not(.dt-keep-color):not([class*='bg-gradient-to-']):not([class*='bg-emerald-500']):not([class*='bg-emerald-600']):not([class*='bg-emerald-700']):not([class*='bg-green-500']):not([class*='bg-green-600']):not([class*='bg-green-700']):not([class*='bg-teal-600']):not([class*='bg-teal-700']):not([class*='bg-indigo-500']):not([class*='bg-indigo-600']):not([class*='bg-indigo-700']):not([class*='bg-purple-500']):not([class*='bg-purple-600']):not([class*='bg-purple-700']):not([class*='bg-rose-500']):not([class*='bg-rose-600']):not([class*='bg-rose-700']):not([class*='bg-red-500']):not([class*='bg-red-600']):not([class*='bg-red-700']):not([class*='bg-amber-500']):not([class*='bg-amber-600']):not([class*='bg-amber-700']):not([class*='bg-sky-500']):not([class*='bg-sky-600']):not([class*='bg-sky-700']):not([class*='bg-cyan-500']):not([class*='bg-cyan-600']):not([class*='bg-cyan-700']):not([class*='bg-pink-500']):not([class*='bg-pink-600']):not([class*='bg-pink-700']):not([class*='bg-orange-500']):not([class*='bg-orange-600']):not([class*='bg-orange-700']):not([class*='bg-violet-500']):not([class*='bg-violet-600']):not([class*='bg-violet-700']):not([class*='bg-fuchsia-600']):not([class*='bg-fuchsia-700']):not([class*='bg-blue-500']):not([class*='bg-blue-600']):not([class*='bg-blue-700']):not([class*='bg-slate-900']):not([class*='bg-slate-800']) {
+:where(html:not(.dark)) #root :is(.obsidian-hero-banner, .glass-card) :is(.text-white, .text-stone-100, .text-slate-100):not(.dt-keep-color):not([class*='bg-primary-']):not([class*='bg-error-']):not([class*='bg-success-']):not([class*='bg-gradient-to-']):not([class*='bg-emerald-500']):not([class*='bg-emerald-600']):not([class*='bg-emerald-700']):not([class*='bg-green-500']):not([class*='bg-green-600']):not([class*='bg-green-700']):not([class*='bg-teal-600']):not([class*='bg-teal-700']):not([class*='bg-indigo-500']):not([class*='bg-indigo-600']):not([class*='bg-indigo-700']):not([class*='bg-purple-500']):not([class*='bg-purple-600']):not([class*='bg-purple-700']):not([class*='bg-rose-500']):not([class*='bg-rose-600']):not([class*='bg-rose-700']):not([class*='bg-red-500']):not([class*='bg-red-600']):not([class*='bg-red-700']):not([class*='bg-amber-500']):not([class*='bg-amber-600']):not([class*='bg-amber-700']):not([class*='bg-sky-500']):not([class*='bg-sky-600']):not([class*='bg-sky-700']):not([class*='bg-cyan-500']):not([class*='bg-cyan-600']):not([class*='bg-cyan-700']):not([class*='bg-pink-500']):not([class*='bg-pink-600']):not([class*='bg-pink-700']):not([class*='bg-orange-500']):not([class*='bg-orange-600']):not([class*='bg-orange-700']):not([class*='bg-violet-500']):not([class*='bg-violet-600']):not([class*='bg-violet-700']):not([class*='bg-fuchsia-600']):not([class*='bg-fuchsia-700']):not([class*='bg-blue-500']):not([class*='bg-blue-600']):not([class*='bg-blue-700']):not([class*='bg-slate-900']):not([class*='bg-slate-800']) {
   color: #1e293b !important;
 }
 

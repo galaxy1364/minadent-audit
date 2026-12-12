@@ -1,6 +1,7 @@
 import { clinicLocalDate } from '../lib/clinicDate'
 // PatientDetail.tsx - Persian RTL Dental Clinic Patient Detail Page
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
+import { BoltSaftehTab } from '../components/BoltSaftehTab'
 import { PatientCompleteLedger } from '../components/PatientCompleteLedger'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
@@ -2451,7 +2452,7 @@ export default function PatientDetail() {
                       title="شماره پرونده بالینی بیمار"
                     >
                       <FileText size={11} className="opacity-75 shrink-0" />
-                      <span>#{patient.file_number}</span>
+                      <span dir="ltr" className="inline-block [unicode-bidi:isolate]">#{patient.file_number}</span>
                     </span>
                   ) : (
                     <span className="font-mono text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -2475,7 +2476,7 @@ export default function PatientDetail() {
                       <span dir="ltr">{patient.blood_type}</span>
                     </span>
                   )}
-                  {patient.phone && (
+                  {patient.phone && patient.phone.replace(/\D/g, '').length >= 7 && (
                     <span className="font-mono font-semibold text-slate-600 dark:text-slate-300" dir="ltr">
                       {privacyMode ? maskPhoneNumber(patient.phone) : toPersianDigits(patient.phone)}
                     </span>
@@ -2491,7 +2492,7 @@ export default function PatientDetail() {
 
             {/* Compact Borderless Bolt Action Icons */}
             <div className="flex items-center gap-1.5 shrink-0">
-              {patient.phone && (
+              {patient.phone && patient.phone.replace(/\D/g, '').length >= 7 && (
                 <>
                   <a
                     href={`tel:${patient.phone}`}
@@ -2666,15 +2667,15 @@ export default function PatientDetail() {
 
         {/* ── 2. Bolt Dental Care 3-Column Balance Summary + Installment/Cheque Accent Pills (Screenshot 000749) ── */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-2xl bg-white/88 dark:bg-slate-800/85 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs">
-            <p className="text-[11px] text-slate-500 font-semibold">هزینه کل</p>
-            <p className="text-[13px] font-black text-slate-800 dark:text-slate-100 tabular-nums mt-1">
+          <div className="rounded-2xl !bg-white/95 dark:!bg-slate-800/95 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold dt-keep-color">هزینه کل</p>
+            <p className="text-[13px] font-black text-slate-900 dark:text-white tabular-nums mt-1 dt-keep-color">
               {formatCurrency(patientBalance.totalCost)} ت
             </p>
           </div>
-          <div className="rounded-2xl bg-white/88 dark:bg-slate-800/85 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs">
-            <p className="text-[11px] text-slate-500 font-semibold">پرداخت‌شده</p>
-            <p className="text-[13px] font-black text-emerald-500 tabular-nums mt-1">
+          <div className="rounded-2xl !bg-white/95 dark:!bg-slate-800/95 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold dt-keep-color">پرداخت‌شده</p>
+            <p className="text-[13px] font-black text-emerald-600 dark:text-emerald-400 tabular-nums mt-1 dt-keep-color">
               {formatCurrency(patientBalance.paid)} ت
             </p>
           </div>
@@ -2684,10 +2685,10 @@ export default function PatientDetail() {
               h.tap()
               handleOpenPaymentModal()
             }}
-            className="rounded-2xl bg-white/88 dark:bg-slate-800/85 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs cursor-pointer hover:ring-2 hover:ring-emerald-400/50 transition-all"
+            className="rounded-2xl !bg-white/95 dark:!bg-slate-800/95 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs cursor-pointer hover:ring-2 hover:ring-emerald-400/50 transition-all"
           >
-            <p className="text-[11px] text-slate-500 font-semibold">باقی‌مانده</p>
-            <p className={`text-[13px] font-black tabular-nums mt-1 ${patientBalance.balance > 0 ? 'text-rose-500' : patientBalance.balance < 0 ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-500'}`}>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-semibold dt-keep-color">باقی‌مانده</p>
+            <p className={`text-[13px] font-black tabular-nums mt-1 dt-keep-color ${patientBalance.balance > 0 ? 'text-rose-600 dark:text-rose-400' : patientBalance.balance < 0 ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {patientBalance.balance > 0
                 ? `${formatCurrency(patientBalance.balance)} ت`
                 : patientBalance.balance < 0
@@ -3769,6 +3770,36 @@ export default function PatientDetail() {
                       {c.sinus_lift && <Badge color="accent">سینوس لیفت</Badge>}
                     </div>
                   )}
+                  {/* Exact Bolt 7-Circle Connected Horizontal Implant Stage Stepper */}
+                  {(() => {
+                    const stageOrder = ['planned', 'surgery_scheduled', 'fixture_placed', 'osseointegration', 'healing_abutment', 'impression', 'prosthesis_delivered', 'completed']
+                    const rawIdx = stageOrder.indexOf(c.stage || 'planned')
+                    const currentIdx = rawIdx >= 6 ? 6 : Math.max(0, rawIdx)
+                    return (
+                      <div className="flex items-center gap-0 w-full max-w-[260px] mt-3" aria-label="پیشرفت ۷ مرحله ایمپلنت" data-testid="patient-implant-7stepper">
+                        {[0, 1, 2, 3, 4, 5, 6].map((idx) => {
+                          const done = idx <= currentIdx
+                          const active = idx === currentIdx
+                          return (
+                            <React.Fragment key={idx}>
+                              <span
+                                className={`w-2.5 h-2.5 rounded-full shrink-0 transition-all ${
+                                  done ? 'bg-cyan-500' : 'bg-slate-200 dark:bg-slate-700'
+                                } ${active ? 'ring-4 ring-cyan-500/25 scale-110' : ''}`}
+                              />
+                              {idx < 6 && (
+                                <span
+                                  className={`h-[2px] flex-1 transition-colors ${
+                                    idx < currentIdx ? 'bg-cyan-400' : 'bg-slate-200 dark:bg-slate-700'
+                                  }`}
+                                />
+                              )}
+                            </React.Fragment>
+                          )
+                        })}
+                      </div>
+                    )
+                  })()}
                 </div>
                 <div className="text-left flex flex-col items-end gap-1.5">
                   {c.total_cost != null && (
@@ -6553,6 +6584,7 @@ export default function PatientDetail() {
       { id: 'teeth', label: 'چارت', icon: Smile, color: '#06B6D4' },
       { id: 'treatments', label: 'درمان', icon: Stethoscope, color: '#8B5CF6', count: treatments.length },
       { id: 'payments', label: 'پرداخت', icon: CreditCard, color: '#22C55E', count: payments.length },
+      { id: 'safteh', label: 'سفته', icon: FileText, color: '#6366F1' },
       { id: 'appointments', label: 'نوبت', icon: Calendar, color: '#0EA5E9', count: appointments.length },
       { id: 'labOrders', label: 'لابراتوار', icon: FlaskConical, color: '#EC4899', count: labOrders.length },
       { id: 'implants', label: 'ایمپلنت', icon: Bone, color: '#06B6D4', count: implantCases.length },
@@ -6692,6 +6724,7 @@ export default function PatientDetail() {
                 {subView === 'consent' && renderConsentForms()}
                 {subView === 'appointments' && renderAppointments()}
                 {subView === 'payments' && renderPayments()}
+                {subView === 'safteh' && <BoltSaftehTab patients={[patient]} scopedPatientId={patient.id} />}
                 {subView === 'teeth' && renderTeethChart()}
                 {subView === 'perio' && (
                   <PeriodontalChart

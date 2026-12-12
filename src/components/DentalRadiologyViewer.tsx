@@ -366,7 +366,7 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
               <img
                 src={imageUrl}
                 alt=""
-                className="max-h-[85vh] max-w-full object-contain pointer-events-none"
+                className="max-h-[85dvh] max-w-full object-contain pointer-events-none"
                 draggable={false}
               />
             </div>

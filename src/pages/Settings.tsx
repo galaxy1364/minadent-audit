@@ -4183,7 +4183,7 @@ function FailedSyncTab() {
           >
             <span className="font-medium">{pingResult.status}</span>
             {pingResult.latencyMs !== undefined && (
-              <span className="dir-ltr font-mono text-2xs bg-white/60 dark:bg-black/30 px-2 py-0.5 rounded">
+              <span dir="ltr" className="font-mono text-2xs bg-white/60 dark:bg-black/30 px-2 py-0.5 rounded">
                 {toPersianDigits(pingResult.latencyMs)} ms
               </span>
             )}

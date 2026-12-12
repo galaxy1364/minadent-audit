@@ -216,7 +216,7 @@ export default function WaitingRoomDisplay() {
     <section
       aria-label="نمایشگر سالن انتظار"
       data-testid="waiting-room-display"
-      className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between select-none overflow-x-hidden font-sans"
+      className="h-[100dvh] overflow-y-auto pt-safe pb-safe bg-slate-950 text-slate-100 flex flex-col justify-between select-none overflow-x-hidden font-sans"
       dir="rtl"
     >
       {/* ── Top Header Bar ── */}

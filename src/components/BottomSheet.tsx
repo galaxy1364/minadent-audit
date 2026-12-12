@@ -13,9 +13,9 @@ import { useBackDismiss } from '../lib/useBackDismiss'
 type Detent = 'small' | 'medium' | 'large'
 
 const detentHeights: Record<Detent, string> = {
-  small: '25vh',
-  medium: '50vh',
-  large: '90vh',
+  small: '25dvh',
+  medium: '50dvh',
+  large: '90dvh',
 }
 
 const detentOrder: Detent[] = ['small', 'medium', 'large']

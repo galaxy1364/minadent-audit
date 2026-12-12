@@ -119,6 +119,7 @@ body::before {
 }
 
 /* Note 8 / Lite-GPU mode: static orbs without heavy blur animation */
+html[data-perf-mode='lite'] .gemini-orb,
 .perf-lite .gemini-orb {
   animation: none !important;
   filter: blur(48px);

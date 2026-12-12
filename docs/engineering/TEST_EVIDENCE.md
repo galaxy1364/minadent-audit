@@ -232,3 +232,42 @@
 - `src/pages/Laboratory.tsx`: `CA9A67ABAD861E36D19A4A0813F22077B71730BB4A17EE27CACD70BC6D85014F`
 - `src/test/clinicalWorkflows.real.test.ts`: `4BE8786CF1ACBAF6DDD2308ADF7381DCB28C5A9615D54D4956443782E61AF73F`
 - `src/test/appointmentsRemindersLab.real.test.ts`: `CBE87A7EC9F16E3639205C2F67A9BAB07B3205A17DD9F342D4EE3BE83A35B716`
+
+### 4. Production Deployment #3 Verification (`2026-12-12T09:47:32Z`)
+- **GitHub Commit**: `9ed350b` pushed to `origin/aistudio-v3.8.250-remediation`
+- **Vercel Deployment**: `dpl_3EAjevoCrRMHHLrKe3Zwj2ettfCE` -> `https://minadent-audit.vercel.app` (`READY`, `--verify` HTTP `200`, `size: 6241`, title: `مینادنتال — سامانه هوشمند کلینیک دندانپزشکی`)
+
+---
+
+## Execution Entry `MD-EVD-0006` — Phase 4: Mobile iOS/Android UI/UX, Safe Area, PWA & Accessibility
+
+- **Date (UTC)**: `2026-12-12T10:00:10Z`
+- **Branch**: `aistudio-v3.8.250-remediation`
+- **Bug IDs Covered**: `MD-BUG-G05-0002` through `MD-BUG-G05-0007`
+
+### 1. RED Baseline -> GREEN Real Test Execution
+- **RED Baseline (`task-857`)**: Executed `npx vitest run src/test/mobileUiA11yRtl.real.test.ts` prior to Phase 4 fixes -> `5 failed | 0 passed (5)` (`Exit Code: 1`).
+- **GREEN Command (`$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`, `task-891`)**: `Exit Code: 0` (`10 passed (10)` files, `38 passed (38)` tests, `0` skipped, duration `4.37s`):
+  - `src/test/mobileUiA11yRtl.real.test.ts` — `5/5 PASS` (`8ms`) — covers `MD-TST-G05-CAT27-0001`, `MD-TST-G05-CAT34-0001`, `MD-TST-G05-CAT28-0001`, `MD-TST-G05-CAT31-0001`, `MD-TST-G05-CAT32-0001`
+  - All Phase 1–3 suites (`33/33 PASS`)
+
+### 2. Static Checks, Build & Automated Health Scanner
+- **Typecheck (`npm run typecheck`)**: `Exit Code: 0`
+- **Lint (`npm run lint`)**: `Exit Code: 0` (`0 errors`)
+- **Production Build (`npm run build`)**: `Exit Code: 0`
+- **Automated Health Scanner (`node scripts/audit-system-health.mjs`)**: `Exit Code: 0` (`hoverOnlyOpacity: 0`, `invalidDirLtrClass: 0`, `hardcodedPersonalPii: 0`)
+
+### 3. Verified Phase 4 File SHA-256 Hashes
+- `src/components/Layout.tsx`: `6C64FEDED535F186C4D76F65866ACA1CE48A6E6630995E7C660713D7133627B9`
+- `src/pages/PublicBooking.tsx`: `7512026F25C72DF25A37BA90B8F5CB1CCD06F349E067D25F19E2860527087479`
+- `src/pages/WaitingRoomDisplay.tsx`: `AB63634BFC37FB79760AEB46D8B79D91D0FE628DF49DD9C0EEAA49FE6750D5CA`
+- `src/lib/usePullToRefresh.ts`: `3A568D47EE672C637DDD0ACE87A81E650A5C09D25A361A3CAB852C68C113D5B9`
+- `src/components/BottomSheet.tsx`: `F0C1C444EB6A71ECF1F78FD4450AE8E308237CEB7E0B80A79463FBC73A5BFAFE`
+- `src/index.css`: `2A641A38174F7FB87238D169298977A840E3E8600BE14BE0F78197F73A8C3090`
+- `src/styles/deep-teal-glass.css`: `251E674EED95E77164DC9B118784BA0642C2E2F41ABF337FB16AE35024A77C79`
+- `src/pages/Settings.tsx`: `708B86894FBD41E086E8D04FB39B4DA6FBA742C9C23B37E547A88C581055557F`
+- `src/components/MultiChairGrid.tsx`: `D58F9F5FB9157BDFAB32B9C058C61DFA9CF3B1307B8AD25F8A933C9BFB4C79F0`
+- `src/pages/Inventory.tsx`: `F25FC310DF9E6AE4A9BCB0319E65540B653B970ABA07BB90DDB3D101091D7F92`
+- `src/pages/PatientDetail.tsx`: `51A5FB39EFFF489000AD1D762AEC6972E057FA935C6C7F297B574BA581F4BA23`
+- `src/pages/Radiology.tsx`: `4967DA6C4F1D3E426AA51605B91A9F3088A63292B83A5D04E66EBD508C850763`
+- `src/test/mobileUiA11yRtl.real.test.ts`: `094EC25E99992949988FFAE582BE6D0066758A5DF00A42A25AF78436026AA27A`

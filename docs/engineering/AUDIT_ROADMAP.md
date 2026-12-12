@@ -26,7 +26,7 @@
 - **Verification Categories**: `CAT08`, `CAT09`, `CAT15`, `CAT17`, `CAT33`, `CAT47`, `CAT50` (`src/test/clinicalWorkflows.real.test.ts`, `src/test/appointmentsRemindersLab.real.test.ts`).
 - **Release**: Deploy #3 to `minadent-audit`.
 
-### Phase 4 — Mobile iOS/Android UI/UX, Safe Area, PWA, Accessibility & E2E (`GATE-001` & `GATE-005`)
+### Phase 4 — Mobile iOS/Android UI/UX, Safe Area, PWA, Accessibility & E2E (`GATE-001` & `GATE-005`) — `COMPLETED`
 - **Bug IDs**: `MD-BUG-G05-0002` (12-icon cramped bottom dock + orphaned `MoreDrawer` + unreachable mobile Logout/DarkMode/9 modules), `MD-BUG-G05-0003` (`#/book` & `#/waiting-room` non-scrollable on mobile), `MD-BUG-G05-0004` (`usePullToRefresh` fires mid-scroll), `MD-BUG-G05-0005` (Android keyboard lifts bottom dock + 360px bottom clip + iPhone Home Indicator overlap + 6 fullscreen drawers missing `pt-safe`), `MD-BUG-G05-0006` (iOS landscape/iPad auto-zoom, `BottomSheet` inverted drag + `touchAction:none` + `vh`->`dvh`, `Ctrl+K` collision, Android Back missing on 6 overlays + `useBackDismiss` async race), `MD-BUG-G05-0007` (`.perf-lite` selector broken + `inputMode` numeric/tel & Persian digits on `type="number"` + hover-only actions + `<44px` touch targets + PWA manifest/status-bar + `.dir-ltr` / `bidiIsolate` / reversed RTL arrows / contrast).
 - **Verification Categories**: `CAT27`, `CAT28`, `CAT29`, `CAT30`, `CAT31`, `CAT32`, `CAT34`, `CAT35`, `CAT16` (`src/test/mobileUiA11yRtl.real.test.ts`, Playwright `390x844`/`360x800`/`1280x800`).
 - **Release**: Deploy #4 to `minadent-audit`.

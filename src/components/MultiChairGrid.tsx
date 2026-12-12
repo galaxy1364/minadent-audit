@@ -409,7 +409,7 @@ export function MultiChairGrid({
                                 groupBy === 'doctor' ? col.id : undefined
                               )
                             }}
-                            className="w-full h-full min-h-[38px] rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1 text-3xs font-bold text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-all border border-dashed border-primary-300 dark:border-primary-700 press-scale"
+                            className="w-full h-full min-h-[44px] rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center gap-1 text-3xs font-bold text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-all border border-dashed border-primary-300 dark:border-primary-700 press-scale"
                           >
                             <Plus size={12} />
                             رزرو {toPersianDigits(hour)}

@@ -754,7 +754,7 @@ export default function Inventory() {
                               <span>{i.name}</span>
                               <Edit2
                                 size={12}
-                                className="opacity-0 group-hover:opacity-100 text-primary-500 transition-opacity"
+                                className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 text-primary-500 transition-opacity"
                               />
                             </button>
                             {i.supplier && (

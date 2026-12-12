@@ -127,7 +127,7 @@ export default function PublicBooking() {
   if (done) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 sm:p-6"
+        className="h-[100dvh] overflow-y-auto pt-safe pb-safe flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 sm:p-6"
         dir="rtl"
       >
         <div className="clinical-bento-card max-w-md w-full p-6 text-center space-y-5">
@@ -138,7 +138,7 @@ export default function PublicBooking() {
             <h1 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">درخواست شما با موفقیت ثبت شد</h1>
             <p className="text-xs text-slate-500 leading-relaxed">
               همکاران ما در کلینیک دندانپزشکی مینا به‌زودی جهت هماهنگی نهایی با شماره{' '}
-              <span className="font-mono font-bold text-primary-600 dir-ltr inline-block">
+              <span dir="ltr" className="font-mono font-bold text-primary-600 inline-block">
                 {toPersianDigits(normalizePhone(phone))}
               </span>{' '}
               تماس خواهند گرفت.
@@ -172,7 +172,8 @@ export default function PublicBooking() {
               {CLINIC_PHONE ? (
                 <a
                   href={`tel:${CLINIC_PHONE}`}
-                  className="font-mono font-bold text-primary-700 hover:text-primary-800 underline dir-ltr"
+                  dir="ltr"
+                  className="font-mono font-bold text-primary-700 hover:text-primary-800 underline"
                 >
                   {CLINIC_PHONE_DISPLAY}
                 </a>
@@ -238,7 +239,7 @@ export default function PublicBooking() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] dark:bg-[#080A0F]" dir="rtl">
+    <div className="h-[100dvh] overflow-y-auto pt-safe pb-safe bg-[#F7F4EE] dark:bg-[#080A0F]" dir="rtl">
       <div className="max-w-md mx-auto px-5 py-8">
         <div className="flex flex-col items-center mb-6">
           <MinadentLogo size={56} />

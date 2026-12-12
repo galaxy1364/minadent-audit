@@ -5361,7 +5361,7 @@ export default function PatientDetail() {
                     ) : (
                       <ImageIcon size={32} className="text-slate-300" />
                     )}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
+                    <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
                       بررسی تشخیصی <Search size={14} className="mr-1" />
                     </div>
                   </div>

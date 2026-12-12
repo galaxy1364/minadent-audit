@@ -625,7 +625,7 @@ export default function Radiology() {
                         <Image size={18} className="text-slate-400" />
                       )}
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 flex items-center justify-center transition-colors">
-                        <ZoomIn size={14} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <ZoomIn size={14} className="text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
                       </div>
                     </button>
                   </td>
@@ -1139,7 +1139,7 @@ export default function Radiology() {
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-colors">
                           <ZoomIn
                             size={18}
-                            className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md"
+                            className="text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity drop-shadow-md"
                           />
                         </div>
                       </div>

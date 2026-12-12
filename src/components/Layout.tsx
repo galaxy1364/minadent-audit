@@ -875,28 +875,45 @@ export function BottomTabBar() {
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [])
 
-  // Exact 12-icon Bolt Dental Care Bottom Dock order (RTL right-to-left)
-  const boltDockKeys: (keyof typeof modules)[] = [
-    'dashboard',
-    'patients',
-    'appointments',
-    'treatments',
-    'laboratory',
-    'implants',
-    'billing',
-    'inventory',
-    'reminders',
-    'staff',
-    'sms',
-    'settings',
-  ]
-  const dockNavItems = boltDockKeys
-    .map((k) => modules[k])
-    .filter((m): m is ModuleIdentity => Boolean(m) && canAccess(effectiveRole, m.path))
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
+
+  // Hide fixed mobile dock when Android/iOS soft keyboard opens so it never covers form inputs
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const checkKeyboard = () => {
+      const activeEl = document.activeElement
+      const isTextInput =
+        activeEl instanceof HTMLElement &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable)
+      const shrunk = window.innerHeight - vv.height > 140
+      setKeyboardOpen(Boolean(isTextInput && shrunk))
+    }
+    vv.addEventListener('resize', checkKeyboard)
+    window.addEventListener('focusin', checkKeyboard)
+    window.addEventListener('focusout', checkKeyboard)
+    return () => {
+      vv.removeEventListener('resize', checkKeyboard)
+      window.removeEventListener('focusin', checkKeyboard)
+      window.removeEventListener('focusout', checkKeyboard)
+    }
+  }, [])
+
+  // 4 core primary tabs + 5th "بیشتر" button opening MoreDrawer (>=48px touch targets on 360px/390px)
+  const coreDockPaths =
+    effectiveRole === 'doctor'
+      ? ['/', '/patients', '/appointments', '/treatments']
+      : ['/', '/patients', '/appointments', '/billing']
+  const dockNavItems = coreDockPaths
+    .map((p) => Object.values(modules).find((m) => m.path === p))
+    .filter((m): m is ModuleIdentity => Boolean(m && canAccess(effectiveRole, m.path)))
+    .slice(0, 4)
 
   const activeDockBtnRef = useRef<HTMLButtonElement | null>(null)
 
-  // Exact 12-icon Bolt Dental Care Bottom Dock icon map matching reference screenshots
   const boltDockIcons: Record<string, React.ComponentType<{ size?: number | string; strokeWidth?: number | string }>> = {
     '/': LayoutGrid,
     '/patients': Users,
@@ -914,66 +931,86 @@ export function BottomTabBar() {
 
   return (
     <>
-      <nav
-        className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2 right-2 sm:left-3 sm:right-3 z-40 tab-bar pb-safe"
-        role="navigation"
-        aria-label="ناوبری اصلی"
-      >
-        <div className="flex items-center justify-between gap-0 h-[62px] sm:h-[66px] px-1.5 sm:px-3 w-full overflow-visible">
-          {dockNavItems.map((item) => {
-            const Icon = boltDockIcons[item.path] || item.icon
-            const active = isActive(item.path)
-            const w = openWork[item.path]
-            return (
-              <button
-                key={item.path}
-                ref={active ? activeDockBtnRef : null}
-                onPointerEnter={() => prefetchRoute(item.path)}
-                onTouchStart={() => prefetchRoute(item.path)}
-                onClick={() => {
-                  h.select()
-                  navigate(item.path, { replace: active && location.pathname !== item.path })
-                }}
-                aria-label={item.label}
-                aria-current={active ? 'page' : undefined}
-                title={item.label}
-                className={`dock-item flex-1 min-w-0 min-h-[48px] touch-manipulation cursor-pointer ${
-                  active ? 'active' : 'text-slate-500/80 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-                style={active ? { color: item.color } : undefined}
-              >
-                <div className="dock-icon">
-                  {active && (
-                    <span
-                      className="dock-aura"
-                      style={{
-                        background: `radial-gradient(circle, ${item.color} 0%, transparent 72%)`,
-                      }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon
-                    size={active ? 22 : 18}
-                    strokeWidth={active ? 2.2 : 1.75}
-                  />
-                  {w && w.count > 0 && !active && (
-                    <span
-                      className="absolute -top-0.5 -left-0.5 w-2 h-2 rounded-full ring-1 ring-white dark:ring-slate-900"
-                      style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-                {active && (
-                  <span className="dock-label" style={{ color: item.color }}>
+      {!keyboardOpen && (
+        <nav
+          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2 right-2 sm:left-3 sm:right-3 z-40 tab-bar pb-safe"
+          role="navigation"
+          aria-label="ناوبری اصلی"
+        >
+          <div className="flex items-center justify-around gap-1 h-[62px] sm:h-[66px] px-2 sm:px-3 w-full overflow-visible">
+            {dockNavItems.map((item) => {
+              const Icon = boltDockIcons[item.path] || item.icon
+              const active = isActive(item.path)
+              const w = openWork[item.path]
+              return (
+                <button
+                  key={item.path}
+                  ref={active ? activeDockBtnRef : null}
+                  type="button"
+                  onPointerEnter={() => prefetchRoute(item.path)}
+                  onTouchStart={() => prefetchRoute(item.path)}
+                  onClick={() => {
+                    h.select()
+                    navigate(item.path, { replace: active && location.pathname !== item.path })
+                  }}
+                  aria-label={item.label}
+                  aria-current={active ? 'page' : undefined}
+                  title={item.label}
+                  className={`dock-item flex-1 min-w-[48px] min-h-[48px] touch-manipulation cursor-pointer ${
+                    active
+                      ? 'active'
+                      : 'text-slate-500/80 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  }`}
+                  style={active ? { color: item.color } : undefined}
+                >
+                  <div className="dock-icon">
+                    {active && (
+                      <span
+                        className="dock-aura"
+                        style={{
+                          background: `radial-gradient(circle, ${item.color} 0%, transparent 72%)`,
+                        }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon size={active ? 22 : 20} strokeWidth={active ? 2.2 : 1.75} />
+                    {w && w.count > 0 && !active && (
+                      <span
+                        className="absolute -top-0.5 -left-0.5 w-2 h-2 rounded-full ring-1 ring-white dark:ring-slate-900"
+                        style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                  <span className="dock-label" style={active ? { color: item.color } : undefined}>
                     {item.label}
                   </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      </nav>
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                h.select()
+                setMoreOpen(true)
+              }}
+              aria-label="بیشتر"
+              aria-expanded={moreOpen}
+              data-testid="mobile-dock-more-btn"
+              className={`dock-item flex-1 min-w-[48px] min-h-[48px] touch-manipulation cursor-pointer ${
+                isMoreActive || moreOpen
+                  ? 'active text-primary-600 dark:text-primary-400'
+                  : 'text-slate-500/80 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+              }`}
+            >
+              <div className="dock-icon">
+                <MoreHorizontal size={22} strokeWidth={2} />
+              </div>
+              <span className="dock-label">بیشتر</span>
+            </button>
+          </div>
+        </nav>
+      )}
       <MoreDrawer open={moreOpen} onClose={() => setMoreOpen(false)} />
     </>
   )

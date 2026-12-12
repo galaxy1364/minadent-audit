@@ -13,7 +13,10 @@ const MAX_PULL = 120
  * scroll stutter/stall, especially on Android's rendering engine. */
 function isAtPageTop(): boolean {
   if (typeof window === 'undefined') return true
-  return (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) <= 0
+  const mainEl = document.querySelector('main')
+  const mainScroll = mainEl ? mainEl.scrollTop : 0
+  const docScroll = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0
+  return Math.max(mainScroll, docScroll) <= 0
 }
 
 export function usePullToRefresh(onRefresh: () => Promise<void>) {

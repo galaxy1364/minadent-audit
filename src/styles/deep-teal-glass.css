@@ -17,8 +17,9 @@
   --dt-ink-primary: #1a2234;
   --dt-ink-muted: #64748b;
   --glass-card-bg: rgba(232, 239, 245, 0.90);
-  --glass-card-border: rgba(255, 255, 255, 0.72);
-  --glass-sheet-bg: rgba(218, 226, 235, 0.94);
+  --glass-card-bg: rgba(255, 255, 255, 0.84);
+  --glass-card-border: rgba(255, 255, 255, 0.62);
+  --glass-sheet-bg: rgba(255, 255, 255, 0.92);
 }
 
 /* Unified proportional root typography aligned to the 10.5px Bottom Dock */
@@ -32,11 +33,11 @@ html {
   }
 }
 
-/* ── 1. Animated Deep-Ocean / Space-Navy Canvas ──────────────────────────── */
+/* ── 1. Exact Bolt Deep-Space Navy Canvas (#05080f -> #0a1128 -> #080e22) ── */
 body,
 :where(#root) .qbank-app-shell {
-  background: linear-gradient(165deg, #040a14 0%, #07192c 38%, #071e30 68%, #050d1a 100%) !important;
-  color: #1a2234;
+  background: linear-gradient(160deg, #05080f 0%, #0a1128 40%, #080e22 70%, #05080f 100%) !important;
+  color: #1a1a2e;
 }
 
 .dark body,
@@ -54,7 +55,7 @@ body::before {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(165deg, #040a14 0%, #07192c 38%, #071e30 68%, #050d1a 100%);
+  background: linear-gradient(160deg, #05080f 0%, #0a1128 40%, #080e22 70%, #05080f 100%);
 }
 
 .gemini-bg::before {
@@ -62,58 +63,57 @@ body::before {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 18% 8%, rgba(14, 165, 233, 0.14) 0%, transparent 52%),
-    radial-gradient(ellipse at 82% 88%, rgba(20, 184, 166, 0.14) 0%, transparent 55%),
-    radial-gradient(ellipse at 50% 45%, rgba(12, 74, 110, 0.24) 0%, transparent 65%);
+    radial-gradient(ellipse at 20% 0%, rgba(0, 212, 255, 0.08) 0%, transparent 52%),
+    radial-gradient(ellipse at 80% 100%, rgba(79, 172, 254, 0.06) 0%, transparent 52%);
   pointer-events: none;
 }
 
 .gemini-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(88px);
-  opacity: 0.36;
-  animation: orbFloat 24s ease-in-out infinite;
+  filter: blur(80px);
+  opacity: 0.45;
+  animation: orbFloat 22s ease-in-out infinite;
   will-change: transform;
   pointer-events: none;
 }
 
 .gemini-orb-1 {
-  width: 460px;
-  height: 460px;
-  background: radial-gradient(circle, #0ea5e9 0%, transparent 70%);
-  top: -12%;
-  right: -8%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #00d4ff 0%, transparent 70%);
+  top: -10%;
+  right: -6%;
   animation-delay: 0s;
 }
 
 .gemini-orb-2 {
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, #14b8a6 0%, transparent 70%);
-  bottom: -12%;
-  left: -8%;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, #4facfe 0%, transparent 70%);
+  bottom: -10%;
+  left: -6%;
   animation-delay: -7s;
 }
 
 .gemini-orb-3 {
   width: 340px;
   height: 340px;
-  background: radial-gradient(circle, #0284c7 0%, transparent 70%);
-  top: 36%;
-  left: 18%;
+  background: radial-gradient(circle, #2dd4bf 0%, transparent 70%);
+  top: 35%;
+  left: 25%;
   animation-delay: -14s;
-  opacity: 0.24;
+  opacity: 0.25;
 }
 
 .gemini-orb-4 {
-  width: 260px;
-  height: 260px;
-  background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
-  top: 14%;
-  right: 18%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #a78bfa 0%, transparent 70%);
+  top: 15%;
+  right: 15%;
   animation-delay: -10s;
-  opacity: 0.16;
+  opacity: 0.18;
 }
 
 @keyframes orbFloat {
@@ -155,17 +155,17 @@ html[data-perf-mode='lite'] .gemini-orb,
   pointer-events: none;
 }
 
-/* ── 2. Floating Dark Glass Topbar (.glass-dark) — Full-Width Dock-Aligned ── */
+/* ── 2. Floating Dark Glass Topbar (.glass-dark) — Exact Bolt Match ──────── */
 html #root header.app-header {
   width: auto !important;
   max-width: none !important;
-  margin: 8px 8px 6px 8px !important;
+  margin: 8px 10px 6px 10px !important;
   border-radius: 22px !important;
-  background: rgba(11, 19, 36, 0.86) !important;
+  background: rgba(8, 13, 31, 0.78) !important;
   backdrop-filter: blur(var(--glass-blur, 28px)) saturate(180%) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   color: #f8fafc !important;
 }
 
@@ -194,16 +194,16 @@ html #root aside.clinical-sidebar {
   -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(180%);
 }
 
-/* ── 4. Floating Frosted White 12-Icon Bottom Dock — Exact Bolt Match ────── */
+/* ── 4. Floating Frosted White Bottom Dock — Exact Bolt Glass Match ──────── */
 html #root nav.clinical-mobile-dock,
 html #root nav.floot-dock-floating {
-  background: rgba(244, 247, 251, 0.93) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   animation: none !important;
-  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(190%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
-  border-radius: 28px !important;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(var(--glass-blur, 40px)) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 40px)) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 -4px 28px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
   overflow: visible !important;
 }
 
@@ -299,12 +299,12 @@ textarea:focus:not(:focus-visible) {
 /* ── 5. Frosted Glass Cards & Bento Tiles (.glass-card, .bento) ──────────── */
 .glass-card {
   background: var(--glass-card-bg);
-  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(160%);
-  border: 1.5px solid var(--glass-card-border);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.82);
-  border-radius: 24px;
-  transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+  backdrop-filter: blur(var(--glass-blur, 20px)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px)) saturate(160%);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border-radius: 22px;
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
 
 .dark .glass-card {
@@ -525,6 +525,19 @@ textarea:focus:not(:focus-visible) {
   :where(#root) :is(.module-surface, .surface-card, .form-surface, .card-tactile-3d, .gemini-ambient-card) {
     border-radius: 22px !important;
   }
+}
+
+/* Signature Bolt Emerald Income Hero Card (New folder 4 Dashboard Match) */
+.dt-emerald-hero-card {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 20px !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 28px rgba(16, 185, 129, 0.28) !important;
+}
+
+.dt-emerald-hero-card > * {
+  color: inherit;
 }
 
 /* Signature Cyan-to-Sky Hero Card (iOS Reference Dashboard & Finance Match) */

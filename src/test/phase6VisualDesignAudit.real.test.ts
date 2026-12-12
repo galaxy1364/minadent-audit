@@ -35,7 +35,7 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
     expect(htmlSrc).not.toContain('<meta name="theme-color" content="#059669"')
 
     const manifestSrc = read('public/manifest.json')
-    expect(manifestSrc).toContain('"background_color": "#040a14"')
+    expect(manifestSrc).toContain('"background_color": "#05080f"')
   })
 
   it('MD-TST-G06-CAT47-0001: eliminates fabricated clinical/insurance fallbacks & silent PublicBooking data loss', () => {
@@ -54,7 +54,7 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
 
   it('MD-TST-G06-CAT33-0001: fixes Dashboard hero quick actions, WaitingRoomDisplay single privacy mask, and Login branding', () => {
     const dashSrc = read('src/pages/Dashboard.tsx')
-    expect(dashSrc).toContain('dt-cyan-hero-card')
+    expect(dashSrc).toContain('dt-emerald-hero-card')
     expect(dashSrc).toContain('ثبت پرداخت')
     expect(dashSrc).toContain('بیمار جدید')
     expect(dashSrc).toContain('نوبت جدید')

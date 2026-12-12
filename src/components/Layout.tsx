@@ -963,7 +963,20 @@ export function BottomTabBar() {
                   }`}
                   style={active ? { color: item.color } : undefined}
                 >
-                  <div className="dock-icon">
+                  <div
+                    className="dock-icon"
+                    style={
+                      active
+                        ? {
+                            width: 36,
+                            height: 36,
+                            borderRadius: 16,
+                            background: `${item.color}1A`,
+                            boxShadow: `0 3px 14px ${item.color}30`,
+                          }
+                        : undefined
+                    }
+                  >
                     {active && (
                       <span
                         className="dock-aura"
@@ -1585,15 +1598,21 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-2 min-h-[44px] py-0.5 rounded-xl active:scale-95 transition-all press-scale min-w-0 group touch-manipulation cursor-pointer"
                 title="مینادنتال — سیستم مدیریت دندانپزشکی"
               >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#00d4ff] via-[#22b8ff] to-[#2563eb] text-white flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(0,212,255,0.48)] group-hover:scale-105 transition-transform">
-                  <Activity size={20} strokeWidth={2.4} />
+                <div
+                  className="w-9 h-9 rounded-2xl text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
+                  style={{
+                    background: 'linear-gradient(135deg, #00d4ff, #3B82F6)',
+                    boxShadow: '0 4px 14px rgba(0, 212, 255, 0.34)',
+                  }}
+                >
+                  <Activity size={20} strokeWidth={2.5} />
                 </div>
                 <div className="text-right min-w-0">
-                  <span className="block text-[15px] sm:text-base font-black tracking-tight text-white leading-tight select-none whitespace-nowrap">
+                  <span className="block text-sm sm:text-base font-bold tracking-tight text-white leading-tight select-none whitespace-nowrap">
                     مینادنتال
                     {isDemoMode() && <span className="text-amber-300 text-[11px] font-bold mr-1">· نمایشی</span>}
                   </span>
-                  <span className="block text-[10.5px] sm:text-[11px] font-medium text-slate-400 leading-tight whitespace-nowrap mt-0.5">
+                  <span className="block text-[10px] sm:text-[11px] font-medium text-blue-200/65 leading-tight whitespace-nowrap mt-0.5">
                     سیستم مدیریت دندانپزشکی
                   </span>
                 </div>

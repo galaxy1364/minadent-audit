@@ -330,8 +330,8 @@ function AdminDashboard({ role }: { role: string }) {
       onTouchMove={ptr.handlers.onTouchMove}
       onTouchEnd={ptr.handlers.onTouchEnd}
     >
-      {/* ── 1. Cyan-to-Sky Hero Card (iOS Reference Match inside Bolt Canvas) + 3 Quick Actions ── */}
-      <section className="bento-tile dt-cyan-hero-card shrink-0">
+      {/* ── 1. Exact Bolt Emerald Income Hero Card (New folder 4 Match) + 3 Quick Actions ── */}
+      <section className="bento-tile dt-emerald-hero-card shrink-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">

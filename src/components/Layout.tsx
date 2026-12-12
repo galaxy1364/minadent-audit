@@ -902,15 +902,24 @@ export function BottomTabBar() {
     }
   }, [])
 
-  // 4 core primary tabs + 5th "بیشتر" button opening MoreDrawer (>=48px touch targets on 360px/390px)
-  const coreDockPaths =
-    effectiveRole === 'doctor'
-      ? ['/', '/patients', '/appointments', '/treatments']
-      : ['/', '/patients', '/appointments', '/billing']
-  const dockNavItems = coreDockPaths
+  // Bolt 12-section floating dock (exact New folder 4 visual parity) + MoreDrawer for extended modules
+  const boltDockPaths = [
+    '/',
+    '/patients',
+    '/appointments',
+    '/treatments',
+    '/laboratory',
+    '/implants',
+    '/billing',
+    '/inventory',
+    '/reminders',
+    '/staff',
+    '/sms',
+    '/settings',
+  ]
+  const dockNavItems = boltDockPaths
     .map((p) => Object.values(modules).find((m) => m.path === p))
     .filter((m): m is ModuleIdentity => Boolean(m && canAccess(effectiveRole, m.path)))
-    .slice(0, 4)
 
   const activeDockBtnRef = useRef<HTMLButtonElement | null>(null)
 
@@ -937,7 +946,7 @@ export function BottomTabBar() {
           role="navigation"
           aria-label="ناوبری اصلی"
         >
-          <div className="flex items-center justify-around gap-1 h-[62px] sm:h-[66px] px-2 sm:px-3 w-full overflow-visible">
+          <div className="flex items-center justify-between px-1 h-[62px] sm:h-[66px] w-full overflow-visible">
             {dockNavItems.map((item) => {
               const Icon = boltDockIcons[item.path] || item.icon
               const active = isActive(item.path)
@@ -956,46 +965,32 @@ export function BottomTabBar() {
                   aria-label={item.label}
                   aria-current={active ? 'page' : undefined}
                   title={item.label}
-                  className={`dock-item flex-1 min-w-[48px] min-h-[48px] touch-manipulation cursor-pointer ${
-                    active
-                      ? 'active'
-                      : 'text-slate-500/80 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  className={`dock-item flex-1 min-w-0 min-h-[44px] touch-manipulation cursor-pointer ${
+                    active ? 'active' : ''
                   }`}
-                  style={active ? { color: item.color } : undefined}
+                  style={{ color: active ? item.color : '#9CA3AF' }}
                 >
                   <div
                     className="dock-icon"
                     style={
                       active
                         ? {
-                            width: 36,
-                            height: 36,
-                            borderRadius: 16,
                             background: `${item.color}1A`,
                             boxShadow: `0 3px 14px ${item.color}30`,
                           }
                         : undefined
                     }
                   >
-                    {active && (
-                      <span
-                        className="dock-aura"
-                        style={{
-                          background: `radial-gradient(circle, ${item.color} 0%, transparent 72%)`,
-                        }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <Icon size={active ? 22 : 20} strokeWidth={active ? 2.2 : 1.75} />
+                    <Icon size={active ? 21 : 18} strokeWidth={active ? 2.4 : 1.9} />
                     {w && w.count > 0 && !active && (
                       <span
-                        className="absolute -top-0.5 -left-0.5 w-2 h-2 rounded-full ring-1 ring-white dark:ring-slate-900"
+                        className="absolute top-0 left-0 w-1.5 h-1.5 rounded-full ring-1 ring-white dark:ring-slate-900"
                         style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                         aria-hidden="true"
                       />
                     )}
                   </div>
-                  <span className="dock-label" style={active ? { color: item.color } : undefined}>
+                  <span className="dock-label" style={{ color: item.color }}>
                     {item.label}
                   </span>
                 </button>
@@ -1010,7 +1005,7 @@ export function BottomTabBar() {
               aria-label="بیشتر"
               aria-expanded={moreOpen}
               data-testid="mobile-dock-more-btn"
-              className={`dock-item flex-1 min-w-[48px] min-h-[48px] touch-manipulation cursor-pointer ${
+              className={`dock-item flex-1 min-w-0 min-h-[44px] touch-manipulation cursor-pointer ${
                 isMoreActive || moreOpen
                   ? 'active text-primary-600 dark:text-primary-400'
                   : 'text-slate-500/80 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'

@@ -2687,8 +2687,12 @@ export default function PatientDetail() {
             className="rounded-2xl bg-white/88 dark:bg-slate-800/85 border border-white/90 dark:border-slate-700/70 p-3 text-center shadow-xs cursor-pointer hover:ring-2 hover:ring-emerald-400/50 transition-all"
           >
             <p className="text-[11px] text-slate-500 font-semibold">باقی‌مانده</p>
-            <p className={`text-[13px] font-black tabular-nums mt-1 ${patientBalance.balance > 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-              {patientBalance.balance > 0 ? `${formatCurrency(patientBalance.balance)} ت` : 'تسویه'}
+            <p className={`text-[13px] font-black tabular-nums mt-1 ${patientBalance.balance > 0 ? 'text-rose-500' : patientBalance.balance < 0 ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-500'}`}>
+              {patientBalance.balance > 0
+                ? `${formatCurrency(patientBalance.balance)} ت`
+                : patientBalance.balance < 0
+                  ? `بستانکار ${formatCurrency(Math.abs(patientBalance.balance))} ت`
+                  : 'تسویه'}
             </p>
           </button>
         </div>
@@ -2696,10 +2700,10 @@ export default function PatientDetail() {
         {/* Right-edge-accented Installments & Pending Cheques strip (Screenshot 000749) */}
         {(() => {
           const remainingInstallments = installments
-            .filter((ins) => ins.status !== 'paid')
+            .filter((ins) => ins.status !== 'paid' && ins.status !== 'cancelled')
             .reduce((sum, ins) => sum + Number(ins.amount || 0), 0)
           const pendingChequesTotal = cheques
-            .filter((ch) => ch.status !== 'cleared' && ch.status !== 'returned')
+            .filter((ch) => ch.status === 'pending' || ch.status === 'deposited')
             .reduce((sum, ch) => sum + Number(ch.amount || 0), 0)
           if (remainingInstallments <= 0 && pendingChequesTotal <= 0) return null
           return (
@@ -2712,7 +2716,7 @@ export default function PatientDetail() {
                 }}
                 className="rounded-2xl bg-white/88 dark:bg-slate-800/85 border border-white/90 dark:border-slate-700/70 border-r-[3px] border-r-blue-500 px-3 py-2.5 text-right shadow-xs cursor-pointer"
               >
-                <p className="text-[11px] text-slate-500 font-semibold flex items-center gap-1">
+                <p className="text-[11px] text-slate-500 dark:text-slate-300 font-semibold flex items-center gap-1">
                   <CreditCard size={12} className="text-blue-500" />
                   <span>باقی اقساط</span>
                 </p>
@@ -2728,7 +2732,7 @@ export default function PatientDetail() {
                 }}
                 className="rounded-2xl bg-white/88 dark:bg-slate-800/85 border border-white/90 dark:border-slate-700/70 border-r-[3px] border-r-amber-500 px-3 py-2.5 text-right shadow-xs cursor-pointer"
               >
-                <p className="text-[11px] text-slate-500 font-semibold flex items-center gap-1">
+                <p className="text-[11px] text-slate-500 dark:text-slate-300 font-semibold flex items-center gap-1">
                   <Receipt size={12} className="text-amber-500" />
                   <span>چک در جریان</span>
                 </p>

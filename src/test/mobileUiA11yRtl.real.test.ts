@@ -7,11 +7,11 @@ function readSrc(rel: string): string {
 }
 
 describe('Phase 4 RED/GREEN — Mobile iOS/Android UI/UX, Safe Area, PWA & Accessibility', () => {
-  it('MD-TST-G05-CAT27-0001: BottomTabBar uses 5-tab layout with MoreDrawer trigger & hides when soft keyboard opens', () => {
+  it('MD-TST-G05-CAT27-0001: BottomTabBar uses Bolt 12-section dock with MoreDrawer trigger & hides when soft keyboard opens', () => {
     const layoutSrc = readSrc('src/components/Layout.tsx')
     expect(layoutSrc).toContain('setMoreOpen(true)')
     expect(layoutSrc).toContain('visualViewport')
-    expect(layoutSrc).not.toContain('Exact 12-icon Bolt Dental Care Bottom Dock')
+    expect(layoutSrc).toContain('boltDockPaths')
   })
 
   it('MD-TST-G05-CAT34-0001: standalone routes PublicBooking & WaitingRoomDisplay are vertically scrollable inside #root', () => {

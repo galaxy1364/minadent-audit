@@ -1707,6 +1707,36 @@ export default function Implants() {
                   </div>
                 </div>
 
+                {/* Exact Bolt 7-Circle Connected Horizontal Stage Progress */}
+                <div className="flex items-center gap-1 px-1 py-1" aria-label="پیشرفت مراحل ایمپلنت">
+                  {implantStages.slice(0, 7).map((st, idx) => {
+                    const currentIdx = c.stage === 'failed' ? 0 : Math.max(0, implantStages.findIndex((x) => x.value === c.stage))
+                    const isDone = idx < currentIdx
+                    const isCurrent = idx === currentIdx
+                    return (
+                      <div key={st.value} className="flex items-center flex-1 last:flex-none">
+                        <div
+                          title={st.label}
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 transition-all"
+                          style={{
+                            background: isDone ? '#22C55E' : isCurrent ? '#8B5CF6' : 'rgba(148,163,184,0.22)',
+                            color: isDone || isCurrent ? '#ffffff' : '#94A3B8',
+                            boxShadow: isCurrent ? '0 0 0 3px rgba(139,92,246,0.22)' : undefined,
+                          }}
+                        >
+                          {isDone ? '✓' : '•'}
+                        </div>
+                        {idx < 6 && (
+                          <div
+                            className="flex-1 h-0.5 rounded-full mx-0.5"
+                            style={{ background: idx < currentIdx ? '#22C55E' : 'rgba(148,163,184,0.28)' }}
+                          />
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+
                 {/* Row 2: Responsive Wrapping Specs Strip (zero clipped chips) */}
                 <div className="flex flex-wrap items-center gap-1.5 text-2xs py-0.5">
                   {c.success_status && c.success_status !== 'pending' && c.success_status !== 'in_progress' && (

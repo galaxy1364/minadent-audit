@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `009`
-- **Last Updated**: `2026-12-12T12:16:00Z`
+- **Continuity Number**: `010`
+- **Last Updated**: `2026-12-12T12:45:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #11 `dpl_U5d1WNWr7GTUhDRQfd1mijLPiCQQ`, HTTP `200`, `READY`, Git Commit `4f4276d`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #12 `dpl_eoMN8UfK45CESf52F6Wj6SZ9VL6f`, `READY`, Git Commit `a42ab10`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts` so edited `share_percentage` / `share_type` / `fixed_share_amount` apply accurately everywhere (`Staff.tsx`, `DoctorShares.tsx`, `Billing.tsx`).
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`), eliminating duplicate doctor creation on edit and restoring missing treatments/lab orders.

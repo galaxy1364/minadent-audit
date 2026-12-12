@@ -358,3 +358,22 @@
 - **Honest Verification Boundaries**:
   - All 45 automated tests execute against isolated `fake-indexeddb` synthetic fixtures (`NO PRODUCTION DATA TESTING`); live production Supabase data was never mutated.
   - Physical iPhone Safari & Android Chrome hardware touch/keyboard checks remain to be visually confirmed by the user on `https://minadent-audit.vercel.app`.
+
+---
+
+## Run ID: `MD-EVD-0010` (Deploy #12 — Ultra-Fine Live 390×844 Mobile Remediation & Zero Fixed-`vh` Modals)
+- **Timestamp (UTC)**: `2026-12-12T12:44:42Z`
+- **Git Commit / Branch**: `a42ab10` on `aistudio-v3.8.250-remediation`
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — Deploy #12 (`dpl_eoMN8UfK45CESf52F6Wj6SZ9VL6f`, `READY`)
+- **Automated Test Suite (`task-1597`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (`12 passed (12)` files, **`46 passed (46)`** tests, `0` failed, `0` skipped, duration `5.42s`)
+  - Added `MD-TST-G06-CAT34-0002` in `src/test/phase6VisualDesignAudit.real.test.ts` (`5/5 PASS`)
+- **Static Checks & Production Build**:
+  - `npm run typecheck` (`tsc --noEmit`): `Exit Code: 0`
+  - `npm run lint` (`eslint .`): `Exit Code: 0` (`0 errors`)
+  - `npm run build` (`vite build`): `Exit Code: 0` (`✓ built in 9.93s`)
+- **Tier-3 Automated Health Scanner (`node scripts/audit-system-health.mjs`)**:
+  - **`hoverOnlyOpacity: 0`**
+  - **`hardcodedPersonalPii: 0`**
+  - **`invalidDirLtrClass: 0`**
+  - **`fixedVhHeightModals: 0`** (eliminated all 9 remaining legacy `vh` modals!)
+  - `failOpenOwnerFallback: 1` (intentional `src/lib/demoData.ts:25`)

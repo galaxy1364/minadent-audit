@@ -12,7 +12,7 @@ import { useDataRefresh } from '../lib/realtimeSync'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import {
   CalendarClock,
   Banknote,
@@ -145,6 +145,7 @@ interface ReminderDeliveryLog {
 
 export default function Reminders() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [loading, setLoading] = useState(true)
   const [items, setItems] = useState<ReminderItem[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
@@ -556,6 +557,28 @@ export default function Reminders() {
       }
     })
   }, [])
+
+  useEffect(() => {
+    const state = location.state as {
+      openCreateModal?: boolean
+      patientId?: string
+      title?: string
+      amount?: number | string
+      dueDate?: string
+      notes?: string
+    } | null
+    if (!state || (!state.openCreateModal && !state.patientId)) return
+    setEditingReminder(null)
+    setForm({
+      patient_id: state.patientId || '',
+      title: state.title || '',
+      amount: state.amount != null ? String(state.amount) : '',
+      due_date: state.dueDate || clinicLocalDate(),
+      notes: state.notes || '',
+    })
+    setModalOpen(true)
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
 
   useEffect(() => {
     supabase

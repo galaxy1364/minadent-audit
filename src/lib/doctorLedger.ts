@@ -19,6 +19,8 @@ import { isPaymentCounted } from './finance'
 // input — including the awkward ones.
 
 export interface LedgerTreatment {
+  id?: string
+  encounter_id?: string | null
   doctor_id: string | null
   total_price: number | null
   /**
@@ -41,6 +43,8 @@ export interface LedgerTreatment {
 }
 
 export interface LedgerPayment {
+  doctor_id?: string | null
+  treatment_id?: string | null
   encounter_id: string | null
   implant_case_id: string | null
   amount: number | null
@@ -57,6 +61,8 @@ export interface LedgerImplantCase {
   doctor_id: string | null
   total_cost: number | null
   paid_amount: number | null
+  is_active?: boolean | null
+  status?: string | null
 }
 
 export interface DoctorLedgerRow {
@@ -109,17 +115,21 @@ export function buildDoctorLedger(
     map.set(key, (map.get(key) || 0) + amount)
   }
 
+  const encounterDoctor = new Map(encounters.map((e) => [e.id, e.doctor_id ?? null]))
+  const treatmentDoctor = new Map<string, string | null>()
+
   for (const t of treatments) {
     if (!isBillable(t)) continue
+    const effDoc = t.doctor_id ?? (t.encounter_id ? encounterDoctor.get(t.encounter_id) ?? null : null)
+    if (t.id) treatmentDoctor.set(t.id, effDoc)
     // Same basis as calcPatientBalance: what the patient pays, not the list
     // price. Using total_price here is what made this ledger stop reconciling
     // as soon as an insurance discount existed.
-    add(cost, t.doctor_id ?? null, t.patient_share ?? (t.total_price || 0))
+    add(cost, effDoc, t.patient_share ?? (t.total_price || 0))
   }
 
-  const encounterDoctor = new Map(encounters.map((e) => [e.id, e.doctor_id ?? null]))
-
   for (const c of implantCases) {
+    if (c.is_active === false || c.status === 'cancelled') continue
     const doctor = c.doctor_id ?? null
     add(cost, doctor, c.total_cost || 0)
     // An implant case carries its own paid_amount, mirroring the way
@@ -130,9 +140,7 @@ export function buildDoctorLedger(
 
   for (const p of payments) {
     // Same predicate as calcPatientBalance, so the paid column and the patient's
-    // balance agree on which payments are real. Previously this was
-    // `!== 'completed'` in some modules and `=== 'completed'` in others, which
-    // is how a reversed payment could be counted here but not there.
+    // balance agree on which payments are real.
     if (!isPaymentCounted(p)) continue
     const amount = p.amount || 0
     if (amount === 0) continue
@@ -143,12 +151,11 @@ export function buildDoctorLedger(
       // patient total stayed right — the hardest kind of bug to spot.
       continue
     }
-    if (p.encounter_id && encounterDoctor.has(p.encounter_id)) {
-      add(paid, encounterDoctor.get(p.encounter_id) ?? null, amount)
-      continue
-    }
-    // No encounter, or an encounter we were not given: unattributed.
-    add(paid, null, amount)
+    const attributedDoc =
+      p.doctor_id ??
+      (p.treatment_id ? treatmentDoctor.get(p.treatment_id) ?? null : null) ??
+      (p.encounter_id && encounterDoctor.has(p.encounter_id) ? encounterDoctor.get(p.encounter_id) ?? null : null)
+    add(paid, attributedDoc, amount)
   }
 
   const doctorIds = new Set<string | null>([...cost.keys(), ...paid.keys()])

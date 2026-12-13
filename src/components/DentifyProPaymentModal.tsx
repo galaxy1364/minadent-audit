@@ -15,12 +15,13 @@ import {
   ShieldCheck,
   ChevronDown,
   ChevronUp,
+  Bell,
 } from 'lucide-react'
-import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { toPersianDigits, formatCurrency, toJalaliStringPretty } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { toothLabel, toothSideLabel, toothQuadrantOf } from '../lib/toothLabel'
-import { calcAllPatientBalances, calcPatientBalance, checkOverpayment } from '../lib/finance'
+import { calcAllPatientBalances, calcPatientBalance, checkOverpayment, isPaymentCounted } from '../lib/finance'
 import { findDuplicatePayments, duplicateWarning } from '../lib/duplicatePayment'
 import { extractToothFromNotes, stripToothTagFromNotes } from '../lib/paymentAttribution'
 import {
@@ -30,6 +31,7 @@ import {
   fetchLabOrders,
   fetchPayments,
   createCheque,
+  createManualReminder,
 } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { canEditFinancialPrice } from '../lib/permissions'
@@ -164,6 +166,9 @@ export function DentifyProPaymentModal({
     { id: 'sp-1', method: 'card_to_card', amountStr: '', ref: '' },
     { id: 'sp-2', method: 'pos', amountStr: '', ref: '' },
   ])
+  const [setFollowUpReminder, setSetFollowUpReminder] = useState(false)
+  const [reminderTitle, setReminderTitle] = useState('')
+  const [reminderDueDate, setReminderDueDate] = useState('')
 
   const [loadedDoctors, setLoadedDoctors] = useState<Doctor[]>([])
   const [loadedTreatments, setLoadedTreatments] = useState<Treatment[]>([])
@@ -286,6 +291,10 @@ export function DentifyProPaymentModal({
     setReferenceNumber(initialValues?.referenceNumber || '')
     setDescription(initialValues?.description || 'تسویه درمان / بیعانه')
     setSplitMode(false)
+    setSetFollowUpReminder(false)
+    setReminderTitle('')
+    const plus7 = new Date(Date.now() + 7 * 86400000)
+    setReminderDueDate(clinicLocalDate(plus7))
   }, [open, patientId, editingPayment, initialValues, patients])
 
   // Hydrate missing clinical & financial records for complete parity in every entry point
@@ -300,7 +309,7 @@ export function DentifyProPaymentModal({
         }
         if (resolvedPatientId) {
           if (!treatmentsProp) {
-            const treats = await fetchTreatments(resolvedPatientId)
+            const treats = await fetchTreatments(undefined, resolvedPatientId)
             if (!cancelled) setLoadedTreatments(treats)
           }
           if (!implantCasesProp) {
@@ -371,10 +380,6 @@ export function DentifyProPaymentModal({
     if (resolvedPatientId && patientBalancesMap && patientBalancesMap.has(resolvedPatientId)) {
       return patientBalancesMap.get(resolvedPatientId)!
     }
-    if (resolvedPatientId && patientDebtMap && resolvedPatientId in patientDebtMap) {
-      const debt = patientDebtMap[resolvedPatientId]
-      return { totalCost: Math.max(0, debt), paid: 0, balance: debt }
-    }
     if (
       resolvedPatientId &&
       (patientPayments.length > 0 || patientTreatments.length > 0 || patientImplants.length > 0)
@@ -385,6 +390,10 @@ export function DentifyProPaymentModal({
         if (entry) return entry
       }
       return calcPatientBalance(patientPayments, patientTreatments, patientImplants)
+    }
+    if (resolvedPatientId && patientDebtMap && resolvedPatientId in patientDebtMap) {
+      const debt = patientDebtMap[resolvedPatientId]
+      return { totalCost: Math.max(0, debt), paid: 0, balance: debt }
     }
     return { totalCost: Math.max(0, currentDebt), paid: 0, balance: currentDebt }
   }, [
@@ -406,15 +415,19 @@ export function DentifyProPaymentModal({
   const splitTotal = splitRows.reduce((sum, r) => sum + parseMoneyInput(r.amountStr), 0)
   const effectiveEnteredAmount = splitMode ? splitTotal : amountNumber
 
+  const alreadyPaidForPreview = editingPayment
+    ? Math.max(0, resolvedFinance.paid - (Number(editingPayment.amount) || 0))
+    : resolvedFinance.paid
+
   const preview = useMemo(
     () =>
       computePaymentPreview({
         totalCost: resolvedFinance.totalCost,
-        alreadyPaid: resolvedFinance.paid,
+        alreadyPaid: alreadyPaidForPreview,
         enteredAmount: effectiveEnteredAmount,
         discountPercent,
       }),
-    [resolvedFinance.totalCost, resolvedFinance.paid, effectiveEnteredAmount, discountPercent]
+    [resolvedFinance.totalCost, alreadyPaidForPreview, effectiveEnteredAmount, discountPercent]
   )
 
   const duplicateMsg = useMemo(() => {
@@ -605,7 +618,24 @@ export function DentifyProPaymentModal({
             createdChequeId: createdCheque.id,
           })
         }
-        showToast('success', 'چک صیادی در وضعیت در انتظار وصول ثبت شد (پس از پاس شدن از مانده کسر می‌شود)')
+        if (!editingPayment && setFollowUpReminder && reminderDueDate) {
+          await createManualReminder({
+            patient_id: resolvedPatientId || null,
+            title:
+              reminderTitle.trim() ||
+              (preview.remainingAfterPayment > 0
+                ? `یادآوری پرداخت مابقی مانده (${formatCurrency(preview.remainingAfterPayment)} ت)`
+                : 'یادآوری پیگیری درمان'),
+            amount: preview.remainingAfterPayment > 0 ? preview.remainingAfterPayment : null,
+            due_date: reminderDueDate,
+            notes: description || null,
+            status: 'pending',
+          }).catch(() => {})
+        }
+        showToast(
+          'success',
+          `چک صیادی در وضعیت در انتظار وصول ثبت شد${setFollowUpReminder ? ' و یادآوری پیگیری نیز تنظیم گردید' : ' (پس از پاس شدن از مانده کسر می‌شود)'}`
+        )
         setAmountStr('')
         setChequeNumber('')
         setChequeBankName('')
@@ -624,11 +654,25 @@ export function DentifyProPaymentModal({
           )
         )
       }
+      if (!editingPayment && setFollowUpReminder && reminderDueDate) {
+        await createManualReminder({
+          patient_id: resolvedPatientId || null,
+          title:
+            reminderTitle.trim() ||
+            (preview.remainingAfterPayment > 0
+              ? `یادآوری پرداخت مابقی مانده (${formatCurrency(preview.remainingAfterPayment)} ت)`
+              : 'یادآوری پیگیری درمان'),
+          amount: preview.remainingAfterPayment > 0 ? preview.remainingAfterPayment : null,
+          due_date: reminderDueDate,
+          notes: description || null,
+          status: 'pending',
+        }).catch(() => {})
+      }
       showToast(
         'success',
         editingPayment
           ? 'تغییرات پرداخت با موفقیت در سیستم ذخیره شد'
-          : `تراکنش ${toPersianDigits(formatCurrency(check.normalizedAmount))} تومانی با موفقیت در صندوق و مالی ثبت شد`
+          : `تراکنش ${toPersianDigits(formatCurrency(check.normalizedAmount))} تومانی ثبت شد${setFollowUpReminder ? ' + یادآوری پیگیری ذخیره شد' : ''}`
       )
       setAmountStr('')
       setReferenceNumber('')
@@ -931,21 +975,56 @@ export function DentifyProPaymentModal({
               accentColor="#059669"
               options={[
                 { value: '', label: 'پرداخت روی پرونده (انتخاب پزشک و دندان)' },
-                ...patientTreatments.map((t) => ({
-                  value: `t:${t.id}`,
-                  label: `${t.procedure_name || 'درمان'}${t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''} (${formatCurrency(t.total_price || 0)} ت)`,
-                })),
-                ...patientImplants.map((c) => ({
-                  value: `i:${c.id}`,
-                  label: `ایمپلنت ${c.brand || ''}${c.tooth_number ? ` — دندان ${toothLabel(c.tooth_number)}` : ''} (${formatCurrency(c.total_cost || 0)} ت)`,
-                })),
-                ...patientLabs.map((o) => ({
-                  value: `l:${o.id}`,
-                  label: `لابراتوار: ${o.work_type || 'سفارش'}${o.tooth_number ? ` — دندان ${toothLabel(o.tooth_number)}` : ''}${o.cost ? ` (${formatCurrency(o.cost)} ت)` : ''}`,
-                })),
+                ...patientTreatments.map((t) => {
+                  const rawD = String(t.completed_at || t.created_at || '').slice(0, 10)
+                  const jDate = rawD ? toJalaliStringPretty(rawD) : ''
+                  return {
+                    value: `t:${t.id}`,
+                    label: `${t.procedure_name || 'درمان'}${t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''}${jDate ? ` (${jDate})` : ''} — ${formatCurrency(t.total_price || 0)} ت`,
+                  }
+                }),
+                ...patientImplants.map((c) => {
+                  const rawD = String(c.surgery_date || c.created_at || '').slice(0, 10)
+                  const jDate = rawD ? toJalaliStringPretty(rawD) : ''
+                  return {
+                    value: `i:${c.id}`,
+                    label: `ایمپلنت ${c.brand || ''}${c.tooth_number ? ` — دندان ${toothLabel(c.tooth_number)}` : ''}${jDate ? ` (${jDate})` : ''} — ${formatCurrency(c.total_cost || 0)} ت`,
+                  }
+                }),
+                ...patientLabs.map((o) => {
+                  const rawD = String(o.created_at || '').slice(0, 10)
+                  const jDate = rawD ? toJalaliStringPretty(rawD) : ''
+                  return {
+                    value: `l:${o.id}`,
+                    label: `لابراتوار: ${o.work_type || 'سفارش'}${o.tooth_number ? ` — دندان ${toothLabel(o.tooth_number)}` : ''}${jDate ? ` (${jDate})` : ''}${o.cost ? ` — ${formatCurrency(o.cost)} ت` : ''}`,
+                  }
+                }),
               ]}
             />
           )}
+
+          {/* Selected Treatment Inline History & Financial Breakdown */}
+          {treatmentId && (() => {
+            const selT = patientTreatments.find((x) => x.id === treatmentId)
+            if (!selT) return null
+            const rawD = String(selT.completed_at || selT.created_at || '').slice(0, 10)
+            const tFee = Number(selT.patient_share ?? selT.total_price ?? 0)
+            const tPaid = patientPayments
+              .filter((p) => isPaymentCounted(p) && p.treatment_id === selT.id)
+              .reduce((s, p) => s + (Number(p.amount) || 0), 0)
+            const tRem = Math.max(0, tFee - tPaid)
+            return (
+              <div className="p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50 text-[11px] flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-indigo-900 dark:text-indigo-200">
+                  تاریخ کار: {rawD ? toJalaliStringPretty(rawD) : 'ثبت‌نشده'}
+                  {selT.discount && selT.discount > 0 ? ` · تخفیف: ${formatCurrency(selT.discount)} ت` : ''}
+                </span>
+                <span className="font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+                  تعرفه: {formatCurrency(tFee)} ت · پرداخت‌شده: {formatCurrency(tPaid)} ت · مانده این کار: {formatCurrency(tRem)} ت
+                </span>
+              </div>
+            )
+          })()}
 
           {/* 3. Required Treating Doctor + Payment Date — Perfectly Aligned Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
@@ -1378,6 +1457,81 @@ export function DentifyProPaymentModal({
               className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-medium text-slate-900 dark:text-slate-100"
             />
           </div>
+
+          {/* 9. Optional Follow-Up Reminder right inside Payment Collection */}
+          {!editingPayment && !splitMode && (
+            <div className="p-3 rounded-2xl border border-amber-200/80 dark:border-amber-800/50 bg-amber-50/50 dark:bg-amber-950/20 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="flex items-center gap-2 text-xs font-black text-amber-900 dark:text-amber-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={setFollowUpReminder}
+                    onChange={(e) => {
+                      const next = e.target.checked
+                      setSetFollowUpReminder(next)
+                      if (next && !reminderTitle.trim()) {
+                        setReminderTitle(
+                          preview.remainingAfterPayment > 0
+                            ? `یادآوری پرداخت مابقی مانده (${formatCurrency(preview.remainingAfterPayment)} ت)`
+                            : 'یادآوری پیگیری درمان'
+                        )
+                      }
+                    }}
+                    className="w-4 h-4 accent-amber-600 rounded"
+                  />
+                  <Bell size={14} className="text-amber-600 shrink-0" />
+                  <span>تنظیم یادآوری پیگیری / مابقی مانده</span>
+                </label>
+                {preview.remainingAfterPayment > 0 && !setFollowUpReminder && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSetFollowUpReminder(true)
+                      setReminderTitle(`یادآوری پرداخت مابقی مانده (${formatCurrency(preview.remainingAfterPayment)} ت)`)
+                    }}
+                    className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 cursor-pointer"
+                  >
+                    یادآوری مانده
+                  </button>
+                )}
+              </div>
+
+              {setFollowUpReminder && (
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {[
+                      { label: '+۷ روز', days: 7 },
+                      { label: '+۱۴ روز', days: 14 },
+                      { label: '+۳۰ روز', days: 30 },
+                    ].map((preset) => (
+                      <button
+                        key={preset.days}
+                        type="button"
+                        onClick={() => setReminderDueDate(clinicLocalDate(new Date(Date.now() + preset.days * 86400000)))}
+                        className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 cursor-pointer"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={reminderTitle}
+                      onChange={(e) => setReminderTitle(e.target.value)}
+                      placeholder="عنوان یادآوری..."
+                      className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-amber-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100"
+                    />
+                    <PersianDateInput
+                      label=""
+                      value={reminderDueDate}
+                      onChange={setReminderDueDate}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Footer Submit Bar */}
           <div className="pt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-slate-800">

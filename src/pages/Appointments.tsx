@@ -874,7 +874,7 @@ export default function Appointments() {
           created_by: null,
           last_reminder_sent: null,
           reminder_count: 0,
-          reminder_enabled: false,
+          reminder_enabled: true,
           booking_source: null,
           confirmed_at: null,
           confirmed_by: null,
@@ -3594,9 +3594,7 @@ export default function Appointments() {
         unitName={selectedDrawerAppt?.unit?.name}
         onStatusChange={(status) => {
           if (selectedDrawerAppt) {
-            updateAppointment(selectedDrawerAppt.id, { status } as any)
-              .then(() => loadData())
-              .catch(() => {})
+            quickStatus(selectedDrawerAppt, status)
           }
         }}
         onReschedule={() => {
@@ -3607,13 +3605,24 @@ export default function Appointments() {
         onStartEncounter={() => {
           if (selectedDrawerAppt?.patient_id) {
             navigate('/treatments', {
-              state: { quickTreatPatientId: selectedDrawerAppt.patient_id },
+              state: {
+                quickStartPatientId: selectedDrawerAppt.patient_id,
+                quickStartDoctorId: selectedDrawerAppt.doctor_id || undefined,
+                quickStartDate: selectedDrawerAppt.date || undefined,
+              },
             })
           }
         }}
         onOpenBilling={() => {
           if (selectedDrawerAppt?.patient_id) {
-            navigate(`/patients/${selectedDrawerAppt.patient_id}`, { state: { initialTab: 'payments' } })
+            navigate(`/patients/${selectedDrawerAppt.patient_id}`, {
+              state: {
+                initialTab: 'payments',
+                openPaymentModal: true,
+                doctorId: selectedDrawerAppt.doctor_id || undefined,
+                paymentDate: selectedDrawerAppt.date || undefined,
+              },
+            })
           } else {
             navigate('/billing')
           }

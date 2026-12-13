@@ -592,6 +592,7 @@ export default function Treatments() {
     const locState = location.state as {
       openEncounterId?: string
       quickStartPatientId?: string
+      quickStartDoctorId?: string
       mode?: 'treatment' | 'visit'
     } | null
     if (!locState) return
@@ -604,7 +605,7 @@ export default function Treatments() {
       }
     } else if (locState.quickStartPatientId) {
       setQuickTreatPatientId(locState.quickStartPatientId)
-      setQuickTreatDoctorId('')
+      setQuickTreatDoctorId(locState.quickStartDoctorId || '')
       setQuickTreatAttempted(false)
       setQuickModalMode(locState.mode || 'visit')
       setQuickTreatModalOpen(true)

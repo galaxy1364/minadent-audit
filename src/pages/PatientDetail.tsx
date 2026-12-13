@@ -85,6 +85,7 @@ import {
   Search,
   Scissors,
   Zap,
+  Bell,
 } from 'lucide-react'
 import { tileThemes, getHashColor } from '../lib/colors'
 import { useDataRefresh } from '../lib/realtimeSync'
@@ -131,6 +132,8 @@ import {
   createOrthoExam,
   updateOrthoExam,
   fetchPatients,
+  fetchManualReminders,
+  createManualReminder,
 } from '../lib/api'
 import {
   toJalaliString,
@@ -140,7 +143,7 @@ import {
   formatTime,
   toEnglishDigits,
 } from '../lib/persianDate'
-import { calcPatientBalance } from '../lib/finance'
+import { calcPatientBalance, isPaymentCounted } from '../lib/finance'
 import { buildSchedule } from '../lib/installments'
 import {
   Patient,
@@ -167,6 +170,7 @@ import {
   PaymentPlan,
   Installment,
   ToothRecordInput,
+  ManualReminder,
 } from '../types'
 import {
   Modal,
@@ -386,6 +390,9 @@ export default function PatientDetail() {
     openChequeModal?: boolean
     openPlanModal?: boolean
     focusSection?: string
+    doctorId?: string
+    paymentDate?: string
+    treatmentId?: string
   }
   const { confirmAction, ConfirmActionModal } = useConfirmAction()
   const { privacyMode, maskNationalId, maskPhoneNumber } = usePrivacyMode()
@@ -413,7 +420,9 @@ export default function PatientDetail() {
 
   // Tab state
   type MainTabType = 'overview' | 'clinical' | 'appointments' | 'finance_docs'
-  const initial = locState.initialTab || 'overview'
+  const queryTabRaw = new URLSearchParams(location.search).get('tab')
+  const queryTab = queryTabRaw === 'finance' ? 'payments' : queryTabRaw
+  const initial = locState.initialTab || queryTab || 'overview'
   const getInitialMainTab = useCallback((tab: string): MainTabType => {
     if (['overview'].includes(tab)) return 'overview'
     if (['appointments'].includes(tab)) return 'appointments'
@@ -429,11 +438,12 @@ export default function PatientDetail() {
         'orthognathic',
         'tscan_occlusion',
         'phases',
+        'reminders',
       ].includes(tab)
     )
       return 'clinical'
     if (
-      ['payments', 'labOrders', 'prescriptions', 'radiology', 'consent', 'insurance', 'documents', 'timeline'].includes(
+      ['payments', 'safteh', 'labOrders', 'prescriptions', 'radiology', 'consent', 'insurance', 'documents', 'timeline'].includes(
         tab
       )
     )
@@ -442,7 +452,7 @@ export default function PatientDetail() {
   }, [])
 
   const [mainTab, setMainTab] = useState<MainTabType>(getInitialMainTab(initial))
-  const [subView, setSubView] = useState<string | null>(['overview', 'appointments'].includes(initial) ? null : initial)
+  const [subView, setSubView] = useState<string | null>(initial === 'overview' ? null : initial)
 
   // iOS edge-swipe-back / Android back gesture returns to the sub-view menu
   // instead of leaving the patient detail page entirely — this sub-view is
@@ -450,7 +460,7 @@ export default function PatientDetail() {
   useBackDismiss(subView !== null, () => setSubView(null))
   const switchTab = (tab: string) => {
     setMainTab(getInitialMainTab(tab))
-    setSubView(['overview', 'appointments'].includes(tab) ? null : tab)
+    setSubView(tab === 'overview' ? null : tab)
   }
 
   // Tab data
@@ -488,6 +498,11 @@ export default function PatientDetail() {
   }, [labOrders])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlan[]>([])
   const [installments, setInstallments] = useState<Installment[]>([])
+  const [manualReminders, setManualReminders] = useState<ManualReminder[]>([])
+  const [inlineRemTitle, setInlineRemTitle] = useState('')
+  const [inlineRemDueDate, setInlineRemDueDate] = useState(() => clinicLocalDate(new Date(Date.now() + 7 * 86400000)))
+  const [inlineRemNotes, setInlineRemNotes] = useState('')
+  const [savingInlineRem, setSavingInlineRem] = useState(false)
 
   // Document / Paper Record Scanner Modal (دوربین و اسکنر مدارک و رادیولوژی)
   const [scannerModalOpen, setScannerModalOpen] = useState(false)
@@ -729,6 +744,7 @@ export default function PatientDetail() {
         allPm,
         allTr,
         implCostItems,
+        allRem,
       ] = await Promise.all([
         fetchTimeline(id),
         fetchTreatments(undefined, id),
@@ -752,6 +768,7 @@ export default function PatientDetail() {
         fetchPayments(),
         fetchTreatments(),
         fetchImplantCostItems(),
+        fetchManualReminders().catch(() => [] as ManualReminder[]),
       ])
       setTimeline(tl)
       setCheques(chq.filter((c) => c.patient_id === id))
@@ -762,6 +779,7 @@ export default function PatientDetail() {
       setAllTreatments(allTr)
       setAllImplantCases(implAll)
       setImplantCostItems(implCostItems)
+      setManualReminders(allRem.filter((r) => r.patient_id === id && r.status === 'pending'))
       setToothRecords(tr_records)
       setPrescriptions(pres as unknown as Prescription[])
       setRadiologyImages(radio)
@@ -1035,21 +1053,30 @@ export default function PatientDetail() {
   useEffect(() => {
     if (!patient) return
 
-    if (locState.initialTab) {
-      setMainTab(getInitialMainTab(locState.initialTab))
-      setSubView(['overview', 'appointments'].includes(locState.initialTab) ? null : locState.initialTab)
+    const urlTabRaw = new URLSearchParams(location.search).get('tab')
+    const urlTab = urlTabRaw === 'finance' ? 'payments' : urlTabRaw
+    const targetTab = locState.initialTab || urlTab
+    if (targetTab) {
+      setMainTab(getInitialMainTab(targetTab))
+      setSubView(targetTab === 'overview' ? null : targetTab)
     }
 
     if (locState.openPaymentModal) {
       setEditingPayment(null)
       setPaymentInitialValues({
         amount: patientBalance.balance > 0 ? patientBalance.balance : undefined,
+        doctorId: locState.doctorId,
+        paymentDate: locState.paymentDate,
+        treatmentId: locState.treatmentId,
       })
       setPaymentModalOpen(true)
+      window.history.replaceState({}, '')
     } else if (locState.openChequeModal) {
       setChequeModalOpen(true)
+      window.history.replaceState({}, '')
     } else if (locState.openPlanModal) {
       setPlanModalOpen(true)
+      window.history.replaceState({}, '')
     }
 
     if (locState.focusSection) {
@@ -1064,14 +1091,18 @@ export default function PatientDetail() {
       return () => clearTimeout(timer)
     }
     return undefined
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     patient,
     locState.openPaymentModal,
     locState.openChequeModal,
     locState.openPlanModal,
     locState.focusSection,
-    patientBalance.balance,
     locState.initialTab,
+    locState.doctorId,
+    locState.paymentDate,
+    locState.treatmentId,
+    location.search,
     getInitialMainTab,
   ])
 
@@ -2789,6 +2820,17 @@ export default function PatientDetail() {
             type="button"
             onClick={() => {
               h.tap()
+              switchTab('reminders')
+            }}
+            className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full bg-white/90 text-rose-800 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer touch-manipulation whitespace-nowrap"
+          >
+            <Bell size={14} className="text-rose-500" />
+            <span>یادآوری ({toPersianDigits(manualReminders.length)})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              h.tap()
               setDentifyRxModalOpen(true)
             }}
             className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full bg-white/90 text-emerald-900 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer touch-manipulation whitespace-nowrap"
@@ -3634,6 +3676,14 @@ export default function PatientDetail() {
                 const statusMeta = treatmentStatuses.find((s) => s.value === t.status) || treatmentStatuses[0]
                 const isDone = t.status === 'completed'
                 const itemTotal = Number(t.total_price || 0)
+                const itemFee = Number(t.patient_share ?? t.total_price ?? 0)
+                const enc = t.encounter_id ? encounters.find((e) => e.id === t.encounter_id) : undefined
+                const effDocId = t.doctor_id || enc?.doctor_id || null
+                const workDate = String(t.completed_at || enc?.encounter_date || t.created_at || '').slice(0, 10)
+                const paidForItem = payments
+                  .filter((p) => isPaymentCounted(p) && p.treatment_id === t.id)
+                  .reduce((s, p) => s + (Number(p.amount) || 0), 0)
+                const remForItem = Math.max(0, itemFee - paidForItem)
                 const toothText = group.tooth === 'عمومی' ? 'عمومی' : `دندان ${toothLabel(group.tooth)}`
                 return (
                   <div key={t.id} className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
@@ -3660,10 +3710,11 @@ export default function PatientDetail() {
                         <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-1">
                           {toothText}
                           {t.tooth_surface ? ` · سطح ${formatSurfaces(t.tooth_surface)}` : ''}
-                          {t.doctor_id ? ` · ${getDoctorName(t.doctor_id)}` : ''}
+                          {effDocId ? ` · ${getDoctorName(effDocId)}` : ''}
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
-                          {toJalaliStringPretty(String(t.created_at).slice(0, 10))}
+                        <p className="text-[10px] text-slate-500 mt-0.5">
+                          تاریخ: {workDate ? toJalaliStringPretty(workDate) : 'ثبت‌نشده'}
+                          {t.discount && t.discount > 0 ? ` · تخفیف: ${formatCurrency(t.discount)} ت` : ''}
                         </p>
                       </div>
                       {canManagerEdit && (
@@ -3679,13 +3730,40 @@ export default function PatientDetail() {
                         </button>
                       )}
                     </div>
-                    <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-xs font-bold">
-                      <span className="text-purple-700 dark:text-purple-300 font-black tabular-nums">
-                        مبلغ: {formatCurrency(itemTotal)} ت
-                      </span>
-                      <span className="text-slate-500 text-[11px]">
-                        {isDone ? 'تکمیل و ثبت در پرونده' : 'در جریان درمان'}
-                      </span>
+                    <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 flex-wrap text-xs font-bold">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-purple-700 dark:text-purple-300 font-black tabular-nums">
+                          مبلغ: {formatCurrency(itemTotal)} ت
+                        </span>
+                        <span className="text-emerald-600 dark:text-emerald-400 text-[11px] tabular-nums">
+                          پرداختی: {formatCurrency(paidForItem)} ت
+                        </span>
+                        {remForItem > 0 && (
+                          <span className="text-rose-600 dark:text-rose-400 text-[11px] tabular-nums">
+                            مانده: {formatCurrency(remForItem)} ت
+                          </span>
+                        )}
+                      </div>
+                      {t.status !== 'cancelled' && remForItem > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenPaymentModal({
+                              treatmentId: t.id,
+                              doctorId: effDocId || undefined,
+                              toothNumber: t.tooth_number || undefined,
+                              amount: remForItem,
+                            })
+                          }
+                          className="min-h-[36px] px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-black cursor-pointer touch-manipulation"
+                        >
+                          دریافت وجه
+                        </button>
+                      ) : (
+                        <span className="text-slate-500 text-[11px]">
+                          {isDone ? 'تکمیل و ثبت در پرونده' : 'در جریان درمان'}
+                        </span>
+                      )}
                     </div>
                   </div>
                 )
@@ -4677,6 +4755,7 @@ export default function PatientDetail() {
           labOrders={labOrders}
           payments={payments}
           doctors={doctors}
+          encounters={encounters}
           canManagerEdit={canManagerEdit}
           onEditTreatment={handleOpenEditTreatment}
           onEditImplant={handleOpenEditImplant}
@@ -4690,6 +4769,7 @@ export default function PatientDetail() {
             patientName={`${patient!.first_name} ${patient!.last_name}`}
             payments={payments}
             treatments={treatments}
+            balanceOverride={patientBalance}
             currentPatient={patient ?? undefined}
             allPatients={allPatients}
             allPayments={allPayments}
@@ -6588,6 +6668,7 @@ export default function PatientDetail() {
       { id: 'appointments', label: 'نوبت', icon: Calendar, color: '#0EA5E9', count: appointments.length },
       { id: 'labOrders', label: 'لابراتوار', icon: FlaskConical, color: '#EC4899', count: labOrders.length },
       { id: 'implants', label: 'ایمپلنت', icon: Bone, color: '#06B6D4', count: implantCases.length },
+      { id: 'reminders', label: 'یادآوری', icon: Bell, color: '#EF4444', count: manualReminders.length },
       { id: 'phases', label: 'فازها', icon: Layers, color: '#F97316' },
       { id: 'radiology', label: 'رادیولوژی', icon: ImageIcon, color: '#3B82F6', count: radiologyImages.length },
       { id: 'prescriptions', label: 'نسخه‌ها', icon: Pill, color: '#10B981', count: prescriptions.length },
@@ -6725,6 +6806,103 @@ export default function PatientDetail() {
                 {subView === 'appointments' && renderAppointments()}
                 {subView === 'payments' && renderPayments()}
                 {subView === 'safteh' && <BoltSaftehTab patients={[patient]} scopedPatientId={patient.id} />}
+                {subView === 'reminders' && (
+                  <div className="space-y-4" data-testid="patient-reminders-tab">
+                    <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 space-y-3">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 className="text-sm font-black text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
+                          <Bell size={16} className="text-rose-500" />
+                          ثبت سریع یادآوری پیگیری بیمار
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            h.tap()
+                            navigate('/reminders', {
+                              state: {
+                                openCreateModal: true,
+                                patientId: patient.id,
+                                title:
+                                  patientBalance.balance > 0
+                                    ? `پیگیری مانده ${formatCurrency(patientBalance.balance)} ت — ${patient.first_name} ${patient.last_name}`
+                                    : `پیگیری درمان — ${patient.first_name} ${patient.last_name}`,
+                                amount: patientBalance.balance > 0 ? patientBalance.balance : undefined,
+                              },
+                            })
+                          }}
+                          className="text-xs font-bold text-rose-700 dark:text-rose-300 underline cursor-pointer"
+                        >
+                          باز کردن در بخش یادآوری‌ها
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <Input
+                          label="عنوان یادآوری *"
+                          value={inlineRemTitle}
+                          onChange={setInlineRemTitle}
+                          placeholder={patientBalance.balance > 0 ? 'مثلاً: یادآوری تسویه مابقی مانده' : 'مثلاً: چکاپ ۶ ماهه / کنترل بخیه'}
+                        />
+                        <PersianDateInput label="تاریخ سررسید *" value={inlineRemDueDate} onChange={setInlineRemDueDate} />
+                      </div>
+                      <Input
+                        label="توضیحات (اختیاری)"
+                        value={inlineRemNotes}
+                        onChange={setInlineRemNotes}
+                        placeholder="توضیحات پیگیری..."
+                      />
+                      <Button
+                        disabled={savingInlineRem}
+                        onClick={async () => {
+                          if (!inlineRemTitle.trim() || !inlineRemDueDate) {
+                            showToast('error', 'عنوان و تاریخ سررسید یادآوری الزامی است')
+                            return
+                          }
+                          setSavingInlineRem(true)
+                          try {
+                            await createManualReminder({
+                              patient_id: patient.id,
+                              title: inlineRemTitle.trim(),
+                              amount: patientBalance.balance > 0 ? patientBalance.balance : null,
+                              due_date: inlineRemDueDate,
+                              notes: inlineRemNotes.trim() || null,
+                              status: 'pending',
+                            })
+                            setInlineRemTitle('')
+                            setInlineRemNotes('')
+                            showToast('success', 'یادآوری برای این بیمار ثبت شد')
+                            await loadTabData()
+                          } catch {
+                            showToast('error', 'خطا در ثبت یادآوری')
+                          } finally {
+                            setSavingInlineRem(false)
+                          }
+                        }}
+                        className="w-full !bg-rose-600 hover:!bg-rose-700 text-white"
+                      >
+                        {savingInlineRem ? 'در حال ثبت...' : 'ثبت یادآوری'}
+                      </Button>
+                    </div>
+
+                    {manualReminders.length === 0 ? (
+                      <div className="text-center py-6 text-xs text-slate-500">یادآوری فعالی برای این بیمار ثبت نشده است</div>
+                    ) : (
+                      <div className="space-y-2">
+                        {manualReminders.map((mr) => (
+                          <div key={mr.id} className="glass-card p-3 flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-slate-900 dark:text-white truncate">{mr.title}</p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">
+                                سررسید: {toJalaliStringPretty(mr.due_date)}
+                                {mr.amount ? ` · مبلغ: ${formatCurrency(mr.amount)} ت` : ''}
+                              </p>
+                            </div>
+                            <Badge color="warning">در انتظار</Badge>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {subView === 'teeth' && renderTeethChart()}
                 {subView === 'perio' && (
                   <PeriodontalChart

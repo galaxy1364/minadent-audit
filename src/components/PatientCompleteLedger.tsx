@@ -24,11 +24,24 @@ export interface PatientCompleteLedgerProps {
   labOrders: LabOrder[]
   payments: Payment[]
   doctors: Doctor[]
+  encounters?: { id: string; doctor_id?: string | null; encounter_date?: string | null }[]
   canManagerEdit: boolean
   onEditTreatment?: (t: Treatment) => void
   onEditImplant?: (c: ImplantCase) => void
   onEditLabOrder?: (o: LabOrder) => void
   onEditPayment?: (p: Payment) => void
+}
+
+const COMPLETE_LEDGER_METHOD_LABELS: Record<string, string> = {
+  card: 'کارتخوان',
+  pos: 'کارتخوان',
+  cash: 'نقدی',
+  transfer: 'کارت‌به‌کارت',
+  card_to_card: 'کارت‌به‌کارت',
+  cheque: 'چک',
+  cheque_endorsement: 'واگذاری چک',
+  insurance: 'بیمه',
+  installment: 'قسطی',
 }
 
 interface UnifiedRow {
@@ -51,6 +64,7 @@ export function PatientCompleteLedger({
   labOrders,
   payments,
   doctors,
+  encounters = [],
   canManagerEdit,
   onEditTreatment,
   onEditImplant,
@@ -67,6 +81,11 @@ export function PatientCompleteLedger({
     return map
   }, [doctors])
 
+  const encounterById = useMemo(
+    () => new Map(encounters.map((e) => [e.id, e])),
+    [encounters]
+  )
+
   const rows = useMemo<UnifiedRow[]>(() => {
     const list: UnifiedRow[] = []
 
@@ -74,17 +93,22 @@ export function PatientCompleteLedger({
       if (t.status === 'cancelled') continue
       const statusLabel =
         t.status === 'completed' ? 'انجام‌شده' : t.status === 'in_progress' ? 'در حال انجام' : 'برنامه‌ریزی‌شده'
+      const enc = t.encounter_id ? encounterById.get(t.encounter_id) : undefined
+      const effDocId = t.doctor_id || enc?.doctor_id || null
+      const workDate = String(t.completed_at || enc?.encounter_date || t.created_at || '').slice(0, 10)
       list.push({
         id: `t-${t.id}`,
         kind: 'treatment',
-        date: String(t.completed_at || t.created_at || '').slice(0, 10),
+        date: workDate,
         title: t.procedure_name || t.description || 'درمان',
-        doctorName: t.doctor_id ? doctorNameById.get(t.doctor_id) ?? null : null,
+        doctorName: effDocId ? doctorNameById.get(effDocId) ?? null : null,
         toothNumber: t.tooth_number ?? null,
         amount: t.total_price ?? null,
         isPayment: false,
         badge: statusLabel,
-        notes: t.notes ?? null,
+        notes: [t.discount && t.discount > 0 ? `تخفیف: ${formatCurrency(t.discount)} ت` : null, t.notes]
+          .filter(Boolean)
+          .join(' · ') || null,
         onEdit: canManagerEdit && onEditTreatment ? () => onEditTreatment(t) : undefined,
       })
     }
@@ -126,20 +150,17 @@ export function PatientCompleteLedger({
     for (const p of payments) {
       if (p.status === 'cancelled' || p.status === 'failed') continue
       const attr = resolveAttribution(p, treatments as never, doctors as never, implantCases as never)
+      const enc = p.encounter_id ? encounterById.get(p.encounter_id) : undefined
+      const fallbackDocName =
+        attr.doctorName || (enc?.doctor_id ? doctorNameById.get(enc.doctor_id) ?? null : null)
       const methodLabel =
-        p.payment_method === 'card'
-          ? 'کارتخوان'
-          : p.payment_method === 'cash'
-            ? 'نقدی'
-            : p.payment_method === 'transfer'
-              ? 'کارت‌به‌کارت'
-              : p.payment_method || 'پرداخت'
+        (p.payment_method && COMPLETE_LEDGER_METHOD_LABELS[p.payment_method]) || p.payment_method || 'پرداخت'
       list.push({
         id: `p-${p.id}`,
         kind: 'payment',
         date: String(p.payment_date || p.created_at || '').slice(0, 10),
         title: attr.procedureName ? `پرداخت بابت ${attr.procedureName}` : `دریافت وجه (${methodLabel})`,
-        doctorName: attr.doctorName ? formatDoctorTitle(attr.doctorName) : null,
+        doctorName: fallbackDocName ? formatDoctorTitle(fallbackDocName) : null,
         toothNumber: attr.toothNumber,
         amount: p.amount ?? 0,
         isPayment: true,
@@ -150,7 +171,7 @@ export function PatientCompleteLedger({
     }
 
     return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-  }, [treatments, implantCases, labOrders, payments, doctors, doctorNameById, canManagerEdit, onEditTreatment, onEditImplant, onEditLabOrder, onEditPayment])
+  }, [treatments, implantCases, labOrders, payments, doctors, doctorNameById, encounterById, canManagerEdit, onEditTreatment, onEditImplant, onEditLabOrder, onEditPayment])
 
   const filtered = filter === 'all' ? rows : rows.filter((r) => r.kind === filter)
 

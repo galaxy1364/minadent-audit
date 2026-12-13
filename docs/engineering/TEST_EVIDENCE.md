@@ -398,3 +398,21 @@
   - `node scripts/audit-system-health.mjs`: `utcIsoDateSlice: 10`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1` (`src/lib/demoData.ts:25`)
 - **Honest Verification Boundaries**:
   - Live production Supabase RLS policies, Postgres triggers/PgBouncer concurrency, physical iPhone/Android hardware battery & carrier network handover, real SMS gateway delivery, and interactive React DOM (`axe-core`) component mounting remain outside the local `fake-indexeddb` sandbox test boundary.
+
+
+---
+
+## Run ID: `MD-EVD-0012` (Stitch-by-Stitch Daily Clinical Workflow Audit & End-to-End Continuity — Release #14)
+- **Timestamp (UTC)**: `2026-12-13T14:14:00Z`
+- **Git Commit / Branch**: pending commit on `aistudio-v3.8.250-remediation`
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — pending Deploy #14
+- **Automated Test Suite (`task-2017`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (**`16 passed (16)`** files, **`60 passed (60)`** tests, `0` failed, `0` skipped, duration `25.77s`):
+  - `src/test/dailyClinicalWorkflow.real.test.ts` — `2/2 PASS` (`31ms`) — tests per-doctor `buildDoctorLedger` attribution from encounter & payment-to-treatment/encounter + cancelled implant exclusion, plus full daily workflow cross-verification (`calcPatientBalance` + `buildDoctorLedger` consistency).
+  - All 15 existing test suites (`58/58 PASS`).
+- **Static Checks, Build & Automated Health Scanner (`task-2017`)**:
+  - `npm run typecheck` (`tsc --noEmit`): `Exit Code: 0`
+  - `npm run lint` (`eslint .`): `Exit Code: 0` (`0 errors`, `349 warnings`)
+  - `npm run build` (`vite build`): `Exit Code: 0` (`✓ built in 25.94s`)
+  - `node scripts/audit-system-health.mjs`: `utcIsoDateSlice: 10`, `rawDocumentWrite: 28`, `rawTypeNumberInputs: 48`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1` (`src/lib/demoData.ts:25`)
+- **Honest Verification Boundaries**:
+  - Full-stack UI flows across `Appointments`, `Treatments`, `PatientDetail`, `DentifyProPaymentModal`, and `Reminders` were verified statically via `tsc --noEmit`, `eslint .`, and `vite build` alongside logic tests on `doctorLedger.ts` and `finance.ts`, not via live interactive browser E2E (Playwright) or live Supabase mutations.

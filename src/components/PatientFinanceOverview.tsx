@@ -694,7 +694,21 @@ export function PatientFinanceOverview({
                       <p className="text-3xs text-slate-500 mt-0.5">
                         {toJalaliStringPretty(p.payment_date)}
                         {p.payment_method &&
-                          ` · ${p.payment_method === 'cash' ? 'نقدی' : p.payment_method === 'card' ? 'کارتخوان' : p.payment_method === 'transfer' ? 'انتقال بانکی' : p.payment_method === 'cheque' ? 'چک' : p.payment_method}`}
+                          ` · ${
+                            (
+                              {
+                                cash: 'نقدی',
+                                card: 'کارتخوان',
+                                pos: 'کارتخوان',
+                                transfer: 'کارت‌به‌کارت',
+                                card_to_card: 'کارت‌به‌کارت',
+                                cheque: 'چک',
+                                cheque_endorsement: 'واگذاری چک',
+                                insurance: 'بیمه',
+                                installment: 'قسطی',
+                              } as Record<string, string>
+                            )[p.payment_method] || p.payment_method
+                          }`}
                         {p.pos_rrn ? ` · RRN ${toPersianDigits(p.pos_rrn)}` : ''}
                         {p.reference ? ` · مرجع ${p.reference}` : ''}
                       </p>
@@ -753,6 +767,13 @@ export function PatientFinanceOverview({
                     const total = t.total_price || 0
                     const insShare = t.insurance_share || 0
                     const patShare = t.patient_share ?? total
+                    const doc = t.doctor_id ? doctors.find((d) => d.id === t.doctor_id) : undefined
+                    const docName = doc ? formatDoctorTitle(doc.name) : null
+                    const workDate = String(t.completed_at || t.created_at || '').slice(0, 10)
+                    const paidForWork = payments
+                      .filter((p) => !isPaymentVoided(p) && p.status !== 'pending' && p.treatment_id === t.id)
+                      .reduce((s, p) => s + (Number(p.amount) || 0), 0)
+                    const remForWork = Math.max(0, patShare - paidForWork)
 
                     return (
                       <div
@@ -780,14 +801,25 @@ export function PatientFinanceOverview({
                           </div>
                         ) : (
                           <div className="flex items-center justify-between text-3xs">
-                            <span className="text-slate-500">سهم بیمار (آزاد)</span>
+                            <span className="text-slate-500">
+                              {t.discount && t.discount > 0 ? `تخفیف: ${formatCurrency(t.discount)} ت` : 'سهم بیمار (آزاد)'}
+                            </span>
                             <span className="text-slate-600 dark:text-slate-300 font-bold">
                               {formatCurrency(patShare)} ت
                             </span>
                           </div>
                         )}
 
-                        <p className="text-3xs text-slate-500">{toJalaliStringPretty(t.created_at)}</p>
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-3xs text-slate-500">
+                          <span>
+                            {toJalaliStringPretty(workDate)}
+                            {docName ? ` · ${docName}` : ''}
+                          </span>
+                          <span className="font-bold tabular-nums">
+                            پرداختی: {formatCurrency(paidForWork)} ت
+                            {remForWork > 0 ? ` · مانده: ${formatCurrency(remForWork)} ت` : ''}
+                          </span>
+                        </div>
                       </div>
                     )
                   })}

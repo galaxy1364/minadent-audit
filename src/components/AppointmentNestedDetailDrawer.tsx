@@ -40,8 +40,8 @@ export function AppointmentNestedDetailDrawer({
   onClose,
   appointment,
   patientName = 'بیمار نامشخص',
-  doctorName = 'دکتر مهدی امیری',
-  unitName = 'یونیت ۱',
+  doctorName = '',
+  unitName = '',
   onStatusChange,
   onReschedule,
   onStartEncounter,
@@ -265,7 +265,7 @@ export function AppointmentNestedDetailDrawer({
                   <div className="min-w-0">
                     <span className="text-3xs text-slate-400 dark:text-slate-500 font-bold block">پزشک معالج</span>
                     <span className="text-xs font-black text-slate-800 dark:text-slate-200 truncate block">
-                      {doctorName}
+                      {doctorName || 'پزشک تعیین‌نشده'}
                     </span>
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export function AppointmentNestedDetailDrawer({
                   <div className="min-w-0">
                     <span className="text-3xs text-slate-400 dark:text-slate-500 font-bold block">یونیت و صندلی</span>
                     <span className="text-xs font-black text-teal-700 dark:text-teal-300 truncate block">
-                      {unitName}
+                      {unitName || 'یونیت تعیین‌نشده'}
                     </span>
                   </div>
                 </div>

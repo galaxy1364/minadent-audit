@@ -5,7 +5,7 @@
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #12 `dpl_eoMN8UfK45CESf52F6Wj6SZ9VL6f` -> deploying Release #13, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #13 `dpl_VfGtQK8SLcnVBCgySwR6UmgcDNrR`, `READY`, Git Commit `fc9f1ff`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).

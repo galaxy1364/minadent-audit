@@ -381,8 +381,9 @@
 ---
 
 ## Run ID: `MD-EVD-0011` (Ultra-Heavy Multi-Role RBAC, Sync Chaos, 5,000-Op Financial Fuzz, Bulk Multi-Tooth, 2,000-Day Jalali & Cross-Module Dexie Cascade — Release #13)
-- **Timestamp (UTC)**: `2026-12-13T13:45:05Z`
-- **Branch**: `aistudio-v3.8.250-remediation`
+- **Timestamp (UTC)**: `2026-12-13T13:53:25Z`
+- **Git Commit / Branch**: `fc9f1ff` on `aistudio-v3.8.250-remediation`
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — Deploy #13 (`dpl_VfGtQK8SLcnVBCgySwR6UmgcDNrR`, `READY`)
 - **RED Baseline -> GREEN Real Test Execution**:
   - **RED Baseline (`task-1651`)**: Executed `npx vitest run src/test/ultraRbacSyncChaos.real.test.ts src/test/ultraFinanceBulkShareFuzz.real.test.ts src/test/ultraClinicalJalaliCascade.real.test.ts` prior to fixes -> **`11 failed | 0 passed (11)`** (`Exit Code: 1`), exposing real edge-case bugs across 19 modules.
   - **GREEN Command (`task-1841`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (**`15 passed (15)`** files, **`58 passed (58)`** tests, `0` failed, `0` skipped, duration `19.09s`):

@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
 - **Continuity Number**: `013`
-- **Last Updated**: `2026-12-13T14:56:00Z`
+- **Last Updated**: `2026-12-13T14:56:42Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, pending Deploy #15 from `aistudio-v3.8.250-remediation`, prior Deploy #14 `dpl_4UX5MQVDDuquGBXoNo1DDUJox5uR`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #15 `dpl_8ozBjYW4Yohxx5aYknH3qwJjLCa1`, `READY`, Git Commit `7766367`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -22,4 +22,4 @@
     4. **Supabase Server-Side RLS & Atomic RPC Migrations** (`supabase/migrations/202612130001_clinic_rls_policies.sql`, `202612130002_atomic_financial_rpcs.sql`, `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md`, `supabaseSqlRlsContract.real.test.ts` `3/3 PASS`): Idempotent DDL enabling/forcing RLS across 18 clinic tables, role-gated policies, append-only `audit_log` mutation trigger, and 3 ACID `FOR UPDATE` RPCs (`record_payment_atomic`, `update_cheque_status_atomic`, `record_bulk_treatments_atomic`).
     5. **Playwright E2E + `axe-core` + GitHub Actions CI** (`playwright.config.ts`, `e2e/support/demoBoot.ts`, `e2e/daily-clinical-workflow.spec.ts`, `e2e/all-modules-sweep.spec.ts`, `.github/workflows/ci.yml`): Verified all 6 Playwright tests across Desktop `1280×800` & Mobile `390×844` (24 routes sweep, full Appointments->PatientDetail->Payment->Reminder E2E flow, and `axe-core` WCAG `0` critical violations).
 - **Verified Final Automated Suite (`MD-EVD-0013`)**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`67/67 PASS` (`18/18` files, `0` skipped)**, `npm run test:e2e` -> **`6/6 PASS` (`desktop-chromium` + `mobile-iphone`)**, `npm run typecheck` -> `PASS`, `npm run lint` -> `0 errors` (`300 warnings`), `npm run build` -> `PASS` (`27.55s`), `npm run health:strict` -> `PASS` (`utcIsoDateSlice: 0`, `rawDocumentWrite: 0`, `fixedVhHeightModals: 0`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `failOpenOwnerFallback: 1`).
-- **Next Exact Action**: Commit, push to `origin/aistudio-v3.8.250-remediation`, deploy Release #15 to `https://minadent-audit.vercel.app`, and stamp exact deploy ID.
+- **Next Exact Action**: Deploy #15 (`dpl_8ozBjYW4Yohxx5aYknH3qwJjLCa1`) live at `https://minadent-audit.vercel.app`. Next optional remote operations (require owner cloud credentials): apply `supabase/migrations/*.sql` to Staging via `supabase db push` per `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md` and configure `VITE_SENTRY_DSN` in Vercel Environment Variables if external cloud telemetry is desired.

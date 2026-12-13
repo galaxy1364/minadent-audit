@@ -421,9 +421,9 @@
 ---
 
 ## Run ID: `MD-EVD-0013` (5-Pillar Production Engineering Upgrade + App-Wide Audit + Real Playwright E2E & CI — Release #15)
-- **Timestamp (UTC)**: `2026-12-13T14:56:00Z`
-- **Git Commit / Branch**: pending commit on `aistudio-v3.8.250-remediation`
-- **Live Production Verification**: `https://minadent-audit.vercel.app` — pending Deploy #15
+- **Timestamp (UTC)**: `2026-12-13T14:56:42Z`
+- **Git Commit / Branch**: `7766367` on `aistudio-v3.8.250-remediation`
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — Deploy #15 (`dpl_8ozBjYW4Yohxx5aYknH3qwJjLCa1`, `READY`)
 - **Vitest Automated Suite (`task-2378`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (**`18 passed (18)`** files, **`67 passed (67)`** tests, `0` failed, `0` skipped):
   - `src/test/observabilityTelemetry.real.test.ts` — `4/4 PASS` — `scrubPii` (NID/phone/email/Bearer/JWT), `parseSentryDsn` + `buildSentryEnvelope`, 30-entry breadcrumbs + `exportDiagnosticBundle()`, QuotaExceededError resilience.
   - `src/test/supabaseSqlRlsContract.real.test.ts` — `3/3 PASS` — 18-table `ENABLE + FORCE ROW LEVEL SECURITY`, immutable `audit_log` `BEFORE UPDATE OR DELETE` trigger, `record_payment_atomic`, `update_cheque_status_atomic`, `record_bulk_treatments_atomic`, consistency with `evaluateRlsPolicy`.

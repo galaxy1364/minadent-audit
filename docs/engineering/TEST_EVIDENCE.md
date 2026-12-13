@@ -403,9 +403,9 @@
 ---
 
 ## Run ID: `MD-EVD-0012` (Stitch-by-Stitch Daily Clinical Workflow Audit & End-to-End Continuity — Release #14)
-- **Timestamp (UTC)**: `2026-12-13T14:14:00Z`
-- **Git Commit / Branch**: pending commit on `aistudio-v3.8.250-remediation`
-- **Live Production Verification**: `https://minadent-audit.vercel.app` — pending Deploy #14
+- **Timestamp (UTC)**: `2026-12-13T14:21:01Z`
+- **Git Commit / Branch**: `8199e70` on `aistudio-v3.8.250-remediation`
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — Deploy #14 (`dpl_4UX5MQVDDuquGBXoNo1DDUJox5uR`, `READY`)
 - **Automated Test Suite (`task-2017`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (**`16 passed (16)`** files, **`60 passed (60)`** tests, `0` failed, `0` skipped, duration `25.77s`):
   - `src/test/dailyClinicalWorkflow.real.test.ts` — `2/2 PASS` (`31ms`) — tests per-doctor `buildDoctorLedger` attribution from encounter & payment-to-treatment/encounter + cancelled implant exclusion, plus full daily workflow cross-verification (`calcPatientBalance` + `buildDoctorLedger` consistency).
   - All 15 existing test suites (`58/58 PASS`).

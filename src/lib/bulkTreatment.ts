@@ -30,8 +30,13 @@ export interface BasketItem {
 
 /** جمع یک قلم پس از تخفیف — هرگز منفی نمی‌شود */
 export function itemTotal(item: BasketItem): number {
-  const gross = (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0)
-  const discount = Number(item.discount) || 0
+  const rawPrice = Number(item.unitPrice)
+  const rawQty = Number(item.quantity)
+  const rawDisc = Number(item.discount)
+  const price = Number.isFinite(rawPrice) ? Math.max(0, rawPrice) : 0
+  const qty = Number.isFinite(rawQty) ? Math.max(0, rawQty) : 0
+  const gross = price * qty
+  const discount = Number.isFinite(rawDisc) ? Math.max(0, rawDisc) : 0
   return Math.max(0, gross - discount)
 }
 
@@ -54,10 +59,15 @@ export function distinctTeeth(items: BasketItem[]): number {
  * و به کاربر می‌گوییم، ولی تصمیم با اوست.
  */
 export function findDuplicate(items: BasketItem[], candidate: Omit<BasketItem, 'tempId'>): BasketItem | null {
+  const cTooth = candidate.toothNumber.trim()
+  const cCode = candidate.procedureCode.trim()
+  const cName = candidate.procedureName.trim()
   return (
-    items.find(
-      (i) => i.toothNumber.trim() === candidate.toothNumber.trim() && i.procedureCode === candidate.procedureCode
-    ) ?? null
+    items.find((i) => {
+      if (i.toothNumber.trim() !== cTooth) return false
+      if (cCode) return i.procedureCode.trim() === cCode
+      return i.procedureCode.trim() === '' && i.procedureName.trim() === cName
+    }) ?? null
   )
 }
 
@@ -111,10 +121,13 @@ export function validateBasket(items: BasketItem[]): string | null {
   if (items.length === 0) return 'حداقل یک درمان به سبد اضافه کنید'
   for (const i of items) {
     if (!i.procedureName.trim()) return 'یکی از اقلام رویه‌ی درمانی ندارد'
-    if (!(Number(i.unitPrice) > 0)) return `قیمت «${i.procedureName}» وارد نشده است`
-    if (!(Number(i.quantity) > 0)) return `تعداد «${i.procedureName}» نامعتبر است`
-    if (Number(i.discount) < 0) return `تخفیف «${i.procedureName}» نمی‌تواند منفی باشد`
-    if (itemTotal(i) === 0 && Number(i.discount) > 0) {
+    const price = Number(i.unitPrice)
+    const qty = Number(i.quantity)
+    const disc = Number(i.discount)
+    if (!Number.isFinite(price) || price <= 0) return `قیمت «${i.procedureName}» وارد نشده است`
+    if (!Number.isFinite(qty) || qty <= 0) return `تعداد «${i.procedureName}» نامعتبر است`
+    if (!Number.isFinite(disc) || disc < 0) return `تخفیف «${i.procedureName}» نمی‌تواند منفی یا نامعتبر باشد`
+    if (disc > price * qty) {
       return `تخفیف «${i.procedureName}» از مبلغ کل بیشتر است`
     }
   }

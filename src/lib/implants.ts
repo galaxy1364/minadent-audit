@@ -71,15 +71,16 @@ export function calcSurgeryShare(
     costItems?: Array<{ kind?: string; quantity?: number | null; unit_price?: number | null; is_active?: boolean | null }>
   }
 ): number {
-  if (c.surgery_fee_mode === 'negotiated') return Math.round(c.surgery_fee_amount || 0)
+  if (c.surgery_fee_mode === 'negotiated') return Math.max(0, Math.round(c.surgery_fee_amount || 0))
+  const qtyOf = (q: number | null | undefined) => (q == null ? 1 : Math.max(0, Number(q) || 0))
   const activeItems = (options?.costItems || []).filter((ci) => ci.is_active !== false)
   const itemsTotal = activeItems.reduce(
-    (s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0),
+    (s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0),
     0
   )
   const consumablesAndParts = activeItems
     .filter((ci) => ['fixture', 'abutment', 'bone_graft', 'membrane', 'sinus_lift', 'gbr', 'other'].includes(ci.kind || ''))
-    .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+    .reduce((s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0), 0)
   const compDeductions = deductibleComponentCost(c.components)
   const extraBoneSinus =
     (Number(c.bone_graft_cost) || 0) + (Number(c.sinus_lift_cost) || 0)
@@ -116,7 +117,7 @@ export function caseFinancials(
 ): CaseFinancials {
   const activeItems = (options?.costItems || []).filter((ci) => ci.is_active !== false)
   const itemsTotal = activeItems.reduce(
-    (s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0),
+    (s, ci) => s + (ci.quantity == null ? 1 : Math.max(0, Number(ci.quantity) || 0)) * Math.max(0, Number(ci.unit_price) || 0),
     0
   )
   const totalCost = Math.round((c.total_cost || 0) + itemsTotal)
@@ -171,11 +172,13 @@ export function validateImplantDates(c: ImplantCaseLike): string[] {
   let lastDate: string | null = null
   for (const [label, date] of steps) {
     if (!date) continue
-    if (lastDate && date < lastDate) {
+    const d = date.slice(0, 10)
+    if (lastDate && d < lastDate) {
       errors.push(`تاریخ ${label} نمی‌تواند قبل از تاریخ ${lastLabel} باشد`)
+      continue
     }
     lastLabel = label
-    lastDate = date
+    lastDate = d
   }
   return errors
 }

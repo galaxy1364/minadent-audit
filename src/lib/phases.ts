@@ -104,7 +104,7 @@ export function daysBetween(fromISO: string, toISO: string): number {
  * calling it on track would hide that.
  */
 export function phaseSchedule(phase: PhaseLike, todayISO: string): PhaseSchedule {
-  if (DONE.has(phase.status)) {
+  if (DONE.has(phase.status) || VOID.has(phase.status)) {
     return { timing: 'finished', daysRemaining: null, expectedEnd: phase.end_date || null }
   }
   if (!phase.start_date) {
@@ -125,6 +125,7 @@ export function phaseSchedule(phase: PhaseLike, todayISO: string): PhaseSchedule
   }
 
   const remaining = daysBetween(todayISO, expectedEnd)
+  if (!Number.isFinite(remaining)) return { timing: 'on_track', daysRemaining: null, expectedEnd }
   if (remaining < 0) return { timing: 'overdue', daysRemaining: remaining, expectedEnd }
   if (remaining === 0) return { timing: 'due_today', daysRemaining: 0, expectedEnd }
   return { timing: 'on_track', daysRemaining: remaining, expectedEnd }

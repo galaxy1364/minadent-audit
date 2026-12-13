@@ -377,3 +377,23 @@
   - **`invalidDirLtrClass: 0`**
   - **`fixedVhHeightModals: 0`** (eliminated all 9 remaining legacy `vh` modals!)
   - `failOpenOwnerFallback: 1` (intentional `src/lib/demoData.ts:25`)
+
+---
+
+## Run ID: `MD-EVD-0011` (Ultra-Heavy Multi-Role RBAC, Sync Chaos, 5,000-Op Financial Fuzz, Bulk Multi-Tooth, 2,000-Day Jalali & Cross-Module Dexie Cascade — Release #13)
+- **Timestamp (UTC)**: `2026-12-13T13:45:05Z`
+- **Branch**: `aistudio-v3.8.250-remediation`
+- **RED Baseline -> GREEN Real Test Execution**:
+  - **RED Baseline (`task-1651`)**: Executed `npx vitest run src/test/ultraRbacSyncChaos.real.test.ts src/test/ultraFinanceBulkShareFuzz.real.test.ts src/test/ultraClinicalJalaliCascade.real.test.ts` prior to fixes -> **`11 failed | 0 passed (11)`** (`Exit Code: 1`), exposing real edge-case bugs across 19 modules.
+  - **GREEN Command (`task-1841`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (**`15 passed (15)`** files, **`58 passed (58)`** tests, `0` failed, `0` skipped, duration `19.09s`):
+    - `src/test/ultraRbacSyncChaos.real.test.ts` — `5/5 PASS` (`1740ms`) — 11-role x 22-route RBAC matrix, `..` path traversal block, prototype key safety, immutable copies, 50+ XSS polyglot/nested/SVG/protocol payloads, AppLock empty-PIN/`NaN`-lockout/WebAuthn-padding, 300 rapid sync-queue mutations + `sync_version=0`, `fetchPatient('1')` demo-only guard
+    - `src/test/ultraFinanceBulkShareFuzz.real.test.ts` — `4/4 PASS` (`1168ms`) — 5,000-iteration multi-patient/multi-doctor balance & standing fuzz, `quantity=0` & `NaN` cost-item hardening, `calcFamilyBalance` cost items, `checkOverpayment` creditor cap, 32-tooth bulk basket & 2,000-permutation discount/dedup validation, 1,000-pair installment `splitAmount` (`>= 0`, `splitAmount(5, 9)` safe), negative string payment & `Infinity` preview rejection, `cheque_endorsement` preservation, Persian Sayad & cancelled cheque state guard, discount spillover without double-deduction, Postgres `timestamptz` doctor work date, clamped shares & non-colliding expense attribution
+    - `src/test/ultraClinicalJalaliCascade.real.test.ts` — `3/3 PASS` (`349ms`) — 2,000-day continuous Jalali <-> Gregorian round-trip + contiguous work months + leap 1403/1404 Esfand 29/30 rejection, Persian holiday normalization, `timeParts('09')`, implant negotiated clamp/date slice, lab shelf `delivered`/`NaN`/sort determinism, cancelled phase non-overdue, ZWNJ `'سابقه‌ای ندارد'` & `HbA1c >= 6.5`, Tehran midnight `computeDaysLeft`, `</style>` print breakout guard, plus full E2E cross-module Dexie lifecycle cascade (`MD-TST-ULTRA-CASCADE-0003`)
+    - All 12 existing Phase 1–6 suites (`46/46 PASS`)
+- **Static Checks, Build & Automated Health Scanner (`task-1841`)**:
+  - `npm run typecheck` (`tsc --noEmit`): `Exit Code: 0`
+  - `npm run lint` (`eslint .`): `Exit Code: 0` (`0 errors`)
+  - `npm run build` (`vite build`): `Exit Code: 0` (`✓ built in 29.18s`)
+  - `node scripts/audit-system-health.mjs`: `utcIsoDateSlice: 10`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1` (`src/lib/demoData.ts:25`)
+- **Honest Verification Boundaries**:
+  - Live production Supabase RLS policies, Postgres triggers/PgBouncer concurrency, physical iPhone/Android hardware battery & carrier network handover, real SMS gateway delivery, and interactive React DOM (`axe-core`) component mounting remain outside the local `fake-indexeddb` sandbox test boundary.

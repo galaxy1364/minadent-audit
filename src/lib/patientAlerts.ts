@@ -77,10 +77,13 @@ export function normalizeClinicalText(input: string): string {
   return input
     .trim()
     .toLowerCase()
+    .replace(/\u200c/g, ' ')
     .replace(/[يى]/g, 'ی')
     .replace(/ك/g, 'ک')
     .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[.،,!؟؛:]+$/g, '')
     .replace(/\s+/g, ' ')
+    .trim()
 }
 
 /** True when the text carries no clinical information. */
@@ -209,7 +212,7 @@ export function buildPatientAlerts(patient: AlertPatientFields, balance: AlertBa
   ) {
     structuredConditions.push(`فشار خون بالا (${patient.bp_systolic ?? '—'}/${patient.bp_diastolic ?? '—'} mmHg)`)
   }
-  if (patient.diabetes_hba1c != null && patient.diabetes_hba1c > 0) {
+  if (patient.diabetes_hba1c != null && patient.diabetes_hba1c >= 6.5) {
     structuredConditions.push(`دیابت (HbA1c: ${patient.diabetes_hba1c}%)`)
   }
   if (patient.pregnancy_trimester != null && patient.pregnancy_trimester > 0) {

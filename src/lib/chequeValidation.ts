@@ -29,6 +29,8 @@
  * each of these blocks the save rather than colouring the input red.
  */
 
+import { toEnglishDigits } from './persianDate'
+
 export interface ChequeDraft {
   patient_id: string
   amount: string | number
@@ -102,7 +104,7 @@ export function validateSayadId(sayadId: string | null | undefined): { isValid: 
   if (!sayadId || !String(sayadId).trim()) {
     return { isValid: true, error: null }
   }
-  const cleaned = String(sayadId).replace(/[\s-]/g, '')
+  const cleaned = toEnglishDigits(String(sayadId)).replace(/[\s-]/g, '')
   if (!/^\d+$/.test(cleaned)) {
     return { isValid: false, error: 'شناسه صیاد فقط باید شامل ارقام باشد' }
   }
@@ -115,7 +117,7 @@ export function validateSayadId(sayadId: string | null | undefined): { isValid: 
 /** Formats a 16-digit Sayad ID as 4-4-4-4 (e.g. 1234-5678-9012-3456). */
 export function formatSayadId(sayadId: string | null | undefined): string {
   if (!sayadId) return ''
-  const digits = String(sayadId).replace(/\D/g, '').slice(0, 16)
+  const digits = toEnglishDigits(String(sayadId)).replace(/\D/g, '').slice(0, 16)
   if (!digits) return ''
   const chunks: string[] = []
   for (let i = 0; i < digits.length; i += 4) {
@@ -132,7 +134,7 @@ export interface ChequeValidation {
 }
 
 function amountOf(value: string | number): number {
-  const n = typeof value === 'number' ? value : Number(String(value).replace(/[^\d.-]/g, ''))
+  const n = typeof value === 'number' ? value : Number(toEnglishDigits(String(value)).replace(/[^\d.-]/g, ''))
   return Number.isFinite(n) ? n : 0
 }
 
@@ -282,6 +284,7 @@ function findActiveCreditedChequePayment(
         (p) =>
           p.status !== 'voided' &&
           p.status !== 'cancelled' &&
+          p.status !== 'failed' &&
           typeof p.reference === 'string' &&
           p.reference.startsWith(`REV:CHQ:${cheque.id}:`)
       )
@@ -290,7 +293,7 @@ function findActiveCreditedChequePayment(
 
   for (const p of existingPayments) {
     if (p.patient_id !== cheque.patient_id) continue
-    if (p.status === 'voided' || p.status === 'cancelled') continue
+    if (p.status === 'voided' || p.status === 'cancelled' || p.status === 'failed') continue
     if (p.amount <= 0) continue
     const matchesRef =
       p.reference === refPrefix ||
@@ -350,11 +353,30 @@ export function planChequeStatusTransition(
   const activeCredit = findActiveCreditedChequePayment(cheque, existingPayments)
 
   if (newStatus === 'cleared' || newStatus === 'transferred') {
+    if (cheque.status === 'cancelled') {
+      return {
+        allowed: false,
+        error: 'چک ابطال‌شده قابل وصول یا واگذاری نیست',
+        creditPaymentToCreate: null,
+        reversalPaymentToCreate: null,
+        paymentIdToCancel: null,
+      }
+    }
     if (activeCredit) {
       // قبلاً یک بار اعتبار این چک در دفتر بیمار ثبت شده است (مثلاً ابتدا واگذار شده و اکنون پاس شده)
       return {
         allowed: true,
         error: null,
+        creditPaymentToCreate: null,
+        reversalPaymentToCreate: null,
+        paymentIdToCancel: null,
+      }
+    }
+    const amt = Number(cheque.amount)
+    if (!Number.isFinite(amt) || amt <= 0) {
+      return {
+        allowed: false,
+        error: 'مبلغ چک برای ثبت سند مالی معتبر نیست',
         creditPaymentToCreate: null,
         reversalPaymentToCreate: null,
         paymentIdToCancel: null,
@@ -370,7 +392,7 @@ export function planChequeStatusTransition(
       error: null,
       creditPaymentToCreate: {
         patient_id: cheque.patient_id,
-        amount: Number(cheque.amount) || 0,
+        amount: amt,
         payment_method: method,
         reference: `CHQ:${cheque.id}`,
         status: 'completed',
@@ -416,7 +438,7 @@ export function separateCashAndEndorsementFlows(payments: ChequeLedgerPayment[])
   let nonCashEndorsementTotal = 0
 
   for (const p of payments) {
-    if (p.status === 'voided' || p.status === 'cancelled') continue
+    if (p.status === 'voided' || p.status === 'cancelled' || p.status === 'failed' || p.status === 'pending') continue
     const amt = Number(p.amount) || 0
     if (p.payment_method === 'cheque_endorsement') {
       nonCashEndorsementTotal += amt

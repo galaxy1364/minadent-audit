@@ -6,8 +6,8 @@ import type { ImplantCase, LabOrder, Treatment } from '../types'
 /** Explicit tooth tag value when a payment covers full-arch / consultation rather than a single tooth. */
 export const GENERAL_TOOTH_VALUE = 'عمومی'
 
-export type CanonicalUiPaymentMethod = 'pos' | 'card_to_card' | 'cash' | 'cheque' | 'insurance'
-export type CanonicalDbPaymentMethod = 'card' | 'transfer' | 'cash' | 'cheque' | 'insurance'
+export type CanonicalUiPaymentMethod = 'pos' | 'card_to_card' | 'cash' | 'cheque' | 'cheque_endorsement' | 'insurance'
+export type CanonicalDbPaymentMethod = 'card' | 'transfer' | 'cash' | 'cheque' | 'cheque_endorsement' | 'insurance'
 
 export interface PaymentCalculationPreview {
   totalCost: number
@@ -47,6 +47,8 @@ export function normalizePaymentMethodToDb(method: string | null | undefined): C
       return 'cash'
     case 'cheque':
       return 'cheque'
+    case 'cheque_endorsement':
+      return 'cheque_endorsement'
     case 'insurance':
       return 'insurance'
     default:
@@ -66,6 +68,8 @@ export function normalizePaymentMethodFromDb(method: string | null | undefined):
       return 'cash'
     case 'cheque':
       return 'cheque'
+    case 'cheque_endorsement':
+      return 'cheque_endorsement'
     case 'insurance':
       return 'insurance'
     default:
@@ -82,15 +86,16 @@ export function computePaymentPreview(params: {
   enteredAmount: number
   discountPercent?: number
 }): PaymentCalculationPreview {
-  const totalCost = Math.max(0, Math.round(params.totalCost || 0))
-  const alreadyPaid = Math.max(0, Math.round(params.alreadyPaid || 0))
+  const safeMoney = (v: number) => (Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0)
+  const totalCost = safeMoney(params.totalCost)
+  const alreadyPaid = safeMoney(params.alreadyPaid)
   const currentBalance = totalCost - alreadyPaid
   const rawDiscount = Number(params.discountPercent) || 0
   const discountPercent = Number.isFinite(rawDiscount) ? Math.min(100, Math.max(0, rawDiscount)) : 0
   const positiveDebt = Math.max(0, currentBalance)
   const discountAmount = discountPercent > 0 ? Math.round((positiveDebt * discountPercent) / 100) : 0
   const netPayable = Math.max(0, positiveDebt - discountAmount)
-  const enteredAmount = Math.max(0, Math.round(params.enteredAmount || 0))
+  const enteredAmount = safeMoney(params.enteredAmount)
   const remainingAfterPayment = currentBalance - discountAmount - enteredAmount
   const statusAfterPayment: 'debt' | 'settled' | 'credit' =
     remainingAfterPayment > 0 ? 'debt' : remainingAfterPayment < 0 ? 'credit' : 'settled'
@@ -157,10 +162,13 @@ export function validateCanonicalPayment(input: CanonicalPaymentValidationInput)
   if (!input.patient_id?.trim()) {
     return { ok: false, error: 'انتخاب بیمار الزامی است' }
   }
+  const normalizedStr = typeof input.amount === 'string' ? toEnglishDigits(input.amount).trim() : ''
   const rawAmount =
     typeof input.amount === 'number'
       ? input.amount
-      : Number(toEnglishDigits(String(input.amount || '')).replace(/[^0-9.]/g, ''))
+      : normalizedStr.startsWith('-')
+        ? -1
+        : Number(normalizedStr.replace(/[^0-9.]/g, ''))
   if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
     return { ok: false, error: 'مبلغ پرداختی باید بیشتر از صفر باشد' }
   }
@@ -244,7 +252,7 @@ export function deriveBestPaymentContext(params: {
   }
 
   for (const c of implantCases) {
-    if (c.patient_id !== patientId || c.is_active === false) continue
+    if (c.patient_id !== patientId || c.is_active === false || (c as ImplantCase & { status?: string | null }).status === 'cancelled') continue
     candidates.push({
       sortDate: String(c.surgery_date || c.created_at || ''),
       priority: c.tooth_number ? 3 : 2,

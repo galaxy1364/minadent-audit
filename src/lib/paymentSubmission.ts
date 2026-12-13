@@ -45,6 +45,10 @@ export async function executeCanonicalPaymentSubmission(params: {
     return { payment: null, chequeId: payload.createdChequeId }
   }
 
+  if (!Number.isFinite(Number(payload.amount)) || Number(payload.amount) < 0) {
+    throw new Error('مبلغ پرداخت نامعتبر است')
+  }
+
   if (payload.editingPaymentId) {
     const updated = await updatePayment(payload.editingPaymentId, {
       amount: payload.amount,
@@ -67,8 +71,9 @@ export async function executeCanonicalPaymentSubmission(params: {
     return { payment: updated, chequeId: null }
   }
 
-  if (payload.discountAmount && payload.discountAmount > 0) {
+  if (payload.discountAmount && Number.isFinite(payload.discountAmount) && payload.discountAmount > 0) {
     let remainingDisc = Math.round(payload.discountAmount)
+    const updatedTreatmentIds = new Set<string>()
     const patientTreatments = (await fetchTreatments(undefined, patientId)).filter(
       (t) => t.status !== 'cancelled' && Number(t.total_price || 0) > 0
     )
@@ -85,6 +90,7 @@ export async function executeCanonicalPaymentSubmission(params: {
             total_price: nextTotal,
             patient_share: Math.max(0, nextTotal - ins),
           })
+          updatedTreatmentIds.add(tr.id)
           remainingDisc -= deduct
         }
       }
@@ -101,6 +107,7 @@ export async function executeCanonicalPaymentSubmission(params: {
     if (remainingDisc > 0) {
       for (const tr of patientTreatments) {
         if (remainingDisc <= 0) break
+        if (updatedTreatmentIds.has(tr.id)) continue
         const curTotal = Number(tr.total_price || 0)
         const deduct = Math.min(curTotal, remainingDisc)
         if (deduct > 0) {
@@ -111,6 +118,7 @@ export async function executeCanonicalPaymentSubmission(params: {
             total_price: nextTotal,
             patient_share: Math.max(0, nextTotal - ins),
           })
+          updatedTreatmentIds.add(tr.id)
           remainingDisc -= deduct
         }
       }

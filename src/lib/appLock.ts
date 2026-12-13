@@ -25,7 +25,11 @@ function generateSaltHex(bytes = 16): string {
 }
 
 export function isAppLockEnabled(): boolean {
-  return localStorage.getItem(LOCK_ENABLED_KEY) === 'true'
+  try {
+    return localStorage.getItem(LOCK_ENABLED_KEY) === 'true' && Boolean(localStorage.getItem(PIN_HASH_KEY))
+  } catch {
+    return false
+  }
 }
 
 export function isAppLockLockedOut(now = Date.now()): boolean {
@@ -47,8 +51,12 @@ export function getLockoutRemainingSeconds(now = Date.now()): number {
 }
 
 export async function setAppLockPin(pin: string): Promise<void> {
+  const normalized = String(pin ?? '').trim()
+  if (normalized.length < 4) {
+    throw new Error('رمز قفل برنامه باید حداقل ۴ کاراکتر باشد')
+  }
   const salt = generateSaltHex(16)
-  const hash = await sha256(`${salt}:${pin}`)
+  const hash = await sha256(`${salt}:${normalized}`)
   localStorage.setItem(PIN_HASH_KEY, `${salt}:${hash}`)
   localStorage.setItem(LOCK_ENABLED_KEY, 'true')
   localStorage.removeItem(FAILED_ATTEMPTS_KEY)
@@ -81,7 +89,8 @@ export async function verifyAppLockPin(pin: string): Promise<boolean> {
     return true
   }
 
-  const attempts = Number(localStorage.getItem(FAILED_ATTEMPTS_KEY) || '0') + 1
+  const prevAttemptsRaw = Number(localStorage.getItem(FAILED_ATTEMPTS_KEY) || '0')
+  const attempts = (Number.isFinite(prevAttemptsRaw) && prevAttemptsRaw >= 0 ? prevAttemptsRaw : 0) + 1
   localStorage.setItem(FAILED_ATTEMPTS_KEY, String(attempts))
   if (attempts >= MAX_FAILED_ATTEMPTS) {
     localStorage.setItem(LOCKOUT_UNTIL_KEY, String(Date.now() + LOCKOUT_DURATION_MS))
@@ -101,7 +110,7 @@ export function disableAppLock(): void {
 }
 
 export async function isBiometricAvailable(): Promise<boolean> {
-  if (!window.PublicKeyCredential) return false
+  if (typeof window === 'undefined' || !window.PublicKeyCredential) return false
   try {
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
   } catch {
@@ -148,7 +157,16 @@ export async function verifyBiometric(): Promise<boolean> {
         challenge,
         allowCredentials: [
           {
-            id: Uint8Array.from(atob(credId.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)),
+            id: Uint8Array.from(
+              atob(
+                (() => {
+                  const b64 = credId.replace(/-/g, '+').replace(/_/g, '/')
+                  const pad = b64.length % 4
+                  return pad ? b64 + '='.repeat(4 - pad) : b64
+                })()
+              ),
+              (c) => c.charCodeAt(0)
+            ),
             type: 'public-key',
           },
         ],

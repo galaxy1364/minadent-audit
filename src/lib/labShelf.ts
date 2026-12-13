@@ -78,6 +78,7 @@ export function alarmInfo(
   }
 
   const days = daysBetween(todayISO, alarm)
+  if (!Number.isFinite(days)) return { state: 'none', daysUntil: null, label: 'بدون یادآور' }
   if (days < 0) return { state: 'overdue', daysUntil: days, label: `${Math.abs(days)} روز گذشته` }
   if (days === 0) return { state: 'due', daysUntil: 0, label: 'امروز' }
   return { state: 'upcoming', daysUntil: days, label: `${days} روز مانده` }
@@ -89,6 +90,7 @@ export function alarmInfo(
 export function suggestAlarmDate(deadlineISO: string | null, todayISO: string, leadDays = 2): string | null {
   if (!deadlineISO) return null
   const deadline = Date.parse(`${deadlineISO.slice(0, 10)}T00:00:00Z`)
+  if (!Number.isFinite(deadline)) return null
   const suggested = new Date(deadline - leadDays * 86_400_000).toISOString().slice(0, 10)
   return daysBetween(todayISO, suggested) < 0 ? null : suggested
 }
@@ -97,8 +99,7 @@ export function suggestAlarmDate(deadlineISO: string | null, todayISO: string, l
 export function isReadyForDelivery<
   T extends { status: string; work_done?: boolean | null; delivered?: boolean | null },
 >(order: T): boolean {
-  if (order.status === 'cancelled') return false
-  if (order.delivered) return false
+  if (order.status === 'cancelled' || order.status === 'delivered' || order.delivered) return false
   return Boolean(order.work_done) || order.status === 'ready' || order.status === 'received'
 }
 
@@ -140,7 +141,12 @@ export function sortByUrgency<
     const info = alarmInfo(o, todayISO)
     return info.daysUntil === null ? Number.POSITIVE_INFINITY : info.daysUntil
   }
-  return [...orders].sort((a, b) => rank(a) - rank(b))
+  return [...orders].sort((a, b) => {
+    const ra = rank(a)
+    const rb = rank(b)
+    if (ra === rb) return 0
+    return ra < rb ? -1 : 1
+  })
 }
 
 export interface LabSummary {

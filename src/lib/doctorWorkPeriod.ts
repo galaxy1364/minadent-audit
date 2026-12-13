@@ -42,8 +42,12 @@ export function doctorWorkDate(value?: string | null): string | null {
   if (isValidISODate(value.slice(0, 10))) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       resolved = value
-    } else if (/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
-      const date = new Date(value)
+    } else if (/^\d{4}-\d{2}-\d{2}[T ].*(?:Z|[+-]\d{2}(?::?\d{2})?)$/.test(value)) {
+      const normalized = value
+        .replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T')
+        .replace(/([+-]\d{2})(\d{2})$/, '$1:$2')
+        .replace(/([+-]\d{2})$/, '$1:00')
+      const date = new Date(normalized)
       resolved = Number.isFinite(date.getTime()) ? clinicLocalDate(date) : null
     }
   }

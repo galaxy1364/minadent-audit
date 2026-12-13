@@ -144,15 +144,33 @@ const ROLE_ACCESS: Record<Role, string[]> = {
   other: ['/'],
 }
 
+function normalizePathForRbac(rawPath: string): string {
+  const withoutQuery = rawPath.split(/[?#]/)[0] || '/'
+  const parts = withoutQuery.split('/')
+  const resolved: string[] = []
+  for (const part of parts) {
+    if (!part || part === '.') continue
+    if (part === '..') {
+      resolved.pop()
+      continue
+    }
+    resolved.push(part)
+  }
+  return '/' + resolved.join('/')
+}
+
 function resolveAllowedPathsForRole(role: string): string[] | null {
-  const builtin = role in ROLE_ACCESS ? ROLE_ACCESS[role as Role] : null
+  const builtin = Object.prototype.hasOwnProperty.call(ROLE_ACCESS, role) ? ROLE_ACCESS[role as Role] : null
   // Owner is always guaranteed full access to ALL_PATHS — a legacy DB override
   // saved before a new module shipped (such as /doctor-shares) must never lock
   // the clinic owner out of a built-in module.
-  if (role === 'owner') return ALL_PATHS
+  if (role === 'owner') return [...ALL_PATHS]
 
-  const override = permissionOverrides?.[role]
-  if (!override) return builtin
+  const override =
+    permissionOverrides && Object.prototype.hasOwnProperty.call(permissionOverrides, role)
+      ? permissionOverrides[role]
+      : undefined
+  if (!override) return builtin ? [...builtin] : null
 
   // Auto-inherit newly added '/doctor-shares' for roles whose default access
   // includes it and whose saved override already grants '/billing' or '/reports'.
@@ -163,18 +181,19 @@ function resolveAllowedPathsForRole(role: string): string[] | null {
   ) {
     return [...override, '/doctor-shares']
   }
-  return override
+  return [...override]
 }
 
 export function canAccess(role: string | null | undefined, path: string): boolean {
   if (!REQUIRE_LOGIN) return true
-  if (!role) return path === '/'
+  const normalized = normalizePathForRbac(path)
+  if (!role) return normalized === '/'
   const allowed = resolveAllowedPathsForRole(role)
-  if (!allowed) return path === '/' // unknown role (no override loaded yet, not a built-in): dashboard only
-  if (path === '/') return true
+  if (!allowed) return normalized === '/' // unknown role (no override loaded yet, not a built-in): dashboard only
+  if (normalized === '/') return true
   // patient detail route
-  if (path.startsWith('/patients/')) return allowed.includes('/patients')
-  return allowed.includes(path)
+  if (normalized.startsWith('/patients/')) return allowed.includes('/patients')
+  return allowed.includes(normalized)
 }
 
 export function allowedPaths(role: string | null | undefined): string[] {
@@ -183,7 +202,7 @@ export function allowedPaths(role: string | null | undefined): string[] {
 }
 
 export function roleLabel(role: string | null | undefined): string {
-  if (!role || !(role in ROLES)) return 'کاربر'
+  if (!role || !Object.prototype.hasOwnProperty.call(ROLES, role)) return 'کاربر'
   return ROLES[role as Role]
 }
 
@@ -203,7 +222,7 @@ export function setPermissionOverrides(overrides: Record<string, string[]> | nul
 }
 
 export function getAllModulePaths(): string[] {
-  return ALL_PATHS
+  return [...ALL_PATHS]
 }
 
 /**
@@ -293,14 +312,14 @@ export function canOpenSettingsSection(role: string | null | undefined, section:
   if (!REQUIRE_LOGIN) return true
   // No role yet means no clinic configuration — personal preferences only,
   // which is the same answer as for a non-clinical staff member.
-  if (!role || !(role in SETTINGS_ACCESS)) return PERSONAL.includes(section)
+  if (!role || !Object.prototype.hasOwnProperty.call(SETTINGS_ACCESS, role)) return PERSONAL.includes(section)
   return SETTINGS_ACCESS[role as Role].includes(section)
 }
 
 export function allowedSettingsSections(role: string | null | undefined): SettingsSection[] {
   if (!REQUIRE_LOGIN) return [...SETTINGS_ACCESS.owner]
-  if (!role || !(role in SETTINGS_ACCESS)) return PERSONAL
-  return SETTINGS_ACCESS[role as Role]
+  if (!role || !Object.prototype.hasOwnProperty.call(SETTINGS_ACCESS, role)) return [...PERSONAL]
+  return [...SETTINGS_ACCESS[role as Role]]
 }
 
 /**

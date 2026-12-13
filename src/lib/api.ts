@@ -4,6 +4,7 @@ import { toJalaliDisplay } from './persianDate'
 import { clinicLocalDate } from './clinicDate'
 import { toothLabel } from './toothLabel'
 import { supabase, CLINIC_ID, getActivePrincipal } from './supabase'
+import { isDemoMode } from './demoMode'
 import { assertConsentSignatureIntegrity } from './signatureSecurity'
 import { validateConsentModification } from './consentValidation'
 import Dexie, { type Table } from 'dexie'
@@ -306,7 +307,7 @@ export async function fetchPatients(search?: string): Promise<Patient[]> {
 export async function fetchPatient(id: string): Promise<Patient | null> {
   requireClinicId()
   let patient = await tenantGet(db.patients, id)
-  if (!patient && (id === '1' || id === 'demo-patient-1')) {
+  if (!patient && isDemoMode() && (id === '1' || id === 'demo-patient-1')) {
     patient = (await tenantGet(db.patients, 'demo-patient-1')) || (await tenantGet(db.patients, '1'))
     if (!patient) {
       const all = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()

@@ -101,7 +101,10 @@ export interface AggregatedReminder {
 }
 
 export function computeDaysLeft(dateStr: string, todayStr: string): number {
-  return Math.floor((new Date(dateStr).getTime() - new Date(todayStr).getTime()) / 86400000)
+  const a = Date.parse(`${String(dateStr).slice(0, 10)}T00:00:00Z`)
+  const b = Date.parse(`${String(todayStr).slice(0, 10)}T00:00:00Z`)
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0
+  return Math.round((a - b) / 86400000)
 }
 
 /**

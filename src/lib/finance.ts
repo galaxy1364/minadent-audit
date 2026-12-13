@@ -132,18 +132,32 @@ export function calcPatientBalance(
   implantCases: ImplantCaseLike[] = [],
   implantCostItems: ImplantCostItemLike[] = []
 ): PatientBalance {
+  const safeNum = (v: unknown) => {
+    const n = Number(v)
+    return Number.isFinite(n) ? n : 0
+  }
   const billableTreatments = treatments.filter((t) => t.status !== 'cancelled')
-  const treatmentCost = billableTreatments.reduce((s, t) => s + (t.patient_share ?? (t.total_price || 0)), 0)
+  const treatmentCost = billableTreatments.reduce(
+    (s, t) =>
+      s +
+      (t.patient_share != null && Number.isFinite(Number(t.patient_share))
+        ? Number(t.patient_share)
+        : safeNum(t.total_price)),
+    0
+  )
   const paid = payments
     .filter((p) => isPaymentCounted(p) && !p.implant_case_id)
-    .reduce((s, p) => s + (p.amount || 0), 0)
+    .reduce((s, p) => s + safeNum(p.amount), 0)
   const activeImplantCases = implantCases.filter((c) => c.is_active !== false && c.status !== 'cancelled')
   const activeCaseIds = new Set(activeImplantCases.map((c) => c.id).filter(Boolean) as string[])
   const costItemsSum = implantCostItems
     .filter((ci) => ci.is_active !== false && activeCaseIds.has(ci.implant_case_id))
-    .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
-  const implantCost = activeImplantCases.reduce((s, c) => s + (c.total_cost || 0), 0) + costItemsSum
-  const implantPaid = activeImplantCases.reduce((s, c) => s + (c.paid_amount || 0), 0)
+    .reduce((s, ci) => {
+      const qty = ci.quantity == null ? 1 : Math.max(0, safeNum(ci.quantity))
+      return s + qty * Math.max(0, safeNum(ci.unit_price))
+    }, 0)
+  const implantCost = activeImplantCases.reduce((s, c) => s + safeNum(c.total_cost), 0) + costItemsSum
+  const implantPaid = activeImplantCases.reduce((s, c) => s + safeNum(c.paid_amount), 0)
   const totalCost = treatmentCost + implantCost
   return { balance: treatmentCost - paid + (implantCost - implantPaid), paid: paid + implantPaid, totalCost }
 }
@@ -245,7 +259,8 @@ export function calcFamilyBalance(
   patients: Patient[],
   payments: Payment[],
   treatments: Treatment[],
-  implantCases: ImplantCaseLike[] = []
+  implantCases: ImplantCaseLike[] = [],
+  implantCostItems: ImplantCostItemLike[] = []
 ): PatientBalance {
   const patient = patients.find((p) => p.id === patientId)
   if (!patient) return { balance: 0, paid: 0, totalCost: 0 }
@@ -258,19 +273,25 @@ export function calcFamilyBalance(
 
   // If it's just one person (no one else shares this headId), just return their individual balance
   if (familyMembers.length <= 1) {
+    const pCases = implantCases.filter((c) => c.patient_id === patientId)
+    const pCaseIds = new Set(pCases.map((c) => c.id).filter(Boolean) as string[])
     return calcPatientBalance(
       payments.filter((p) => p.patient_id === patientId),
       treatments.filter((t) => t.patient_id === patientId),
-      implantCases.filter((c) => c.patient_id === patientId)
+      pCases,
+      implantCostItems.filter((ci) => pCaseIds.has(ci.implant_case_id))
     )
   }
 
   const familyIds = new Set(familyMembers.map((p) => p.id))
+  const famCases = implantCases.filter((c) => familyIds.has(c.patient_id))
+  const famCaseIds = new Set(famCases.map((c) => c.id).filter(Boolean) as string[])
 
   return calcPatientBalance(
     payments.filter((p) => familyIds.has(p.patient_id)),
     treatments.filter((t) => familyIds.has(t.patient_id)),
-    implantCases.filter((c) => familyIds.has(c.patient_id))
+    famCases,
+    implantCostItems.filter((ci) => famCaseIds.has(ci.implant_case_id))
   )
 }
 
@@ -318,16 +339,21 @@ export function calcEncounterTotal(treatments: Treatment[], encounterId: string)
 }
 
 export function checkOverpayment(amount: number, remaining: number): OverpaymentCheck {
-  const excess = Math.round(amount) - Math.round(remaining)
-  if (excess <= 0 || amount <= 0) {
-    return { excess: 0, remaining, message: null }
+  if (!Number.isFinite(amount) || !Number.isFinite(remaining) || amount <= 0) {
+    return { excess: 0, remaining: Number.isFinite(remaining) ? remaining : 0, message: null }
   }
-  if (remaining <= 0) {
+  const roundedAmount = Math.round(amount)
+  const roundedRemaining = Math.round(remaining)
+  if (roundedRemaining <= 0) {
     return {
-      excess,
+      excess: roundedAmount,
       remaining,
       message: 'این بیمار بدهی ندارد — کل این مبلغ اضافه‌پرداخت ثبت می‌شود',
     }
+  }
+  const excess = roundedAmount - roundedRemaining
+  if (excess <= 0) {
+    return { excess: 0, remaining, message: null }
   }
   return {
     excess,

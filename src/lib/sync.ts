@@ -23,6 +23,7 @@ let followUpSyncRequested = false
 let maintenanceCount = 0
 let maintenanceTail: Promise<unknown> = Promise.resolve()
 let syncClinicId = ''
+const inFlightQueueIds = new Set<number>()
 
 export function getLastSuccessfulSync(): string | null {
   return getActivePrincipal() && CLINIC_ID === syncClinicId ? lastSyncAt : null
@@ -426,6 +427,7 @@ async function pushQueue(): Promise<number> {
   let pushedCount = 0
   for (const entry of entries) {
     if ((entry.clinic_id || entry.data?.clinic_id) !== CLINIC_ID) continue
+    if (entry.id != null) inFlightQueueIds.add(entry.id)
     try {
       let payload = entry.data
       if (payload && typeof payload === 'object') {
@@ -661,6 +663,8 @@ async function pushQueue(): Promise<number> {
           await db.sync_queue.update(entry.id, { retry_count: newRetry, last_error: errMsg })
         }
       }
+    } finally {
+      if (entry.id != null) inFlightQueueIds.delete(entry.id)
     }
   }
   return pushedCount
@@ -975,7 +979,8 @@ export async function queueOperation(
       const table = (db as any)[tableName]
       const existing = await table?.get?.(recordId)
       if (existing?.sync_version != null) {
-        baseSyncVersion = Number(existing.sync_version) || 1
+        const parsedVer = Number(existing.sync_version)
+        baseSyncVersion = Number.isFinite(parsedVer) && parsedVer >= 0 ? parsedVer : 1
       }
     } catch {
       baseSyncVersion = null
@@ -988,7 +993,13 @@ export async function queueOperation(
     const existingEntries = await db.sync_queue
       .where('table_name')
       .equals(tableName)
-      .and((e) => !e.failed && e.record_id === recordId && (e.clinic_id || e.data?.clinic_id) === CLINIC_ID)
+      .and(
+        (e) =>
+          !e.failed &&
+          e.record_id === recordId &&
+          (e.clinic_id || e.data?.clinic_id) === CLINIC_ID &&
+          (e.id == null || !inFlightQueueIds.has(e.id))
+      )
       .toArray()
 
     const pendingInsert = existingEntries.find((e) => e.operation === 'insert')

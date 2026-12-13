@@ -148,6 +148,7 @@ export function isJalaliLeapYear(jy: number): boolean {
  * project has hit three times already.
  */
 export function jalaliMonthLength(year: number, month: number): number {
+  if (!Number.isFinite(month) || month < 1 || month > 12) return 0
   if (month <= 6) return 31
   if (month <= 11) return 30
   return isJalaliLeapYear(year) ? 30 : 29
@@ -241,7 +242,7 @@ export function getHoliday(jalaliDateStr: string): string | null {
   // This was a pre-existing bug, not introduced here; it surfaced only
   // because an integration test scanned a full year instead of testing
   // the function with the dash format it happened to work with.
-  const normalized = jalaliDateStr.replace(/\//g, '-')
+  const normalized = toEnglishDigits(jalaliDateStr).replace(/\//g, '-')
   const parts = normalized.split('-')
   if (parts.length < 3) return null
   const year = parts[0]
@@ -309,19 +310,23 @@ export function jalaliToGregorian(jy: number, jm: number, jd: number): string {
   // Postgres `date` column (which silently gets stuck failing to sync
   // forever) or crashing the calendar outright.
   try {
-    // MOD-FIX-015: the finiteness check alone let "2-00-02" through and
-    // into a Postgres `date` column, where it stuck two records in the
-    // sync queue forever. 2 and 0 are both perfectly finite; what makes
-    // them invalid is being outside a real calendar. Validating the
-    // *output* rather than trusting the conversion is the only guard
-    // that catches a bad input this function was never given a chance
-    // to reject.
+    if (
+      !Number.isInteger(jy) ||
+      !Number.isInteger(jm) ||
+      !Number.isInteger(jd) ||
+      jm < 1 ||
+      jm > 12 ||
+      jd < 1 ||
+      jd > jalaliMonthLength(jy, jm)
+    ) {
+      return ''
+    }
     const [gy, gm, gd] = toGregorian(jy, jm, jd)
     const iso = `${gy}-${String(gm).padStart(2, '0')}-${String(gd).padStart(2, '0')}`
     if (!isValidISODate(iso)) throw new Error(`conversion produced an impossible date: ${iso}`)
     return iso
   } catch {
-    return new Date().toISOString().slice(0, 10)
+    return ''
   }
 }
 
@@ -343,11 +348,12 @@ export function jalaliToGregorian(jy: number, jm: number, jd: number): string {
 export function timeParts(timeStr: string): { clock: string; period: string } {
   if (!timeStr) return { clock: '', period: '' }
   const [h, m] = timeStr.split(':')
-  const hour = parseInt(h)
-  if (isNaN(hour)) return { clock: '', period: '' }
+  const hour = parseInt(h, 10)
+  if (isNaN(hour) || hour < 0 || hour > 23) return { clock: '', period: '' }
+  const mins = (m ?? '00').padStart(2, '0')
   const period = hour < 12 ? 'صبح' : 'بعدازظهر'
   const displayHour = hour <= 12 ? hour : hour - 12
-  return { clock: toPersianDigits(`${displayHour}:${m}`), period }
+  return { clock: toPersianDigits(`${displayHour}:${mins}`), period }
 }
 
 export function formatTime(timeStr: string): string {

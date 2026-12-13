@@ -67,7 +67,8 @@ const TOOLBAR_STYLES = `
 
 /** HTML-escape for values that land inside markup. */
 export function escapeHtml(value: string): string {
-  return value
+  if (value === null || value === undefined) return ''
+  return String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -81,6 +82,7 @@ export function escapeHtml(value: string): string {
 export function buildPrintDocument(options: PrintDocumentOptions): string {
   const { title, styles, bodyHtml, shareText } = options
   const safeTitle = escapeHtml(title)
+  const safeStyles = String(styles || '').replace(/<\/style/gi, '<\\/style')
 
   // Escape every attribute value, including quotes in patient-provided text.
   const shareButton = shareText
@@ -90,7 +92,7 @@ export function buildPrintDocument(options: PrintDocumentOptions): string {
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${safeTitle}</title>
-<style>${styles}${TOOLBAR_STYLES}</style>
+<style>${safeStyles}${TOOLBAR_STYLES}</style>
 </head><body>
 <div class="mnd-bar">
   <button data-action="back">‹ بازگشت</button>

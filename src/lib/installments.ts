@@ -30,10 +30,10 @@ export function splitAmount(total: number, count: number): number[] {
   if (!Number.isFinite(total) || !Number.isFinite(count)) return []
   const n = Math.floor(count)
   if (n < 1) return []
-  const safeTotal = Math.round(total)
+  const safeTotal = Math.max(0, Math.round(total))
   if (n === 1) return [safeTotal]
 
-  const each = Math.round(safeTotal / n)
+  const each = Math.floor(safeTotal / n)
   const head = Array.from({ length: n - 1 }, () => each)
   const last = safeTotal - each * (n - 1)
   return [...head, last]
@@ -58,6 +58,7 @@ export function splitAmount(total: number, count: number): number[] {
  * a real dispute with a patient, not a rounding detail.
  */
 export function installmentDueDates(startISO: string, count: number): string[] {
+  if (!Number.isFinite(count)) return []
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(startISO)
   const n = Math.floor(count)
   if (!m || n < 1) return []

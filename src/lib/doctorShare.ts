@@ -141,14 +141,11 @@ export function buildDoctorShareConfigFromRecord(
   const role: 'mehdi' | 'mina' | 'doctor' = isMehdi ? 'mehdi' : isMina ? 'mina' : 'doctor'
   const shareType: 'net_split' | 'percentage' | 'fixed' = hasExplicitShareType ? rawShareType : 'net_split'
 
+  const clampedPct = hasExplicitPct ? Math.max(0, Math.min(100, rawPct)) : null
   const commissionPercent =
     role === 'mehdi'
-      ? hasExplicitPct
-        ? rawPct
-        : 100
-      : hasExplicitPct
-        ? rawPct
-        : 50
+      ? clampedPct ?? 100
+      : clampedPct ?? 50
 
   const fixedAmount = hasExplicitFixed ? rawFixed : 0
 
@@ -238,7 +235,7 @@ export function calculateDoctorShare(
   const activeLabs = labOrders.filter(
     (l) => l.doctor_id === config.doctorId && l.status !== 'cancelled' && inLabPeriod(l.created_at)
   )
-  const totalLabCost = activeLabs.reduce((sum, l) => sum + (l.cost || 0), 0)
+  const totalLabCost = activeLabs.reduce((sum, l) => sum + Math.max(0, Number(l.cost) || 0), 0)
 
   let commissionPercent = config.commissionPercent ?? 50
   let billableWork = totalGrossWork

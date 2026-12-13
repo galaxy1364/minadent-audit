@@ -503,13 +503,12 @@ export function buildClinicDoctorSharesReport(params: {
 
     // Settlement entries (strictly independent doctor payout ledger)
     const docSettlementEntries: DoctorSettlementEntry[] = expenses
-      .filter(
-        (e) =>
-          (e as { is_active?: boolean }).is_active !== false &&
-          e.category === 'سهم پزشک' &&
-          ((e as { doctor_id?: string | null }).doctor_id === doc.id ||
-            (doc.name ? (e.description || '').includes(doc.name) : false))
-      )
+      .filter((e) => {
+        if ((e as { is_active?: boolean }).is_active === false || e.category !== 'سهم پزشک') return false
+        const expDocId = (e as { doctor_id?: string | null }).doctor_id
+        if (expDocId) return canonicalDoctorId(expDocId) === doc.id
+        return Boolean(doc.name && (e.description || '').includes(doc.name))
+      })
       .filter((e) => !period || inPeriod(doctorWorkDate(e.date)))
       .map((e) => ({
         id: e.id,
@@ -562,14 +561,15 @@ export function buildClinicDoctorSharesReport(params: {
     }
 
     for (const ic of implantCases) {
-      if (ic.is_active === false) continue
+      if (ic.is_active === false || (ic as { status?: string | null }).status === 'cancelled') continue
       const sDate = doctorWorkDate(ic.surgery_date || ic.created_at)
       if (!inPeriod(sDate)) continue
       const pat = patientMap.get(ic.patient_id)
       const pName = pat ? `${pat.first_name} ${pat.last_name}`.trim() : 'بیمار نامشخص'
       const caseCostItems = costItemsByCase.get(ic.id) || []
+      const qtyOf = (q: number | null | undefined) => (q == null ? 1 : Math.max(0, Number(q) || 0))
       const itemsSum = caseCostItems.reduce(
-        (s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0),
+        (s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0),
         0
       )
       const baseCasePrice = Number(ic.total_cost || 0)
@@ -581,18 +581,22 @@ export function buildClinicDoctorSharesReport(params: {
         .reduce((s, c) => s + Math.max(0, Number(c.cost) || 0), 0)
       const abutmentFromItems = caseCostItems
         .filter((ci) => ci.kind === 'abutment' || ci.kind === 'fixture')
-        .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+        .reduce((s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0), 0)
       const fixtureAndAbutmentCost = fixtureAbutmentFromComps + abutmentFromItems
 
       const consumablesFromItems = caseCostItems
         .filter((ci) => ['bone_graft', 'membrane', 'sinus_lift', 'gbr', 'other'].includes(ci.kind))
-        .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+        .reduce((s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0), 0)
       const consumablesCost =
         consumablesFromItems +
         Math.max(0, Number((ic as ImplantCase & { bone_graft_cost?: number | null }).bone_graft_cost) || 0) +
         Math.max(0, Number((ic as ImplantCase & { sinus_lift_cost?: number | null }).sinus_lift_cost) || 0)
 
-      const linkedLab = ic.lab_order_id ? labOrderById.get(ic.lab_order_id) : undefined
+      const linkedLab =
+        (ic.lab_order_id ? labOrderById.get(ic.lab_order_id) : undefined) ||
+        resolvedLabOrders.find(
+          (lo) => (lo as LabOrder & { implant_case_id?: string | null }).implant_case_id === ic.id && lo.status !== 'cancelled'
+        )
       const linkedLabCost = linkedLab && linkedLab.status !== 'cancelled' ? Math.max(0, Number(linkedLab.cost) || 0) : 0
 
       const surgeryDocId = canonicalDoctorId(ic.doctor_id)
@@ -602,7 +606,7 @@ export function buildClinicDoctorSharesReport(params: {
         const mode: 'formula' | 'negotiated' = ic.surgery_fee_mode === 'negotiated' ? 'negotiated' : 'formula'
         const explicitSurgeonFeeItems = caseCostItems
           .filter((ci) => ci.kind === 'surgeon_fee' && (!ci.doctor_id || canonicalDoctorId(ci.doctor_id) === doc.id))
-          .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+          .reduce((s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0), 0)
 
         const netBase =
           config.role === 'mehdi'
@@ -644,7 +648,7 @@ export function buildClinicDoctorSharesReport(params: {
           .filter(
             (ci) => ci.kind === 'prosthodontist_fee' && (!ci.doctor_id || canonicalDoctorId(ci.doctor_id) === doc.id)
           )
-          .reduce((s, ci) => s + Math.max(1, Number(ci.quantity) || 1) * Math.max(0, Number(ci.unit_price) || 0), 0)
+          .reduce((s, ci) => s + qtyOf(ci.quantity) * Math.max(0, Number(ci.unit_price) || 0), 0)
         const prosFee = Math.max(0, Math.round(Number(ic.prosthesis_fee_amount || 0))) + explicitProsFeeItems
         implantRows.push({
           id: `${ic.id}-prosthesis`,

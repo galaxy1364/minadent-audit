@@ -21,6 +21,7 @@ import { toothLabelWithWord } from '../lib/toothLabel'
 import { summariseCheques, type ChequeLike } from '../lib/chequeSummary'
 import { PatientDebtBar } from './PatientDebtBar'
 import { calculateHouseholdBalance, generateHouseholdStatementHtml } from '../lib/familyBilling'
+import { openPrintHtml } from '../lib/printDocument'
 import { showToast, FilterChip } from './ui'
 import { h } from '../lib/haptics'
 import { patientConcepts, conceptStyle } from './patientConcepts'
@@ -100,14 +101,10 @@ export function PatientFinanceOverview({
     h.tap()
     chimes.playPop()
     const html = generateHouseholdStatementHtml(householdProfile)
-    const win = window.open('', '_blank')
+    const win = openPrintHtml(html)
     if (!win) {
       showToast('error', 'اجازه‌ی باز کردن پنجره چاپ داده نشد')
-      return
     }
-    win.document.write(html)
-    win.document.close()
-    win.focus()
   }
 
   const mine = useMemo(

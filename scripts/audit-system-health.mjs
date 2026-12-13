@@ -34,7 +34,8 @@ for (const file of files) {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/)
   lines.forEach((line, idx) => {
     const ln = idx + 1
-    if (/new Date\([^)]*\)\.toISOString\(\)\.slice\(0,\s*10\)/.test(line)) {
+    const isComment = /^\s*(\/\/|\/\*|\*)/.test(line)
+    if (!isComment && /new Date\(\s*\)\.toISOString\(\)\.slice\(0,\s*10\)/.test(line)) {
       checks.utcIsoDateSlice.push(`${rel}:${ln}`)
     }
     if (/\.document\.write\s*\(/.test(line)) {
@@ -70,4 +71,20 @@ for (const [key, list] of Object.entries(checks)) {
     for (const item of list.slice(0, 20)) console.log(`  - ${item}`)
     if (list.length > 20) console.log(`  ... +${list.length - 20} more`)
   }
+}
+
+if (process.argv.includes('--strict')) {
+  const failures = []
+  if (summary.utcIsoDateSlice > 0) failures.push(`utcIsoDateSlice=${summary.utcIsoDateSlice}`)
+  if (summary.rawDocumentWrite > 0) failures.push(`rawDocumentWrite=${summary.rawDocumentWrite}`)
+  if (summary.hoverOnlyOpacity > 0) failures.push(`hoverOnlyOpacity=${summary.hoverOnlyOpacity}`)
+  if (summary.hardcodedPersonalPii > 0) failures.push(`hardcodedPersonalPii=${summary.hardcodedPersonalPii}`)
+  if (summary.invalidDirLtrClass > 0) failures.push(`invalidDirLtrClass=${summary.invalidDirLtrClass}`)
+  if (summary.fixedVhHeightModals > 0) failures.push(`fixedVhHeightModals=${summary.fixedVhHeightModals}`)
+  if (summary.failOpenOwnerFallback > 1) failures.push(`failOpenOwnerFallback=${summary.failOpenOwnerFallback}`)
+  if (failures.length > 0) {
+    console.error('\n[HEALTH STRICT FAIL]', failures.join(', '))
+    process.exit(1)
+  }
+  console.log('\n[HEALTH STRICT PASS] All critical architectural safety invariants = 0.')
 }

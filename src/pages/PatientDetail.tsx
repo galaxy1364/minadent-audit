@@ -3,6 +3,9 @@ import { clinicLocalDate } from '../lib/clinicDate'
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
 import { BoltSaftehTab } from '../components/BoltSaftehTab'
 import { PatientCompleteLedger } from '../components/PatientCompleteLedger'
+import { PatientDoctorLedgerTab } from '../components/patient-detail/PatientDoctorLedgerTab'
+import { PatientConsentFormsTab } from '../components/patient-detail/PatientConsentFormsTab'
+import { PatientInsuranceTab } from '../components/patient-detail/PatientInsuranceTab'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
 import {
@@ -12,7 +15,6 @@ import {
 } from '../components/DentifyProPaymentModal'
 import { DentifyProPrescriptionModal } from '../components/DentifyProPrescriptionModal'
 import { formatSurfaces } from '../lib/toothSurfaces'
-import { PatientDebtBar } from '../components/PatientDebtBar'
 import { toothLabel, toothCode } from '../lib/toothLabel'
 import { PalmerToothBadge } from '../components/ui/PalmerToothBadge'
 import { formatDoctorTitle } from '../lib/doctorName'
@@ -23,7 +25,7 @@ import {
   formatToothForPaymentDisplay,
 } from '../lib/unifiedPayment'
 import { recordAuditLog } from '../lib/auditLogger'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintDocument, openPrintHtml } from '../lib/printDocument'
 import { isSafeMediaUrl } from '../lib/securitySanitizer'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { buildPatientAlerts, alertChips, isNegativeValue } from '../lib/patientAlerts'
@@ -43,7 +45,6 @@ import {
   Phone,
   PhoneCall,
   MessageSquare,
-  MessageCircle,
   Mail,
   MapPin,
   Calendar,
@@ -185,7 +186,6 @@ import {
   showToast,
   Wizard,
   MultiSelectChips,
-  SubViewHeader,
 } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import {
@@ -241,8 +241,7 @@ import { usePrivacyMode } from '../lib/privacyMask'
 import { getClinicSetting } from '../lib/clinicSettings'
 import { buildChartHandoff } from '../lib/chartHandoff'
 import { DocumentScannerModal } from '../components/DocumentScannerModal'
-import { ClinicalWorkflowNavigator } from '../components/ClinicalWorkflowNavigator'
-import { patientConcepts, conceptStyle, type PatientConcept } from '../components/patientConcepts'
+import { patientConcepts } from '../components/patientConcepts'
 import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
 import { EndodonticSafetyModal } from '../components/EndodonticSafetyModal'
 import { AllOnFourBiomechanicsModal } from '../components/AllOnFourBiomechanicsModal'
@@ -1216,16 +1215,12 @@ export default function PatientDetail() {
 
   const handlePrintComparativePlans = () => {
     if (!patient || phases.length === 0) return
-    const win = window.open('', '_blank', 'width=850,height=900')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
     const groups = groupPhasesByPlan(phases)
     const printData = generateComparativePlanPrintData(patient, groups)
-    win.document.write(buildPrintDocument(printData))
-    win.document.close()
-    win.focus()
+    const win = openPrintDocument(printData)
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   const handlePrereqOverride = async () => {
@@ -2169,11 +2164,6 @@ export default function PatientDetail() {
   const handlePrintFullChart = () => {
     if (!patient) return
     const doctorName = (id: string | null) => (id ? doctors.find((d) => d.id === id)?.name || '—' : '—')
-    const win = window.open('', '_blank', 'width=800,height=900')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
 
     const sortedTreatments = [...treatments].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
     const sortedImplants = [...implantCases].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
@@ -2285,18 +2275,14 @@ export default function PatientDetail() {
       `مانده‌حساب: ${formatCurrency(patientOwed)} ت`,
     ].join('\n')
 
-    win.document.write(buildPrintDocument({ title: chartTitle, styles: chartStyles, bodyHtml: chartBody, shareText }))
-    win.document.close()
-    win.focus()
+    const win = openPrintDocument({ title: chartTitle, styles: chartStyles, bodyHtml: chartBody, shareText })
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   const handlePrintPhases = () => {
     if (!patient || phases.length === 0) return
-    const win = window.open('', '_blank', 'width=800,height=800')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
 
     const phaseStyles = `
       body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; line-height: 1.7; font-size: 13px; }
@@ -2361,20 +2347,16 @@ export default function PatientDetail() {
       </p>
     `
 
-    win.document.write(buildPrintDocument({ title: 'طرح درمان مرحله‌ای', styles: phaseStyles, bodyHtml, shareText }))
-    win.document.close()
-    win.focus()
+    const win = openPrintDocument({ title: 'طرح درمان مرحله‌ای', styles: phaseStyles, bodyHtml, shareText })
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   const handlePrintConsent = (c: ConsentForm) => {
     const signature = parseStoredSignature(c.signature_data)
     const integrity = signature.envelope ? verifyDocumentSignature(signature.envelope, consentDocumentContent(c)) : null
     const doc = doctors.find((d) => d.id === c.doctor_id)
-    const win = window.open('', '_blank', 'width=650,height=850')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
     const consentStyles = `
         body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; line-height: 1.9; }
         .header { text-align: center; border-bottom: 2px solid #0d9488; padding-bottom: 16px; margin-bottom: 24px; }
@@ -2407,9 +2389,10 @@ export default function PatientDetail() {
           <div class="sign-box">امضا و مهر پزشک</div>
         </div>
       `
-    win.document.write(buildPrintDocument({ title: 'فرم رضایت‌نامه', styles: consentStyles, bodyHtml: consentBody }))
-    win.document.close()
-    win.focus()
+    const win = openPrintDocument({ title: 'فرم رضایت‌نامه', styles: consentStyles, bodyHtml: consentBody })
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   // ===========================================================================
@@ -4352,78 +4335,14 @@ export default function PatientDetail() {
   // ===========================================================================
 
   const renderConsentForms = () => (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">فرم‌های رضایت‌نامه</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {consentForms.length > 0
-              ? `${toPersianDigits(consentForms.filter((c) => c.signed_by_patient).length)} از ${toPersianDigits(consentForms.length)} امضا شده`
-              : 'هنوز فرمی ثبت نشده'}
-          </p>
-        </div>
-        <Button variant="primary" size="sm" onClick={openCreateConsent}>
-          <Plus size={14} className="inline ml-1" /> فرم جدید
-        </Button>
-      </div>
-
-      {consentForms.length === 0 ? (
-        <EmptyState
-          icon={<FileSignature size={56} />}
-          title="فرم رضایت‌نامه ثبت نشده"
-          description="پیش از درمان‌های جراحی یا پرخطر (ایمپلنت، کشیدن، جراحی) رضایت آگاهانه‌ی بیمار را اینجا ثبت و چاپ کنید"
-        />
-      ) : (
-        <div className="space-y-2">
-          {consentForms.map((c) => {
-            const doc = doctors.find((d) => d.id === c.doctor_id)
-            const signature = parseStoredSignature(c.signature_data)
-            const integrity = signature.envelope
-              ? verifyDocumentSignature(signature.envelope, consentDocumentContent(c))
-              : null
-            return (
-              <Card key={c.id} className="p-3.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
-                      {c.treatment_description}
-                    </p>
-                    <p className="text-2xs text-slate-400 mt-0.5">
-                      {doc ? `دکتر ${doc.name || doc.specialty}` : 'بدون پزشک'} — {toJalaliStringPretty(c.created_at)}
-                    </p>
-                    {signature.image && (
-                      <div className="mt-2 inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <img src={signature.image} alt="امضا" className="h-6 max-w-[80px] object-contain" />
-                        <span className="text-2xs text-slate-600 dark:text-slate-300 font-bold">
-                          {integrity ? integrity.statusMessageFa : 'تصویر امضا بدون اثر انگشت ثبت‌شده'}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <Badge color={c.signed_by_patient || c.signature_data ? 'success' : 'warning'}>
-                    {c.signed_by_patient || c.signature_data ? 'امضا شده' : 'امضا نشده'}
-                  </Badge>
-                </div>
-                <div className="flex gap-2 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700">
-                  <button
-                    onClick={() => handlePrintConsent(c)}
-                    className="flex items-center gap-1 text-xs text-primary-600 hover:underline"
-                  >
-                    <Printer size={12} /> چاپ
-                  </button>
-                  <button onClick={() => openEditConsent(c)} className="text-xs text-slate-500 hover:underline">
-                    ویرایش
-                  </button>
-                  <button onClick={() => handleDeleteConsent(c)} className="text-xs text-error-500 hover:underline">
-                    آرشیو
-                  </button>
-                </div>
-              </Card>
-            )
-          })}
-        </div>
-      )}
-    </div>
+    <PatientConsentFormsTab
+      consentForms={consentForms}
+      doctors={doctors}
+      onCreateConsent={openCreateConsent}
+      onPrintConsent={handlePrintConsent}
+      onEditConsent={openEditConsent}
+      onDeleteConsent={handleDeleteConsent}
+    />
   )
 
   // ===========================================================================
@@ -4585,115 +4504,9 @@ export default function PatientDetail() {
   // Render: Payments Tab
   // ===========================================================================
 
-  /** Per-doctor account inside this one file. Only shown once more than
-   * one party is involved — on a single-doctor file the table would just
-   * repeat the summary below it. */
-  const renderDoctorLedger = () => {
-    if (doctorLedger.rows.length < 2) return null
-    const fmt = (n: number) => `${formatCurrency(n)} ت`
-    return (
-      <Card className="p-4">
-        <h3 className="text-sm font-bold text-slate-700 dark:text-slate-100 mb-2 flex items-center gap-2">
-          <Stethoscope size={16} /> حساب بیمار با مطب به تفکیک درمانگر
-        </h3>
-        <p className="text-xs text-slate-600 dark:text-slate-300 mb-3">
-          این جدول وصول و مطالبات مطب است؛ ماندهٔ آن طلب پزشک از مدیر نیست.
-        </p>
-
-        {/* Mobile Card View (< md) */}
-        <div className="md:hidden space-y-2">
-          {doctorLedger.rows.map((row) => (
-            <div
-              key={row.doctorId ?? 'unattributed'}
-              className="rounded-xl p-3 bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-extrabold text-slate-900 dark:text-white">
-                  {row.doctorId === null ? <span className="text-slate-500 dark:text-slate-400">نامشخص</span> : getDoctorName(row.doctorId)}
-                </span>
-                <span
-                  className={`font-black tabular-nums ${row.balance > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}
-                  dir="ltr"
-                >
-                  مانده: {fmt(row.balance)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
-                <span>هزینه: <strong dir="ltr" className="tabular-nums">{fmt(row.cost)}</strong></span>
-                <span>دریافتی: <strong dir="ltr" className="tabular-nums">{fmt(row.paid)}</strong></span>
-              </div>
-            </div>
-          ))}
-          <div className="rounded-xl p-3 bg-teal-50/80 dark:bg-teal-950/50 border border-teal-200/80 dark:border-teal-800/60 flex items-center justify-between text-xs font-black text-slate-900 dark:text-white">
-            <span>مجموع کل</span>
-            <span dir="ltr" className="tabular-nums">مانده: {fmt(doctorLedger.totals.balance)}</span>
-          </div>
-        </div>
-
-        {/* Desktop Table View (md+) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-slate-500 dark:text-slate-400 text-xs">
-                <th className="text-right font-medium pb-2">پزشک</th>
-                <th className="text-left font-medium pb-2">هزینه</th>
-                <th className="text-left font-medium pb-2">دریافتی مطب</th>
-                <th className="text-left font-medium pb-2">ماندهٔ بیمار</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
-              {doctorLedger.rows.map((row) => (
-                <tr key={row.doctorId ?? 'unattributed'}>
-                  <td className="py-2 text-right">
-                    {row.doctorId === null ? (
-                      <span className="text-slate-500 dark:text-slate-400">نامشخص</span>
-                    ) : (
-                      getDoctorName(row.doctorId)
-                    )}
-                  </td>
-                  <td className="py-2 text-left tabular-nums" dir="ltr">
-                    {fmt(row.cost)}
-                  </td>
-                  <td className="py-2 text-left tabular-nums" dir="ltr">
-                    {fmt(row.paid)}
-                  </td>
-                  <td
-                    className={`py-2 text-left font-bold tabular-nums ${row.balance > 0 ? 'text-error-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'}`}
-                    dir="ltr"
-                  >
-                    {fmt(row.balance)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-slate-200 dark:border-slate-700 font-bold text-slate-900 dark:text-white">
-                <td className="pt-2 text-right">مجموع</td>
-                <td className="pt-2 text-left tabular-nums" dir="ltr">
-                  {fmt(doctorLedger.totals.cost)}
-                </td>
-                <td className="pt-2 text-left tabular-nums" dir="ltr">
-                  {fmt(doctorLedger.totals.paid)}
-                </td>
-                <td className="pt-2 text-left tabular-nums" dir="ltr">
-                  {fmt(doctorLedger.totals.balance)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        {doctorLedger.hasUnattributed && (
-          // Said out loud rather than hidden: a payment with no encounter
-          // cannot be tied to a doctor, and spreading it across them
-          // would produce a table that balances and is wrong.
-          <p className="mt-3 text-xs text-amber-700">
-            <AlertTriangle size={14} className="inline-block ml-1" /> بخشی از پرداخت‌ها به هیچ ویزیتی وصل نیست، پس قابل
-            انتساب به پزشک نبود و در ردیف «نامشخص» آمده.
-          </p>
-        )}
-      </Card>
-    )
-  }
+  const renderDoctorLedger = () => (
+    <PatientDoctorLedgerTab doctorLedger={doctorLedger} getDoctorName={getDoctorName} />
+  )
 
   /**
    * MOD-FEAT-038 | یک تاریخچه‌ی پرداخت، نه دو
@@ -4884,11 +4697,6 @@ export default function PatientDetail() {
 
     const handlePrintPrescription = (pres: Prescription) => {
       const doc = doctors.find((d) => d.id === pres.doctor_id)
-      const win = window.open('', '_blank')
-      if (!win) {
-        showToast('error', 'امکان باز کردن پنجره چاپ وجود ندارد — پاپ‌آپ مرورگر را فعال کنید')
-        return
-      }
       const medList = parseMedList(pres.medications)
 
       const rxStyles = `
@@ -4943,15 +4751,14 @@ export default function PatientDetail() {
           <span>مهر و امضای پزشک معالج</span>
         </div>
       `
-      win.document.write(
-        buildPrintDocument({
-          title: `نسخه دارویی — ${patient?.first_name} ${patient?.last_name}`,
-          styles: rxStyles,
-          bodyHtml: rxBody,
-        })
-      )
-      win.document.close()
-      win.focus()
+      const win = openPrintDocument({
+        title: `نسخه دارویی — ${patient?.first_name} ${patient?.last_name}`,
+        styles: rxStyles,
+        bodyHtml: rxBody,
+      })
+      if (!win) {
+        showToast('error', 'امکان باز کردن پنجره چاپ وجود ندارد — پاپ‌آپ مرورگر را فعال کنید')
+      }
     }
 
     const handlePrintPatientGuide = (pres: Prescription) => {
@@ -4961,11 +4768,6 @@ export default function PatientDetail() {
       const doc = doctors.find((d) => d.id === pres.doctor_id)
       const medList = parseMedList(pres.medications)
 
-      const win = window.open('', '_blank', 'width=750,height=900')
-      if (!win) {
-        showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد — لطفاً مسدودکننده پاپ‌آپ را غیرفعال کنید')
-        return
-      }
       const guideDoc = buildPatientMedicationGuideDocument({
         patientName: `${patient.first_name} ${patient.last_name}`,
         doctorName: doc ? `دکتر ${doc.name || doc.specialty || 'پزشک'}` : 'پزشک کلینیک',
@@ -4973,9 +4775,10 @@ export default function PatientDetail() {
         medications: medList,
         notes: pres.notes || undefined,
       })
-      win.document.write(guideDoc)
-      win.document.close()
-      win.focus()
+      const win = openPrintHtml(guideDoc)
+      if (!win) {
+        showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد — لطفاً مسدودکننده پاپ‌آپ را غیرفعال کنید')
+      }
     }
 
     if (prescriptions.length === 0) {
@@ -5142,14 +4945,10 @@ export default function PatientDetail() {
       h.tap()
       chimes.playPop()
       const html = generateRadiologyPortfolioHtml({ patient, images: radiologyImages })
-      const win = window.open('', '_blank', 'width=900,height=1000')
+      const win = openPrintHtml(html)
       if (!win) {
         showToast('error', 'پنجره چاپ مسدود شد — لطفاً پاپ‌آپ مرورگر را مجاز کنید')
-        return
       }
-      win.document.write(html)
-      win.document.close()
-      win.focus()
     }
 
     const handleDownloadDicomMetadata = () => {
@@ -5715,37 +5514,7 @@ export default function PatientDetail() {
   // Render: Insurance Tab
   // ===========================================================================
 
-  const renderInsurance = () => {
-    if (!patient) return null
-    const hasInsurance = patient.insurance_info || patient.insurance_number
-    if (!hasInsurance) {
-      return (
-        <Card className="p-6">
-          <EmptyState
-            icon={<Shield size={56} />}
-            title="اطلاعات بیمه ثبت نشده"
-            description="برای این بیمار اطلاعات بیمه‌ای ثبت نشده است"
-          />
-        </Card>
-      )
-    }
-    return (
-      <Card className="p-4">
-        <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
-          <Shield size={16} /> اطلاعات بیمه
-        </h3>
-        <div className="space-y-2">
-          <InfoRow label="نام بیمه" value={patient.insurance_info || '-'} />
-          <InfoRow
-            label="شماره بیمه"
-            value={patient.insurance_number ? toPersianDigits(patient.insurance_number) : '-'}
-            dir="ltr"
-          />
-          <InfoRow label="اعتبار بیمه" value={patient.insurance_info || '-'} />
-        </div>
-      </Card>
-    )
-  }
+  const renderInsurance = () => <PatientInsuranceTab patient={patient} />
 
   // ===========================================================================
   // Render: Documents Tab (اسناد، پرونده‌های کاغذی و تصاویر بالینی)

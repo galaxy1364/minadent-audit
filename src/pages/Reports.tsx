@@ -79,12 +79,12 @@ import {
   toJalaliDisplay,
   formatTime,
 } from '../lib/persianDate'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { Payment, Patient, Encounter, Treatment, Procedure, Appointment, Expense, Doctor } from '../types'
 import { Card, Badge, EmptyState, Tabs, showToast } from '../components/ui'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { PatientDebtBar } from '../components/PatientDebtBar'
 import { tileThemes, getHashColor } from '../lib/colors'
 import { CashFlowChart } from '../components/CashFlowChart'
@@ -680,8 +680,6 @@ export default function Reports() {
     (p: Payment) => {
       h.tap()
       chimes.playPop()
-      const win = window.open('', '_blank', 'width=450,height=600')
-      if (!win) return
       const pat = patientMap.get(p.patient_id)
       const patName = pat ? `${pat.first_name || ''} ${pat.last_name || ''}`.trim() : 'بیمار آزاد'
       const methodLabels: Record<string, string> = {
@@ -716,14 +714,11 @@ export default function Reports() {
         </div>
       </div>
     `
-      win.document.write(
-        buildPrintDocument({
-          title: `رسید پرداخت — ${patName}`,
-          styles: 'body { margin: 0; background: #fff; } @media print { @page { size: 80mm auto; margin: 0; } }',
-          bodyHtml: receiptBody,
-        })
-      )
-      win.document.close()
+      openPrintDocument({
+        title: `رسید پرداخت — ${patName}`,
+        styles: 'body { margin: 0; background: #fff; } @media print { @page { size: 80mm auto; margin: 0; } }',
+        bodyHtml: receiptBody,
+      })
       chimes.playSuccess()
     },
     [patientMap]
@@ -807,8 +802,6 @@ export default function Reports() {
   const handlePrintOfficialReport = useCallback(() => {
     h.tap()
     chimes.playPop()
-    const win = window.open('', '_blank', 'width=900,height=1000')
-    if (!win) return
 
     const todayStr = clinicLocalDate()
     const nowTime = new Date().toTimeString().slice(0, 5)
@@ -1104,14 +1097,11 @@ export default function Reports() {
       </div>
     `
 
-    win.document.write(
-      buildPrintDocument({
-        title: `کارنامه عملکرد کلینیک مینادنت - ${toJalaliString(todayStr)}`,
-        styles: reportStyles,
-        bodyHtml: reportHtml,
-      })
-    )
-    win.document.close()
+    openPrintDocument({
+      title: `کارنامه عملکرد کلینیک مینادنت - ${toJalaliString(todayStr)}`,
+      styles: reportStyles,
+      bodyHtml: reportHtml,
+    })
     chimes.playSuccess()
   }, [revenueStats, agingData, appointmentStats, treatmentDistributionData, treatmentStats])
 

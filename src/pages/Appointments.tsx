@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { GlyphAppointments } from '../components/ModuleGlyphs'
 import { clinicLocalDate } from '../lib/clinicDate'
 import {
   Calendar,
@@ -15,19 +14,14 @@ import {
   DollarSign,
   FileText,
   Activity,
-  List,
-  Grid,
   X,
   UserPlus,
   Globe,
   Ban,
   Printer,
   MessageSquare,
-  UserCheck,
-  Volume2,
   Armchair,
   Sparkles,
-  Tv,
   FlaskConical,
   Phone,
   Shield,
@@ -67,9 +61,7 @@ import { supabase } from '../lib/supabase'
 import {
   toJalaliString,
   toJalaliStringPretty,
-  getJalaliDateInfo,
   formatTime,
-  timeParts,
   formatCurrency,
   toPersianDigits,
   persianWeekdays,
@@ -77,7 +69,6 @@ import {
   getHoliday,
   jsDateToPersianWeekday,
 } from '../lib/persianDate'
-import { doctorColor } from '../lib/doctorColors'
 import { generateSlots, slotAvailability, defaultEndTime, addMinutes, firstBookableSlot } from '../lib/timeSlots'
 import { doctorsForDay, unitAvailability, patientPickerHint } from '../lib/selectionHints'
 import { calcAllPatientBalances } from '../lib/finance'
@@ -103,18 +94,14 @@ import {
 } from '../types'
 import {
   Modal,
-  Card,
   Button,
   Input,
   Select,
   Textarea,
-  EmptyState,
   showToast,
   Badge,
   Spinner,
-  FilterChip,
 } from '../components/ui'
-import { ModuleHeader } from '../components/ModuleHeader'
 import { useInLayout } from '../components/Layout'
 import { useConfirmAction, ConfirmActionConfig } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
@@ -125,12 +112,9 @@ import { AppointmentNestedDetailDrawer } from '../components/AppointmentNestedDe
 import { DentifyProSelfBookingModal } from '../components/DentifyProSelfBookingModal'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { MultiChairGrid } from '../components/MultiChairGrid'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
-import { detectSpecialty, CANCELLATION_REASONS } from '../lib/appointmentColorMap'
-import { tileThemes, getHashColor } from '../lib/colors'
+import { buildPrintDocument, escapeHtml, openPrintHtml } from '../lib/printDocument'
+import { CANCELLATION_REASONS } from '../lib/appointmentColorMap'
 import {
-  computeWaitingTimeMinutes,
-  formatWaitingTime,
   announcePatientCall,
   broadcastPatientCall,
 } from '../lib/operatoryWorkflow'
@@ -1711,10 +1695,9 @@ export default function Appointments() {
                 `,
                 shareText: `نوبت‌نامه روزانه کلینیک دندانپزشکی مینادنتال — ${toJalaliStringPretty(targetDate)}\nتعداد نوبت‌ها: ${toPersianDigits(dayAppts.length)}`,
               })
-              const w = window.open('', '_blank')
-              if (w) {
-                w.document.write(doc)
-                w.document.close()
+              const opened = openPrintHtml(doc)
+              if (!opened) {
+                showToast('error', 'پاپ‌آپ مرورگر مسدود شده است — لطفاً مجوز پنجره چاپ را فعال کنید')
               }
             }}
             className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200/90 dark:border-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs touch-manipulation"

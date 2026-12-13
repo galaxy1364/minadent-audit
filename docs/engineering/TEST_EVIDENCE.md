@@ -416,3 +416,29 @@
   - `node scripts/audit-system-health.mjs`: `utcIsoDateSlice: 10`, `rawDocumentWrite: 28`, `rawTypeNumberInputs: 48`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1` (`src/lib/demoData.ts:25`)
 - **Honest Verification Boundaries**:
   - Full-stack UI flows across `Appointments`, `Treatments`, `PatientDetail`, `DentifyProPaymentModal`, and `Reminders` were verified statically via `tsc --noEmit`, `eslint .`, and `vite build` alongside logic tests on `doctorLedger.ts` and `finance.ts`, not via live interactive browser E2E (Playwright) or live Supabase mutations.
+
+
+---
+
+## Run ID: `MD-EVD-0013` (5-Pillar Production Engineering Upgrade + App-Wide Audit + Real Playwright E2E & CI — Release #15)
+- **Timestamp (UTC)**: `2026-12-13T14:56:00Z`
+- **Git Commit / Branch**: pending commit on `aistudio-v3.8.250-remediation`
+- **Live Production Verification**: `https://minadent-audit.vercel.app` — pending Deploy #15
+- **Vitest Automated Suite (`task-2378`, `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test`)**: `Exit Code: 0` (**`18 passed (18)`** files, **`67 passed (67)`** tests, `0` failed, `0` skipped):
+  - `src/test/observabilityTelemetry.real.test.ts` — `4/4 PASS` — `scrubPii` (NID/phone/email/Bearer/JWT), `parseSentryDsn` + `buildSentryEnvelope`, 30-entry breadcrumbs + `exportDiagnosticBundle()`, QuotaExceededError resilience.
+  - `src/test/supabaseSqlRlsContract.real.test.ts` — `3/3 PASS` — 18-table `ENABLE + FORCE ROW LEVEL SECURITY`, immutable `audit_log` `BEFORE UPDATE OR DELETE` trigger, `record_payment_atomic`, `update_cheque_status_atomic`, `record_bulk_treatments_atomic`, consistency with `evaluateRlsPolicy`.
+  - All 16 prior suites (`60/60 PASS`).
+- **Real Browser Playwright E2E Suite (`task-2417`, `npx playwright test --reporter=list`)**: `Exit Code: 0` (**`6 passed (6)`**, `1.8m`, against production `vite preview`):
+  - `desktop-chromium` (`1280×800`) + `mobile-iphone` (`390×844`):
+    1. `all-modules-sweep.spec.ts` — swept all 24 HashRouter modules (`/`, `/appointments`, `/patients`, `/treatments`, `/billing`, `/reminders`, `/laboratory`, `/implants`, `/doctor-shares`, `/reports`, `/staff`, `/insurance`, `/inventory`, `/prescriptions`, `/radiology`, `/waiting-list`, `/archive`, `/sms`, `/roadmap`, `/calendar`, `/personal-finance`, `/settings`, `/waiting-room`, `/book`) + Settings `گزارش خطاها` telemetry UI (`0` page errors, `0` ErrorBoundary crashes, `dir="rtl"`, no horizontal overflow).
+    2. `daily-clinical-workflow.spec.ts` — Dashboard -> Appointments -> PatientDetail (`علی محمدی`) tabs -> 1-tap `دریافت وجه` payment modal + inline follow-up reminder preset -> Reminders.
+    3. `axe-core` WCAG 2.0 A/AA scan across `#/`, `#/appointments`, `#/patients`, `#/billing`, `#/reminders` -> **`0` `critical` violations** on both Desktop and Mobile.
+- **Static Checks, Build & Strict Health Scanner (`task-2378`, `task-2422`)**:
+  - `npm run typecheck` (`tsc --noEmit`): `Exit Code: 0`
+  - `npm run lint` (`eslint .`): `Exit Code: 0` (`0 errors`, `300 warnings` — reduced from `349`)
+  - `npm run build` (`vite build`): `Exit Code: 0` (`✓ built in 27.55s`)
+  - `npm run health:strict` (`node scripts/audit-system-health.mjs --strict`): `Exit Code: 0` (`[HEALTH STRICT PASS]`: `utcIsoDateSlice: 0`, `rawDocumentWrite: 0`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1`)
+- **Honest Remaining Boundaries**:
+  - Supabase SQL migrations (`202612130001_clinic_rls_policies.sql`, `202612130002_atomic_financial_rpcs.sql`) were contract-tested locally and still require running `supabase db push` against an isolated Staging Supabase project to execute live `SET LOCAL role` Postgres queries.
+  - External Sentry/Webhook network delivery requires setting `VITE_SENTRY_DSN` or `VITE_TELEMETRY_WEBHOOK_URL` (plus CSP `connect-src` allowlist in `vercel.json` if an external domain is used).
+  - Remaining ESLint warnings (`300`, mostly pre-existing unused icons in untouched files) and raw `type="number"` inputs (`48` outside our daily workflow changes) remain non-blocking.

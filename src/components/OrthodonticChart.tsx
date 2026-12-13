@@ -54,7 +54,7 @@ import {
   Award,
   Scissors,
 } from 'lucide-react'
-import { buildPrintDocument } from '../lib/printDocument'
+import { openPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { SmileDesignStudio } from './SmileDesignStudio'
@@ -336,8 +336,6 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
   const handlePrint = () => {
     h.tap()
     chimes.playPop()
-    const win = window.open('', '_blank', 'width=850,height=950')
-    if (!win) return
 
     const examObj: OrthoExam = {
       ...formData,
@@ -357,15 +355,11 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
       }
     `
 
-    win.document.write(
-      buildPrintDocument({
-        title: `گزارش آنالیز ارتودنسی - ${patientName}`,
-        styles,
-        bodyHtml: reportHtml,
-      })
-    )
-    win.document.close()
-    win.focus()
+    openPrintDocument({
+      title: `گزارش آنالیز ارتودنسی - ${patientName}`,
+      styles,
+      bodyHtml: reportHtml,
+    })
   }
 
   return (

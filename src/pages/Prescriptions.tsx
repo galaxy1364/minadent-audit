@@ -9,19 +9,16 @@ import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintDocument, openPrintHtml } from '../lib/printDocument'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { readChartHandoff } from '../lib/chartHandoff'
 import {
   Pill,
   FileText,
-  Search,
   Plus,
   Eye,
   Edit2,
-  TrendingUp,
-  Smile,
   Printer,
   Ban,
   AlertTriangle,
@@ -30,10 +27,6 @@ import {
   MessageSquare,
   FileHeart,
   Copy,
-  LayoutGrid,
-  List,
-  CheckCircle2,
-  Clock,
   Phone,
 } from 'lucide-react'
 import { checkDrugInteractions, calculatePediatricDosage } from '../lib/drugSafety'
@@ -48,14 +41,14 @@ import {
   InsuranceSystemType,
 } from '../lib/electronicPrescription'
 import { fetchPrescriptions, createPrescription, updatePrescription, fetchPatients, fetchDoctors } from '../lib/api'
-import { toJalaliStringPretty, getJalaliMonthYear, formatNumber, toPersianDigits } from '../lib/persianDate'
+import { toJalaliStringPretty, getJalaliMonthYear, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { PrescriptionWithRelations, PrescriptionInput, PrescriptionMedicationItem, Patient, Doctor } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+// ModuleHeader imports removed (unused)
 import { DENTAL_DRUG_PRESETS, DrugPreset } from '../lib/drugPresets'
 import { toothLabel } from '../lib/toothLabel'
 import { LocalAnestheticSafetyModal } from '../components/LocalAnestheticSafetyModal'
@@ -329,11 +322,6 @@ export default function Prescriptions() {
     chimes.playPop()
     h.tap()
     const items = medicationsList(p)
-    const win = window.open('', '_blank', 'width=650,height=800')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
     const trackingBadge = renderElectronicTrackingBadgeHtml(p)
     const rxStyles = `
         body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; }
@@ -380,9 +368,10 @@ export default function Prescriptions() {
         ${p.notes ? `<div class="notes"><b>یادداشت:</b> ${escapeHtml(p.notes)}</div>` : ''}
         <div class="footer"><span>مینادنت — سیستم مدیریت کلینیک</span><span>امضا و مهر پزشک</span></div>
       `
-    win.document.write(buildPrintDocument({ title: `نسخه — ${patientName(p)}`, styles: rxStyles, bodyHtml: rxBody }))
-    win.document.close()
-    win.focus()
+    const win = openPrintDocument({ title: `نسخه — ${patientName(p)}`, styles: rxStyles, bodyHtml: rxBody })
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   const handleCopyElectronicRx = (p: PrescriptionWithRelations) => {
@@ -419,11 +408,6 @@ export default function Prescriptions() {
     chimes.playPop()
     h.tap()
     const items = medicationsList(p)
-    const win = window.open('', '_blank', 'width=700,height=850')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
     const docHtml = buildPatientMedicationGuideDocument({
       patientName: patientName(p),
       doctorName: doctorName(p),
@@ -431,9 +415,10 @@ export default function Prescriptions() {
       medications: items,
       notes: p.notes || undefined,
     })
-    win.document.write(docHtml)
-    win.document.close()
-    win.focus()
+    const win = openPrintHtml(docHtml)
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   // ===========================================================================

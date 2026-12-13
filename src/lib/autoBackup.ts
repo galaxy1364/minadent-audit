@@ -1,6 +1,7 @@
 import { db, TABLE_NAMES, BackupSnapshot } from './db'
 import { CLINIC_ID, getActivePrincipal } from './supabase'
 import { withSyncPaused } from './sync'
+import { clinicLocalDate } from './clinicDate'
 
 /**
  * Automatic daily backup — runs once per day when the app is opened
@@ -26,7 +27,7 @@ export function requireBackupOwner(): string {
 }
 
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10)
+  return clinicLocalDate()
 }
 
 export async function runAutoBackupIfNeeded(): Promise<void> {

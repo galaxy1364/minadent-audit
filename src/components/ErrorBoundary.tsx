@@ -1,6 +1,6 @@
 import React from 'react'
 import { Activity } from 'lucide-react'
-import { logError } from '../lib/errorLog'
+import { logError, addBreadcrumb } from '../lib/errorLog'
 
 interface State {
   hasError: boolean
@@ -16,6 +16,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('ErrorBoundary caught:', error, info)
+    addBreadcrumb('ui', 'React ErrorBoundary activated')
     logError(error, 'react', info.componentStack ?? undefined)
   }
 

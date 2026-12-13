@@ -76,6 +76,19 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
+function resolvePrintToolbarUrl(): string {
+  const base = import.meta.env?.BASE_URL || '/'
+  const relPath = `${base.endsWith('/') ? base : `${base}/`}print-toolbar.js`
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+    try {
+      return new URL(relPath, window.location.origin).href
+    } catch {
+      return relPath
+    }
+  }
+  return relPath
+}
+
 /**
  * Builds a complete printable document that a person can always leave.
  */
@@ -104,6 +117,33 @@ export function buildPrintDocument(options: PrintDocumentOptions): string {
   برای بازگشت، این صفحه را ببندید یا از حرکت بازگشت دستگاه استفاده کنید.
 </p>
 ${bodyHtml}
-<script src="${import.meta.env?.BASE_URL || '/'}print-toolbar.js" defer></script>
+<script src="${resolvePrintToolbarUrl()}" defer></script>
 </body></html>`
+}
+
+/**
+ * Opens an HTML print document safely via Blob URL without deprecated document.write().
+ */
+export function openPrintHtml(html: string): Window | null {
+  if (typeof window === 'undefined') return null
+  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const win = window.open(url, '_blank')
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    if (win && typeof win.focus === 'function') {
+      try {
+        win.focus()
+      } catch {
+        // Ignore cross-context focus errors
+      }
+    }
+    return win
+  }
+  return null
+}
+
+/** Convenience helper combining buildPrintDocument + openPrintHtml. */
+export function openPrintDocument(options: PrintDocumentOptions): Window | null {
+  return openPrintHtml(buildPrintDocument(options))
 }

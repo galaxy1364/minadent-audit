@@ -5,7 +5,7 @@ import { evaluatePeriodontalPlasticSurgery, PeriodontalPlasticReport } from '../
 import { Card, Button, Badge, showToast } from './ui'
 import { toPersianDigits } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
-import { escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintHtml } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { createPerioPlasticCase } from '../lib/api'
 import {
@@ -106,8 +106,6 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
   // Print Operative Work Order
   const handlePrint = () => {
     h.tap()
-    const printWin = window.open('', '_blank', 'width=800,height=900')
-    if (!printWin) return
 
     const html = `
       <html dir="rtl" lang="fa">
@@ -170,9 +168,7 @@ ${report.surgicalPrecautionsFa.length > 0 ? `ملاحظات جراحی:\n• ${r
         </body>
       </html>
     `
-    printWin.document.write(html)
-    printWin.document.close()
-    printWin.focus()
+    openPrintHtml(html)
   }
 
   // Save Plan Action

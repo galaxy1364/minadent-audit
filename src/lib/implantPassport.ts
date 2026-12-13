@@ -15,7 +15,8 @@
 import { ImplantCase, Patient, Doctor } from '../types'
 import { toPersianDigits, toJalaliStringPretty } from './persianDate'
 import { toothLabel } from './toothLabel'
-import { buildPrintDocument, escapeHtml } from './printDocument'
+import { buildPrintDocument, escapeHtml, openPrintDocument } from './printDocument'
+import { clinicLocalDate } from './clinicDate'
 
 export interface ImplantPassportOptions {
   implantCase: ImplantCase
@@ -39,7 +40,7 @@ export function buildImplantPassportHtml({
   const patientFullName = `${p.first_name || ''} ${p.last_name || ''}`.trim() || 'مراجع گرامی'
   const surgeonName = d?.name ? `دکتر ${d.name}` : 'متخصص جراحی فک و صورت / ایمپلنتولوژیست'
   const prosthodontistName = pd?.name ? `دکتر ${pd.name}` : d?.name ? `دکتر ${d.name}` : 'متخصص پروتزهای دندانی'
-  const issueDate = toJalaliStringPretty(new Date().toISOString().slice(0, 10))
+  const issueDate = toJalaliStringPretty(clinicLocalDate())
   const surgeryDate = c.surgery_date ? toJalaliStringPretty(c.surgery_date) : '-'
   const deliveryDate = c.crown_delivery_date ? toJalaliStringPretty(c.crown_delivery_date) : '-'
 
@@ -409,22 +410,15 @@ export const IMPLANT_PASSPORT_STYLES = `
 `
 
 export function printImplantPassport(options: ImplantPassportOptions): Window | null {
-  const win = window.open('', '_blank')
-  if (!win) return null
-
   const patientName = `${options.patient.first_name || ''} ${options.patient.last_name || ''}`.trim()
   const title = `شناسنامه و کارت گارانتی ایمپلنت دندان — ${patientName || 'بیمار'}`
   const bodyHtml = buildImplantPassportHtml(options)
   const shareText = `شناسنامه و کارت ضمانت رسمی ایمپلنت دندان ${options.implantCase.tooth_number ? toothLabel(options.implantCase.tooth_number) : ''} — ${patientName}\nبرند: ${options.implantCase.brand || '-'}\nگارانتی: ${options.implantCase.warranty_years || 0} سال\nکلینیک دندانپزشکی مینا`
 
-  const html = buildPrintDocument({
+  return openPrintDocument({
     title,
     styles: IMPLANT_PASSPORT_STYLES,
     bodyHtml,
     shareText,
   })
-
-  win.document.write(html)
-  win.document.close()
-  return win
 }

@@ -12,7 +12,7 @@ import { toothLabel } from '../lib/toothLabel'
 import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { Card, Button, Badge, showToast } from './ui'
 import { Activity, Droplet, Save, Printer, Scissors } from 'lucide-react'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintDocument } from '../lib/printDocument'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { PeriodontalPlasticStudio } from './PeriodontalPlasticStudio'
@@ -108,8 +108,6 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
   const handlePrintPerio = () => {
     h.tap()
     chimes.playPop()
-    const win = window.open('', '_blank', 'width=750,height=900')
-    if (!win) return
     const styles = `
       body { font-family: Tahoma, Arial, sans-serif; padding: 24px; color: #1e293b; direction: rtl; }
       .header { border-bottom: 2px solid #0d9488; padding-bottom: 12px; margin-bottom: 16px; }
@@ -183,9 +181,7 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
         </tbody>
       </table>
     `
-    win.document.write(buildPrintDocument({ title: 'گزارش چارت پریودنتال', styles, bodyHtml }))
-    win.document.close()
-    win.focus()
+    openPrintDocument({ title: 'گزارش چارت پریودنتال', styles, bodyHtml })
   }
 
   const renderToothPill = (num: number) => {

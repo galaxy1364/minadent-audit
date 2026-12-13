@@ -1,5 +1,6 @@
 import { db, TABLE_NAMES } from './db'
 import { toJalaliStringPretty } from './persianDate'
+import { clinicLocalDate } from './clinicDate'
 import { listBackupSnapshots, restoreFromSnapshot, requireBackupOwner } from './autoBackup'
 import { getLastSuccessfulSync } from './sync'
 import { encryptClinicBackup, decryptClinicBackup, type EncryptedBackupContainer } from './encryptedBackup'
@@ -88,7 +89,7 @@ export async function exportToGoogleDriveFile(): Promise<{ filename: string; siz
   const payload = await generateClinicBackupPayload()
   const jsonStr = JSON.stringify(payload, null, 2)
   const blob = new Blob([jsonStr], { type: 'application/json' })
-  const dateStr = new Date().toISOString().slice(0, 10)
+  const dateStr = clinicLocalDate()
   const filename = `minadent-backup-gdrive-${dateStr}.json`
 
   // Browser download

@@ -18,7 +18,7 @@ import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'
-import { escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintHtml } from '../lib/printDocument'
 import { exportPrescriptionToFhirCollection } from '../lib/electronicPrescription'
 
 export interface DentifyProPrescriptionModalProps {
@@ -161,11 +161,6 @@ export function DentifyProPrescriptionModal({
 
   const handlePrint = () => {
     h.tap()
-    const printWindow = window.open('', '_blank', 'width=800,height=900')
-    if (!printWindow) {
-      showToast('error', 'مرورگر اجازه باز شدن پنجره چاپ را نداد')
-      return
-    }
 
     const html = `
       <!DOCTYPE html>
@@ -235,10 +230,10 @@ export function DentifyProPrescriptionModal({
       </body>
       </html>
     `
-    printWindow.document.write(html)
-    printWindow.document.close()
-    printWindow.focus()
-    printWindow.print()
+    const opened = openPrintHtml(html)
+    if (!opened) {
+      showToast('error', 'مرورگر اجازه باز شدن پنجره چاپ را نداد')
+    }
   }
 
   const handleFhirExport = () => {

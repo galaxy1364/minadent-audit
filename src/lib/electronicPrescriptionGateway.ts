@@ -143,7 +143,14 @@ export function submitElectronicPrescription(
   }
 
   // Generate deterministic digital tracking code (no Math.random())
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+  const dateStr = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tehran',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .format(new Date())
+    .replace(/-/g, '')
   const seed = `${doctor.medicalCouncilNumber}:${patientNationalId}:${items.map((i) => `${i.genericCode}:${i.quantity}`).join('|')}`
   let hash = 2166136261
   for (let i = 0; i < seed.length; i++) {

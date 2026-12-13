@@ -2,7 +2,7 @@ import { clinicLocalDate } from '../lib/clinicDate'
 // Settings.tsx — Full management: doctors, units, procedures, SMS, packages, categories
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
-import { useAuth, useOptionalAuth } from '../lib/auth'
+import { useOptionalAuth } from '../lib/auth'
 import {
   Building2,
   Hash,
@@ -51,7 +51,7 @@ import {
   X,
   ChevronDown,
 } from 'lucide-react'
-import { encryptClinicBackup, decryptClinicBackup, type EncryptedBackupContainer } from '../lib/encryptedBackup'
+import { type EncryptedBackupContainer } from '../lib/encryptedBackup'
 import {
   isAppLockEnabled,
   setAppLockPin,
@@ -145,7 +145,13 @@ import { h, setHapticsEnabled, setSoundEnabled, getHapticsEnabled, getSoundEnabl
 import { chimes } from '../lib/chimes'
 import { CLINIC_ID } from '../lib/supabase'
 import { DOCTOR_COLOR_PALETTE } from '../lib/doctorColors'
-import { getErrorLog, clearErrorLog, LoggedError } from '../lib/errorLog'
+import {
+  getErrorLog,
+  clearErrorLog,
+  getTelemetryStatus,
+  exportDiagnosticBundle,
+  LoggedError,
+} from '../lib/errorLog'
 import { fetchServerAuditLog, clearAuditLog } from '../lib/auditLog'
 import { allModules } from '../theme/modules'
 import {
@@ -2848,6 +2854,7 @@ export default function Settings() {
 function ErrorLogTab() {
   const [errors, setErrors] = useState<LoggedError[]>(() => getErrorLog())
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const telemetry = getTelemetryStatus()
 
   const handleClear = () => {
     if (!window.confirm('همه‌ی گزارش‌های خطا پاک شوند؟')) return
@@ -2863,20 +2870,61 @@ function ErrorLogTab() {
     navigator.clipboard.writeText(text || 'بدون خطا').then(() => showToast('success', 'کپی شد'))
   }
 
+  const handleExportBundle = () => {
+    try {
+      const json = exportDiagnosticBundle()
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `minadent-diagnostics-${clinicLocalDate()}.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      showToast('success', 'بسته عیب‌یابی (پاک‌سازی‌شده از PII) دانلود شد')
+    } catch {
+      showToast('error', 'خطا در خروجی بسته عیب‌یابی')
+    }
+  }
+
+  const providerBadgeLabel =
+    telemetry.provider === 'sentry'
+      ? 'محلی + Sentry متصل'
+      : telemetry.provider === 'webhook'
+        ? 'محلی + Webhook متصل'
+        : 'ذخیره‌سازی محلی امن (PII پاک‌سازی‌شده)'
+
   return (
     <div className="space-y-4">
       <Card className="p-5">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <AlertTriangle size={18} className="text-primary-600" /> گزارش خطاهای برنامه
+            <AlertTriangle size={18} className="text-primary-600" /> گزارش خطاها و پایش سلامت
           </h2>
-          <Badge color={errors.length > 0 ? 'error' : 'success'}>{toPersianDigits(errors.length)}</Badge>
+          <div className="flex items-center gap-1.5">
+            <Badge color={telemetry.remoteEnabled ? 'success' : 'slate'}>{providerBadgeLabel}</Badge>
+            <Badge color="slate">{toPersianDigits(telemetry.breadcrumbCount)} ردپا</Badge>
+            <Badge color={errors.length > 0 ? 'error' : 'success'}>{toPersianDigits(errors.length)}</Badge>
+          </div>
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-          چون سرویس گزارش خطای بیرونی (مثل Sentry) به این پروژه وصل نشده، خطاهایی که برای کاربران رخ می‌دهد اینجا
-          به‌صورت محلی روی همان دستگاه ذخیره می‌شود (حداکثر ۵۰ مورد آخر). اگر می‌خواهید یک سرویس حرفه‌ای‌تر وصل شود، به
-          من بگو.
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+          تمامی خطاها و ردپای ناوبری پیش از ذخیره و ارسال به‌طور خودکار از اطلاعات حساس بیماران (کد ملی، موبایل، ایمیل و توکن) پاک‌سازی می‌شوند. برای ارسال آنلاین، متغیرهای `VITE_SENTRY_DSN` یا `VITE_TELEMETRY_WEBHOOK_URL` قابل اتصال هستند.
         </p>
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          <Button size="sm" variant="secondary" onClick={handleExportBundle}>
+            <Download size={14} className="inline ml-1" /> دانلود بسته عیب‌یابی (JSON)
+          </Button>
+          {errors.length > 0 && (
+            <>
+              <Button size="sm" variant="secondary" onClick={handleCopyAll}>
+                <Copy size={14} className="inline ml-1" /> کپی همه
+              </Button>
+              <Button size="sm" variant="danger" onClick={handleClear}>
+                <Trash2 size={14} className="inline ml-1" /> پاک کردن
+              </Button>
+            </>
+          )}
+        </div>
 
         {errors.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
@@ -2886,38 +2934,28 @@ function ErrorLogTab() {
             <p className="text-sm font-medium text-slate-600 dark:text-slate-300">تا الان هیچ خطایی ثبت نشده 🎉</p>
           </div>
         ) : (
-          <>
-            <div className="flex gap-2 mb-3">
-              <Button size="sm" variant="secondary" onClick={handleCopyAll}>
-                <Copy size={14} className="inline ml-1" /> کپی همه
-              </Button>
-              <Button size="sm" variant="danger" onClick={handleClear}>
-                <Trash2 size={14} className="inline ml-1" /> پاک کردن
-              </Button>
-            </div>
-            <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1 -mr-1">
-              {errors.map((err) => (
-                <div
-                  key={err.id}
-                  className="p-3 rounded-xl bg-error-50 dark:bg-error-900/10 border border-error-100 dark:border-error-800 cursor-pointer"
-                  onClick={() => setExpandedId(expandedId === err.id ? null : err.id)}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-bold text-error-700 dark:text-error-300 break-words flex-1">
-                      {err.message}
-                    </p>
-                    <Badge color="slate">{err.source}</Badge>
-                  </div>
-                  <p className="text-2xs text-slate-400 mt-1">{toJalaliStringPretty(err.timestamp)}</p>
-                  {expandedId === err.id && err.stack && (
-                    <pre className="text-2xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-wrap break-all bg-white dark:bg-slate-900 rounded-lg p-2 max-h-[200px] overflow-y-auto">
-                      {err.stack}
-                    </pre>
-                  )}
+          <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1 -mr-1">
+            {errors.map((err) => (
+              <div
+                key={err.id}
+                className="p-3 rounded-xl bg-error-50 dark:bg-error-900/10 border border-error-100 dark:border-error-800 cursor-pointer"
+                onClick={() => setExpandedId(expandedId === err.id ? null : err.id)}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-bold text-error-700 dark:text-error-300 break-words flex-1">
+                    {err.message}
+                  </p>
+                  <Badge color="slate">{err.source}</Badge>
                 </div>
-              ))}
-            </div>
-          </>
+                <p className="text-2xs text-slate-400 mt-1">{toJalaliStringPretty(err.timestamp)}</p>
+                {expandedId === err.id && err.stack && (
+                  <pre className="text-2xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-wrap break-all bg-white dark:bg-slate-900 rounded-lg p-2 max-h-[200px] overflow-y-auto">
+                    {err.stack}
+                  </pre>
+                )}
+              </div>
+            ))}
+          </div>
         )}
       </Card>
     </div>

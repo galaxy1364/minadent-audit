@@ -35,6 +35,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { generateInsuranceClaimPrintData } from '../lib/insurance'
+import { openPrintHtml } from '../lib/printDocument'
 import { DentifyProTariffBookletModal } from '../components/DentifyProTariffBookletModal'
 import { DentifyProDisketteExportModal } from '../components/DentifyProDisketteExportModal'
 import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
@@ -667,14 +668,10 @@ export default function Insurance() {
         'این گواهی جهت ارائه به شرکت بیمه‌گر و ارزیابی خسارت صادر شده و نسخه‌ای از آن در بایگانی اسناد مالی کلینیک نگهداری می‌شود.',
     })
 
-    const win = window.open('', '_blank', 'width=900,height=950')
+    const win = openPrintHtml(printHtml)
     if (!win) {
       showToast('error', 'پاپ‌آپ مرورگر مسدود شده است — لطفاً مجوز پنجره جدید را بدهید')
-      return
     }
-    win.document.write(printHtml)
-    win.document.close()
-    win.focus()
   }
 
   // ── Render Claims Table ─────────────────────────────────────

@@ -68,7 +68,7 @@ import {
   toPersianDigits,
   toEnglishDigits,
 } from '../lib/persianDate'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintDocument } from '../lib/printDocument'
 import { recordAuditLog } from '../lib/auditLogger'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -622,11 +622,6 @@ export default function DoctorShares() {
 
   const handlePrintReport = () => {
     h.tap()
-    const win = window.open('', '_blank', 'width=920,height=720')
-    if (!win) {
-      showToast('error', 'مرورگر اجازه باز کردن پنجره چاپ را نداد')
-      return
-    }
     const periodLabel =
       preset === 'all_time'
         ? 'کل سوابق کارکرد'
@@ -659,7 +654,7 @@ export default function DoctorShares() {
       </div>`
       )
       .join('')
-    const html = buildPrintDocument({
+    const opened = openPrintDocument({
       title: `گزارش رسمی سهم پزشکان — ${periodLabel}`,
       styles: `
         body { font-family: Vazirmatn, Tahoma, sans-serif; direction: rtl; color: #0f172a; padding: 16px; }
@@ -689,9 +684,9 @@ export default function DoctorShares() {
       `,
       shareText: `گزارش سهم پزشکان (${periodLabel}) — مجموع سهم: ${formatCurrency(clinicSummary.totalDoctorShare)} تومان`,
     })
-    win.document.write(html)
-    win.document.close()
-    win.focus()
+    if (!opened) {
+      showToast('error', 'مرورگر اجازه باز کردن پنجره چاپ را نداد')
+    }
   }
 
   if (loading) {

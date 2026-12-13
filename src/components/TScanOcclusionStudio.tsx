@@ -6,7 +6,7 @@ import { Card, Button, Badge, showToast } from './ui'
 import { h } from '../lib/haptics'
 import { createTScanRecording } from '../lib/api'
 import { clinicLocalDate } from '../lib/clinicDate'
-import { escapeHtml } from '../lib/printDocument'
+import { escapeHtml, openPrintHtml } from '../lib/printDocument'
 import { Sliders, AlertTriangle, CheckCircle2, Zap, Clock, Copy, Printer, Save, Loader2, Target } from 'lucide-react'
 
 interface TScanOcclusionStudioProps {
@@ -206,8 +206,6 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
   // Print Occlusal Report
   const handlePrint = () => {
     h.tap()
-    const printWin = window.open('', '_blank', 'width=800,height=900')
-    if (!printWin) return
 
     const html = `
       <html dir="rtl" lang="fa">
@@ -278,9 +276,7 @@ ${report.clinicalCoronoplastyGuidanceFa.length > 0 ? `دستورات کرونو�
         </body>
       </html>
     `
-    printWin.document.write(html)
-    printWin.document.close()
-    printWin.focus()
+    openPrintHtml(html)
   }
 
   // Save Plan

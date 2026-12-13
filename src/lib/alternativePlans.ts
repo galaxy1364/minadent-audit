@@ -9,6 +9,7 @@
 import type { TreatmentPhase, Patient } from '../types'
 import { phasePlanProgress, PhasePlanProgress } from './phases'
 import { toPersianDigits, formatCurrency, toJalaliStringPretty } from './persianDate'
+import { clinicLocalDate } from './clinicDate'
 
 export interface PlanOptionSummary {
   optionKey: string // 'A' | 'B' | 'C'
@@ -186,7 +187,7 @@ export function generateComparativePlanPrintData(
   planGroups: PlanOptionSummary[],
   clinicName: string = 'کلینیک تخصصی دندانپزشکی مینا'
 ): ComparativePlanPrintData {
-  const todayJalali = toJalaliStringPretty(new Date().toISOString().slice(0, 10))
+  const todayJalali = toJalaliStringPretty(clinicLocalDate())
   const title = `برگه مقایسه و انتخاب طرح درمان — ${patient.first_name || ''} ${patient.last_name || ''}`
 
   const bodyHtml = `

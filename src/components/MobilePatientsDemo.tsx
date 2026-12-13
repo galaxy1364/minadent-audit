@@ -50,7 +50,7 @@ import {
 } from 'lucide-react'
 import { toPersianDigits, toEnglishDigits, formatCurrency, toJalaliDisplay } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { buildPrintDocument, escapeHtml, openPrintHtml } from '../lib/printDocument'
 import { isPaymentCounted } from '../lib/finance'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -294,12 +294,8 @@ export function MobilePatientsDemo({
       bodyHtml,
       shareText: `${title} — کلینیک دندانپزشکی مینادنتال`,
     })
-    const win = window.open('', '_blank')
-    if (win) {
-      win.document.open()
-      win.document.write(html)
-      win.document.close()
-    } else {
+    const win = openPrintHtml(html)
+    if (!win) {
       showToast('info', 'لطفاً باز شدن پنجره چاپ (Popup) را در مرورگر مجاز کنید')
     }
   }
@@ -351,12 +347,8 @@ export function MobilePatientsDemo({
       styles: 'body{margin:0;padding:24px;background:#fff;}',
       bodyHtml,
     })
-    const win = window.open('', '_blank')
-    if (win) {
-      win.document.open()
-      win.document.write(html)
-      win.document.close()
-    } else {
+    const win = openPrintHtml(html)
+    if (!win) {
       showToast('info', 'لطفاً باز شدن پنجره چاپ (Popup) را در مرورگر مجاز کنید')
     }
   }

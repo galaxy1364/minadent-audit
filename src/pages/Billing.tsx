@@ -1,9 +1,10 @@
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { BoltSaftehTab } from '../components/BoltSaftehTab'
+import { BillingCashRegisterTab } from '../components/billing/BillingCashRegisterTab'
+import { buildBillingPaymentReceiptPrintOptions } from '../components/billing/BillingPrintHelpers'
 import { DentifyProPaymentModal, type UnifiedPaymentInitialValues } from '../components/DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
-import { GlyphBilling } from '../components/ModuleGlyphs'
 import { clinicLocalDate } from '../lib/clinicDate'
 
 // Billing.tsx - Persian RTL Dental Clinic Billing & Payments Management
@@ -14,19 +15,15 @@ import { PatientDebtBar } from '../components/PatientDebtBar'
 import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
-import { toothLabel, toothCode } from '../lib/toothLabel'
+import { toothLabel } from '../lib/toothLabel'
 import { PalmerToothBadge } from '../components/ui/PalmerToothBadge'
-import { buildPrintDocument, escapeHtml } from '../lib/printDocument'
+import { openPrintDocument, openPrintHtml } from '../lib/printDocument'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import {
   resolveAttribution,
   stripToothTagFromNotes,
 } from '../lib/paymentAttribution'
-import {
-  buildCanonicalPaymentNotes,
-  formatToothForPaymentDisplay,
-} from '../lib/unifiedPayment'
 import { useAuth } from '../lib/auth'
 import { canEditFinancialPrice } from '../lib/permissions'
 import {
@@ -56,7 +53,6 @@ import {
   Calendar,
   CalendarClock,
   CheckCircle2,
-  AlertCircle,
   Edit2,
   Filter,
   Receipt,
@@ -69,15 +65,10 @@ import {
   Users,
   Sparkles,
   FileText,
-  LayoutGrid,
-  List,
   ArrowRightLeft,
   Undo2,
   ArrowUpRight,
   Phone,
-  Eye,
-  EyeOff,
-  RotateCw,
 } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
 import {
@@ -183,13 +174,11 @@ import {
   Tabs,
   showToast,
   Modal,
-  FilterChip,
 } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
 import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
-import { recordAuditLog } from '../lib/auditLogger'
 
 // ============================================================================
 // Constants
@@ -1530,54 +1519,19 @@ export default function Billing() {
 
   const handlePrintReceipt = (p: Payment) => {
     const methodMeta = paymentMethods.find((m) => m.value === p.payment_method) || paymentMethods[0]
-    const win = window.open('', '_blank', 'width=550,height=700')
-    if (!win) {
-      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
-      return
-    }
-    const receiptStyles = `
-        body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #1e293b; }
-        .header { text-align: center; border-bottom: 2px solid #0d9488; padding-bottom: 16px; margin-bottom: 24px; }
-        .header h1 { color: #0d9488; margin: 0 0 4px; font-size: 22px; }
-        .header p { margin: 0; color: #64748b; font-size: 13px; }
-        .amount { text-align: center; font-size: 32px; font-weight: 800; color: #0d9488; margin: 24px 0; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        td { padding: 10px; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
-        td:first-child { color: #64748b; font-weight: bold; width: 40%; }
-        .footer { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; }
-        @media print { body { padding: 12px; } }
-      `
-    const receiptBody = `
-        <div class="header"><h1>کلینیک دندانپزشکی مینا</h1><p>رسید پرداخت</p></div>
-        <div class="amount">${formatCurrency(p.amount)} تومان</div>
-        <table>
-          <tr><td>بیمار</td><td>${escapeHtml(getPatientName(p.patient_id))}</td></tr>
-          ${(() => {
-            const a = resolveAttribution(p, treatments as never, doctors as never, implantCases as never)
-            const rows: string[] = []
-            if (a.procedureName || a.toothNumber)
-              rows.push(
-                `<tr><td>بابت</td><td>${escapeHtml(a.procedureName || 'درمان')}${a.toothNumber ? ` — دندان ${escapeHtml(toothCode(a.toothNumber))}` : ''}</td></tr>`
-              )
-            if (a.doctorName) rows.push(`<tr><td>پزشک</td><td>${escapeHtml(formatDoctorTitle(a.doctorName))}</td></tr>`)
-            return rows.join('')
-          })()}
-          <tr><td>روش پرداخت</td><td>${escapeHtml(methodMeta.label)}</td></tr>
-          <tr><td>تاریخ</td><td>${escapeHtml(toJalaliStringPretty(p.payment_date))}</td></tr>
-          ${p.reference ? `<tr><td>شماره مرجع</td><td dir="ltr">${escapeHtml(p.reference)}</td></tr>` : ''}
-        </table>
-        <div class="footer"><span>مینادنت — سیستم مدیریت کلینیک</span><span>مهر و امضا</span></div>
-      `
-    win.document.write(
-      buildPrintDocument({
-        title: 'رسید پرداخت',
-        styles: receiptStyles,
-        bodyHtml: receiptBody,
-        shareText: `رسید پرداخت — مینادنت\nبیمار: ${getPatientName(p.patient_id)}\nمبلغ: ${formatCurrency(p.amount)} ت\nتاریخ: ${toJalaliStringPretty(p.payment_date)}`,
+    const win = openPrintDocument(
+      buildBillingPaymentReceiptPrintOptions({
+        payment: p,
+        patientName: getPatientName(p.patient_id),
+        methodLabel: methodMeta.label,
+        treatments,
+        doctors,
+        implantCases,
       })
     )
-    win.document.close()
-    win.focus()
+    if (!win) {
+      showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
+    }
   }
 
   const renderPaymentsTable = () => (
@@ -1795,11 +1749,9 @@ export default function Billing() {
                             last_name: 'محترم',
                           }
                           const slipHtml = generatePosReceiptHtml(p, patient, { name: 'کلینیک تخصصی دندانپزشکی مینا' })
-                          const win = window.open('', '_blank', 'width=420,height=600')
-                          if (win) {
-                            win.document.write(slipHtml)
-                            win.document.close()
-                            win.focus()
+                          const win = openPrintHtml(slipHtml)
+                          if (!win) {
+                            showToast('error', 'اجازه‌ی باز کردن پنجره‌ی چاپ داده نشد')
                           }
                         }}
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-colors touch-manipulation"
@@ -2165,12 +2117,8 @@ export default function Billing() {
                           const slipHtml = generatePosReceiptHtml(p, patient, {
                             name: 'کلینیک تخصصی دندانپزشکی مینا',
                           })
-                          const win = window.open('', '_blank', 'width=420,height=600')
-                          if (win) {
-                            win.document.write(slipHtml)
-                            win.document.close()
-                            win.focus()
-                          } else {
+                          const win = openPrintHtml(slipHtml)
+                          if (!win) {
                             showToast('error', 'اجازه‌ی باز کردن پنجره چاپ داده نشد')
                           }
                         }}
@@ -2355,100 +2303,20 @@ export default function Billing() {
   }
 
   const renderCashRegisterTab = () => (
-    <div className="space-y-4">
-      {!openSession ? (
-        <Card className="p-5 text-center">
-          <Wallet size={32} className="mx-auto text-slate-300 mb-2" />
-          <p className="text-sm font-bold text-slate-700 mb-1">صندوق بسته است</p>
-          <p className="text-xs text-slate-500 mb-4">برای شروع کار روزانه، صندوق را با موجودی اولیه باز کنید</p>
-          <div className="max-w-xs mx-auto space-y-3">
-            <CurrencyInput label="موجودی اولیه (تومان)" value={openingBalanceInput} onChange={setOpeningBalanceInput} />
-            <Button
-              variant="primary"
-              onClick={handleOpenRegister}
-              disabled={savingRegister}
-              className="w-full justify-center"
-            >
-              {savingRegister ? <Spinner size={16} /> : 'باز کردن صندوق'}
-            </Button>
-          </div>
-        </Card>
-      ) : (
-        <>
-          <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <p className="text-sm font-bold text-slate-800">صندوق باز است</p>
-                <p className="text-xs text-slate-400">از {toJalaliStringPretty(openSession.opened_at.slice(0, 10))}</p>
-              </div>
-              <Badge color="success">فعال</Badge>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5 mb-4">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                <p className="text-2xs text-slate-400">موجودی اولیه</p>
-                <p className="text-sm font-extrabold text-slate-700">{formatCurrency(openSession.opening_balance)} ت</p>
-              </div>
-              <div className="p-3 rounded-xl bg-primary-50">
-                <p className="text-2xs text-primary-500">موجودی مورد انتظار الان</p>
-                <p className="text-sm font-extrabold text-primary-700">{formatCurrency(expectedCashInDrawer)} ت</p>
-              </div>
-            </div>
-            <div className="space-y-3 pt-3 border-t border-slate-100">
-              <p className="text-xs font-bold text-slate-500">بستن صندوق (پایان روز)</p>
-              <CurrencyInput
-                label="موجودی شمارش‌شده (تومان)"
-                value={countedBalanceInput}
-                onChange={setCountedBalanceInput}
-              />
-              <Textarea
-                label="یادداشت (اختیاری)"
-                value={closingNotes}
-                onChange={setClosingNotes}
-                rows={2}
-                placeholder="توضیح مغایرت در صورت وجود"
-              />
-              <Button
-                variant="primary"
-                onClick={handleCloseRegister}
-                disabled={savingRegister || !countedBalanceInput}
-                className="w-full justify-center"
-              >
-                {savingRegister ? <Spinner size={16} /> : 'بستن صندوق'}
-              </Button>
-            </div>
-          </Card>
-        </>
-      )}
-
-      {cashSessions.filter((s) => s.status === 'closed').length > 0 && (
-        <div>
-          <p className="text-xs font-bold text-slate-500 mb-2">تاریخچه‌ی صندوق</p>
-          <div className="space-y-2">
-            {cashSessions
-              .filter((s) => s.status === 'closed')
-              .slice(0, 15)
-              .map((s) => (
-                <Card key={s.id} className="p-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">{toJalaliStringPretty(s.opened_at.slice(0, 10))}</span>
-                    {s.discrepancy === 0 ? (
-                      <Badge color="success">بدون مغایرت</Badge>
-                    ) : (
-                      <Badge color="error">مغایرت {formatCurrency(Math.abs(s.discrepancy || 0))} ت</Badge>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 mt-2 text-2xs text-slate-500">
-                    <span>اولیه: {formatCurrency(s.opening_balance)}</span>
-                    <span>مورد انتظار: {formatCurrency(s.expected_closing_balance || 0)}</span>
-                    <span>شمارش‌شده: {formatCurrency(s.counted_closing_balance || 0)}</span>
-                  </div>
-                  {s.notes && <p className="text-2xs text-slate-400 mt-1.5">{s.notes}</p>}
-                </Card>
-              ))}
-          </div>
-        </div>
-      )}
-    </div>
+    <BillingCashRegisterTab
+      openSession={openSession}
+      cashSessions={cashSessions}
+      expectedCashInDrawer={expectedCashInDrawer}
+      openingBalanceInput={openingBalanceInput}
+      setOpeningBalanceInput={setOpeningBalanceInput}
+      countedBalanceInput={countedBalanceInput}
+      setCountedBalanceInput={setCountedBalanceInput}
+      closingNotes={closingNotes}
+      setClosingNotes={setClosingNotes}
+      savingRegister={savingRegister}
+      onOpenRegister={handleOpenRegister}
+      onCloseRegister={handleCloseRegister}
+    />
   )
 
   // ===========================================================================

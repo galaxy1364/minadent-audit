@@ -18,6 +18,7 @@ import {
 import { toPersianDigits, toJalaliStringPretty } from './persianDate'
 import { calculateAge } from './patientUtils'
 import { escapeHtml } from './printDocument'
+import { clinicLocalDate } from './clinicDate'
 
 // ============================================================================
 // Clinical Dictionaries & Persian Terminology
@@ -407,7 +408,7 @@ export function createEmptyOrthoExam(patientId: string): OrthoExamInput {
   return {
     patient_id: patientId,
     doctor_id: null,
-    exam_date: new Date().toISOString().slice(0, 10),
+    exam_date: clinicLocalDate(),
     molar_class_right: 'class_1',
     molar_class_left: 'class_1',
     canine_class_right: 'class_1',

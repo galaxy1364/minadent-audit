@@ -62,6 +62,7 @@ import { colorTokens } from '../lib/colorTokens'
 import AICommandBar from './AICommandBar'
 import { DynamicIsland, pushIslandNotification } from './DynamicIsland'
 import { ErrorBoundary } from './ErrorBoundary'
+import { addBreadcrumb } from '../lib/errorLog'
 import { MinadentLogo } from './MinadentLogo'
 import { ClinicalAlarmCenter, useClinicAlarmSummary } from './ClinicalAlarmCenter'
 import { PersianClinicAiAssistant } from './PersianClinicAiAssistant'
@@ -1353,6 +1354,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setModuleTheme(currentItem)
+    addBreadcrumb('navigation', location.pathname, { label: currentItem?.label || '' })
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     mainScrollRef.current?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     const rafId = window.requestAnimationFrame(() => {

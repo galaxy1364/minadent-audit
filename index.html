@@ -13,24 +13,8 @@
   <title>مینادنتال — سامانه هوشمند کلینیک دندانپزشکی</title>
   <meta name="description" content="سیستم فوق‌هوشمند مدیریت مطب دندانپزشکی مینادنتال — نوبت‌دهی، پرونده بیماران، صورت‌حساب و تقویم درمانی." />
   <meta name="robots" content="noindex, nofollow" />
-  <!-- Only the real app loads remote fonts. Demo must not contact a CDN
-       before its JavaScript network guard initializes. -->
-  <script>
-    (function () {
-      try {
-        var demo = new URLSearchParams(window.location.search).get('demo') === '1' ||
-          window.sessionStorage.getItem('minadent-demo-mode') === '1'
-        if (demo) return
-        var font = document.createElement('link')
-        font.rel = 'stylesheet'
-        font.href = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css'
-        document.head.appendChild(font)
-      } catch (_) {
-        // Fail closed: if the session state cannot be checked, do not
-        // initiate an external font request.
-      }
-    })()
-  </script>
+  <!-- Self-hosted Vazirmatn preload (<= 120KB, zero external CDN requests per DS-D0-02 / DS-F01) -->
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/vazirmatn-arabic-wght-normal.woff2" crossorigin />
   <link rel="manifest" href="/manifest.json?v=3.8.250" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -55,6 +39,7 @@
           ? window.matchMedia('(prefers-color-scheme: dark)').matches
           : stored === 'true'
         document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
       } catch (e) { /* private mode: fall back to light */ }
     })()
   </script>

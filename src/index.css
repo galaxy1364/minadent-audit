@@ -806,14 +806,14 @@ body,
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 }
 .pl-safe {
-  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.5rem, env(safe-area-inset-left, 0px));
 }
 .pr-safe {
-  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+  padding-inline-start: max(0.5rem, env(safe-area-inset-right, 0px));
 }
 .px-safe {
-  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
-  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+  padding-inline-end: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-start: max(0.5rem, env(safe-area-inset-right, 0px));
 }
 .mt-safe {
   margin-top: env(safe-area-inset-top, 0px);
@@ -867,10 +867,8 @@ body,
      transparency control was introduced to fix. */
   width: 100%;
   max-width: 100%;
-  left: 0;
-  right: 0;
-  margin-left: auto;
-  margin-right: auto;
+  inset-inline: 0;
+  margin-inline: auto;
   contain: layout paint;
   background: color-mix(in srgb, var(--module-color, #0d9488) 12%, rgba(255, 255, 255, 0.97));
   backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(var(--glass-saturate));

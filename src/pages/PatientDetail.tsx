@@ -6,6 +6,7 @@ import { PatientCompleteLedger } from '../components/PatientCompleteLedger'
 import { PatientDoctorLedgerTab } from '../components/patient-detail/PatientDoctorLedgerTab'
 import { PatientConsentFormsTab } from '../components/patient-detail/PatientConsentFormsTab'
 import { PatientInsuranceTab } from '../components/patient-detail/PatientInsuranceTab'
+import { MinaCard } from '../components/MinaCard'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
 import {
@@ -3080,6 +3081,34 @@ export default function PatientDetail() {
             </strong>
           </button>
         </div>
+
+        <MinaCard
+          patientName={`${patient.first_name} ${patient.last_name}`}
+          fileNumber={patient.file_number}
+          phone={patient.phone}
+          allergies={patient.allergies}
+          medicalAlerts={[patient.medical_conditions, patient.anticoagulant_use ? 'ضدانعقاد' : '']
+            .filter(Boolean)
+            .join(' • ')}
+          balance={patientOwed}
+          lastVisitDate={appointments[0]?.date || treatments[0]?.created_at || null}
+          doctorName={getDoctorName(patient.primary_doctor_id || appointments[0]?.doctor_id || null)}
+          activeSummary={`${treatments.length > 0 ? `${treatments.length} درمان` : 'بدون درمان'}${
+            implantCases.length > 0 ? ` • ${implantCases.length} ایمپلنت` : ''
+          }`}
+          privacyMode={privacyMode}
+          onPrimaryAction={() => {
+            h.tap()
+            setPaymentInitialValues(
+              patientOwed > 0
+                ? {
+                    amount: patientOwed,
+                  }
+                : undefined
+            )
+            setPaymentModalOpen(true)
+          }}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {/* Personal Info */}
@@ -6467,25 +6496,29 @@ export default function PatientDetail() {
                 setMainTab(t.id === null ? 'overview' : t.id === 'appointments' ? 'appointments' : 'clinical')
                 setSubView(t.id)
               }}
-              style={active ? { color: t.color } : undefined}
-              className={`shrink-0 min-h-[40px] px-3 py-1.5 rounded-[14px] flex items-center gap-1.5 text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer touch-manipulation ${
+              style={active ? { borderColor: t.color } : undefined}
+              className={`shrink-0 min-h-[40px] px-3 py-1.5 rounded-[14px] flex items-center gap-1.5 text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer touch-manipulation border-b-2 ${
                 active
-                  ? 'bg-white dark:bg-slate-900 shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
               aria-label={t.label}
               aria-pressed={active}
             >
-              <Icon size={14} strokeWidth={active ? 2.3 : 1.9} className="shrink-0" />
+              <Icon
+                size={14}
+                strokeWidth={active ? 2.3 : 1.9}
+                className="shrink-0"
+                style={active ? { color: t.color } : undefined}
+              />
               <span>{t.label}</span>
               {t.count !== undefined && t.count > 0 && (
                 <span
-                  className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black leading-none flex items-center justify-center"
-                  style={
+                  className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black leading-none flex items-center justify-center ${
                     active
-                      ? { backgroundColor: `${t.color}20`, color: t.color }
-                      : { backgroundColor: 'rgba(148,163,184,0.18)', color: '#64748b' }
-                  }
+                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                      : 'bg-slate-200/80 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                  }`}
                 >
                   {toPersianDigits(t.count)}
                 </span>

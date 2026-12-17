@@ -1,0 +1,38 @@
+✔ [light] protan: danger در برابر success ΔE ≥ 12 (0.7762ms)
+✔ [light] protan: danger در برابر warning ΔE ≥ 12 (0.0842ms)
+✔ [light] protan: warning در برابر success ΔE ≥ 12 (0.1145ms)
+✔ [light] protan: danger در برابر info ΔE ≥ 12 (0.0779ms)
+✔ [light] protan: success در برابر info ΔE ≥ 12 (0.0895ms)
+✔ [light] deutan: danger در برابر success ΔE ≥ 12 (0.0645ms)
+✔ [light] deutan: danger در برابر warning ΔE ≥ 12 (0.0506ms)
+✔ [light] deutan: warning در برابر success ΔE ≥ 12 (0.0492ms)
+✔ [light] deutan: danger در برابر info ΔE ≥ 12 (0.5406ms)
+✔ [light] deutan: success در برابر info ΔE ≥ 12 (0.0986ms)
+✔ [light] tritan: danger در برابر success ΔE ≥ 12 (0.1278ms)
+✔ [light] tritan: danger در برابر warning ΔE ≥ 12 (0.046ms)
+✔ [light] tritan: warning در برابر success ΔE ≥ 12 (0.0234ms)
+✔ [light] tritan: danger در برابر info ΔE ≥ 12 (0.0214ms)
+✔ [light] tritan: success در برابر info ΔE ≥ 12 (0.0186ms)
+✔ [dark] protan: danger در برابر success ΔE ≥ 12 (0.0289ms)
+✔ [dark] protan: danger در برابر warning ΔE ≥ 12 (0.0253ms)
+✔ [dark] protan: warning در برابر success ΔE ≥ 12 (0.0218ms)
+✔ [dark] protan: danger در برابر info ΔE ≥ 12 (0.0182ms)
+✔ [dark] protan: success در برابر info ΔE ≥ 12 (0.0191ms)
+✔ [dark] deutan: danger در برابر success ΔE ≥ 12 (0.0174ms)
+✔ [dark] deutan: danger در برابر warning ΔE ≥ 12 (0.0304ms)
+✔ [dark] deutan: warning در برابر success ΔE ≥ 12 (0.0178ms)
+✔ [dark] deutan: danger در برابر info ΔE ≥ 12 (0.0185ms)
+✔ [dark] deutan: success در برابر info ΔE ≥ 12 (0.015ms)
+✔ [dark] tritan: danger در برابر success ΔE ≥ 12 (0.0154ms)
+✔ [dark] tritan: danger در برابر warning ΔE ≥ 12 (0.0154ms)
+✔ [dark] tritan: warning در برابر success ΔE ≥ 12 (0.0151ms)
+✔ [dark] tritan: danger در برابر info ΔE ≥ 12 (0.0243ms)
+✔ [dark] tritan: success در برابر info ΔE ≥ 12 (0.0156ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.049

@@ -5,6 +5,7 @@
  * inspect active terminals (reception desk, doctors' phones, tablet) and revoke
  * lost or compromised terminals.
  */
+import { securePrefixedId, secureUuid } from './secureId'
 
 export interface DeviceSessionRecord {
   deviceId: string
@@ -38,8 +39,8 @@ export function getCurrentDeviceId(): string {
     if (!existing) {
       existing =
         typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+          ? secureUuid()
+          : securePrefixedId('dev')
       localStorage.setItem(DEVICE_ID_KEY, existing)
     }
     return existing

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { initialSync } from './lib/sync'
 import { runAutoBackupIfNeeded } from './lib/autoBackup'
 import { DemoBanner } from './components/DemoBanner'
+import { ConfirmDialogHost } from './components/ConfirmDialog'
 import { logError } from './lib/errorLog'
 import { isDemoMode } from './lib/demoMode'
 import { initDevicePerformanceMode } from './lib/devicePerformance'
@@ -56,7 +57,7 @@ export class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundar
       return (
         <div
           dir="rtl"
-          className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-teal-50/20 to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+          className="min-h-[100dvh] flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-teal-50/20 to-indigo-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
         >
           <div className="max-w-md w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-2xl text-center space-y-4">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-purple-600 to-teal-500 text-white flex items-center justify-center text-3xl shadow-lg">
@@ -139,6 +140,7 @@ export default function App() {
         <DevicePerformanceInit />
         <SyncOnMount />
         <DemoBanner />
+        <ConfirmDialogHost />
         <Layout />
       </AuthProvider>
     </AppErrorBoundary>

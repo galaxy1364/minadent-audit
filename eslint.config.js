@@ -127,10 +127,20 @@ export default tseslint.config(
 
   // Config files and CLI helper scripts are Node, not browser.
   {
-    files: ['*.config.ts', '*.js', '*.mjs', 'scripts/**/*.mjs', 'scripts/**/*.ts'],
+    files: [
+      '*.config.ts',
+      '*.js',
+      '*.mjs',
+      'scripts/**/*.mjs',
+      'scripts/**/*.ts',
+      'design-system/**/*.mjs',
+      'design-system/**/*.cjs',
+      'design-system/**/*.ts',
+    ],
     languageOptions: { globals: globals.node },
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
 

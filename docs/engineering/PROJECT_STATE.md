@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `014`
-- **Last Updated**: `2026-12-17T23:16:00Z`
+- **Continuity Number**: `015`
+- **Last Updated**: `2026-12-18T00:57:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -22,5 +22,12 @@
     4. **Supabase Server-Side RLS & Atomic RPC Migrations** (`supabase/migrations/202612130001_clinic_rls_policies.sql`, `202612130002_atomic_financial_rpcs.sql`, `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md`, `supabaseSqlRlsContract.real.test.ts` `3/3 PASS`): Idempotent DDL enabling/forcing RLS across 18 clinic tables, role-gated policies, append-only `audit_log` mutation trigger, and 3 ACID `FOR UPDATE` RPCs (`record_payment_atomic`, `update_cheque_status_atomic`, `record_bulk_treatments_atomic`).
     5. **Playwright E2E + `axe-core` + GitHub Actions CI** (`playwright.config.ts`, `e2e/support/demoBoot.ts`, `e2e/daily-clinical-workflow.spec.ts`, `e2e/all-modules-sweep.spec.ts`, `.github/workflows/ci.yml`): Verified all 6 Playwright tests across Desktop `1280×800` & Mobile `390×844` (24 routes sweep, full Appointments->PatientDetail->Payment->Reminder E2E flow, and `axe-core` WCAG `0` critical violations).
 - **World-Class Lifecycle Standards (`MD-CHG-G10-0001`)**: Implemented pre-coding `ARCHITECTURE_AND_SCHEMA_BLUEPRINT.md`, Iranian validators & BIN/Sheba detection (`src/lib/iranianValidators.ts`, `Patients.tsx`, `DentifyProPaymentModal.tsx`), CWE-1236 UTF-8 BOM CSV exports (`src/lib/csvExport.ts`), PBKDF2-SHA256 AppLock (`100,000` iter) + Privacy Blur Curtain + idle auto-lock + device session revocation (`src/lib/deviceSessions.ts`, `Layout.tsx`, `Settings.tsx`), feature flags & `minSupportedVersion` Force-Update gate (`src/lib/featureFlags.ts`, `src/lib/updateCheck.ts`, `public/version.json`), Adaptive Two-Pane Tablet Patients layout (`MobilePatientsDemo.tsx`), offline route prefetch hardening, 10k-record search / 500-patient balance benchmarks (`worldClassEngineering.real.test.ts`), and Offline/200%-font/Two-Pane/Visual E2E suite (`e2e/world-class-resilience.spec.ts`).
-- **Verified Final Automated Suite (`MD-EVD-0014`)**: `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`73/73 PASS` (`19/19` files, `0` skipped, `22.88s`)**, `npx playwright test --reporter=list` -> **`12/12 PASS` (`desktop-chromium` 6/6 + `mobile-iphone` 6/6, `2.1m`)**, `npx tsc --noEmit` -> `PASS` (exit `0`), `npx eslint .` -> `0 errors` (`299 warnings`), `npm run build` -> `PASS` (`25.75s`), `npm run health:strict` -> `PASS` (`utcIsoDateSlice: 0`, `rawDocumentWrite: 0`, `fixedVhHeightModals: 0`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `failOpenOwnerFallback: 1`).
+- **Verified Final Automated Suite (`MD-EVD-0015`)**:
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`89/89 PASS` (`21/21` files, `0` skipped, `44.15s`; includes `300,000+` non-repeating stress/oracle + `12/12` mutant kill tests)**
+  - `npm run test:ds` -> **`166/166 PASS` (`209.95ms`)**
+  - `npm run lint:css` -> **`PASS` (`0` stylelint errors)**
+  - `npm run test:mutation` -> **`10/10` script mutants + `12/12` Vitest mutants killed (`100%`)**
+  - `npx playwright test --reporter=list` -> **`20/20 PASS` (`desktop-chromium` 10/10 + `mobile-iphone` 10/10, `2.0m`, including `AxeBuilder` WCAG 2.2 AA Light/Dark `0` severe)**
+  - `npx tsc --noEmit` -> `PASS` (`0` errors) | `npx eslint .` -> `0 errors` (`299 warnings`) | `npm run build` -> `PASS` (`11.29s`) | `npm run health:strict` -> `PASS`
+  - **Stage Governance Docs**: `STAGE_1_2_AUDIT_AND_DEFECT_REGISTER.md`, `STAGE_8_ARCHITECTURE_ADR_RUNBOOK.md`, `scripts/protocol/registry-runner.mjs` (`7/7 PASS_CANDIDATE`).
 - **Next Exact Action**: Deploy #16 (`dpl_4cMJ5dEL8cVur8wNjktQ11z5Jz3M`, commit `cde31a8`) live at `https://minadent-audit.vercel.app`. Next optional remote operations (require owner cloud credentials): apply `supabase/migrations/*.sql` to Staging via `supabase db push` per `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md` and configure `VITE_SENTRY_DSN` in Vercel Environment Variables if external cloud telemetry is desired.

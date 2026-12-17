@@ -48,7 +48,7 @@ export function DemoBanner() {
       <button
         type="button"
         onClick={leave}
-        className="inline-flex items-center justify-center h-7 min-h-0 min-w-0 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-extrabold text-[11px] transition-all shrink-0 cursor-pointer touch-manipulation whitespace-nowrap"
+        className="inline-flex items-center justify-center h-7 min-h-0 min-w-0 px-3 rounded-xl bg-amber-800 hover:bg-amber-900 active:scale-95 text-white font-extrabold text-[11px] transition-all shrink-0 cursor-pointer touch-manipulation whitespace-nowrap"
       >
         خروج
       </button>

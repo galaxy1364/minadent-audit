@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { secureTrackingCode } from '../lib/secureId'
 import {
   X,
   Calendar,
@@ -175,7 +176,7 @@ export function DentifyProSelfBookingModal({
     h.confirm()
 
     setTimeout(() => {
-      const trackingCode = `MN-${Math.floor(10000 + Math.random() * 90000)}`
+      const trackingCode = secureTrackingCode('MN', 5)
       setConfirmedBooking({
         trackingCode,
         depositAmount: selectedService.depositAmount,

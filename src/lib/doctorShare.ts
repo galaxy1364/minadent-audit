@@ -186,6 +186,12 @@ function resolveAgreementForDate(
   }
 }
 
+function clampCommissionPercent(raw: number | null | undefined, fallback = 50): number {
+  const num = raw == null ? fallback : Number(raw)
+  if (!Number.isFinite(num)) return fallback
+  return Math.min(100, Math.max(0, num))
+}
+
 export function calculateDoctorShare(
   config: DoctorShareConfig,
   treatments: ShareTreatment[],
@@ -237,7 +243,7 @@ export function calculateDoctorShare(
   )
   const totalLabCost = activeLabs.reduce((sum, l) => sum + Math.max(0, Number(l.cost) || 0), 0)
 
-  let commissionPercent = config.commissionPercent ?? 50
+  let commissionPercent = clampCommissionPercent(config.commissionPercent, 50)
   let billableWork = totalGrossWork
 
   if (config.role === 'mehdi') {
@@ -264,7 +270,7 @@ export function calculateDoctorShare(
 
   if (config.role === 'mina') {
     const shareType = config.shareType ?? 'net_split'
-    commissionPercent = config.commissionPercent ?? 50
+    commissionPercent = clampCommissionPercent(config.commissionPercent, 50)
     // استثنای ایمپلنت: قطعات (فیکسچر/اباتمنت) از مبنای محاسبه دکتر مینا کسر می‌شود
     billableWork = Math.max(0, totalGrossWork - implantPartsValue)
     const netBase = Math.max(0, billableWork - totalLabCost)
@@ -304,11 +310,11 @@ export function calculateDoctorShare(
       if (t.is_implant_part) continue
       const price = parseAgreedTreatmentFee(t.total_price) ?? 0
       const ag = resolveAgreementForDate(config, treatmentEarnedDate(t))
-      commissionPercent = ag.commissionPercent
+      commissionPercent = clampCommissionPercent(ag.commissionPercent, commissionPercent)
       if (ag.shareType === 'fixed') {
         weightedGrossShare = ag.fixedAmount
       } else {
-        weightedGrossShare += (price * ag.commissionPercent) / 100
+        weightedGrossShare += (price * commissionPercent) / 100
       }
     }
     const labDeductionShare =

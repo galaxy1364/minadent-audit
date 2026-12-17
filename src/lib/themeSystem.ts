@@ -160,8 +160,10 @@ export function applyTheme(themeKey: string): ThemeTokens {
 
     if (theme.mode === 'dark') {
       root.classList.add('dark')
+      root.dataset.theme = 'dark'
     } else {
       root.classList.remove('dark')
+      root.dataset.theme = 'light'
     }
   }
 

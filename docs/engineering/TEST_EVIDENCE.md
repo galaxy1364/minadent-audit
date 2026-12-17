@@ -467,3 +467,30 @@
   - **Git Commit**: `cde31a8` on `aistudio-v3.8.250-remediation` (`https://github.com/galaxy1364/minadent-audit.git`)
   - **Vercel Deployment**: `dpl_4cMJ5dEL8cVur8wNjktQ11z5Jz3M` (`READY`, `target: production`, aliased to `https://minadent-audit.vercel.app`)
   - **Note**: `vercel_authentication` deployment protection is enabled on the Vercel team project settings (`deploymentProtection: ["vercel_authentication"]`).
+
+---
+
+## MD-EVD-0015 — Full Design System D0–D8, Stage 1–9 Hardening, Mega-Stress Oracle (300k+ Ops) & Mutation Kill Audit (2026-12-18)
+- **Scope (`MD-CHG-G11-0001`)**:
+  - **Self-Hosted Fonts & Zero CDN (`DS-D0-01`, `DS-D0-02`, `DS-F01`)**: Self-hosted `Vazirmatn` Arabic + Latin variable `.woff2` (`46,308 B + 34,524 B = 80,832 B <= 120 KB`), `fonts/LICENSE`, preloaded in `index.html`, external `cdn.jsdelivr.net` script removed.
+  - **Design System & Stylelint (`design-system/`, `src/styles/`)**: Integrated `tokens.json -> build-tokens.mjs -> tokens.css`, `src/styles/fonts.css`, `src/styles/ds-components.css` (`stylelint` 0 errors), logical CSS properties in `src/index.css`, `min-h-[100dvh]` across `App.tsx` & `Layout.tsx`, synced `dataset.theme` in all dark toggles.
+  - **Standardized `MinaCard` (`S0.5`) & Contrast Remediation**: Implemented `src/components/MinaCard.tsx` (`9` fixed slots, `>= 48px` primary touch action, `data-testid="mina-card"`) inside `PatientDetail.tsx`, and fixed serious WCAG 2.2 AA contrast issues in `DemoBanner.tsx` & `PatientDetail.tsx` tab badges.
+  - **Security, Schema & UX Hardening**: Replaced all `8` `window.confirm` calls (`SMS.tsx`, `Settings.tsx`) with accessible `src/components/ConfirmDialog.tsx` (`ConfirmDialogHost` + `requestConfirm`), replaced all non-test ID/token/tracking `Math.random()` calls with CSPRNG `src/lib/secureId.ts`, added Zod v4 validation contracts (`src/lib/schemas.ts`), and fixed out-of-range commission clamp bug in `src/lib/doctorShare.ts` caught by Mutation `M06`.
+  - **Mega-Scale Stress & Mutation Control**: `src/test/megaStressAndOracle.real.test.ts` (`300,000+` unique non-repeating multi-seed operations + independent double-entry oracle) and `src/test/mutationControl.real.test.ts` (`12/12` mutants killed = `100%` score).
+  - **Stage Documentation & Cross-Platform Runner**: `docs/engineering/STAGE_1_2_AUDIT_AND_DEFECT_REGISTER.md`, `docs/engineering/STAGE_8_ARCHITECTURE_ADR_RUNBOOK.md`, `scripts/protocol/registry-runner.mjs`.
+- **Commands & Observed Results**:
+  - `npm run test:ds` (`node --test design-system/tests/*.test.mjs`) -> Exit `0` | **`166/166` PASS (`0` failed, `0` skipped, `209.95ms`)**.
+  - `npm run lint:css` -> Exit `0` | **`0` Stylelint errors**.
+  - `npm run test:mutation` -> Exit `0` | **`12/12` mutation Vitest + `10/10` script mutants killed (`100% >= 80%`)**.
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> Exit `0` | **`21/21` test files, `89/89` tests PASS (`0` failed, `0` skipped, `44.15s`)**.
+  - `npx tsc --noEmit` -> Exit `0` | **`0` TypeScript errors**.
+  - `npx eslint .` -> Exit `0` | **`0` errors (`299` pre-existing warnings)**.
+  - `npm run build` -> Exit `0` | **`✓ built in 11.29s`**.
+  - `npm run health:strict` -> Exit `0` | `utcIsoDateSlice: 0`, `rawDocumentWrite: 0`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1`.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`20 passed (2.0m)`** (`desktop-chromium` 10/10 + `mobile-iphone` 10/10; includes `e2e/ds.spec.ts` `AxeBuilder` WCAG 2.2 AA Light/Dark `0` critical/serious, `DS-D0-02` zero CDN font requests, `DS-T02` local `Vazirmatn`, `DS-A03` 320px zoom overflow, `S0.5` `MinaCard` >= 48px touch geometry).
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7` Design System protocol checks `PASS_CANDIDATE` with SHA-256 logs**.
+- **Honest Remaining Boundaries**:
+  - **Mobbin MCP (`mobbin_mobbin`)**: Authenticated on user account, but Mobbin returned `"Mobbin MCP requires a paid plan"` so live Mobbin screen queries were blocked by vendor plan requirement.
+  - **CodeRabbit MCP (`coderabbit_coderabbit`)**: Authenticated on org `galaxy1364` (`minadent-audit`), checked historical PRs (`#1`–`#4` merged) and security scans (`0` open findings); CLI local review tool was not installed locally.
+  - **Scale Reality**: Node/browser memory limits prohibit `100,000,000` live objects simultaneously in RAM; `300,000+` genuinely non-repeating multi-seed combinatorial & oracle operations were executed cleanly alongside 10k benchmarks and `100%` mutation kills.
+  - **Human-Only External Gates**: Live Supabase Staging `db push`, live SMS gateway creds, and physical iPhone/Android clinic hardware UAT require owner execution outside this sandbox.

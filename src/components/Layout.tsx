@@ -145,6 +145,7 @@ function DarkModeToggle() {
     // light; this effect owns every change made after that, including the
     // cross-tab `storage` event above and any programmatic toggle.
     document.documentElement.classList.toggle('dark', dark)
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
   return (
     <button
@@ -2102,7 +2103,7 @@ export function Layout() {
     return (
       <React.Suspense
         fallback={
-          <div className="min-h-screen p-4 space-y-4" aria-busy="true" aria-live="polite">
+          <div className="min-h-[100dvh] p-4 space-y-4" aria-busy="true" aria-live="polite">
             <div className="skeleton h-14 rounded-2xl max-w-xl mx-auto" />
             <div className="max-w-xl mx-auto space-y-3">
               <div className="skeleton h-40 rounded-2xl" />
@@ -2133,7 +2134,7 @@ export function Layout() {
   // until that settles, same as before this fix.
   if (REQUIRE_LOGIN && loading && !(isOffline && session)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-slate-50 dark:bg-slate-900">
         <Spinner size={32} />
       </div>
     )
@@ -2146,7 +2147,7 @@ export function Layout() {
     // their password over and over against a server we can't call.
     if (!hasSupabaseCredentials) {
       return (
-        <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-900">
+        <div className="min-h-[100dvh] flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-900">
           <div className="max-w-sm text-center space-y-3">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-warning-100 flex items-center justify-center">
               <CloudOff size={28} className="text-warning-600" />
@@ -2168,7 +2169,7 @@ export function Layout() {
 
   if (REQUIRE_LOGIN && (!profile || profile.id !== session?.user.id)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center bg-slate-50 dark:bg-slate-950" role="alert">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 p-6 text-center bg-slate-50 dark:bg-slate-950" role="alert">
         <p className="max-w-md text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
           {notice || 'پروفایل معتبر این حساب در دسترس نیست؛ اتصال را بررسی و دوباره وارد شوید'}
         </p>
@@ -2206,7 +2207,7 @@ export function Layout() {
     return (
       <React.Suspense
         fallback={
-          <div className="min-h-screen p-6 space-y-4 bg-slate-950" aria-busy="true" aria-live="polite">
+          <div className="min-h-[100dvh] p-6 space-y-4 bg-slate-950" aria-busy="true" aria-live="polite">
             <div className="skeleton h-16 rounded-2xl opacity-30" />
             <div className="grid grid-cols-2 gap-4">
               {[0, 1, 2, 3].map((i) => (
@@ -2435,7 +2436,7 @@ export function Layout() {
             element={
               <React.Suspense
                 fallback={
-                  <div className="min-h-screen p-4 space-y-4" aria-busy="true" aria-live="polite">
+                  <div className="min-h-[100dvh] p-4 space-y-4" aria-busy="true" aria-live="polite">
                     <div className="skeleton h-14 rounded-2xl max-w-xl mx-auto" />
                   </div>
                 }

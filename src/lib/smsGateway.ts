@@ -12,6 +12,7 @@
  */
 
 export type SmsProviderType = 'kavehnegar' | 'farapayamak' | 'melipayamak' | 'ippanel' | 'local_sandbox'
+import { secureTrackingCode } from './secureId'
 
 export interface SmsTemplateParameters {
   patientName: string
@@ -95,7 +96,7 @@ export function dispatchSmsNotification(
   }
 
   const messageText = buildClinicalSmsText(templateType, params)
-  const messageId = `SMS-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`
+  const messageId = `${secureTrackingCode('SMS', 4)}-${Date.now()}`
 
   return {
     messageId,

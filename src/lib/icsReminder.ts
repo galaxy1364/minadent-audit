@@ -4,6 +4,8 @@
 // create native OS alarms directly (a real browser platform
 // limitation) — importing a .ics into the phone's calendar app is the
 // closest genuine equivalent: a real, native alert at the real time.
+import { secureHexToken } from './secureId'
+
 export function downloadICSReminder(opts: {
   title: string
   description?: string
@@ -12,7 +14,7 @@ export function downloadICSReminder(opts: {
 }) {
   const dt = opts.dueDate.replace(/-/g, '')
   const now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-  const uid = `${dt}-${Math.random().toString(36).slice(2)}@minadent`
+  const uid = `${dt}-${secureHexToken(6)}@minadent`
 
   const ics = [
     'BEGIN:VCALENDAR',

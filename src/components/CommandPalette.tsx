@@ -83,6 +83,7 @@ export function CommandPalette({ open, onClose, onQuickBackup }: CommandPaletteP
         action: () => {
           const next = !isDark
           document.documentElement.classList.toggle('dark', next)
+          document.documentElement.dataset.theme = next ? 'dark' : 'light'
           localStorage.setItem('minadent-dark', String(next))
           window.dispatchEvent(new StorageEvent('storage', { key: 'minadent-dark', newValue: String(next) }))
           onClose()

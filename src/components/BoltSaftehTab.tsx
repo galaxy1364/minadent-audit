@@ -7,6 +7,7 @@ import { CurrencyInput } from './CurrencyInput'
 import { PersianDateInput } from './PersianDateInput'
 import { h } from '../lib/haptics'
 import { CLINIC_ID } from '../lib/supabase'
+import { securePrefixedId } from '../lib/secureId'
 
 export interface SaftehRecord {
   id: string
@@ -91,7 +92,7 @@ export function BoltSaftehTab({
     }
     const nextNum = saftehNumber.trim() || `SF-${String(allItems.length + 1).padStart(4, '0')}`
     const rec: SaftehRecord = {
-      id: `sf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: securePrefixedId('sf'),
       safteh_number: nextNum,
       patient_id: effectivePatientId,
       guarantor_name: guarantorName.trim() || undefined,

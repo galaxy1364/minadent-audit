@@ -26,6 +26,7 @@ import {
   User,
 } from 'lucide-react'
 import { ModuleHeader } from '../components/ModuleHeader'
+import { requestConfirm } from '../components/ConfirmDialog'
 import {
   Card,
   Button,
@@ -1203,8 +1204,14 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
     return { total, delivered, queued, failed, deliveryRate }
   }, [logs])
 
-  const handleClearLogs = () => {
-    if (!window.confirm('آیا از پاک‌سازی تاریخچه گزارش‌های پیامک اطمینان دارید؟')) return
+  const handleClearLogs = async () => {
+    const ok = await requestConfirm({
+      title: 'پاک‌سازی تاریخچه پیامک‌ها',
+      message: 'آیا از پاک‌سازی تاریخچه گزارش‌های پیامک اطمینان دارید؟',
+      confirmLabel: 'پاک‌سازی',
+      danger: true,
+    })
+    if (!ok) return
     localStorage.removeItem(STORAGE_KEY_SMS_LOGS)
     showToast('success', 'تاریخچه پیامک‌ها پاک شد')
     onRefresh()

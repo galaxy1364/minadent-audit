@@ -18,6 +18,7 @@ import { publicClinicContact } from '../lib/publicClinicContact'
 import { MinadentLogo } from '../components/MinadentLogo'
 import { PersianCalendar } from '../components/PersianCalendar'
 import { DentifyProSelfBookingModal } from '../components/DentifyProSelfBookingModal'
+import { secureTrackingCode } from '../lib/secureId'
 import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -88,7 +89,7 @@ export default function PublicBooking() {
     }
     setSubmitting(true)
     // تولید کد پیگیری منحصربه‌فرد برای مراجع
-    const generatedCode = `MN-${Math.floor(10000 + Math.random() * 90000)}`
+    const generatedCode = secureTrackingCode('MN', 5)
     try {
       const { error: insertError } = await publicClient.from('online_booking_requests').insert({
         clinic_id: CLINIC_ID,

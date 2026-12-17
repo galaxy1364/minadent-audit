@@ -1,0 +1,121 @@
+/* Standardized MinaCard & Design-System Token Layer (100% Stylelint logical/token compliant) */
+.mina-card {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-xl);
+  border: var(--border-width-hairline) solid var(--color-border);
+  box-shadow: var(--elevation-e1);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  transition: box-shadow var(--motion-base) var(--motion-easing);
+}
+
+.mina-card__allergy-bar {
+  background: var(--color-danger-subtle);
+  color: var(--color-text-on-danger-subtle);
+  border: var(--border-width-hairline) solid var(--color-danger);
+  border-radius: var(--radius-md);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-bold);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mina-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.mina-card__title {
+  margin: var(--space-0);
+  font-size: var(--font-size-title-sm);
+  line-height: var(--line-height-title-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.mina-card__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}
+
+.mina-card__cell {
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mina-card__label {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--color-text-muted);
+}
+
+.mina-card__value {
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.mina-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-full);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.mina-card__badge--debt {
+  background: var(--color-danger-subtle);
+  color: var(--color-text-on-danger-subtle);
+}
+
+.mina-card__badge--clear {
+  background: var(--color-success-subtle);
+  color: var(--color-text-on-success-subtle);
+}
+
+.mina-card__badge--credit {
+  background: var(--color-info-subtle);
+  color: var(--color-text-on-info-subtle);
+}
+
+.mina-card__action {
+  min-block-size: var(--size-touch-min);
+  min-inline-size: var(--size-touch-min);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-bold);
+  border: var(--border-width-hairline) solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.mina-card__action:hover {
+  background: var(--color-primary-hover);
+}

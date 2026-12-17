@@ -3,6 +3,7 @@ import { clinicLocalDate } from '../lib/clinicDate'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useOptionalAuth } from '../lib/auth'
+import { requestConfirm } from '../components/ConfirmDialog'
 import {
   Building2,
   Hash,
@@ -2873,8 +2874,14 @@ function ErrorLogTab() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const telemetry = getTelemetryStatus()
 
-  const handleClear = () => {
-    if (!window.confirm('همه‌ی گزارش‌های خطا پاک شوند؟')) return
+  const handleClear = async () => {
+    const ok = await requestConfirm({
+      title: 'پاک‌سازی گزارش خطاها',
+      message: 'همه‌ی گزارش‌های خطا پاک شوند؟',
+      confirmLabel: 'پاک کردن',
+      danger: true,
+    })
+    if (!ok) return
     clearErrorLog()
     setErrors([])
     showToast('success', 'گزارش خطاها پاک شد')
@@ -2998,9 +3005,14 @@ function AutoBackupCard() {
     load()
   }, [])
 
-  const handleRestoreSnapshot = (snap: BackupSnapshot) => {
-    if (!window.confirm(`بازگردانی به نسخه‌ی ${toJalaliStringPretty(snap.created_at)}؟ داده‌های فعلی جایگزین می‌شوند.`))
-      return
+  const handleRestoreSnapshot = async (snap: BackupSnapshot) => {
+    const ok = await requestConfirm({
+      title: 'بازیابی نسخه پشتیبان',
+      message: `بازگردانی به نسخه‌ی ${toJalaliStringPretty(snap.created_at)}؟ داده‌های فعلی جایگزین می‌شوند.`,
+      confirmLabel: 'بازیابی نسخه',
+      danger: true,
+    })
+    if (!ok) return
     setRestoring(snap.id ?? -1)
     restoreFromSnapshot(snap)
       .then(() => {
@@ -3537,8 +3549,14 @@ function AppLockTab() {
     showToast('success', 'قفل امنیتی (PBKDF2) فعال شد')
   }
 
-  const handleDisable = () => {
-    if (!window.confirm('قفل امنیتی غیرفعال شود؟')) return
+  const handleDisable = async () => {
+    const ok = await requestConfirm({
+      title: 'غیرفعال‌سازی قفل امنیتی',
+      message: 'قفل امنیتی غیرفعال شود؟',
+      confirmLabel: 'غیرفعال‌سازی',
+      danger: true,
+    })
+    if (!ok) return
     disableAppLock()
     setEnabled(false)
     setBioRegistered(false)
@@ -3805,8 +3823,14 @@ function AuditLogTab() {
     })
   }, [])
 
-  const handleClear = () => {
-    if (!window.confirm('گزارش فعالیت‌های محلی پاک شود؟ (کپی سرور غیرقابل حذف است)')) return
+  const handleClear = async () => {
+    const ok = await requestConfirm({
+      title: 'پاک‌سازی گزارش محلی',
+      message: 'گزارش فعالیت‌های محلی پاک شود؟ (کپی سرور غیرقابل حذف است)',
+      confirmLabel: 'پاک کردن',
+      danger: true,
+    })
+    if (!ok) return
     clearAuditLog().then(() => {
       setEntries([])
       showToast('success', 'گزارش فعالیت‌های محلی پاک شد')
@@ -4025,10 +4049,13 @@ function PushDevicesTab() {
 
   const handleRevoke = async (sub: ClinicPushSubscription) => {
     const label = `${sub.owner_name || 'کاربر'} (${summarizeUserAgent(sub.user_agent)})`
-    if (
-      !window.confirm(`اعلان‌های پوش برای «${label}» قطع شود؟ این دستگاه دیگر هیچ یادآوری یا هشداری دریافت نخواهد کرد.`)
-    )
-      return
+    const ok = await requestConfirm({
+      title: 'قطع اعلان دستگاه',
+      message: `اعلان‌های پوش برای «${label}» قطع شود؟ این دستگاه دیگر هیچ یادآوری یا هشداری دریافت نخواهد کرد.`,
+      confirmLabel: 'قطع دسترسی',
+      danger: true,
+    })
+    if (!ok) return
     setBusyId(sub.id)
     const res = await adminRevokePushSubscription(sub.id)
     if (res.ok) {
@@ -4292,12 +4319,13 @@ function FailedSyncTab() {
   }
 
   const handleDiscard = async (entry: SyncQueueEntry) => {
-    if (
-      !window.confirm(
-        `این مورد («${OP_LABELS_FA[entry.operation]} ${TABLE_LABELS_FA[entry.table_name] || entry.table_name}») برای همیشه نادیده گرفته شود؟ این کار قابل بازگشت نیست.`
-      )
-    )
-      return
+    const ok = await requestConfirm({
+      title: 'نادیده‌گرفتن مورد همگام‌سازی',
+      message: `این مورد («${OP_LABELS_FA[entry.operation]} ${TABLE_LABELS_FA[entry.table_name] || entry.table_name}») برای همیشه نادیده گرفته شود؟ این کار قابل بازگشت نیست.`,
+      confirmLabel: 'نادیده بگیر',
+      danger: true,
+    })
+    if (!ok) return
     if (!entry.id) return
     await discardFailedEntry(entry.id)
     showToast('success', 'نادیده گرفته شد')
@@ -4305,12 +4333,14 @@ function FailedSyncTab() {
   }
 
   const handleClearAllFailed = async () => {
-    if (
-      !window.confirm(
-        'آیا مطمئنید تمام موارد صف خطا نادیده گرفته شوند؟ هشدار: با حذف از صف همگام‌سازی، در همگام‌سازی بعدی نسخه سرور جایگزین تغییرات همگام‌نشده این دستگاه خواهد شد.'
-      )
-    )
-      return
+    const ok = await requestConfirm({
+      title: 'پاکسازی صف خطای همگام‌سازی',
+      message:
+        'آیا مطمئنید تمام موارد صف خطا نادیده گرفته شوند؟ هشدار: با حذف از صف همگام‌سازی، در همگام‌سازی بعدی نسخه سرور جایگزین تغییرات همگام‌نشده این دستگاه خواهد شد.',
+      confirmLabel: 'پاکسازی صف خطا',
+      danger: true,
+    })
+    if (!ok) return
     for (const entry of entries) {
       if (entry.id) await discardFailedEntry(entry.id)
     }

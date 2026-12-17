@@ -14,6 +14,7 @@
  * منطق جدا از UI است تا قابل تست باشد — به‌ویژه محاسبه‌ی مالی که
  * طبق استاندارد پروژه باید دقیق باشد.
  */
+import { securePrefixedId } from './secureId'
 
 export interface BasketItem {
   /** شناسه‌ی موقت فقط برای React key و حذف — به دیتابیس نمی‌رود */
@@ -136,5 +137,5 @@ export function validateBasket(items: BasketItem[]): string | null {
 
 /** شناسه‌ی موقت یکتا برای اقلام سبد */
 export function makeTempId(): string {
-  return `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+  return securePrefixedId('tmp')
 }

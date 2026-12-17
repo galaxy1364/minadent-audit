@@ -12,6 +12,7 @@
  */
 import { APP_VERSION } from './appVersion'
 import { isDemoMode } from './demoMode'
+import { secureHexToken, securePrefixedId } from './secureId'
 
 const STORAGE_KEY = 'minadent-error-log'
 const BREADCRUMBS_KEY = 'minadent-error-breadcrumbs'
@@ -86,10 +87,7 @@ export function parseSentryDsn(dsn: string): ParsedSentryDsn | null {
 }
 
 function makeHexEventId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID().replace(/-/g, '')
-  }
-  return Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('')
+  return secureHexToken(16)
 }
 
 /** Formats a LoggedError into a zero-dependency Sentry Envelope payload. */
@@ -242,7 +240,7 @@ export function logError(error: unknown, source: LoggedError['source'], context?
     const rawUrl = typeof window !== 'undefined' ? window.location.href : ''
 
     const entry: LoggedError = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: securePrefixedId('err'),
       message: scrubPii(rawMessage),
       stack: rawStack ? scrubPii(rawStack) : null,
       source,

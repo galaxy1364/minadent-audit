@@ -463,3 +463,7 @@
   - `npx playwright test --reporter=list` -> Exit `0` | **`12 passed (2.1m)`** (`desktop-chromium` 6/6 + `mobile-iphone` 6/6; covers all-modules RTL sweep, daily workflow, axe-core WCAG, Offline PWA, 200% font scale + 320px viewport, Tablet 1024x768 Two-Pane + Light/Dark visual regression PNGs).
   - `node scripts/prepare-vercel-prebuilt.mjs` -> Exit `0` | Prepared Vercel Build Output API v3 in `.vercel/output` and `.vercel/stage`.
 - **Honest Boundaries**: Remote Supabase Staging migrations (`supabase db push`), live external `VITE_SENTRY_DSN` telemetry transport, and physical iPhone/Android hardware testing remain external to this workstation environment.
+- **GitHub & Vercel Release #16 Seal**:
+  - **Git Commit**: `cde31a8` on `aistudio-v3.8.250-remediation` (`https://github.com/galaxy1364/minadent-audit.git`)
+  - **Vercel Deployment**: `dpl_4cMJ5dEL8cVur8wNjktQ11z5Jz3M` (`READY`, `target: production`, aliased to `https://minadent-audit.vercel.app`)
+  - **Note**: `vercel_authentication` deployment protection is enabled on the Vercel team project settings (`deploymentProtection: ["vercel_authentication"]`).

@@ -59,7 +59,24 @@ import {
   isBiometricAvailable,
   registerBiometric,
   hasBiometricRegistered,
+  getAppLockTimeoutSec,
+  setAppLockTimeoutSec,
+  isPrivacyBlurEnabled,
+  setPrivacyBlurEnabled,
 } from '../lib/appLock'
+import {
+  listDeviceSessions,
+  getCurrentDeviceId,
+  revokeDeviceSession,
+  restoreDeviceSession,
+  type DeviceSessionRecord,
+} from '../lib/deviceSessions'
+import {
+  getFeatureFlags,
+  setFeatureFlag,
+  FEATURE_FLAG_LABELS,
+  type ClinicFeatureFlags,
+} from '../lib/featureFlags'
 import {
   MATERIAL_LEVELS,
   getMaterialLevel,
@@ -3485,6 +3502,10 @@ function AppLockTab() {
   const [enabled, setEnabled] = useState(isAppLockEnabled())
   const [bioAvailable, setBioAvailable] = useState(false)
   const [bioRegistered, setBioRegistered] = useState(hasBiometricRegistered())
+  const [timeoutSec, setTimeoutSec] = useState(() => getAppLockTimeoutSec())
+  const [privacyBlur, setPrivacyBlur] = useState(() => isPrivacyBlurEnabled())
+  const [sessions, setSessions] = useState<DeviceSessionRecord[]>(() => listDeviceSessions(CLINIC_ID || 'default'))
+  const currentDeviceId = getCurrentDeviceId()
   const [step, setStep] = useState<'idle' | 'set-pin' | 'confirm-pin'>('idle')
   const [pin1, setPin1] = useState('')
   const [, setPin2] = useState('')
@@ -3513,7 +3534,7 @@ function AppLockTab() {
     await setAppLockPin(v)
     setEnabled(true)
     setStep('idle')
-    showToast('success', 'قفل امنیتی فعال شد')
+    showToast('success', 'قفل امنیتی (PBKDF2) فعال شد')
   }
 
   const handleDisable = () => {
@@ -3547,15 +3568,16 @@ function AppLockTab() {
     )
   }
 
+  const clinicKey = CLINIC_ID || 'default'
+
   return (
     <div className="space-y-4">
       <Card className="p-5">
         <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-1">
-          <Fingerprint size={18} className="text-primary-600" /> قفل امنیتی برنامه
+          <Fingerprint size={18} className="text-primary-600" /> قفل امنیتی و حریم خصوصی مطب
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-          هر بار که برنامه باز یا از پس‌زمینه بازگردانده می‌شود، قفل می‌شود — برای محافظت از پرونده‌ها و اطلاعات مالی
-          بیماران در صورت گم‌شدن یا در دسترس بودن گوشی.
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+          رمز ۴ رقمی با الگوریتم مقاوم PBKDF2-SHA256 و نمک تصادفی هش می‌شود و در صورت خروج از برنامه یا عدم فعالیت، صفحه به‌صورت خودکار قفل می‌شود.
         </p>
         {!enabled ? (
           <Button variant="primary" onClick={startSetup} className="w-full justify-center">
@@ -3565,7 +3587,7 @@ function AppLockTab() {
           <>
             <div className="flex items-center justify-between p-3 rounded-xl bg-success-50 dark:bg-success-900/20 mb-3">
               <span className="text-sm font-bold text-success-700 dark:text-success-400">قفل امنیتی فعال است</span>
-              <Badge color="success">رمز عبور</Badge>
+              <Badge color="success">PBKDF2</Badge>
             </div>
             {bioAvailable && (
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 mb-3">
@@ -3582,11 +3604,132 @@ function AppLockTab() {
                 )}
               </div>
             )}
-            <Button variant="danger" onClick={handleDisable} className="w-full justify-center">
+            <Button variant="danger" onClick={handleDisable} className="w-full justify-center mb-3">
               غیرفعال‌سازی قفل امنیتی
             </Button>
           </>
         )}
+
+        <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">قفل خودکار هنگام عدم فعالیت</p>
+              <p className="text-2xs text-slate-400">قفل خودکار صفحه پس از بی‌کاری کاربر</p>
+            </div>
+            <div className="flex gap-1">
+              {[30, 60, 300].map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => {
+                    setAppLockTimeoutSec(sec)
+                    setTimeoutSec(sec)
+                    showToast('success', `زمان قفل خودکار روی ${toPersianDigits(sec)} ثانیه تنظیم شد`)
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg text-2xs font-bold border transition-colors ${
+                    timeoutSec === sec
+                      ? 'bg-primary-600 text-white border-primary-600'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {sec < 60 ? `${toPersianDigits(sec)} ث` : `${toPersianDigits(sec / 60)} د`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">پرده حریم خصوصی در پس‌زمینه</p>
+              <p className="text-2xs text-slate-400">مخفی‌سازی اطلاعات بیمار هنگام جابه‌جایی تب/برنامه</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !privacyBlur
+                setPrivacyBlurEnabled(next)
+                setPrivacyBlur(next)
+                showToast('success', next ? 'پرده حریم خصوصی فعال شد' : 'پرده حریم خصوصی غیرفعال شد')
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                privacyBlur
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              {privacyBlur ? 'فعال' : 'خاموش'}
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Active Clinic Device Sessions */}
+      <Card className="p-5">
+        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-1">
+          <Smartphone size={16} className="text-teal-600" /> نشست‌های فعال دستگاه‌ها
+        </h3>
+        <p className="text-2xs text-slate-500 dark:text-slate-400 mb-3">
+          دستگاه‌های متصل به کلینیک را مشاهده و در صورت مفقودی یا ترک کارمند، دسترسی دستگاه را لغو کنید.
+        </p>
+        {sessions.length === 0 ? (
+          <p className="text-xs text-slate-400">نشست فعالی ثبت نشده است</p>
+        ) : (
+          <div className="space-y-2">
+            {sessions.map((sess) => {
+              const isSelf = sess.deviceId === currentDeviceId
+              return (
+                <div
+                  key={sess.deviceId}
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                      {sess.deviceLabel} {isSelf ? ' (این دستگاه)' : ''}
+                    </p>
+                    <p className="text-2xs text-slate-400 truncate">
+                      {sess.userName} · آخرین فعالیت: {toJalaliStringPretty(sess.lastSeenAt)}
+                    </p>
+                  </div>
+                  {sess.revoked ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setSessions(restoreDeviceSession(clinicKey, sess.deviceId))
+                        showToast('success', 'دسترسی دستگاه بازگردانی شد')
+                      }}
+                    >
+                      بازگردانی
+                    </Button>
+                  ) : (
+                    !isSelf && (
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        onClick={() => {
+                          setSessions(revokeDeviceSession(clinicKey, sess.deviceId))
+                          showToast('success', 'دسترسی دستگاه قطع شد')
+                        }}
+                      >
+                        قطع دسترسی
+                      </Button>
+                    )
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* Clinical Privacy & Health Data Compliance Notice */}
+      <Card className="p-5">
+        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-2">
+          <ShieldCheck size={16} className="text-emerald-600" /> توافق‌نامه حریم خصوصی و انطباق داده‌های سلامت
+        </h3>
+        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          تمامی پرونده‌های بیماران، سوابق درمان، چک‌های صیادی و اسناد رادیولوژی تحت کنترل دسترسی نقش‌محور (RBAC)، جداسازی مستأجر دیتابیس (RLS)، ثبت تغییرناپذیر گزارش ممیزی (Audit Log) و پشتیبان‌گیری رمزنگاری‌شده AES-256-GCM نگهداری می‌شوند و در گزارش‌های خطا نیز اطلاعات هویتی به‌طور خودکار حذف می‌گردند.
+        </p>
       </Card>
     </div>
   )
@@ -4337,6 +4480,7 @@ function UpdatesTab() {
   const [autoCheck, setAutoCheck] = useState(() => isAutoCheckEnabled())
   const [autoApply, setAutoApply] = useState(() => isAutoApplyEnabled())
   const [applying, setApplying] = useState(false)
+  const [featureFlags, setFeatureFlagsState] = useState<ClinicFeatureFlags>(() => getFeatureFlags())
 
   const handleCheck = async () => {
     setChecking(true)
@@ -4399,7 +4543,9 @@ function UpdatesTab() {
         {result?.updateAvailable ? (
           <div className="p-3.5 rounded-xl bg-gradient-to-l from-violet-50 to-sky-50 dark:from-violet-900/20 dark:to-sky-900/20 border border-violet-100 dark:border-violet-800 mb-4">
             <p className="text-sm font-bold text-violet-700 dark:text-violet-300 mb-1">
-              نسخه‌ی جدید {result.remoteVersion} آماده است
+              {result.forceUpdateRequired
+                ? `به‌روزرسانی اجباری لازم است (حداقل نسخه مجاز: ${result.minSupportedVersion})`
+                : `نسخه‌ی جدید ${result.remoteVersion} آماده است`}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
               شامل آخرین اصلاحات بالینی، سرعت و استانداردهای جهانی.
@@ -4409,13 +4555,54 @@ function UpdatesTab() {
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 p-3.5 rounded-xl bg-success-50 dark:bg-success-900/20 border border-success-100 dark:border-success-800 mb-4">
-            <CheckCircle2 size={18} className="text-success-600 shrink-0" />
-            <p className="text-sm font-semibold text-success-700 dark:text-success-300">
-              شما از به‌روزترین نسخه مینادنت استفاده می‌کنید
-            </p>
+          <div className="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-success-50 dark:bg-success-900/20 border border-success-100 dark:border-success-800 mb-4">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={18} className="text-success-600 shrink-0" />
+              <p className="text-sm font-semibold text-success-700 dark:text-success-300">
+                شما از به‌روزترین نسخه مینادنت استفاده می‌کنید
+              </p>
+            </div>
+            {result?.minSupportedVersion && (
+              <Badge color="success">حداقل مجاز: v{result.minSupportedVersion}</Badge>
+            )}
           </div>
         )}
+
+        <div className="pt-3 mt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <h3 className="text-xs font-black text-slate-700 dark:text-slate-200 mb-1">
+            پرچم‌های قابلیت و تنظیمات از راه دور (Feature Flags)
+          </h3>
+          {(Object.keys(FEATURE_FLAG_LABELS) as Array<keyof ClinicFeatureFlags>).map((flagKey) => {
+            const meta = FEATURE_FLAG_LABELS[flagKey]
+            const active = featureFlags[flagKey]
+            return (
+              <div
+                key={flagKey}
+                className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{meta.title}</p>
+                  <p className="text-2xs text-slate-500 dark:text-slate-400">{meta.description}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const updated = setFeatureFlag(flagKey, !active)
+                    setFeatureFlagsState(updated)
+                    showToast('success', `${meta.title} ${!active ? 'فعال' : 'غیرفعال'} شد`)
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-2xs font-bold shrink-0 ${
+                    active
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {active ? 'فعال' : 'خاموش'}
+                </button>
+              </div>
+            )
+          })}
+        </div>
 
         <Button variant="secondary" onClick={handleCheck} disabled={checking} className="w-full justify-center mb-3">
           {checking ? (

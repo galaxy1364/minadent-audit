@@ -442,3 +442,24 @@
   - Supabase SQL migrations (`202612130001_clinic_rls_policies.sql`, `202612130002_atomic_financial_rpcs.sql`) were contract-tested locally and still require running `supabase db push` against an isolated Staging Supabase project to execute live `SET LOCAL role` Postgres queries.
   - External Sentry/Webhook network delivery requires setting `VITE_SENTRY_DSN` or `VITE_TELEMETRY_WEBHOOK_URL` (plus CSP `connect-src` allowlist in `vercel.json` if an external domain is used).
   - Remaining ESLint warnings (`300`, mostly pre-existing unused icons in untouched files) and raw `type="number"` inputs (`48` outside our daily workflow changes) remain non-blocking.
+
+
+## MD-EVD-0014 — World-Class Engineering Lifecycle Verification & Release #16 Pre-Deploy Evidence (2026-12-17T23:16:00Z)
+- **Scope (`MD-CHG-G10-0001`)**:
+  - Architecture Blueprint: `docs/engineering/ARCHITECTURE_AND_SCHEMA_BLUEPRINT.md` (11-role RBAC, Schema invariants, Zero-Trust threat model, Web/PWA boundaries).
+  - Iranian Localization & Financial Validation: `src/lib/iranianValidators.ts`, `src/lib/fuzzySearch.ts`, `src/pages/Patients.tsx`, `src/components/DentifyProPaymentModal.tsx`.
+  - Safe CSV Export (CWE-1236 + UTF-8 BOM): `src/lib/csvExport.ts` wired into `Reports.tsx`, `DoctorShares.tsx`, `Archive.tsx`.
+  - Hardened Medical Security: PBKDF2-SHA256 (`100,000` iter) PIN hashing (`src/lib/appLock.ts`), Device Sessions (`src/lib/deviceSessions.ts`), Privacy Blur Curtain + Idle Auto-Lock (`src/components/Layout.tsx`, `src/pages/Settings.tsx`).
+  - Release Governance & Feature Flags: `src/lib/featureFlags.ts`, `src/lib/updateCheck.ts`, `public/version.json`.
+  - Adaptive Two-Pane Tablet UI: `src/components/MobilePatientsDemo.tsx`.
+  - Synthetic Load & Security Tests: `src/test/worldClassEngineering.real.test.ts` (includes 10k-patient fuzzy search & 500-patient balance SLA benchmark).
+  - Browser Resilience & Visual Regression E2E: `e2e/world-class-resilience.spec.ts`, `.github/workflows/ci.yml`.
+- **Commands & Observed Results**:
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> Exit `0` | **`19/19` test files, `73/73` tests PASS, `0` failed, `0` skipped (`22.88s`)**.
+  - `npx tsc --noEmit` -> Exit `0` | **`0` TypeScript errors**.
+  - `npx eslint .` -> Exit `0` | **`0` errors (`299` warnings)**.
+  - `npm run build` -> Exit `0` | **`✓ built in 25.75s`**.
+  - `npm run health:strict` -> Exit `0` | `utcIsoDateSlice: 0`, `rawDocumentWrite: 0`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1` (`src/lib/demoData.ts:25`), `rawTypeNumberInputs: 48`.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`12 passed (2.1m)`** (`desktop-chromium` 6/6 + `mobile-iphone` 6/6; covers all-modules RTL sweep, daily workflow, axe-core WCAG, Offline PWA, 200% font scale + 320px viewport, Tablet 1024x768 Two-Pane + Light/Dark visual regression PNGs).
+  - `node scripts/prepare-vercel-prebuilt.mjs` -> Exit `0` | Prepared Vercel Build Output API v3 in `.vercel/output` and `.vercel/stage`.
+- **Honest Boundaries**: Remote Supabase Staging migrations (`supabase db push`), live external `VITE_SENTRY_DSN` telemetry transport, and physical iPhone/Android hardware testing remain external to this workstation environment.

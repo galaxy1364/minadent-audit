@@ -1,4 +1,5 @@
 import { APP_VERSION, AUDIT_RELEASE_ID, BUILD_TIMESTAMP } from './appVersion'
+import { applyRemoteFeatureFlags } from './featureFlags'
 
 export const AUTO_CHECK_KEY = 'minadent-auto-update-check'
 export const AUTO_APPLY_KEY = 'minadent-auto-apply-update'
@@ -28,12 +29,28 @@ export function markAutoApplyAttempted(): void {
 export interface UpdateCheckResult {
   updateAvailable: boolean
   remoteVersion: string | null
+  minSupportedVersion?: string | null
+  forceUpdateRequired?: boolean
   remoteBuildDate: string | null
   remoteTimestamp: number | null
   remoteAuditReleaseId?: string | null
   apkUrl?: string | null
   ipaUrl?: string | null
   description?: string | null
+}
+
+/** Compares two semantic version strings (e.g. "3.8.250" vs "3.9.0"). */
+export function compareSemver(a: string, b: string): number {
+  const pa = String(a || '0.0.0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0)
+  const pb = String(b || '0.0.0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0)
+  const len = Math.max(pa.length, pb.length, 3)
+  for (let i = 0; i < len; i++) {
+    const da = pa[i] ?? 0
+    const db = pb[i] ?? 0
+    if (da < db) return -1
+    if (da > db) return 1
+  }
+  return 0
 }
 
 export function isAutoCheckEnabled(): boolean {
@@ -79,11 +96,19 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
     const remoteVersion = data.version as string
     const remoteAuditReleaseId =
       typeof data.auditReleaseId === 'string' && data.auditReleaseId ? data.auditReleaseId : null
+    const minSupportedVersion =
+      typeof data.minSupportedVersion === 'string' && data.minSupportedVersion ? data.minSupportedVersion : null
+    if (data.featureFlags && typeof data.featureFlags === 'object') {
+      applyRemoteFeatureFlags(data.featureFlags)
+    }
+    const forceUpdateRequired = Boolean(minSupportedVersion && compareSemver(APP_VERSION, minSupportedVersion) < 0)
     const auditChanged = remoteAuditReleaseId !== null && remoteAuditReleaseId !== AUDIT_RELEASE_ID
     const buildNewer = typeof data.buildTimestamp === 'number' && data.buildTimestamp > BUILD_TIMESTAMP
     return {
-      updateAvailable: remoteVersion !== APP_VERSION || auditChanged || buildNewer,
+      updateAvailable: remoteVersion !== APP_VERSION || auditChanged || buildNewer || forceUpdateRequired,
       remoteVersion,
+      minSupportedVersion,
+      forceUpdateRequired,
       remoteBuildDate: data.buildDate ?? null,
       remoteTimestamp: data.buildTimestamp ?? null,
       remoteAuditReleaseId,

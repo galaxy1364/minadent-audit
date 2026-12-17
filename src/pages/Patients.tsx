@@ -45,6 +45,7 @@ import { calculateAge } from '../lib/patientUtils'
 import { findDuplicatePatient } from '../lib/patientDuplicateGuard'
 import { MobilePatientsDemo } from '../components/MobilePatientsDemo'
 import { validateIranianNationalIdChecksum } from '../lib/biometricPatientIdentity'
+import { validateIranianMobile, validateIranianNationalId, validateIranianPostalCode } from '../lib/iranianValidators'
 
 const vipLevels: { value: number; label: string; color: string; icon: string }[] = [
   { value: 0, label: 'عادی', color: 'slate', icon: '' },
@@ -659,20 +660,42 @@ export default function Patients() {
                   onChange={(v) => setFormData((p) => ({ ...p, last_name: v }))}
                   placeholder="نام خانوادگی"
                 />
-                <Input
-                  label="تلفن همراه *"
-                  value={formData.phone}
-                  onChange={(v) => setFormData((p) => ({ ...p, phone: v }))}
-                  placeholder="09xxxxxxxxx"
-                  dir="ltr"
-                />
-                <Input
-                  label="کد ملی *"
-                  value={formData.national_id}
-                  onChange={(v) => setFormData((p) => ({ ...p, national_id: v }))}
-                  placeholder="کد ملی ۱۰ رقمی"
-                  dir="ltr"
-                />
+                <div>
+                  <Input
+                    label="تلفن همراه *"
+                    value={formData.phone}
+                    onChange={(v) => setFormData((p) => ({ ...p, phone: v }))}
+                    placeholder="09xxxxxxxxx"
+                    dir="ltr"
+                  />
+                  {formData.phone.trim() && (() => {
+                    const m = validateIranianMobile(formData.phone)
+                    return !m.isValid ? (
+                      <p className="mt-1 text-2xs font-bold text-amber-600 dark:text-amber-400">{m.reasonFa}</p>
+                    ) : null
+                  })()}
+                </div>
+                <div>
+                  <Input
+                    label="کد ملی *"
+                    value={formData.national_id}
+                    onChange={(v) => setFormData((p) => ({ ...p, national_id: v }))}
+                    placeholder="کد ملی ۱۰ رقمی"
+                    dir="ltr"
+                  />
+                  {formData.national_id.trim() && (() => {
+                    const nid = validateIranianNationalId(formData.national_id)
+                    return (
+                      <p
+                        className={`mt-1 text-2xs font-bold ${
+                          nid.isValid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        {nid.isValid ? 'کد ملی معتبر ✓' : nid.reasonFa}
+                      </p>
+                    )
+                  })()}
+                </div>
                 <PersianDateInput
                   label="تاریخ تولد"
                   value={formData.birth_date}
@@ -918,13 +941,20 @@ export default function Patients() {
                     onChange={(v) => setFormData((p) => ({ ...p, city: v }))}
                     placeholder="شهر"
                   />
-                  <Input
-                    label="کد پستی"
-                    value={formData.postal_code}
-                    onChange={(v) => setFormData((p) => ({ ...p, postal_code: v }))}
-                    placeholder="کد پستی"
-                    dir="ltr"
-                  />
+                  <div>
+                    <Input
+                      label="کد پستی"
+                      value={formData.postal_code}
+                      onChange={(v) => setFormData((p) => ({ ...p, postal_code: v }))}
+                      placeholder="کد پستی ۱۰ رقمی"
+                      dir="ltr"
+                    />
+                    {formData.postal_code.trim() && !validateIranianPostalCode(formData.postal_code).isValid && (
+                      <p className="mt-1 text-2xs font-bold text-amber-600 dark:text-amber-400">
+                        {validateIranianPostalCode(formData.postal_code).reasonFa}
+                      </p>
+                    )}
+                  </div>
                   <Input
                     label="آدرس کامل"
                     value={formData.address}

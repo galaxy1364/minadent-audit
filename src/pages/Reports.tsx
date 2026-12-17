@@ -80,6 +80,7 @@ import {
   formatTime,
 } from '../lib/persianDate'
 import { escapeHtml, openPrintDocument } from '../lib/printDocument'
+import { downloadUtf8BomCsv } from '../lib/csvExport'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { Payment, Patient, Encounter, Treatment, Procedure, Appointment, Expense, Doctor } from '../types'
@@ -732,24 +733,11 @@ export default function Reports() {
     (data: Record<string, any>[], filename: string, headers: { key: string; label: string }[]) => {
       h.confirm()
       try {
-        const csvRows: string[] = []
-        csvRows.push(headers.map((h) => h.label).join(','))
-        for (const row of data) {
-          const values = headers.map((h) => {
-            const val = row[h.key] ?? ''
-            const str = String(val).replace(/"/g, '""')
-            return `"${str}"`
-          })
-          csvRows.push(values.join(','))
-        }
-        const csv = '\uFEFF' + csvRows.join('\n') // BOM for Excel UTF-8
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `${filename}-${clinicLocalDate()}.csv`
-        a.click()
-        URL.revokeObjectURL(url)
+        downloadUtf8BomCsv(
+          `${filename}-${clinicLocalDate()}`,
+          headers.map((col) => col.label),
+          data.map((row) => headers.map((col) => row[col.key] ?? ''))
+        )
         chimes.playSuccess()
         showToast('success', 'فایل CSV دانلود شد')
       } catch {

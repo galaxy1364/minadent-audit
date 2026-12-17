@@ -9,8 +9,16 @@
  *    or makes a small typo.
  */
 
-const ARABIC_TO_PERSIAN: Record<string, string> = { ي: 'ی', ك: 'ک', ة: 'ه' }
-const PERSIAN_DIGITS: Record<string, string> = {
+const ARABIC_TO_PERSIAN: Record<string, string> = {
+  ي: 'ی',
+  ى: 'ی',
+  ك: 'ک',
+  ة: 'ه',
+  أ: 'ا',
+  إ: 'ا',
+  آ: 'ا',
+}
+const DIGIT_MAP: Record<string, string> = {
   '۰': '0',
   '۱': '1',
   '۲': '2',
@@ -21,12 +29,23 @@ const PERSIAN_DIGITS: Record<string, string> = {
   '۷': '7',
   '۸': '8',
   '۹': '9',
+  '٠': '0',
+  '١': '1',
+  '٢': '2',
+  '٣': '3',
+  '٤': '4',
+  '٥': '5',
+  '٦': '6',
+  '٧': '7',
+  '٨': '8',
+  '٩': '9',
 }
 
 export function normalizeText(input: string): string {
   let s = input.toLowerCase().trim()
-  s = s.replace(/[يكة]/g, (c) => ARABIC_TO_PERSIAN[c] ?? c)
-  s = s.replace(/[۰-۹]/g, (c) => PERSIAN_DIGITS[c] ?? c)
+  s = s.replace(/[يىكةأإآ]/g, (c) => ARABIC_TO_PERSIAN[c] ?? c)
+  s = s.replace(/[۰-۹٠-٩]/g, (c) => DIGIT_MAP[c] ?? c)
+  s = s.replace(/[\u0640\u200B-\u200F\uFEFF]/g, '') // strip tatweel & zero-width marks
   s = s.replace(/[\u064B-\u065F\u0670]/g, '') // strip Arabic diacritics
   s = s.replace(/\s+/g, ' ')
   return s

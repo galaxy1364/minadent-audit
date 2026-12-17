@@ -69,7 +69,18 @@ import { PersianClinicAiAssistant } from './PersianClinicAiAssistant'
 import Login from '../pages/Login'
 import { useAuth } from '../lib/auth'
 import { canAccess, REQUIRE_LOGIN, roleLabel } from '../lib/permissions'
-import { isAppLockEnabled, APP_LOCK_CHANGED_EVENT } from '../lib/appLock'
+import {
+  isAppLockEnabled,
+  getAppLockTimeoutSec,
+  isPrivacyBlurEnabled,
+  APP_LOCK_CHANGED_EVENT,
+} from '../lib/appLock'
+import {
+  registerCurrentDeviceSession,
+  isCurrentDeviceRevoked,
+  DEVICE_SESSION_REVOKED_EVENT,
+} from '../lib/deviceSessions'
+import { isFeatureEnabled } from '../lib/featureFlags'
 import { AppLockScreen } from './AppLockScreen'
 import { labOpenWork, appointmentsOpenWork, billingOpenWork, LEVEL_COLORS, type OpenWork } from '../lib/openWork'
 import { APP_VERSION } from '../lib/appVersion'
@@ -1383,7 +1394,7 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
         ]
         corePaths.forEach((p) => prefetchRoute(p))
       }
-    }, 2500)
+    }, 300)
     return () => {
       window.clearTimeout(offlineWarmTimer)
       cleanupPolling()
@@ -1911,7 +1922,10 @@ const prefetched = new Set<string>()
 export function prefetchRoute(path: string) {
   if (prefetched.has(path) || !routeImports[path]) return
   prefetched.add(path)
-  routeImports[path]().catch(() => {})
+  routeImports[path]().catch(() => {
+    // Do not permanently poison the prefetch cache if a transient offline error happens.
+    prefetched.delete(path)
+  })
 }
 
 const lazyPage = (key: string) => React.lazy(routeImports[key] as () => Promise<{ default: React.ComponentType }>)
@@ -1996,6 +2010,7 @@ function NotFound() {
 export function Layout() {
   const { session, profile, loading, isOffline, signOut, retryProfile, notice } = useAuth()
   const [locked, setLocked] = useState(isAppLockEnabled())
+  const [privacyCurtain, setPrivacyCurtain] = useState(false)
   const [currentHash, setCurrentHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
 
   useEffect(() => {
@@ -2004,20 +2019,76 @@ export function Layout() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Re-lock when returning to the app after being backgrounded — check isAppLockEnabled() dynamically
-  // so enabling App Lock in Settings takes effect immediately without requiring a page reload.
+  // Register active clinic device session & react immediately if admin revokes this terminal
   useEffect(() => {
+    if (!profile?.id || !profile?.clinic_id) return
+    if (isCurrentDeviceRevoked(profile.clinic_id)) {
+      void signOut()
+      return
+    }
+    registerCurrentDeviceSession({
+      clinicId: profile.clinic_id,
+      userId: profile.id,
+      userName: profile.full_name || 'کاربر کلینیک',
+      role: profile.role || 'other',
+    })
+    const onRevoked = () => {
+      if (profile.clinic_id && isCurrentDeviceRevoked(profile.clinic_id)) {
+        void signOut()
+      }
+    }
+    window.addEventListener(DEVICE_SESSION_REVOKED_EVENT, onRevoked)
+    return () => window.removeEventListener(DEVICE_SESSION_REVOKED_EVENT, onRevoked)
+  }, [profile?.id, profile?.clinic_id, profile?.full_name, profile?.role, signOut])
+
+  // Re-lock & privacy blur curtain when app hides/returns + idle inactivity timer
+  useEffect(() => {
+    let idleTimer: number | undefined
+    const armIdleTimer = () => {
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+      if (!isAppLockEnabled()) return
+      const ms = getAppLockTimeoutSec() * 1000
+      idleTimer = window.setTimeout(() => {
+        if (isAppLockEnabled()) setLocked(true)
+      }, ms)
+    }
+
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && isAppLockEnabled()) setLocked(true)
+      if (document.visibilityState === 'hidden') {
+        if (isFeatureEnabled('privacyScreenBlur') && (isPrivacyBlurEnabled() || isAppLockEnabled())) {
+          setPrivacyCurtain(true)
+        }
+        return
+      }
+      setPrivacyCurtain(false)
+      if (document.visibilityState === 'visible' && isAppLockEnabled()) {
+        setLocked(true)
+      }
+      armIdleTimer()
     }
     const onLockChange = () => {
-      if (!isAppLockEnabled()) setLocked(false)
+      if (!isAppLockEnabled()) {
+        setLocked(false)
+        if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+      } else {
+        armIdleTimer()
+      }
     }
+    const onActivity = () => armIdleTimer()
+
+    armIdleTimer()
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener(APP_LOCK_CHANGED_EVENT, onLockChange)
+    window.addEventListener('pointerdown', onActivity, { passive: true })
+    window.addEventListener('keydown', onActivity, { passive: true })
+    window.addEventListener('touchstart', onActivity, { passive: true })
     return () => {
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener(APP_LOCK_CHANGED_EVENT, onLockChange)
+      window.removeEventListener('pointerdown', onActivity)
+      window.removeEventListener('keydown', onActivity)
+      window.removeEventListener('touchstart', onActivity)
     }
   }, [])
 
@@ -2154,6 +2225,17 @@ export function Layout() {
 
   return (
     <HashRouter>
+      {privacyCurtain && (
+        <div
+          data-testid="privacy-blur-curtain"
+          className="fixed inset-0 z-[290] bg-slate-950/90 backdrop-blur-2xl flex flex-col items-center justify-center text-white text-center p-6"
+          dir="rtl"
+        >
+          <ShieldCheck size={42} className="text-emerald-400 mb-3" />
+          <p className="text-base font-black">حفاظت حریم خصوصی مینادنت</p>
+          <p className="text-xs text-slate-300 mt-1">اطلاعات بالینی بیماران در پس‌زمینه مخفی شده است</p>
+        </div>
+      )}
       <LayoutInner>
         <Routes>
           <Route

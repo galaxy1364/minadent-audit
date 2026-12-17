@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { groupRowsByPatient } from '../lib/patientGrouping'
 import { isNegativeValue } from '../lib/patientAlerts'
+import { isFeatureEnabled, FEATURE_FLAGS_CHANGED_EVENT } from '../lib/featureFlags'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { GlyphPatients } from './ModuleGlyphs'
@@ -252,7 +253,14 @@ export function MobilePatientsDemo({
   const [activeCardPatientId, setActiveCardPatientId] = useState<string | null>(null)
   const [actionMenuPatientId, setActionMenuPatientId] = useState<string | null>(null)
   const [consentPatientId, setConsentPatientId] = useState('')
+  const [twoPaneEnabled, setTwoPaneEnabled] = useState(() => isFeatureEnabled('twoPanePatients'))
   const todayISO = clinicLocalDate()
+
+  useEffect(() => {
+    const syncFlags = () => setTwoPaneEnabled(isFeatureEnabled('twoPanePatients'))
+    window.addEventListener(FEATURE_FLAGS_CHANGED_EVENT, syncFlags)
+    return () => window.removeEventListener(FEATURE_FLAGS_CHANGED_EVENT, syncFlags)
+  }, [])
 
   const printConsentForm = (kind: 'general' | 'implant', targetPatient?: Patient | null) => {
     const isImplant = kind === 'implant'
@@ -1617,7 +1625,14 @@ export function MobilePatientsDemo({
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-col gap-3">
+                <div
+                  className={
+                    twoPaneEnabled
+                      ? 'grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start'
+                      : 'flex flex-col gap-3'
+                  }
+                >
+                  <div className={`${twoPaneEnabled ? 'lg:col-span-7' : ''} flex flex-col gap-3 min-w-0`}>
                   {/* ── Top 4-Stats Bar (حذف تکرار بصری آمار هیرو با حفظ لنگر قراردادی) ── */}
                   <div
                     data-testid="dentify-patient-stats-bar"
@@ -1834,6 +1849,17 @@ export function MobilePatientsDemo({
 
                         {/* Contract Test Hidden Anchors for Backward Compatibility */}
                         <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                            setActiveCardPatientId(patient.id)
+                          }}
+                          className="hidden lg:inline-flex items-center gap-1 mt-2 text-2xs font-bold text-teal-700 dark:text-teal-300 hover:underline"
+                        >
+                          <Eye size={12} /> پیش‌نمایش در پنل کناری
+                        </button>
+                        <button
                           data-testid={`patient-card-treatments-link-${patient.id}`}
                           className="sr-only"
                           onClick={() => navigate(`/patients/${patient.id}?tab=treatments`)}
@@ -1857,6 +1883,141 @@ export function MobilePatientsDemo({
                       </div>
                     )
                   })}
+                  </div>
+
+                  {/* Adaptive Two-Pane Tablet/Desktop Quick Preview (lg+) */}
+                  {twoPaneEnabled && visiblePatients.length > 0 && (() => {
+                    const previewPatient =
+                      visiblePatients.find((p) => p.id === activeCardPatientId) || visiblePatients[0]
+                    const pFin = patientFinances.get(previewPatient.id) || { balance: 0, paid: 0, totalCost: 0 }
+                    const pSummary = clinicalSummary.get(previewPatient.id)
+                    const pPhone = previewPatient.phone
+                      ? privacyMode
+                        ? maskPhoneNumber(previewPatient.phone)
+                        : toPersianDigits(previewPatient.phone)
+                      : 'شماره ثبت نشده'
+                    return (
+                      <aside
+                        data-testid="patients-two-pane-preview"
+                        className="hidden lg:flex lg:col-span-5 sticky top-4 flex-col gap-3 rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-700/70 p-4 shadow-sm"
+                        dir="rtl"
+                      >
+                        <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                          <div
+                            className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-lg shrink-0"
+                            style={{ background: previewPatient.gender === 'female' ? '#EC4899' : '#10B981' }}
+                          >
+                            {previewPatient.first_name?.trim().charAt(0) || 'ب'}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-black text-slate-900 dark:text-white truncate">
+                              {previewPatient.first_name} {previewPatient.last_name}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono" dir="ltr">
+                              {pPhone}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${previewPatient.id}`)
+                            }}
+                            className="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+                          >
+                            پرونده کامل
+                          </button>
+                        </div>
+
+                        {(previewPatient.allergies || previewPatient.medical_conditions) &&
+                          (!isNegativeValue(previewPatient.allergies) ||
+                            !isNegativeValue(previewPatient.medical_conditions)) && (
+                            <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
+                              <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600" />
+                              <span>
+                                {[previewPatient.allergies, previewPatient.medical_conditions]
+                                  .filter((v) => v && !isNegativeValue(v))
+                                  .join(' · ')}
+                              </span>
+                            </div>
+                          )}
+
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                            <p className="text-2xs text-slate-500 dark:text-slate-400">جمع کل کار</p>
+                            <p className="text-xs font-black text-slate-800 dark:text-slate-100 mt-0.5 tabular-nums">
+                              {toPersianDigits(formatCurrency(pFin.totalCost))} ت
+                            </p>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+                            <p className="text-2xs text-emerald-700 dark:text-emerald-300">پرداختی</p>
+                            <p className="text-xs font-black text-emerald-800 dark:text-emerald-200 mt-0.5 tabular-nums">
+                              {toPersianDigits(formatCurrency(pFin.paid))} ت
+                            </p>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40">
+                            <p className="text-2xs text-amber-700 dark:text-amber-300">مانده</p>
+                            <p className="text-xs font-black text-amber-900 dark:text-amber-200 mt-0.5 tabular-nums">
+                              {toPersianDigits(formatCurrency(pFin.balance))} ت
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <p className="text-2xs font-bold text-slate-500 dark:text-slate-400">
+                            آخرین درمان‌های ثبت‌شده ({toPersianDigits(pSummary?.items.length || 0)})
+                          </p>
+                          {pSummary && pSummary.items.length > 0 ? (
+                            pSummary.items.slice(0, 4).map((item, i) => (
+                              <div
+                                key={i}
+                                className="flex items-center justify-between gap-2 text-xs p-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/50"
+                              >
+                                <span className="truncate font-semibold text-slate-700 dark:text-slate-200">
+                                  {item.tooth_number ? `${toothLabel(item.tooth_number)} — ` : ''}
+                                  {item.procedure_name || 'درمان'}
+                                </span>
+                                <span className="font-mono text-2xs font-bold text-teal-700 dark:text-teal-300 shrink-0">
+                                  {toPersianDigits(formatCurrency(item.total_price || 0))} ت
+                                </span>
+                              </div>
+                            ))
+                          ) : (
+                            <p className="text-xs text-slate-400">هنوز درمانی ثبت نشده است</p>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              navigate(`/patients/${previewPatient.id}?tab=payments`)
+                            }}
+                            className="min-h-[42px] px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <CreditCard size={14} /> امور مالی
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              h.tap()
+                              navigate('/appointments', {
+                                state: {
+                                  quickStartPatientId: previewPatient.id,
+                                  quickStartDoctorId: previewPatient.primary_doctor_id,
+                                  openWizard: true,
+                                },
+                              })
+                            }}
+                            className="min-h-[42px] px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Calendar size={14} /> نوبت جدید
+                          </button>
+                        </div>
+                      </aside>
+                    )
+                  })()}
                 </div>
               )}
             </>

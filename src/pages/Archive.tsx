@@ -61,11 +61,7 @@ import { canAccess, canArchiveRecord } from '../lib/permissions'
 import { recordAuditLog } from '../lib/auditLogger'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-
-function sanitizeCsvCell(val: string | null | undefined): string {
-  const s = String(val ?? '').replace(/"/g, '""')
-  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
-}
+import { downloadUtf8BomCsv } from '../lib/csvExport'
 
 const AVATAR_BG_COLORS = [
   'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
@@ -257,21 +253,12 @@ export default function Archive() {
     }
     h.confirm()
     chimes.playSuccess()
-    const header = 'نام,نام خانوادگی,شماره پرونده,شماره تماس,کد ملی,تاریخ پذیرش / ثبت\n'
-    const rows = filteredPatients
-      .map((p) => {
-        const dateStr = p.created_at ? toJalaliString(p.created_at) : '-'
-        return `"${sanitizeCsvCell(p.first_name)}","${sanitizeCsvCell(p.last_name)}","${sanitizeCsvCell(p.file_number)}","${sanitizeCsvCell(p.phone)}","${sanitizeCsvCell(p.national_id)}","${sanitizeCsvCell(dateStr)}"`
-      })
-      .join('\n')
-
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `minadent-archive-patients-${selectedYear === 'all' ? 'all' : selectedYear}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
+    const headers = ['نام', 'نام خانوادگی', 'شماره پرونده', 'شماره تماس', 'کد ملی', 'تاریخ پذیرش / ثبت']
+    const rows = filteredPatients.map((p) => {
+      const dateStr = p.created_at ? toJalaliString(p.created_at) : '-'
+      return [p.first_name, p.last_name, p.file_number, p.phone, p.national_id, dateStr]
+    })
+    downloadUtf8BomCsv(`minadent-archive-patients-${selectedYear === 'all' ? 'all' : selectedYear}`, headers, rows)
     void recordAuditLog({
       table_name: 'patients',
       operation: 'export',

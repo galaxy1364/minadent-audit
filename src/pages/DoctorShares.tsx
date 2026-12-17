@@ -69,6 +69,7 @@ import {
   toEnglishDigits,
 } from '../lib/persianDate'
 import { escapeHtml, openPrintDocument } from '../lib/printDocument'
+import { downloadUtf8BomCsv } from '../lib/csvExport'
 import { recordAuditLog } from '../lib/auditLogger'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -605,18 +606,7 @@ export default function DoctorShares() {
       r.doctorShareAmount,
       r.clinicShareAmount,
     ])
-    const csv =
-      '\uFEFF' +
-      [headers, ...csvRows]
-        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-        .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `minadent-doctor-shares-${clinicLocalDate()}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadUtf8BomCsv(`minadent-doctor-shares-${clinicLocalDate()}`, headers, csvRows)
     showToast('success', 'فایل اکسل (CSV) ریز سهم پزشکان دانلود شد')
   }
 

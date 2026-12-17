@@ -54,6 +54,11 @@ import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'
 import { WheelSelectField } from './ui/WheelPicker'
+import {
+  detectIranianBankByCard,
+  validateBankCardNumber,
+  validateIranianSheba,
+} from '../lib/iranianValidators'
 import type { Doctor, ImplantCase, LabOrder, Patient, Payment, Treatment } from '../types'
 
 export interface UnifiedQuickPaymentPayload {
@@ -1437,10 +1442,50 @@ export function DentifyProPaymentModal({
                 type="text"
                 value={referenceNumber}
                 onChange={(e) => setReferenceNumber(e.target.value)}
-                placeholder="کد پیگیری کارتخوان یا انتقال"
+                placeholder="کد پیگیری کارتخوان، شماره کارت یا شبا (IR)"
                 dir="ltr"
                 className="w-full min-h-[44px] h-11 px-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base sm:text-xs font-mono text-slate-900 dark:text-slate-100"
               />
+              {(() => {
+                const raw = referenceNumber.trim()
+                if (!raw) return null
+                const normalizedUpper = raw.toUpperCase()
+                if (normalizedUpper.startsWith('IR') || /^\d{24}$/.test(raw.replace(/\s+/g, ''))) {
+                  const sheba = validateIranianSheba(raw)
+                  return (
+                    <p
+                      className={`mt-1 text-2xs font-bold ${sheba.isValid ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}
+                    >
+                      {sheba.isValid
+                        ? `شبا معتبر ✓${sheba.bankName ? ` — ${sheba.bankName}` : ''}`
+                        : sheba.reasonFa}
+                    </p>
+                  )
+                }
+                const digitsOnly = raw.replace(/\D/g, '')
+                if (
+                  digitsOnly.length >= 6 &&
+                  (selectedMethod === 'card_to_card' || selectedMethod === 'pos' || digitsOnly.length === 16)
+                ) {
+                  const cardCheck = validateBankCardNumber(digitsOnly)
+                  const detectedBank = cardCheck.bankName || detectIranianBankByCard(digitsOnly)
+                  if (digitsOnly.length === 16) {
+                    return (
+                      <p
+                        className={`mt-1 text-2xs font-bold ${cardCheck.isValid ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}
+                      >
+                        {cardCheck.isValid
+                          ? `کارت معتبر ✓${detectedBank ? ` (${detectedBank})` : ''}`
+                          : `${cardCheck.reasonFa}${detectedBank ? ` — ${detectedBank}` : ''}`}
+                      </p>
+                    )
+                  }
+                  if (detectedBank) {
+                    return <p className="mt-1 text-2xs font-bold text-teal-700 dark:text-teal-300">بانک شناسایی‌شده: {detectedBank}</p>
+                  }
+                }
+                return null
+              })()}
             </div>
           </div>
 

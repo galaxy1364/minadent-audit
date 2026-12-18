@@ -5,12 +5,11 @@ import React from 'react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
-import { GlyphTreatments } from '../components/ModuleGlyphs'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { waitForOverlayHistoryIdle } from '../lib/useBackDismiss'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
-import { colorTokens, CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
+import { CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
 import { toothLabel } from '../lib/toothLabel'
 import { PalmerToothBadge } from '../components/ui/PalmerToothBadge'
 import { formatDoctorTitle } from '../lib/doctorName'
@@ -33,7 +32,6 @@ import {
   FlaskConical,
   CheckCircle2,
   X,
-  ChevronRight,
   Bone,
   ChevronDown,
   Receipt,
@@ -88,6 +86,8 @@ import {
   formatCurrency,
   formatNumber,
   toPersianDigits,
+  sanitizeNumericText,
+  parseLocalizedNumber,
 } from '../lib/persianDate'
 import {
   Encounter,
@@ -126,7 +126,6 @@ import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
 import { ToothArchSelect } from '../components/ToothArchSelect'
 import { deriveToothConditions, conditionMeta, normalizeToothCondition } from '../lib/toothConditions'
-import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -139,7 +138,6 @@ import { buildChartHandoff } from '../lib/chartHandoff'
 import DentalChart from '../components/DentalChart'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { logError } from '../lib/errorLog'
-import { tileThemes, getHashColor } from '../lib/colors'
 import {
   itemTotal,
   basketTotal,
@@ -272,9 +270,8 @@ export default function Treatments() {
     () => (location.state as { doctorFilter?: string } | null)?.doctorFilter || ''
   )
   const [filterStatus, setFilterStatus] = useState('')
-  const [filterCategory, setFilterCategory] = useState('')
-  const [showSearch, setShowSearch] = useState(false)
-  const [flootPill, setFlootPill] = useState<'treatment_plan' | 'fdi_chart' | 'in_progress' | 'completed'>('treatment_plan')
+  const [filterCategory] = useState('')
+  const [, setFlootPill] = useState<'treatment_plan' | 'fdi_chart' | 'in_progress' | 'completed'>('treatment_plan')
 
   useEffect(() => {
     const passedDoctor = (location.state as { doctorFilter?: string } | null)?.doctorFilter
@@ -808,11 +805,6 @@ export default function Treatments() {
     return Object.entries(counts).map(([name, count]) => ({ name, count }))
   }, [procedures])
 
-  const categoryOptions = useMemo(() => {
-    const cats = Array.from(new Set(procedures.map((p) => p.category).filter(Boolean)))
-    return cats.map((c) => ({ value: c as string, label: getCategoryLabel(c) }))
-  }, [procedures])
-
   // ── Helpers ───────────────────────────────────────────────────
 
   const encounterPatientName = (e: EncounterWithRelations) =>
@@ -874,7 +866,7 @@ export default function Treatments() {
     setQuickTreatModalOpen(true)
   }
 
-  const openQuickVisitModal = () => {
+  const _openQuickVisitModal = () => {
     openQuickTreatModal('visit')
   }
 
@@ -1951,22 +1943,11 @@ export default function Treatments() {
               />
             </Card>
           ) : (
-            patientGroupPagination.items.map((g, idx) => {
+            patientGroupPagination.items.map((g) => {
               const p = patientMap.get(g.patientId)
               const name = p ? `${p.first_name} ${p.last_name}` : 'نامشخص'
-              const initials = p ? `${p.first_name?.[0] ?? ''}${p.last_name?.[0] ?? ''}` : '؟'
               const open = expandedPatients.has(g.patientId)
               const owes = g.finance.balance > 0
-              const settled = g.finance.balance <= 0 && g.finance.totalCost > 0
-              // A file's left edge is its money status at a glance: red owes,
-              // green settled, slate untouched.
-              const edge = owes
-                ? colorTokens.error[600]
-                : settled
-                  ? colorTokens.primary[600]
-                  : colorTokens.secondary[300]
-              const theme = tileThemes[getHashColor(g.patientId)]
-              const staggerDelay = Math.min(idx, 15) * 0.05
               const patTreats = treatments.filter(
                 (t) => t.patient_id === g.patientId || g.encounters.some((e) => e.id === t.encounter_id)
               )
@@ -2001,7 +1982,6 @@ export default function Treatments() {
               const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'ثبت درمان'
               const toothNum = firstTreat?.tooth_number || ''
               const toothPalmer = toothNum ? toothLabel(toothNum) || toPersianDigits(toothNum) : 'بدون دندان مشخص'
-              const patientNameShort = p?.first_name ? `${p.first_name}` : name.split(' ')[0] || 'بیمار'
               const fileNumber = p?.file_number ? toPersianDigits(p.file_number) : '—'
 
               return (
@@ -3366,8 +3346,9 @@ export default function Treatments() {
                   <Input
                     label="تعداد"
                     value={treatForm.quantity}
-                    onChange={(v) => setTreatForm((p) => ({ ...p, quantity: v }))}
-                    type="number"
+                    onChange={(v) => setTreatForm((p) => ({ ...p, quantity: sanitizeNumericText(v) }))}
+                    type="text"
+                    inputMode="numeric"
                     dir="ltr"
                   />
                   <div>
@@ -3385,8 +3366,9 @@ export default function Treatments() {
                   <Input
                     label="تخفیف (ت)"
                     value={treatForm.discount}
-                    onChange={(v) => setTreatForm((p) => ({ ...p, discount: v }))}
-                    type="number"
+                    onChange={(v) => setTreatForm((p) => ({ ...p, discount: sanitizeNumericText(v) }))}
+                    type="text"
+                    inputMode="numeric"
                     dir="ltr"
                   />
                 </div>
@@ -3684,7 +3666,14 @@ export default function Treatments() {
                       }))}
                       placeholder="انتخاب ماده مصرفی..."
                     />
-                    <Input label="تعداد" type="number" value={matInputQty} onChange={setMatInputQty} dir="ltr" />
+                    <Input
+                      label="تعداد"
+                      type="text"
+                      inputMode="decimal"
+                      value={matInputQty}
+                      onChange={(v) => setMatInputQty(sanitizeNumericText(v, { decimal: true }))}
+                      dir="ltr"
+                    />
                     <Button
                       variant="secondary"
                       className="mb-1.5 min-h-[44px]"
@@ -4038,9 +4027,11 @@ export default function Treatments() {
                     <div className="grid grid-cols-3 gap-2">
                       <Input
                         label="تعداد"
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        dir="ltr"
                         value={String(i.quantity)}
-                        onChange={(v) => updateBasketItem(i.tempId, { quantity: Number(v) || 0 })}
+                        onChange={(v) => updateBasketItem(i.tempId, { quantity: parseLocalizedNumber(v, 0) })}
                       />
                       <CurrencyInput
                         label="قیمت واحد"

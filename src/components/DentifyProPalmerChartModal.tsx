@@ -6,13 +6,6 @@ import {
   Mic,
   PenTool,
   Check,
-  Sparkles,
-  User,
-  Plus,
-  Coins,
-  Shield,
-  Activity,
-  Award,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'

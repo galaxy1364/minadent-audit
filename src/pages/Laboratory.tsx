@@ -2,7 +2,6 @@ import { clinicLocalDate } from '../lib/clinicDate'
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
-import { GlyphLaboratory } from '../components/ModuleGlyphs'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 
 // Laboratory.tsx - Persian RTL Dental Clinic Laboratory Management
@@ -11,8 +10,7 @@ import { useDataRefresh } from '../lib/realtimeSync'
 import { SurfaceSelect } from '../components/SurfaceSelect'
 import { VitaShadePicker } from '../components/VitaShadePicker'
 import { formatSurfaces } from '../lib/toothSurfaces'
-import { clinicMilestones, nextClinicAction, deadlineState, MILESTONE_COLORS } from '../lib/labClinicMilestones'
-import { LEVEL_COLORS } from '../lib/openWork'
+import { nextClinicAction, deadlineState, MILESTONE_COLORS } from '../lib/labClinicMilestones'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { toothLabel } from '../lib/toothLabel'
@@ -24,22 +22,14 @@ import {
   Plus,
   Search,
   Clock,
-  CheckCircle2,
   AlertCircle,
   Edit2,
   Phone,
-  Filter,
   TrendingUp,
   Package,
-  CalendarClock,
-  ChevronLeft,
   RotateCcw,
-  Ban,
   Archive,
   MessageSquare,
-  Truck,
-  LayoutGrid,
-  List,
   Layers,
   CreditCard,
   User,
@@ -48,16 +38,13 @@ import {
   DISPATCH_TYPE_OPTIONS,
   LabDispatchType,
   getDispatchTypeLabel,
-  formatCourierBadge,
   validateDispatchInfo,
   isTransitOverdue,
-  generateLabDispatchSlip,
 } from '../lib/labCourierTracking'
-import { downloadICSReminder } from '../lib/icsReminder'
 import { LabOrderNestedDetailDrawer } from '../components/LabOrderNestedDetailDrawer'
 import { DentifyProLabWorkOrderModal } from '../components/DentifyProLabWorkOrderModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
-import { buildCanonicalPaymentNotes, formatToothForPaymentDisplay } from '../lib/unifiedPayment'
+import { buildCanonicalPaymentNotes } from '../lib/unifiedPayment'
 import {
   fetchLabOrders,
   createLabOrder,
@@ -111,7 +98,6 @@ import {
   Badge,
   EmptyState,
   showToast,
-  FilterChip,
 } from '../components/ui'
 import { recordAuditLog } from '../lib/auditLogger'
 import { PersianDateInput } from '../components/PersianDateInput'
@@ -121,7 +107,7 @@ import { calcAllPatientBalances } from '../lib/finance'
 import { ToothArchSelect } from '../components/ToothArchSelect'
 import { readChartHandoff } from '../lib/chartHandoff'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
 
@@ -450,22 +436,6 @@ export default function Laboratory() {
     if (order.status === 'delivered' || order.status === 'cancelled') return false
     return deadlineState(order as never, todayISO()).kind === 'late'
   }, [])
-
-  const getDaysLeft = (deadline: string | null): number | null => {
-    if (!deadline) return null
-    const d = new Date(deadline)
-    const now = new Date()
-    return Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-  }
-
-  const getDeadlineColor = (order: LabOrder): string => {
-    if (order.status === 'delivered' || order.status === 'cancelled') return 'slate'
-    const daysLeft = getDaysLeft(order.deadline)
-    if (daysLeft === null) return 'slate'
-    if (daysLeft < 0) return 'error'
-    if (daysLeft <= 3) return 'warning'
-    return 'success'
-  }
 
   const filteredOrders = useMemo(() => {
     const filtered = labOrders.filter((o) => {
@@ -1304,8 +1274,7 @@ export default function Laboratory() {
   // Render: Order Card
   // ===========================================================================
 
-  const renderOrderCard = (order: LabOrder, idx: number = 0) => {
-    const statusMeta = labOrderStatuses.find((s) => s.value === order.status) || labOrderStatuses[0]
+  const renderOrderCard = (order: LabOrder, _idx: number = 0) => {
     const workTypeMeta = workTypes.find((w) => w.value === order.work_type)
     const rawDate = order.sent_at || order.created_at || new Date().toISOString()
     const sentDateStr = toJalaliStringPretty(rawDate.slice(0, 10))

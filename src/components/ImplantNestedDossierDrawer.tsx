@@ -7,24 +7,17 @@ import {
   Anchor,
   Activity,
   Layers,
-  Sparkles,
   Award,
   DollarSign,
   Phone,
-  Calendar,
   CheckCircle2,
-  Clock,
-  ShieldCheck,
   FlaskConical,
-  MessageSquare,
-  FileText,
   ChevronRight,
-  ExternalLink,
 } from 'lucide-react'
 import { FlootNestedDrawer } from './FlootNestedDrawer'
 import { ImplantCaseWithRelations, Patient, Doctor } from '../types'
 import { toothLabel } from '../lib/toothLabel'
-import { formatCurrency, toPersianDigits, toJalaliDisplay } from '../lib/persianDate'
+import { formatCurrency, toPersianDigits } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { implantMilestones, nextImplantAction, implantPhase } from '../lib/implantMilestones'
 import { h } from '../lib/haptics'
@@ -55,7 +48,7 @@ export function ImplantNestedDossierDrawer({
   onOpenPassport,
   onOpenAddComponent,
   onSettleSurgery,
-  onSettleProsthesis,
+  onSettleProsthesis: _onSettleProsthesis,
 }: ImplantNestedDossierDrawerProps) {
   const [activeTab, setActiveTab] = useState<'milestones' | 'technical' | 'lab' | 'finance'>('milestones')
   const [nestedSubDrawer, setNestedSubDrawer] = useState<'none' | 'passport_preview' | 'settlement_confirm'>('none')

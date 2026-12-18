@@ -6,14 +6,7 @@ import {
   Activity,
   CheckCircle2,
   Clock,
-  ShieldCheck,
   FileText,
-  Sparkles,
-  Stethoscope,
-  Share2,
-  Calendar,
-  Layers,
-  Award,
 } from 'lucide-react'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -65,7 +58,7 @@ export function DentifyProImplantProtocolModal({
   const [activeStage, setActiveStage] = useState<number>(currentStage)
   const [boneGraft, setBoneGraft] = useState(true)
   const [sinusLift, setSinusLift] = useState(false)
-  const [lotNumber, setLotNumber] = useState('STR-2026-X9412')
+  const [lotNumber] = useState('STR-2026-X9412')
   const [notes, setNotes] = useState('تورک اولیه ۳۵ نیوتن‌سانتی‌متر، پایداری بیومکانیکی عالی، استئواینتگریشن مطلوب.')
 
   // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA

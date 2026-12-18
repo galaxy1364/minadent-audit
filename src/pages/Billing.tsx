@@ -178,7 +178,7 @@ import {
 import { PersianDateInput } from '../components/PersianDateInput'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
-import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+import { ModuleStatCard } from '../components/ModuleHeader'
 
 // ============================================================================
 // Constants
@@ -245,7 +245,6 @@ export default function Billing() {
   // Closed on open: the payment list is why this page exists.
   const [chartsOpen, setChartsOpen] = useState(false)
   const [financeOverviewPatientId, setFinanceOverviewPatientId] = useState<string | null>(null)
-  const [showQBankBalance, setShowQBankBalance] = useState(true)
   const location = useLocation()
   const returnPatientRef = useRef<string | null>(null)
 
@@ -299,7 +298,6 @@ export default function Billing() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('')
-  const [showMobileSearch, setShowMobileSearch] = useState(false)
   const [filterMethod, setFilterMethod] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
   const [filterChequeStatus, setFilterChequeStatus] = useState('')
@@ -1362,62 +1360,6 @@ export default function Billing() {
       },
     })
   }
-
-  // ===========================================================================
-  // Render: Stats
-  // ===========================================================================
-
-  const renderStats = () => (
-    <ReorderableStatGrid
-      storageKey="billing"
-      items={[
-        {
-          key: 'revenue',
-          node: (
-            <ModuleStatCard
-              moduleKey="billing"
-              icon={<DollarSign size={20} />}
-              label="کل درآمد"
-              value={`${formatCurrency(stats.totalRevenue)} ت`}
-            />
-          ),
-        },
-        {
-          key: 'monthly',
-          node: (
-            <ModuleStatCard
-              moduleKey="billing"
-              icon={<TrendingUp size={20} />}
-              label="درآمد این ماه"
-              value={`${formatCurrency(stats.monthlyRevenue)} ت`}
-            />
-          ),
-        },
-        {
-          key: 'outstanding',
-          node: (
-            <ModuleStatCard
-              moduleKey="billing"
-              icon={<Wallet size={20} />}
-              label="مطالبات معوق"
-              value={`${formatCurrency(stats.outstandingBalance)} ت`}
-            />
-          ),
-        },
-        {
-          key: 'cheques',
-          node: (
-            <ModuleStatCard
-              moduleKey="billing"
-              icon={<Banknote size={20} />}
-              label="چک‌های در انتظار"
-              value={`${formatCurrency(stats.pendingChequeAmount)} ت`}
-            />
-          ),
-        },
-      ]}
-    />
-  )
 
   // ===========================================================================
   // Render: Charts

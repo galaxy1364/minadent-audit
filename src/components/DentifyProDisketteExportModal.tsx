@@ -8,8 +8,6 @@ import {
   Check,
   HardDrive,
   FileText,
-  ShieldCheck,
-  CheckCircle2,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
@@ -51,7 +49,6 @@ export function DentifyProDisketteExportModal({
   if (!open) return null
 
   const totalAmount = claims.reduce((sum, c) => sum + (c.amount || 0), 0)
-  const totalApproved = claims.reduce((sum, c) => sum + (c.approved_amount || 0), 0)
 
   const generateCsvData = () => {
     const headers = [

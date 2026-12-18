@@ -33,7 +33,6 @@ import { toJalaliStringPretty, toPersianDigits, toJalaliString, getHoliday, toda
 import { formatDoctorTitle } from '../lib/doctorName'
 import { PersianCalendar } from '../components/PersianCalendar'
 import { Card, EmptyState, Badge, Button } from '../components/ui'
-import { ModuleHeader } from '../components/ModuleHeader'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { detectSpecialty } from '../lib/appointmentColorMap'

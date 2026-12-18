@@ -514,3 +514,25 @@
   - `npm run health:strict` -> Exit `0` | `[HEALTH STRICT PASS]` (`rawTypeNumberInputs: 43`, critical invariants `= 0`).
   - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7` Design System checks `PASS_CANDIDATE`**.
   - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.2m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11; verified `DS-A02` mobile inputs `>= 16px` and `0` critical/serious WCAG 2.2 AA violations across `#/patients`, `#/appointments`, `#/billing`, `#/implants`, `#/reminders`, and `#/patients/:id` Light+Dark).
+
+
+---
+
+## MD-EVD-0017 — Phase 6 Zero-Warning ESLint Cleanup, Complete `rawTypeNumberInputs: 0` Migration & Clinical Write Zod Guards (2026-12-18)
+- **Scope (`MD-CHG-G12-0002`)**:
+  - **Shared Mobile Numeral Helper (`src/lib/persianDate.ts`) & All Remaining Numeric Inputs (`38 -> 0`)**: Added `sanitizeNumericText` and `parseLocalizedNumber` (normalizing Persian `۰-۹`, Arabic `٠-٩`, and `٫`/`،` decimal separators), refined `scripts/audit-system-health.mjs` (`rawTypeNumberInputs`) to ignore source comments (`CurrencyInput.tsx:1`) and Recharts `<XAxis type="number">`, and migrated all remaining 38 `<input type="number">` / `<Input type="number">` fields across 12 files (`AllOnFourBiomechanicsModal.tsx`, `DentalRadiologyViewer.tsx`, `DentifyProCampaignsModal.tsx`, `EndodonticSafetyModal.tsx`, `OrthodonticChart.tsx`, `OrthognathicStudio.tsx`, `PeriodontalChart.tsx`, `SmileDesignStudio.tsx`, `Implants.tsx`, `Inventory.tsx`, `PatientDetail.tsx`, `PersonalFinance.tsx`, `Prescriptions.tsx`, `Settings.tsx`, `Staff.tsx`, `Treatments.tsx`) to `type="text" inputMode="numeric|decimal"`.
+  - **Clinical/Financial Write Zod Guards (`src/lib/schemas.ts`, `src/lib/api.ts`, `src/test/concurrentIndexedDbStress.real.test.ts`)**: Added `assertLabOrderWritePayload`, `assertImplantCaseWritePayload`, and `assertManualReminderWritePayload` wired into `createLabOrder`, `createImplantCase`, and `createManualReminder`, with negative/invalid boundary assertions verified in Vitest.
+  - **Full ESLint Clean Sweep (`299 -> 0` warnings)**: Removed unused imports, dead variables, and unused props/state across 39 components/pages until `npx eslint . --max-warnings=0` exited `0` with `0 errors, 0 warnings`.
+- **Commands & Observed Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` | **`0` errors, `0` warnings**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` | **`✓ built in 9.82s`**.
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> Exit `0` | **`22/22` test files, `91/91` tests PASS (`0` failed, `0` skipped, `20.07s`)**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`0` failed, `0` skipped, `109.44ms`)**.
+  - `npm run lint:css` -> Exit `0` | **`0` Stylelint errors**.
+  - `npm run test:mutation` -> Exit `0` | **`10/10` script mutants + `12/12` Vitest mutants killed (`100%`)**.
+  - `npm run health:strict` -> Exit `0` | **`[HEALTH STRICT PASS]` (`rawTypeNumberInputs: 0`, `utcIsoDateSlice: 0`, `rawDocumentWrite: 0`, `hoverOnlyOpacity: 0`, `hardcodedPersonalPii: 0`, `invalidDirLtrClass: 0`, `fixedVhHeightModals: 0`, `failOpenOwnerFallback: 1` at `src/lib/demoData.ts:25`)**.
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7` Design System checks `PASS_CANDIDATE`**.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.1m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11).
+  - `node scripts/prepare-vercel-prebuilt.mjs` -> Exit `0` | Prepared `.vercel/output` & `.vercel/stage`.
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_AN4iFPNErARJYbqd5mSJYXDiMmiG` (`READY`, `https://minadent-audit.vercel.app`)**.
+- **Honest Boundaries**: `Mobbin` remains blocked by `"Mobbin MCP requires a paid plan"`, `CodeRabbit CLI` is not installed locally, `supabase db push` / `VITE_SENTRY_DSN` / physical iOS & Android UAT remain owner-side external tasks.

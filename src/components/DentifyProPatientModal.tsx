@@ -11,14 +11,6 @@ import {
   Activity,
   Layers,
   Camera,
-  Bot,
-  CheckCircle2,
-  FileText,
-  Calendar,
-  Clock,
-  ArrowUpRight,
-  User,
-  FlaskConical,
 } from 'lucide-react'
 import { Patient } from '../types'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
@@ -40,7 +32,7 @@ export function DentifyProPatientModal({
   patient,
   balance = 16500000,
   onPrintInvoice,
-  onOpenFullRecord,
+  onOpenFullRecord: _onOpenFullRecord,
 }: DentifyProPatientModalProps) {
   const [activeTab, setActiveTab] = useState<'ai' | 'opg' | 'implant' | 'prosthesis'>('ai')
   const [aiAnalyzing, setAiAnalyzing] = useState(false)

@@ -13,7 +13,7 @@ import {
   Link2,
   AlertTriangle,
 } from 'lucide-react'
-import { toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { toPersianDigits, formatCurrency, sanitizeNumericText } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { WheelSelectField } from './ui/WheelPicker'
@@ -626,11 +626,11 @@ export function DentifyProCampaignsModal({
                       درصد تخفیف
                     </label>
                     <input
-                      type="number"
-                      min={1}
-                      max={90}
+                      type="text"
+                      inputMode="numeric"
+                      dir="ltr"
                       value={newDiscount}
-                      onChange={(e) => setNewDiscount(e.target.value)}
+                      onChange={(e) => setNewDiscount(sanitizeNumericText(e.target.value))}
                       className="w-full h-11 px-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-center text-xs font-black text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-500"
                     />
                   </div>

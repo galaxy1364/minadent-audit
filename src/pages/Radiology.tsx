@@ -9,7 +9,6 @@ import { GlyphRadiology } from '../components/ModuleGlyphs'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
 import {
   Image,
-  Search,
   Eye,
   Smile,
   Camera,
@@ -25,8 +24,6 @@ import {
   CheckSquare,
   Square,
   Tags,
-  LayoutGrid,
-  List,
   Phone,
   ShieldCheck,
   ArrowLeftRight,
@@ -62,7 +59,6 @@ import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
 import { recordAuditLog } from '../lib/auditLogger'
 import { ToothArchSelect } from '../components/ToothArchSelect'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { DentalRadiologyViewer } from '../components/DentalRadiologyViewer'
 import { BeforeAfterViewer } from '../components/BeforeAfterViewer'
@@ -1097,7 +1093,6 @@ export default function Radiology() {
                 const isSelected = selectedRadIds.has(img.id)
                 const pat = patientMap.get(img.patient_id)
                 const pName = pat ? `${pat.first_name} ${pat.last_name}` : 'نامشخص'
-                const initials = pat ? ((pat.first_name?.[0] || '') + (pat.last_name?.[0] || '')).trim() || 'ر' : 'ر'
                 const phone = pat?.phone
                 const cleanPhone = phone ? phone.replace(/\D/g, '').replace(/^0/, '98') : null
 

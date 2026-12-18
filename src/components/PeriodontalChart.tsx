@@ -9,7 +9,7 @@ import {
   computeCAL,
 } from '../lib/periodontal'
 import { toothLabel } from '../lib/toothLabel'
-import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
+import { toPersianDigits, toJalaliStringPretty, parseLocalizedNumber } from '../lib/persianDate'
 import { Card, Button, Badge, showToast } from './ui'
 import { Activity, Droplet, Save, Printer, Scissors } from 'lucide-react'
 import { escapeHtml, openPrintDocument } from '../lib/printDocument'
@@ -454,11 +454,11 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                         <div>
                           <span className="text-3xs text-slate-400 block">عمق پروب (mm)</span>
                           <input
-                            type="number"
-                            min="1"
-                            max="12"
+                            type="text"
+                            inputMode="numeric"
+                            dir="ltr"
                             value={s.pd}
-                            onChange={(e) => updateSite(key, 'pd', Number(e.target.value))}
+                            onChange={(e) => updateSite(key, 'pd', parseLocalizedNumber(e.target.value))}
                             className={`w-full text-center py-1 rounded-lg text-sm font-bold border ${
                               isSevere
                                 ? 'bg-error-50 dark:bg-error-950/60 border-error-500 text-error-700 dark:text-error-300'
@@ -471,11 +471,11 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                         <div>
                           <span className="text-3xs text-slate-400 block">تحلیل لثه (GM)</span>
                           <input
-                            type="number"
-                            min="-5"
-                            max="10"
+                            type="text"
+                            inputMode="numeric"
+                            dir="ltr"
                             value={s.gm || 0}
-                            onChange={(e) => updateSite(key, 'gm', Number(e.target.value))}
+                            onChange={(e) => updateSite(key, 'gm', parseLocalizedNumber(e.target.value))}
                             className="w-full text-center py-0.5 rounded text-xs border border-slate-200 dark:border-slate-700"
                           />
                         </div>
@@ -519,11 +519,11 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                         <div>
                           <span className="text-3xs text-slate-400 block">عمق پروب (mm)</span>
                           <input
-                            type="number"
-                            min="1"
-                            max="12"
+                            type="text"
+                            inputMode="numeric"
+                            dir="ltr"
                             value={s.pd}
-                            onChange={(e) => updateSite(key, 'pd', Number(e.target.value))}
+                            onChange={(e) => updateSite(key, 'pd', parseLocalizedNumber(e.target.value))}
                             className={`w-full text-center py-1 rounded-lg text-sm font-bold border ${
                               isSevere
                                 ? 'bg-error-50 dark:bg-error-950/60 border-error-500 text-error-700 dark:text-error-300'
@@ -536,11 +536,11 @@ export function PeriodontalChart({ patientId, patientName, doctors, exam, patien
                         <div>
                           <span className="text-3xs text-slate-400 block">تحلیل لثه (GM)</span>
                           <input
-                            type="number"
-                            min="-5"
-                            max="10"
+                            type="text"
+                            inputMode="numeric"
+                            dir="ltr"
                             value={s.gm || 0}
-                            onChange={(e) => updateSite(key, 'gm', Number(e.target.value))}
+                            onChange={(e) => updateSite(key, 'gm', parseLocalizedNumber(e.target.value))}
                             className="w-full text-center py-0.5 rounded text-xs border border-slate-200 dark:border-slate-700"
                           />
                         </div>

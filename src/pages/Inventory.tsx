@@ -7,7 +7,6 @@ import { PageCardSkeletonList } from '../components/PageSkeletonShell'
 import {
   Package,
   Boxes,
-  Search,
   Plus,
   Minus,
   Edit2,
@@ -17,7 +16,6 @@ import {
   ScanLine,
   Archive,
   Phone,
-  ShieldCheck,
 } from 'lucide-react'
 import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CHART_AXIS_COLOR_STRONG } from '../lib/colorTokens'
@@ -29,13 +27,12 @@ import {
   updateInventoryItem,
   deactivateInventoryItem,
 } from '../lib/api'
-import { formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
+import { formatCurrency, formatNumber, toPersianDigits, sanitizeNumericText } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { InventoryItemInput, InventoryItemWithRelations, InventoryCategory } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, Tabs, showToast } from '../components/ui'
 import { scoreFields } from '../lib/fuzzySearch'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { chimes } from '../lib/chimes'
 
@@ -999,16 +996,20 @@ export default function Inventory() {
                 <div className="grid grid-cols-2 gap-3">
                   <Input
                     label="تعداد فعلی"
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
+                    dir="ltr"
                     value={formData.quantity}
-                    onChange={(v) => setFormData({ ...formData, quantity: v })}
+                    onChange={(v) => setFormData({ ...formData, quantity: sanitizeNumericText(v, { decimal: true }) })}
                     placeholder="0"
                   />
                   <Input
                     label="حداقل موجودی"
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
+                    dir="ltr"
                     value={formData.min_quantity}
-                    onChange={(v) => setFormData({ ...formData, min_quantity: v })}
+                    onChange={(v) => setFormData({ ...formData, min_quantity: sanitizeNumericText(v, { decimal: true }) })}
                     placeholder="0"
                   />
                 </div>

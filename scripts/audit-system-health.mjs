@@ -41,7 +41,7 @@ for (const file of files) {
     if (/\.document\.write\s*\(/.test(line)) {
       checks.rawDocumentWrite.push(`${rel}:${ln}`)
     }
-    if (/type=["']number["']/.test(line)) {
+    if (!isComment && !/<XAxis\b/.test(line) && /type=["']number["']/.test(line)) {
       checks.rawTypeNumberInputs.push(`${rel}:${ln}`)
     }
     if (/opacity-0\s+group-hover:opacity-100/.test(line)) {

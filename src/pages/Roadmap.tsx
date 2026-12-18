@@ -25,12 +25,9 @@ import {
   Gauge,
   Server,
   Zap,
-  CreditCard,
-  Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Card, Button, Badge } from '../components/ui'
-import { ModuleHeader } from '../components/ModuleHeader'
 import { toPersianDigits } from '../lib/persianDate'
 import { APP_VERSION } from '../lib/appVersion'
 import { h } from '../lib/haptics'

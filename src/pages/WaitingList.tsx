@@ -10,19 +10,14 @@ import { PatientSelect } from '../components/PatientSelect'
 import { useNavigate } from 'react-router-dom'
 import {
   Clock,
-  Search,
   Plus,
   Phone,
   Bell,
   CheckCircle2,
   Calendar,
-  AlertCircle,
   Edit2,
   Ban,
   MessageSquare,
-  LayoutGrid,
-  List,
-  X,
   ShieldCheck,
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip, ResponsiveContainer, Cell } from 'recharts'
@@ -37,7 +32,7 @@ import {
   fetchUnits,
   checkConflict,
 } from '../lib/api'
-import { toJalaliDisplay, toJalaliStringPretty, formatTime, formatNumber, toPersianDigits } from '../lib/persianDate'
+import { toJalaliDisplay, toJalaliStringPretty, formatTime, toPersianDigits } from '../lib/persianDate'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -45,7 +40,6 @@ import { useConfirmAction } from '../components/ConfirmAction'
 import { WaitingListEntryWithRelations, Patient, Doctor, Unit, WaitingListEntryInput } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { supabase } from '../lib/supabase'
 import { addMinutes } from '../lib/timeSlots'
 import { tileThemes, getHashColor } from '../lib/colors'

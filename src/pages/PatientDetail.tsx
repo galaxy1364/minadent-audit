@@ -89,7 +89,6 @@ import {
   Zap,
   Bell,
 } from 'lucide-react'
-import { tileThemes, getHashColor } from '../lib/colors'
 import { useDataRefresh } from '../lib/realtimeSync'
 import {
   fetchPatient,
@@ -144,6 +143,7 @@ import {
   toPersianDigits,
   formatTime,
   toEnglishDigits,
+  sanitizeNumericText,
 } from '../lib/persianDate'
 import { calcPatientBalance, isPaymentCounted } from '../lib/finance'
 import { buildSchedule } from '../lib/installments'
@@ -451,7 +451,7 @@ export default function PatientDetail() {
     return 'overview'
   }, [])
 
-  const [mainTab, setMainTab] = useState<MainTabType>(getInitialMainTab(initial))
+  const [, setMainTab] = useState<MainTabType>(getInitialMainTab(initial))
   const [subView, setSubView] = useState<string | null>(initial === 'overview' ? null : initial)
 
   // iOS edge-swipe-back / Android back gesture returns to the sub-view menu
@@ -2402,7 +2402,6 @@ export default function PatientDetail() {
 
   const renderHeader = () => {
     if (!patient) return null
-    const theme = tileThemes[getHashColor(patient.id)]
     const age = calculateAge(patient.birth_date)
     const vipMeta = getVipLabel(patient.vip_level)
     const hasConditions = !isNegativeValue(patient.medical_conditions)
@@ -6284,7 +6283,7 @@ export default function PatientDetail() {
   // Sub-View Metadata & Unified Icon Mapping
   // ===========================================================================
 
-  const getSubViewMeta = (key: string) => {
+  const _getSubViewMeta = (key: string) => {
     switch (key) {
       case 'teeth':
         return {
@@ -6561,8 +6560,6 @@ export default function PatientDetail() {
       </Card>
     )
   }
-
-  const pageTheme = tileThemes[getHashColor(patient.id)]
 
   return (
     <div
@@ -6886,9 +6883,11 @@ export default function PatientDetail() {
                   </div>
                   <Input
                     label="مدت تخمینی (روز)"
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    dir="ltr"
                     value={phaseForm.estimated_duration_days}
-                    onChange={(v) => setPhaseForm({ ...phaseForm, estimated_duration_days: v })}
+                    onChange={(v) => setPhaseForm({ ...phaseForm, estimated_duration_days: sanitizeNumericText(v) })}
                     placeholder="30"
                   />
                 </>
@@ -7145,15 +7144,18 @@ export default function PatientDetail() {
               />
               <Input
                 label="تعداد"
-                type="number"
+                type="text"
+                inputMode="numeric"
+                dir="ltr"
                 value={treatmentEditForm.quantity}
                 onChange={(v) => {
+                  const cleanQty = sanitizeNumericText(v)
                   const u = Number(toEnglishDigits(treatmentEditForm.unit_price).replace(/,/g, '')) || 0
-                  const q = Math.max(1, Number(toEnglishDigits(v)) || 1)
+                  const q = Math.max(1, Number(cleanQty) || 1)
                   const d = Number(toEnglishDigits(treatmentEditForm.discount).replace(/,/g, '')) || 0
                   setTreatmentEditForm({
                     ...treatmentEditForm,
-                    quantity: v,
+                    quantity: cleanQty,
                     total_price: String(Math.max(0, u * q - d)),
                   })
                 }}

@@ -6,20 +6,13 @@ import { useNavigate } from 'react-router-dom'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { clinicLocalDate } from '../lib/clinicDate'
 import {
-  Plus,
   RefreshCw,
   ArrowUpLeft,
   Clock,
-  CheckCircle2,
   AlertCircle,
   Shield,
-  CalendarPlus,
-  UserPlus,
   Wallet,
-  Activity,
   Sparkles,
-  FileText,
-  Package,
   Box,
   BellRing,
   UserCog,
@@ -29,16 +22,6 @@ import {
   FlaskConical,
   Anchor,
 } from 'lucide-react'
-import {
-  GlyphPatients,
-  GlyphAppointments,
-  GlyphBilling,
-  GlyphLaboratory,
-  GlyphImplants,
-  GlyphTreatments,
-  GlyphRadiology,
-  GlyphReminders,
-} from '../components/ModuleGlyphs'
 import {
   fetchDashboardStats,
   fetchAppointments,
@@ -272,21 +255,6 @@ function AdminDashboard({ role }: { role: string }) {
 
   const canBilling = canAccess(role, '/billing')
   const canAppointments = canAccess(role, '/appointments')
-
-  const moduleShortcuts = useMemo(
-    () =>
-      [
-        { key: 'appts', label: 'نوبت‌دهی', sub: 'تقویم و یونیت‌ها', path: '/appointments', color: '#d97706', icon: GlyphAppointments },
-        { key: 'patients', label: 'پرونده بیماران', sub: 'پذیرش و سوابق', path: '/patients', color: '#4f46e5', icon: GlyphPatients },
-        { key: 'treatments', label: 'درمان و چارت', sub: 'FDI و طرح درمان', path: '/treatments', color: '#e11d48', icon: GlyphTreatments },
-        { key: 'billing', label: 'صندوق و اقساط', sub: 'دفتر مطب و چک‌ها', path: '/billing', color: '#059669', icon: GlyphBilling },
-        { key: 'lab', label: 'لابراتوار', sub: 'پروتز و سفارشات', path: '/laboratory', color: '#0891b2', icon: GlyphLaboratory },
-        { key: 'implants', label: 'ایمپلنت', sub: 'فیکسچر و پروتز', path: '/implants', color: '#2563eb', icon: GlyphImplants },
-        { key: 'radiology', label: 'رادیولوژی', sub: 'OPG و تصویربرداری', path: '/radiology', color: '#0284c7', icon: GlyphRadiology },
-        { key: 'reminders', label: 'یادآوری‌ها', sub: 'فراخوان و پیگیری', path: '/reminders', color: '#0d9488', icon: GlyphReminders },
-      ].filter((m) => canAccess(role, m.path)),
-    [role]
-  )
 
   const [queueFilter, setQueueFilter] = useState<'all' | 'pending' | 'done'>('all')
 

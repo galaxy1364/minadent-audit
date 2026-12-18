@@ -137,7 +137,7 @@ import {
   repairAndRetryEntry,
 } from '../lib/sync'
 import { pingRealtime } from '../lib/realtimeSync'
-import { toJalaliStringPretty, formatCurrency, toPersianDigits } from '../lib/persianDate'
+import { toJalaliStringPretty, formatCurrency, toPersianDigits, sanitizeNumericText } from '../lib/persianDate'
 import { purgeAllTestData, REQUIRED_CONFIRM_PHRASE } from '../lib/purgeTestData'
 import { setClinicSetting, loadAllClinicSettings } from '../lib/clinicSettings'
 import {
@@ -271,7 +271,7 @@ export default function Settings() {
     default_duration: '30',
   })
   const [activeSettingsTab, setActiveSettingsTab] = useState<'clinic' | 'promotions'>('clinic')
-  const [activeFullScreenSection, setActiveFullScreenSection] = useState<SettingsSection | null>(null)
+  const [, setActiveFullScreenSection] = useState<SettingsSection | null>(null)
   const [promotions, setPromotions] = useState([
     {
       id: 'promo-1',
@@ -456,7 +456,7 @@ export default function Settings() {
     }
   }, [fileNumberForm])
 
-  const stats = useMemo(
+  const _stats = useMemo(
     () => ({
       templates: smsTemplates.length,
       activeTemplates: smsTemplates.filter((t) => t.is_active).length,
@@ -1464,10 +1464,11 @@ export default function Settings() {
                   <div className="relative flex items-center">
                     <input
                       id="settings-default-duration"
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       dir="ltr"
                       value={generalForm.default_duration || '30'}
-                      onChange={(e) => setGeneralForm({ ...generalForm, default_duration: e.target.value })}
+                      onChange={(e) => setGeneralForm({ ...generalForm, default_duration: sanitizeNumericText(e.target.value) })}
                       className="w-full min-h-[44px] pl-3 pr-10 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-base sm:text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-primary-500/30 text-right"
                       placeholder="30"
                     />
@@ -2300,9 +2301,11 @@ export default function Settings() {
               />
               <Input
                 label="شماره بعدی"
-                type="number"
+                type="text"
+                inputMode="numeric"
+                dir="ltr"
                 value={fileNumberForm.next_number}
-                onChange={(v) => setFileNumberForm({ ...fileNumberForm, next_number: v })}
+                onChange={(v) => setFileNumberForm({ ...fileNumberForm, next_number: sanitizeNumericText(v) })}
                 placeholder="1001"
               />
               <Select
@@ -2579,9 +2582,10 @@ export default function Settings() {
           />
           <Input
             label="شماره"
-            type="number"
+            type="text"
+            inputMode="numeric"
             value={unitForm.number}
-            onChange={(v) => setUnitForm({ ...unitForm, number: v })}
+            onChange={(v) => setUnitForm({ ...unitForm, number: sanitizeNumericText(v) })}
             placeholder="1"
             dir="ltr"
           />

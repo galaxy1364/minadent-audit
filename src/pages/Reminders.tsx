@@ -24,7 +24,6 @@ import {
   Plus,
   StickyNote,
   Check,
-  ChevronUp,
   ShieldCheck,
   X as XIcon,
   Send,
@@ -37,15 +36,11 @@ import {
   ChevronRight,
   ExternalLink,
   Phone,
-  LayoutGrid,
-  List,
   Search,
-  X,
   CheckCircle2,
   Sparkles,
   FileCheck,
 } from 'lucide-react'
-import { ModuleHeader } from '../components/ModuleHeader'
 import { Card, Button, Badge, Spinner, EmptyState, Select, Modal, Input, Textarea, showToast } from '../components/ui'
 import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
@@ -79,7 +74,7 @@ import {
   calculateClinicRetentionSummary,
   type ClinicRetentionSummary,
 } from '../lib/patientRecallChurn'
-import { toJalaliStringPretty, toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { downloadICSReminder } from '../lib/icsReminder'
 import {
   getNotificationPermission,
@@ -1124,13 +1119,9 @@ export default function Reminders() {
   const renderRemindersGrid = () => (
     <div className="space-y-3">
       {reminderPagination.items.map((it) => {
-        const meta = categoryMeta[it.category]
-        const isUrgent = it.daysLeft <= Number(leadDays)
         const pat = it.patientId
           ? patientMap.get(it.patientId)
           : patients.find((p) => `${p.first_name} ${p.last_name}` === it.patientName)
-        const initials = getInitials(it.patientName)
-        const colorClass = getAvatarColor(pat?.id || it.patientId || it.patientName)
         const cleanPhone = pat?.phone ? pat.phone.replace(/\D/g, '').replace(/^0/, '98') : null
 
         // Status pill matching Photo 6

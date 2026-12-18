@@ -32,7 +32,7 @@ import {
   createEmptyOrthoExam,
   generateOrthoReportHtml,
 } from '../lib/orthodontic'
-import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
+import { toPersianDigits, toJalaliStringPretty, parseLocalizedNumber } from '../lib/persianDate'
 import { Card, Button, Badge, showToast } from './ui'
 import {
   Sparkles,
@@ -831,10 +831,11 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500">فک بالا (mm):</span>
                     <input
-                      type="number"
-                      step={0.5}
+                      type="text"
+                      inputMode="decimal"
+                      dir="ltr"
                       value={formData.midline_shift_upper_mm}
-                      onChange={(e) => updateField('midline_shift_upper_mm', parseFloat(e.target.value) || 0)}
+                      onChange={(e) => updateField('midline_shift_upper_mm', parseLocalizedNumber(e.target.value))}
                       className="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs text-center font-mono"
                     />
                   </div>
@@ -842,10 +843,11 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500">فک پایین (mm):</span>
                     <input
-                      type="number"
-                      step={0.5}
+                      type="text"
+                      inputMode="decimal"
+                      dir="ltr"
                       value={formData.midline_shift_lower_mm}
-                      onChange={(e) => updateField('midline_shift_lower_mm', parseFloat(e.target.value) || 0)}
+                      onChange={(e) => updateField('midline_shift_lower_mm', parseLocalizedNumber(e.target.value))}
                       className="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs text-center font-mono"
                     />
                   </div>
@@ -999,12 +1001,11 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-500">دیاستم خط میانی سنترال‌ها (mm):</span>
                     <input
-                      type="number"
-                      min={0}
-                      max={12}
-                      step={0.5}
+                      type="text"
+                      inputMode="decimal"
+                      dir="ltr"
                       value={formData.diastema_mm}
-                      onChange={(e) => updateField('diastema_mm', parseFloat(e.target.value) || 0)}
+                      onChange={(e) => updateField('diastema_mm', parseLocalizedNumber(e.target.value))}
                       className="w-20 px-2 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-xs text-center font-mono"
                     />
                   </div>
@@ -1194,11 +1195,14 @@ export function OrthodonticChart({ patientId, patientName, doctors, exam, patien
                   مدت زمان تخمینی دوره فعال (ماه):
                 </label>
                 <input
-                  type="number"
-                  min={3}
-                  max={48}
+                  type="text"
+                  inputMode="numeric"
+                  dir="ltr"
                   value={formData.estimated_duration_months || 18}
-                  onChange={(e) => updateField('estimated_duration_months', parseInt(e.target.value, 10) || null)}
+                  onChange={(e) => {
+                    const n = Math.trunc(parseLocalizedNumber(e.target.value, 0))
+                    updateField('estimated_duration_months', n > 0 ? n : null)
+                  }}
                   className="w-full p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 min-h-[44px]"
                 />
               </div>

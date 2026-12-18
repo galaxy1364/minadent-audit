@@ -4,7 +4,6 @@ import { isNegativeValue } from '../lib/patientAlerts'
 import { isFeatureEnabled, FEATURE_FLAGS_CHANGED_EVENT } from '../lib/featureFlags'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { GlyphPatients } from './ModuleGlyphs'
 import {
   Search,
   Plus,
@@ -23,30 +22,19 @@ import {
   Users,
   AlertCircle,
   FileText,
-  RotateCcw,
   Phone,
-  FolderHeart,
-  Stethoscope,
-  Wallet,
-  Activity,
-  ArrowUpRight,
-  ArrowUpLeft,
   Shield,
   Printer,
   Camera,
   CheckCircle2,
-  AlertTriangle,
   FolderPlus,
   QrCode,
-  Pill,
   Receipt,
   Clock,
   Layers,
   FileSignature,
   Bone,
   MoreVertical,
-  Sparkles,
-  FlaskConical,
   SlidersHorizontal,
 } from 'lucide-react'
 import { toPersianDigits, toEnglishDigits, formatCurrency, toJalaliDisplay } from '../lib/persianDate'
@@ -55,8 +43,6 @@ import { buildPrintDocument, escapeHtml, openPrintHtml } from '../lib/printDocum
 import { isPaymentCounted } from '../lib/finance'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-import { useAuth } from '../lib/auth'
-import { canArchiveRecord } from '../lib/permissions'
 import { findDuplicatePatient } from '../lib/patientDuplicateGuard'
 import { usePrivacyMode } from '../lib/privacyMask'
 import { Patient, PatientInput, Treatment, Payment, Cheque, Installment, PaymentPlan, LabOrder } from '../types'
@@ -70,7 +56,7 @@ import { summariseLab } from '../lib/labShelf'
 import { toothLabel } from '../lib/toothLabel'
 import { SubViewHeader } from './ui'
 import { PatientDebtBar } from './PatientDebtBar'
-import { patientConcepts, conceptStyle, patientRecordStyle, type PatientConcept } from './patientConcepts'
+import { patientConcepts, patientRecordStyle, type PatientConcept } from './patientConcepts'
 import { DentifyProPatientModal } from './DentifyProPatientModal'
 import { DentifyProPalmerChartModal } from './DentifyProPalmerChartModal'
 import { DentifyProPaymentModal } from './DentifyProPaymentModal'
@@ -211,11 +197,9 @@ export function MobilePatientsDemo({
   onOpenCreate,
   onOpenEdit,
   onDeactivate,
-  onRestore,
+  onRestore: _onRestore,
 }: MobilePatientsDemoProps) {
   const navigate = useNavigate()
-  const { profile } = useAuth()
-  const allowArchive = canArchiveRecord(profile?.role)
   const { privacyMode, togglePrivacyMode, maskPhoneNumber } = usePrivacyMode()
 
   // Full-screen drilldown state
@@ -224,8 +208,7 @@ export function MobilePatientsDemo({
   const [sortBy, setSortBy] = useState<'newest' | 'debt_desc' | 'name_asc' | 'medical_risk'>('newest')
   const [filterPanelOpen, setFilterPanelOpen] = useState(false)
   const [moduleTab, setModuleTab] = useState<'directory' | 'quick_intake' | 'medical_history' | 'consents'>('directory')
-  const [showSearchBar, setShowSearchBar] = useState(false)
-  const [intakeSuccess, setIntakeSuccess] = useState(false)
+  const [, setIntakeSuccess] = useState(false)
   const [intakeFirstName, setIntakeFirstName] = useState('')
   const [intakeLastName, setIntakeLastName] = useState('')
   const [intakePhone, setIntakePhone] = useState('')
@@ -249,7 +232,7 @@ export function MobilePatientsDemo({
   const [rxModalPatient, setRxModalPatient] = useState<Patient | null>(null)
   const [newPatientModalOpen, setNewPatientModalOpen] = useState(false)
   const [qrKioskModalOpen, setQrKioskModalOpen] = useState(false)
-  const [expandedClinicalCardId, setExpandedClinicalCardId] = useState<string | null>(null)
+  const [expandedClinicalCardId] = useState<string | null>(null)
   const [activeCardPatientId, setActiveCardPatientId] = useState<string | null>(null)
   const [actionMenuPatientId, setActionMenuPatientId] = useState<string | null>(null)
   const [consentPatientId, setConsentPatientId] = useState('')
@@ -360,21 +343,6 @@ export function MobilePatientsDemo({
       showToast('info', 'لطفاً باز شدن پنجره چاپ (Popup) را در مرورگر مجاز کنید')
     }
   }
-
-  const lastActivityByPatient = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const t of treatments) {
-      if (!t.patient_id || t.status === 'cancelled') continue
-      const d = (t.completed_at || t.created_at || '').slice(0, 10)
-      if (d && d > (map.get(t.patient_id) || '')) map.set(t.patient_id, d)
-    }
-    for (const py of payments) {
-      if (!py.patient_id || !isPaymentCounted(py)) continue
-      const d = (py.payment_date || py.created_at || '').slice(0, 10)
-      if (d && d > (map.get(py.patient_id) || '')) map.set(py.patient_id, d)
-    }
-    return map
-  }, [treatments, payments])
 
   const clinicalSummary = useMemo(() => {
     const map = new Map<
@@ -1656,23 +1624,14 @@ export function MobilePatientsDemo({
                     </div>
                   </div>
 
-                  {visiblePatients.map((patient, index) => {
+                  {visiblePatients.map((patient) => {
                     const fin = patientFinances.get(patient.id) || { balance: 0, paid: 0, totalCost: 0 }
                     const isDebtor = fin.balance > 0
                     const summary = clinicalSummary.get(patient.id)
                     const treatmentCount = summary?.items.length || 0
-                    const labCount = patientLabOrdersMap.get(patient.id) || 0
-                    const implantCount = patientImplantsMap.get(patient.id) || 0
                     const planCount = patientPlansMap.get(patient.id) || 0
-                    const lastVisitISO = lastActivityByPatient.get(patient.id)
                     const isExpanded = expandedClinicalCardId === patient.id
                     const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
-                    const fileCode = patient.file_number
-                      ? /^(?:MD|D)-/i.test(patient.file_number)
-                        ? `#${toPersianDigits(patient.file_number)}`
-                        : `D-${toPersianDigits(patient.file_number)}`
-                      : `D-${toPersianDigits(1000 + index)}`
-                    const isActiveCard = activeCardPatientId === patient.id
 
                     const displayPhone = patient.phone
                       ? privacyMode

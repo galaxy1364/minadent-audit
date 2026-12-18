@@ -2,13 +2,9 @@ import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X,
-  QrCode,
   Smartphone,
-  CheckCircle2,
   RefreshCw,
   Sparkles,
-  Shield,
-  FileCheck,
 } from 'lucide-react'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -25,8 +21,8 @@ export interface DentifyProQrKioskModalProps {
 export function DentifyProQrKioskModal({
   open,
   onClose,
-  clinicName = 'کلینیک دندانپزشکی مینادنتال',
-  waitingRoomUrl = 'https://minadent-audit.vercel.app/kiosk/admit',
+  clinicName: _clinicName = 'کلینیک دندانپزشکی مینادنتال',
+  waitingRoomUrl: _waitingRoomUrl = 'https://minadent-audit.vercel.app/kiosk/admit',
 }: DentifyProQrKioskModalProps) {
   const [syncedCount, setSyncedCount] = useState<number>(3)
   const [isRefreshing, setIsRefreshing] = useState(false)

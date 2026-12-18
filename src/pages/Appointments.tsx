@@ -158,13 +158,6 @@ function toMinutesSafe(hhmm: string): number {
   return m ? Number(m[1]) * 60 + Number(m[2]) : 0
 }
 
-const filterTabs = [
-  { key: 'today', label: 'امروز', color: 'appt-filter-today' },
-  { key: 'tomorrow', label: 'فردا', color: 'appt-filter-tomorrow' },
-  { key: 'week', label: 'این هفته', color: 'appt-filter-week' },
-  { key: 'all', label: 'همه', color: 'appt-filter-all' },
-]
-
 const typeOptions = Object.entries(typeMeta).map(([v, m]) => ({ value: v, label: m.label }))
 const statusOptions = Object.entries(statusMeta).map(([v, m]) => ({ value: v, label: m.label }))
 
@@ -512,25 +505,6 @@ export default function Appointments() {
     patientBalances,
     openWorkByPatient,
   ])
-
-  const filterCounts = useMemo(() => {
-    const todayCount = appointments.filter((a) => a.date === todayStr).length
-    const tomorrowCount = appointments.filter((a) => a.date === tomorrowStr).length
-    const now = new Date()
-    const ws = new Date(now)
-    ws.setDate(now.getDate() - ((now.getDay() + 1) % 7))
-    const we = new Date(ws)
-    we.setDate(ws.getDate() + 6)
-    const wsStr = clinicLocalDate(ws)
-    const weStr = clinicLocalDate(we)
-    const weekCount = appointments.filter((a) => a.date >= wsStr && a.date <= weStr).length
-    return {
-      today: todayCount,
-      tomorrow: tomorrowCount,
-      week: weekCount,
-      all: appointments.length,
-    }
-  }, [appointments, todayStr, tomorrowStr])
 
   /**
    * Lab Due-Date Collision Guard:

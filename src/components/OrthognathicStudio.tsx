@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import { evaluateOrthognathicPlan, OrthognathicSurgicalReport } from '../lib/orthognathicPlanningEngine'
 import { Card, Button, Badge, showToast } from './ui'
 import { h } from '../lib/haptics'
+import { parseLocalizedNumber } from '../lib/persianDate'
 import {
   Activity,
   AlertTriangle,
@@ -563,10 +564,11 @@ export function OrthognathicStudio({
               <div className="space-y-1">
                 <span className="text-3xs font-bold text-slate-600 dark:text-slate-400 block">جلوآوردن چانه (mm)</span>
                 <input
-                  type="number"
-                  step="0.5"
+                  type="text"
+                  inputMode="decimal"
+                  dir="ltr"
                   value={genioplastyAdvancementMm}
-                  onChange={(e) => setGenioplastyAdvancementMm(parseFloat(e.target.value) || 0)}
+                  onChange={(e) => setGenioplastyAdvancementMm(parseLocalizedNumber(e.target.value))}
                   className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>
@@ -576,10 +578,11 @@ export function OrthognathicStudio({
                   کاهش عمودی چانه (mm)
                 </span>
                 <input
-                  type="number"
-                  step="0.5"
+                  type="text"
+                  inputMode="decimal"
+                  dir="ltr"
                   value={genioplastyVerticalReductionMm}
-                  onChange={(e) => setGenioplastyVerticalReductionMm(parseFloat(e.target.value) || 0)}
+                  onChange={(e) => setGenioplastyVerticalReductionMm(parseLocalizedNumber(e.target.value))}
                   className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>

@@ -8,7 +8,6 @@ import { toothLabel } from '../lib/toothLabel'
 import { useNavigate } from 'react-router-dom'
 import {
   Archive as ArchiveIcon,
-  Search,
   Users,
   IdCard,
   RotateCcw,
@@ -19,11 +18,8 @@ import {
   Settings2,
   Download,
   Calendar,
-  LayoutGrid,
-  List,
   Eye,
   Phone,
-  X,
   ShieldCheck,
 } from 'lucide-react'
 import {
@@ -52,8 +48,7 @@ import {
 } from '../lib/api'
 import { toJalaliStringPretty, toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
 import type { Patient, Staff as StaffType, InsuranceCompany, ImplantCaseWithRelations, Laboratory } from '../types'
-import { Card, Button, Tabs, showToast, HighlightText, Badge, EmptyState } from '../components/ui'
-import { ModuleHeader } from '../components/ModuleHeader'
+import { Card, Button, showToast, HighlightText, Badge, EmptyState } from '../components/ui'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { scoreFields } from '../lib/fuzzySearch'
 import { useAuth } from '../lib/auth'

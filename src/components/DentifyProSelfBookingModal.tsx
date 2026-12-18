@@ -8,19 +8,10 @@ import {
   CheckCircle2,
   Check,
   ChevronLeft,
-  ChevronRight,
-  User,
-  Phone,
   CreditCard,
-  ShieldCheck,
-  Sparkles,
   AlertTriangle,
-  Stethoscope,
-  Smile,
-  Copy,
-  Share2,
 } from 'lucide-react'
-import { toPersianDigits, formatCurrency, toJalaliStringPretty } from '../lib/persianDate'
+import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 import { useBackDismiss } from '../lib/useBackDismiss'

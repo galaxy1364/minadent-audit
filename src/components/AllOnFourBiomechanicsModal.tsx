@@ -13,7 +13,7 @@ import { Modal, Button, Badge, showToast } from './ui'
 import { ShieldCheck, ShieldAlert, Copy } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
-import { toPersianDigits } from '../lib/persianDate'
+import { toPersianDigits, parseLocalizedNumber } from '../lib/persianDate'
 
 interface AllOnFourBiomechanicsModalProps {
   open: boolean
@@ -417,35 +417,42 @@ export function AllOnFourBiomechanicsModal({
                       </td>
                       <td className="py-2 px-1">
                         <input
-                          type="number"
+                          type="text"
+                          inputMode="decimal"
+                          dir="ltr"
                           className="w-14 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-center text-2xs"
                           value={imp.tiltAngleDegrees}
-                          onChange={(e) => handleUpdateImplant(idx, 'tiltAngleDegrees', Number(e.target.value))}
+                          onChange={(e) => handleUpdateImplant(idx, 'tiltAngleDegrees', parseLocalizedNumber(e.target.value))}
                         />
                       </td>
                       <td className="py-2 px-1">
                         <input
-                          type="number"
+                          type="text"
+                          inputMode="numeric"
+                          dir="ltr"
                           className="w-14 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-center text-2xs"
                           value={imp.insertionTorqueNcm}
-                          onChange={(e) => handleUpdateImplant(idx, 'insertionTorqueNcm', Number(e.target.value))}
+                          onChange={(e) => handleUpdateImplant(idx, 'insertionTorqueNcm', parseLocalizedNumber(e.target.value))}
                         />
                       </td>
                       <td className="py-2 px-1">
                         <input
-                          type="number"
+                          type="text"
+                          inputMode="numeric"
+                          dir="ltr"
                           className="w-14 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-center text-2xs"
                           value={imp.isqStability}
-                          onChange={(e) => handleUpdateImplant(idx, 'isqStability', Number(e.target.value))}
+                          onChange={(e) => handleUpdateImplant(idx, 'isqStability', parseLocalizedNumber(e.target.value))}
                         />
                       </td>
                       <td className="py-2 px-1">
                         <input
-                          type="number"
-                          step="0.5"
+                          type="text"
+                          inputMode="decimal"
+                          dir="ltr"
                           className="w-14 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-center text-2xs"
                           value={imp.apCoordinateMm}
-                          onChange={(e) => handleUpdateImplant(idx, 'apCoordinateMm', Number(e.target.value))}
+                          onChange={(e) => handleUpdateImplant(idx, 'apCoordinateMm', parseLocalizedNumber(e.target.value))}
                         />
                       </td>
                       <td className="py-2 px-1 font-bold text-primary-700 dark:text-primary-300">

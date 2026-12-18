@@ -15,7 +15,7 @@
 import { ImplantCase, Patient, Doctor } from '../types'
 import { toPersianDigits, toJalaliStringPretty } from './persianDate'
 import { toothLabel } from './toothLabel'
-import { buildPrintDocument, escapeHtml, openPrintDocument } from './printDocument'
+import { escapeHtml, openPrintDocument } from './printDocument'
 import { clinicLocalDate } from './clinicDate'
 
 export interface ImplantPassportOptions {

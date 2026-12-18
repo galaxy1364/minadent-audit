@@ -7,19 +7,17 @@ import {
   Bell,
   CheckCircle2,
   CalendarClock,
-  Clock,
   Phone,
   MessageSquare,
   AlertTriangle,
   ChevronRight,
   Send,
-  Calendar,
   CreditCard,
   Users,
 } from 'lucide-react'
 import { FlootNestedDrawer } from './FlootNestedDrawer'
 import { AggregatedReminder } from '../lib/remindersAggregator'
-import { toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { toJalaliStringPretty } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 

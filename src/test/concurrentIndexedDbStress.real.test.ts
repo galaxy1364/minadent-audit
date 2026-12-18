@@ -59,6 +59,40 @@ describe('Concurrent Real IndexedDB Multi-Module Chaos & Schema Boundary Verific
         status: 'pending',
       })
     ).rejects.toThrow()
+
+    await expect(
+      createLabOrder({
+        clinic_id: CLINIC_ID,
+        patient_id: patient.id,
+        work_type: '',
+        status: 'ordered',
+        cost: -1000,
+      })
+    ).rejects.toThrow()
+
+    await expect(
+      createImplantCase({
+        clinic_id: CLINIC_ID,
+        patient_id: patient.id,
+        tooth_number: '99',
+        brand: 'Osstem',
+        stage: 'planned',
+        total_cost: 5_000_000,
+        paid_amount: 0,
+      })
+    ).rejects.toThrow()
+
+    await expect(
+      createManualReminder({
+        clinic_id: CLINIC_ID,
+        patient_id: patient.id,
+        title: '',
+        due_date: 'bad-date',
+        notes: '',
+        amount: 0,
+        status: 'pending',
+      })
+    ).rejects.toThrow()
   })
 
   it('executes 100+ simultaneous Promise.all Dexie writes across 7 clinical/financial tables with zero loss or ledger drift', async () => {

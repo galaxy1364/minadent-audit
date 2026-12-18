@@ -7,11 +7,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   FileText,
-  FileHeart,
-  Share2,
   Stethoscope,
-  Copy,
-  Building2,
   Sparkles,
 } from 'lucide-react'
 import { toPersianDigits } from '../lib/persianDate'
@@ -79,8 +75,8 @@ export function DentifyProPrescriptionModal({
   onSuccess,
 }: DentifyProPrescriptionModalProps) {
   const [meds, setMeds] = useState(initialMedications)
-  const [trackingCode, setTrackingCode] = useState('TMN-84729103')
-  const [insuranceSystem, setInsuranceSystem] = useState('تأمین اجتماعی (ep.tamin.ir)')
+  const [trackingCode] = useState('TMN-84729103')
+  const [insuranceSystem] = useState('تأمین اجتماعی (ep.tamin.ir)')
   const [prescriptionNotes, setPrescriptionNotes] = useState(
     'استراحت کافی و عدم مصرف غذاهای سفت تا ۲۴ ساعت پس از مداخله جراحی.'
   )

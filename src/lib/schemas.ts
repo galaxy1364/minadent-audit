@@ -179,3 +179,84 @@ export function assertChequeWritePayload(c: {
     throw new Error(parsed.error.issues[0]?.message || 'اطلاعات چک معتبر نیست')
   }
 }
+
+/**
+ * Runtime Zod boundary guard for `createLabOrder`.
+ */
+export function assertLabOrderWritePayload(l: {
+  patient_id?: string | null
+  work_type?: string | null
+  cost?: number | string | null
+  shade?: string | null
+}): void {
+  const workType = normalizeDigitsAndPersianChars(l.work_type || '')
+  const rawCost = l.cost == null || l.cost === '' ? 0 : Number(l.cost)
+  if (!Number.isFinite(rawCost) || !Number.isInteger(rawCost) || rawCost < 0) {
+    throw new Error('هزینه لابراتوار باید عدد صحیح نامنفی باشد')
+  }
+  const parsed = LabOrderInputSchema.safeParse({
+    patient_id: String(l.patient_id || ''),
+    work_type: workType,
+    cost: rawCost,
+    status: 'ordered',
+    shade: l.shade ?? undefined,
+  })
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || 'اطلاعات سفارش لابراتوار معتبر نیست')
+  }
+}
+
+/**
+ * Runtime Zod boundary guard for `createImplantCase`.
+ */
+export function assertImplantCaseWritePayload(c: {
+  patient_id?: string | null
+  tooth_number?: string | number | null
+  total_cost?: number | string | null
+  paid_amount?: number | string | null
+  stage?: string | null
+}): void {
+  const rawTotal = c.total_cost == null || c.total_cost === '' ? 0 : Number(c.total_cost)
+  const rawPaid = c.paid_amount == null || c.paid_amount === '' ? 0 : Number(c.paid_amount)
+  if (!Number.isFinite(rawTotal) || rawTotal < 0 || !Number.isFinite(rawPaid) || rawPaid < 0) {
+    throw new Error('مبلغ پرونده ایمپلنت نمی‌تواند منفی یا نامعتبر باشد')
+  }
+  const normalizedTooth = c.tooth_number == null || c.tooth_number === ''
+    ? 16
+    : Number(normalizeDigitsAndPersianChars(String(c.tooth_number)).replace(/[^\d]/g, ''))
+  const parsed = ImplantCaseInputSchema.safeParse({
+    patient_id: String(c.patient_id || ''),
+    tooth_number: Number.isInteger(normalizedTooth) ? normalizedTooth : 16,
+    total_cost: Math.round(rawTotal),
+    stage: String(c.stage || 'planned'),
+  })
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || 'اطلاعات پرونده ایمپلنت معتبر نیست')
+  }
+}
+
+/**
+ * Runtime Zod boundary guard for `createManualReminder`.
+ */
+export function assertManualReminderWritePayload(r: {
+  title?: string | null
+  due_date?: string | null
+  priority?: string | null
+  amount?: number | string | null
+}): void {
+  const rawAmt = r.amount == null || r.amount === '' ? 0 : Number(r.amount)
+  if (!Number.isFinite(rawAmt) || rawAmt < 0) {
+    throw new Error('مبلغ یادآور نمی‌تواند منفی یا نامعتبر باشد')
+  }
+  const prio = r.priority === 'low' || r.priority === 'medium' || r.priority === 'high' || r.priority === 'urgent'
+    ? r.priority
+    : 'medium'
+  const parsed = ManualReminderInputSchema.safeParse({
+    title: normalizeDigitsAndPersianChars(r.title || ''),
+    due_date: String(r.due_date || ''),
+    priority: prio,
+  })
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || 'اطلاعات یادآور معتبر نیست')
+  }
+}

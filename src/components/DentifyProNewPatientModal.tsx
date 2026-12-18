@@ -8,9 +8,8 @@ import {
   HeartPulse,
   Activity,
   Check,
-  FileText,
 } from 'lucide-react'
-import { toPersianDigits, toEnglishDigits } from '../lib/persianDate'
+import { toEnglishDigits } from '../lib/persianDate'
 import { findDuplicatePatient } from '../lib/patientDuplicateGuard'
 import type { Patient } from '../types'
 import { h } from '../lib/haptics'

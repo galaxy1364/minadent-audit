@@ -15,10 +15,6 @@ import {
   Edit2,
   CalendarClock,
   Ban,
-  Search,
-  LayoutGrid,
-  List,
-  X,
   Wallet,
   ShieldCheck,
 } from 'lucide-react'
@@ -28,14 +24,14 @@ import {
   updatePersonalFinanceItem,
   cancelPersonalFinanceItem,
 } from '../lib/api'
-import { toJalaliStringPretty, formatCurrency, toPersianDigits } from '../lib/persianDate'
+import { toJalaliStringPretty, formatCurrency, toPersianDigits, sanitizeNumericText } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
 import type { PersonalFinanceItem, PersonalFinanceItemInput } from '../types'
 import { Wizard, Card, Button, Input, Select, Textarea, Badge, EmptyState, Tabs, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { downloadICSReminder } from '../lib/icsReminder'
 
@@ -872,9 +868,11 @@ export default function PersonalFinance() {
                     />
                     <Input
                       label="نرخ سود (٪)"
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
+                      dir="ltr"
                       value={form.interest_rate}
-                      onChange={(v) => setForm({ ...form, interest_rate: v })}
+                      onChange={(v) => setForm({ ...form, interest_rate: sanitizeNumericText(v, { decimal: true }) })}
                       placeholder="0"
                     />
                   </div>

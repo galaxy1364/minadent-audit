@@ -25,7 +25,6 @@ import {
   Mail,
   User,
 } from 'lucide-react'
-import { ModuleHeader } from '../components/ModuleHeader'
 import { requestConfirm } from '../components/ConfirmDialog'
 import {
   Card,
@@ -34,7 +33,6 @@ import {
   Textarea,
   Select,
   Badge,
-  Tabs,
   EmptyState,
   Spinner,
   Modal,

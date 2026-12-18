@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react'
 import { evaluateSmileDynamics, SmileAssessmentReport, SmileArcType } from '../lib/smileDynamicsEngine'
 import { analyzeDigitalSmileDesign, VitaShade } from '../lib/digitalSmileDesign'
 import { Card, Button, Badge, showToast } from './ui'
-import { toPersianDigits } from '../lib/persianDate'
+import { toPersianDigits, parseLocalizedNumber } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { h } from '../lib/haptics'
 import { createSmileDesignCase } from '../lib/api'
@@ -616,10 +616,11 @@ export function SmileDesignStudio({
               <div className="space-y-1">
                 <span className="text-3xs font-bold text-slate-600 dark:text-slate-400 block">عرض سانترال (mm)</span>
                 <input
-                  type="number"
-                  step="0.1"
+                  type="text"
+                  inputMode="decimal"
+                  dir="ltr"
                   value={centralWidthMm}
-                  onChange={(e) => setCentralWidthMm(parseFloat(e.target.value) || 8.5)}
+                  onChange={(e) => setCentralWidthMm(parseLocalizedNumber(e.target.value, 8.5))}
                   className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>
@@ -627,10 +628,11 @@ export function SmileDesignStudio({
               <div className="space-y-1">
                 <span className="text-3xs font-bold text-slate-600 dark:text-slate-400 block">طول سانترال (mm)</span>
                 <input
-                  type="number"
-                  step="0.1"
+                  type="text"
+                  inputMode="decimal"
+                  dir="ltr"
                   value={centralLengthMm}
-                  onChange={(e) => setCentralLengthMm(parseFloat(e.target.value) || 10.5)}
+                  onChange={(e) => setCentralLengthMm(parseLocalizedNumber(e.target.value, 10.5))}
                   className="w-full min-h-[44px] p-2.5 text-base sm:text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-center"
                 />
               </div>

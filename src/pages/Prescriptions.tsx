@@ -41,7 +41,7 @@ import {
   InsuranceSystemType,
 } from '../lib/electronicPrescription'
 import { fetchPrescriptions, createPrescription, updatePrescription, fetchPatients, fetchDoctors } from '../lib/api'
-import { toJalaliStringPretty, getJalaliMonthYear, toPersianDigits } from '../lib/persianDate'
+import { toJalaliStringPretty, getJalaliMonthYear, toPersianDigits, sanitizeNumericText } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { useConfirmAction } from '../components/ConfirmAction'
@@ -1392,11 +1392,11 @@ export default function Prescriptions() {
                             وزن کودک (کیلوگرم)
                           </label>
                           <input
-                            type="number"
-                            min="3"
-                            max="60"
+                            type="text"
+                            inputMode="decimal"
+                            dir="ltr"
                             value={pediaWeight}
-                            onChange={(e) => setPediaWeight(e.target.value)}
+                            onChange={(e) => setPediaWeight(sanitizeNumericText(e.target.value, { decimal: true }))}
                             className="w-full min-h-[44px] px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs"
                           />
                         </div>

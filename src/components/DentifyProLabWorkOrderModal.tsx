@@ -3,16 +3,8 @@ import { createPortal } from 'react-dom'
 import {
   X,
   Printer,
-  Layers,
   FlaskConical,
   CheckCircle2,
-  Clock,
-  Sparkles,
-  Package,
-  Calendar,
-  Share2,
-  Truck,
-  ChevronDown,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -68,9 +60,9 @@ export function DentifyProLabWorkOrderModal({
   const [selectedLab, setSelectedLab] = useState(labName)
   const [selectedDueDate, setSelectedDueDate] = useState(dueDate)
   const [orderCost, setOrderCost] = useState(String(cost))
-  const [orderBarcode, setOrderBarcode] = useState('LAB-2026-9814')
-  const [shelfLocationState, setShelfLocationState] = useState(shelfLocation)
-  const [instructions, setInstructions] = useState('کنتاکت پروگزیمال دقیق، اکلوزال لایت، زیرکونیا ترنسلوسنت بالا.')
+  const [orderBarcode] = useState('LAB-2026-9814')
+  const [shelfLocationState] = useState(shelfLocation)
+  const [instructions] = useState('کنتاکت پروگزیمال دقیق، اکلوزال لایت، زیرکونیا ترنسلوسنت بالا.')
 
   // Hardware/gesture predictive back dismiss integration for APK, IPA, and PWA
   useBackDismiss(open, onClose)

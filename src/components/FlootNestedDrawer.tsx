@@ -4,7 +4,7 @@
 
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { X, ChevronRight } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { useBackDismiss } from '../lib/useBackDismiss'
 import { toPersianDigits } from '../lib/persianDate'

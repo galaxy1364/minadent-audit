@@ -9,15 +9,12 @@ import {
   Search,
   Plus,
   Phone,
-  Mail,
-  Calendar,
   DollarSign,
   Briefcase,
   Edit2,
   Stethoscope,
   Calculator,
   Award,
-  TrendingUp,
   Percent,
   UserCheck,
   UserCog,
@@ -29,11 +26,8 @@ import {
   RotateCcw,
   Archive,
   Download,
-  LayoutGrid,
-  List,
   MessageSquare,
   X,
-  ShieldCheck,
 } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip as RTooltip, ResponsiveContainer } from 'recharts'
 import { staffSaveMessage, LoginOutcome } from '../lib/staffSaveOutcome'
@@ -64,6 +58,7 @@ import {
   formatCurrency,
   formatNumber,
   toPersianDigits,
+  sanitizeNumericText,
 } from '../lib/persianDate'
 import type {
   Staff as StaffType,
@@ -76,7 +71,7 @@ import type {
 } from '../types'
 import { Wizard, Card, Button, Input, Select, Badge, Spinner, EmptyState, showToast } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
+import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { ROLES } from '../lib/permissions'
 import { scoreFields } from '../lib/fuzzySearch'
 import { useViewMode } from '../hooks/useViewMode'
@@ -85,7 +80,6 @@ import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
 import { CurrencyInput } from '../components/CurrencyInput'
-import { tileThemes, getHashColor } from '../lib/colors'
 import { calculateDoctorShare } from '../lib/doctorShare'
 import { currentDoctorWorkMonth, doctorWorkDate } from '../lib/doctorWorkPeriod'
 import { normalizeDoctorIdentityName } from '../lib/doctorName'
@@ -218,7 +212,7 @@ export default function Staff() {
   const [payments, setPayments] = useState<Payment[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [showMobileSearch, setShowMobileSearch] = useState(false)
-  const [filterRole, setFilterRole] = useState('')
+  const [filterRole] = useState('')
   const [quickFilter, setQuickFilter] = useState<string>('all')
   const [staffActiveTab, setStaffActiveTab] = useState<'staff' | 'salary' | 'shares'>('staff')
   const [viewMode, setViewModeState] = useViewMode<'grid' | 'table'>('minadent-staff-view', 'grid')
@@ -2420,9 +2414,11 @@ export default function Staff() {
                 />
                 <Input
                   label={formData.is_doctor ? 'حقوق ثابت پزشک (تومان، در صورت وجود)' : 'دستمزد ماهانه (تومان)'}
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  dir="ltr"
                   value={formData.salary}
-                  onChange={(v) => setFormData({ ...formData, salary: v })}
+                  onChange={(v) => setFormData({ ...formData, salary: sanitizeNumericText(v) })}
                   placeholder="0"
                 />
               </div>

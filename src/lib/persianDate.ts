@@ -397,6 +397,33 @@ export function toEnglishDigits(s: string | number): string {
   })
 }
 
+/** Normalizes Persian/Arabic digits and decimal separators for mobile numeric text inputs. */
+export function sanitizeNumericText(
+  raw: string,
+  options: { decimal?: boolean; allowNegative?: boolean } = {}
+): string {
+  const { decimal = false, allowNegative = false } = options
+  let normalized = toEnglishDigits(raw).replace(/[٫،]/g, decimal ? '.' : '')
+  if (decimal) {
+    normalized = normalized.replace(allowNegative ? /[^0-9.-]/g : /[^0-9.]/g, '')
+    const parts = normalized.split('.')
+    if (parts.length > 2) normalized = `${parts[0]}.${parts.slice(1).join('')}`
+  } else {
+    normalized = normalized.replace(allowNegative ? /[^0-9-]/g : /[^0-9]/g, '')
+  }
+  if (allowNegative && normalized.includes('-')) {
+    const isNeg = normalized.startsWith('-')
+    normalized = (isNeg ? '-' : '') + normalized.replace(/-/g, '')
+  }
+  return normalized
+}
+
+export function parseLocalizedNumber(raw: string | number, fallback = 0): number {
+  const cleaned = sanitizeNumericText(String(raw ?? ''), { decimal: true, allowNegative: true })
+  const n = Number(cleaned)
+  return Number.isFinite(n) ? n : fallback
+}
+
 export function getTodayJalali(): string {
   // Must use todayLocalISO() here, not new Date().toISOString():
   // ISO string has a UTC time component; in Iran (UTC+3:30) the UTC date

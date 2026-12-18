@@ -3,7 +3,6 @@ import { clinicLocalDate } from '../lib/clinicDate'
 import React from 'react'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { EnterpriseChipToolbar } from '../components/EnterpriseChipToolbar'
-import { GlyphImplants } from '../components/ModuleGlyphs'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useDataRefresh } from '../lib/realtimeSync'
 import { useViewMode } from '../hooks/useViewMode'
@@ -11,9 +10,6 @@ import { ImplantCostItemsEditor, type EditableCostItem } from '../components/Imp
 import {
   suggestOpgDate,
   caseTotal,
-  costKindMeta,
-  describeItem,
-  lineTotal,
   deriveLabOrderFromImplant,
 } from '../lib/implantCosting'
 import { clinicMilestones, nextClinicAction } from '../lib/labClinicMilestones'
@@ -22,7 +18,6 @@ import { colorTokens } from '../lib/colorTokens'
 import {
   implantMilestones,
   nextImplantAction,
-  implantDeadline,
   IMPLANT_MILESTONE_COLORS,
   healingEndDate,
   implantPhase,
@@ -44,24 +39,16 @@ import {
   Calendar,
   DollarSign,
   ShieldCheck,
-  AlertTriangle,
   CheckCircle2,
-  Clock,
   Activity,
-  Layers,
-  CalendarClock,
   ScanLine,
   Archive,
-  Ban,
   ChevronLeft,
   MessageSquare,
   Award,
-  LayoutGrid,
-  List,
   Phone,
   Anchor,
 } from 'lucide-react'
-import { downloadICSReminder } from '../lib/icsReminder'
 import { printImplantPassport } from '../lib/implantPassport'
 import { ImplantNestedDossierDrawer } from '../components/ImplantNestedDossierDrawer'
 import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
@@ -92,10 +79,9 @@ import { BarcodeScanner } from '../components/BarcodeScanner'
 import { CLINIC_ID } from '../lib/supabase'
 import {
   toJalaliDisplay,
-  toJalaliStringPretty,
   formatCurrency,
-  formatNumber,
   toPersianDigits,
+  sanitizeNumericText,
 } from '../lib/persianDate'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
@@ -122,13 +108,11 @@ import {
   Badge,
   EmptyState,
   showToast,
-  FilterChip,
 } from '../components/ui'
 import { PersianDateInput } from '../components/PersianDateInput'
 // MOD-FEAT-024: the same arch the chart draws, instead of a separate row of numbers.
 import { ToothArchSelect } from '../components/ToothArchSelect'
 import { readChartHandoff } from '../lib/chartHandoff'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { AllOnFourBiomechanicsModal } from '../components/AllOnFourBiomechanicsModal'
 
@@ -498,20 +482,6 @@ export default function Implants() {
 
   const casePagination = useListPagination(filteredCases)
 
-  const stats = useMemo(() => {
-    const total = cases.length
-    // MOD-FIX-023: from what happened, not from the manually-bumped column.
-    const today = clinicLocalDate()
-    const phases = cases.map((c) => implantPhase(c as never, today))
-    const inSurgery = phases.filter((p) => p === 'surgery_done').length
-    const healing = phases.filter((p) => p === 'healing').length
-    const completed = phases.filter((p) => p === 'completed').length
-    const successful = cases.filter((c) => c.success_status === 'success').length
-    const successRate = total > 0 ? (successful / total) * 100 : 0
-    const totalValue = cases.reduce((sum, c) => sum + (c.total_cost || 0), 0)
-    return { total, inSurgery, healing, completed, successRate, totalValue }
-  }, [cases])
-
   // ===========================================================================
   // Helpers
   // ===========================================================================
@@ -729,7 +699,7 @@ export default function Implants() {
   // A mistyped component cost directly skews the surgery-share formula
   // (deducted before the /2 split), so being able to fix/remove a
   // wrong entry matters here more than in most lists.
-  const handleDeleteComponent = (comp: ImplantComponent) => {
+  const _handleDeleteComponent = (comp: ImplantComponent) => {
     h.tap()
     confirmAction({
       type: 'status',
@@ -1659,7 +1629,6 @@ export default function Implants() {
             const remaining = Math.max(0, totalCaseCost - paidCaseAmount)
             const componentCount = c.components?.length || 0
             const p = c.patient
-            const initials = p ? ((p.first_name?.[0] || '') + (p.last_name?.[0] || '')).trim() || 'ای' : 'ای'
             const cleanPhone = p?.phone ? p.phone.replace(/\D/g, '').replace(/^0/, '98') : null
             return (
               <div
@@ -2141,17 +2110,19 @@ export default function Implants() {
                 <div className="grid grid-cols-2 gap-3">
                   <Input
                     label="گشتاور جایگذاری (Torque - N.cm)"
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     value={caseForm.torque_ncm}
-                    onChange={(v) => setCaseForm({ ...caseForm, torque_ncm: v })}
+                    onChange={(v) => setCaseForm({ ...caseForm, torque_ncm: sanitizeNumericText(v, { decimal: true }) })}
                     placeholder="مثلاً: 35"
                     dir="ltr"
                   />
                   <Input
                     label="ثبات اولیه (ISQ - Ostell)"
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     value={caseForm.isq_value}
-                    onChange={(v) => setCaseForm({ ...caseForm, isq_value: v })}
+                    onChange={(v) => setCaseForm({ ...caseForm, isq_value: sanitizeNumericText(v) })}
                     placeholder="مثلاً: 70"
                     dir="ltr"
                   />
@@ -2258,9 +2229,11 @@ export default function Implants() {
                   />
                   <Input
                     label="گارانتی (سال)"
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
+                    dir="ltr"
                     value={caseForm.warranty_years}
-                    onChange={(v) => setCaseForm({ ...caseForm, warranty_years: v })}
+                    onChange={(v) => setCaseForm({ ...caseForm, warranty_years: sanitizeNumericText(v) })}
                     placeholder="5"
                   />
                 </div>

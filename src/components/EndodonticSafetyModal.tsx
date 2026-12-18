@@ -10,6 +10,7 @@ import { Modal, Button, showToast } from './ui'
 import { ShieldAlert, ShieldCheck, AlertTriangle, Droplets, Copy, ChevronDown, ChevronUp, Zap } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { parseLocalizedNumber } from '../lib/persianDate'
 
 interface EndodonticSafetyModalProps {
   open: boolean
@@ -140,12 +141,12 @@ export function EndodonticSafetyModal({
               شماره دندان (FDI)
             </label>
             <input
-              type="number"
+              type="text"
+              inputMode="numeric"
+              dir="ltr"
               value={toothFdi}
-              onChange={(e) => setToothFdi(Number(e.target.value))}
+              onChange={(e) => setToothFdi(parseLocalizedNumber(e.target.value, 11))}
               className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold"
-              min={11}
-              max={48}
             />
           </div>
 
@@ -154,10 +155,11 @@ export function EndodonticSafetyModal({
               طول کارکرد ریشه (Working Length - mm)
             </label>
             <input
-              type="number"
-              step="0.5"
+              type="text"
+              inputMode="decimal"
+              dir="ltr"
               value={workingLengthMm}
-              onChange={(e) => setWorkingLengthMm(Number(e.target.value))}
+              onChange={(e) => setWorkingLengthMm(parseLocalizedNumber(e.target.value))}
               className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold"
             />
           </div>
@@ -167,10 +169,11 @@ export function EndodonticSafetyModal({
               عمق ورود سرسوزن شستشو (Needle Depth - mm)
             </label>
             <input
-              type="number"
-              step="0.5"
+              type="text"
+              inputMode="decimal"
+              dir="ltr"
               value={needleInsertionDepthMm}
-              onChange={(e) => setNeedleInsertionDepthMm(Number(e.target.value))}
+              onChange={(e) => setNeedleInsertionDepthMm(parseLocalizedNumber(e.target.value))}
               className="w-full px-3 py-2 border rounded-xl text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold"
             />
             <span className="text-3xs text-slate-500 mt-1 block">

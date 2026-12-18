@@ -17,7 +17,13 @@ import { isPaymentCounted } from './finance'
 import { setPermissionOverrides } from './permissions'
 import { findDuplicatePatient } from './patientDuplicateGuard'
 import { secureUuid } from './secureId'
-import { assertChequeWritePayload, normalizePatientWriteFields } from './schemas'
+import {
+  assertChequeWritePayload,
+  assertImplantCaseWritePayload,
+  assertLabOrderWritePayload,
+  assertManualReminderWritePayload,
+  normalizePatientWriteFields,
+} from './schemas'
 import {
   Patient,
   PatientInput,
@@ -938,6 +944,7 @@ export async function createLabOrder(l: LabOrderInput): Promise<LabOrder> {
     return db.transaction('rw', db.tables, async () => createLabOrder(l))
 
   requireClinicId()
+  assertLabOrderWritePayload(l)
   await assertTenantReferences(l)
   const { clinic_id, ...rest } = l
   const id = uid()
@@ -1705,6 +1712,7 @@ export async function createImplantCase(c: ImplantCaseInput): Promise<ImplantCas
     return db.transaction('rw', db.tables, async () => createImplantCase(c))
 
   requireClinicId()
+  assertImplantCaseWritePayload(c)
   await assertTenantReferences(c)
   const { clinic_id, ...rest } = c
   const id = uid()
@@ -3365,6 +3373,7 @@ export async function createManualReminder(r: ManualReminderInput): Promise<Manu
     return db.transaction('rw', db.tables, async () => createManualReminder(r))
 
   requireClinicId()
+  assertManualReminderWritePayload(r)
   await assertTenantReferences(r)
   const { clinic_id, ...rest } = r
   const id = uid()

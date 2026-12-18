@@ -6,10 +6,6 @@ import {
   Search,
   Copy,
   Check,
-  ShieldCheck,
-  Sparkles,
-  Stethoscope,
-  Filter,
 } from 'lucide-react'
 import { toPersianDigits, formatCurrency } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -175,7 +171,7 @@ export const DENTAL_NATIONAL_TARIFF_CODES = NATIONAL_TARIFF_CODES
 export function DentifyProTariffBookletModal({
   open,
   onClose,
-  onSelectCode,
+  onSelectCode: _onSelectCode,
 }: DentifyProTariffBookletModalProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')

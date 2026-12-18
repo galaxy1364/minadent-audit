@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { h } from '../lib/haptics'
 import { chimes } from '../lib/chimes'
+import { sanitizeNumericText } from '../lib/persianDate'
 
 interface DentalRadiologyViewerProps {
   imageUrl: string
@@ -407,14 +408,13 @@ export function DentalRadiologyViewer({ imageUrl, title, toothNumber, onClose }:
             )}
             <div className="flex items-center gap-1.5">
               <input
-                type="number"
-                step="0.5"
-                min="1"
-                max="100"
+                type="text"
+                inputMode="decimal"
+                dir="ltr"
                 aria-label="طول مرجع کالیبراسیون (mm)"
                 placeholder="مرجع (mm)"
                 value={referenceMmInput}
-                onChange={(e) => setReferenceMmInput(e.target.value)}
+                onChange={(e) => setReferenceMmInput(sanitizeNumericText(e.target.value, { decimal: true }))}
                 className="w-20 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 text-2xs"
               />
               {caliperPoints.length === 2 && Number(referenceMmInput) > 0 && (

@@ -10,7 +10,6 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Shield,
   FileText,
-  Search,
   Building2,
   Percent,
   Eye,
@@ -24,11 +23,8 @@ import {
   Archive,
   MessageSquare,
   Printer,
-  LayoutGrid,
-  List,
   Clock,
   AlertCircle,
-  X,
   Check,
   BookOpen,
   HardDrive,
@@ -52,9 +48,8 @@ import {
 } from '../lib/api'
 import { toJalaliString, toJalaliStringPretty, formatCurrency, formatNumber, toPersianDigits } from '../lib/persianDate'
 import { InsuranceCompany, InsuranceCompanyInput, InsuranceClaimWithRelations, Patient } from '../types'
-import { Card, Button, Badge, EmptyState, Tabs, Wizard, Input, Select, Textarea, showToast } from '../components/ui'
+import { Card, Button, Badge, EmptyState, Wizard, Input, Select, Textarea, showToast } from '../components/ui'
 import { PatientSelect } from '../components/PatientSelect'
-import { ModuleHeader, ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CLINIC_ID } from '../lib/supabase'
 import { useConfirmAction } from '../components/ConfirmAction'
 import { h } from '../lib/haptics'

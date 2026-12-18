@@ -7,7 +7,6 @@ import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-route
 import {
   MoreHorizontal,
   X,
-  Wifi,
   WifiOff,
   RefreshCw,
   Moon,
@@ -20,23 +19,14 @@ import {
   EyeOff,
   Search,
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
-  ArrowUpRight,
   ArrowLeft,
   Shield,
   ShieldCheck,
-  Download,
-  Database,
   Cloud,
-  MapPin,
-  Clock,
-  Zap,
-  Lock,
   User,
   PanelRightClose,
   PanelRightOpen,
-  Command,
   Activity,
   Keyboard,
   SlidersHorizontal,
@@ -54,7 +44,6 @@ import {
   Settings as SettingsIcon,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
-import { PageCardSkeletonList } from './PageSkeletonShell'
 import { CommandPalette } from './CommandPalette'
 import { usePrivacyMode } from '../lib/privacyMask'
 import { useBackDismiss } from '../lib/useBackDismiss'
@@ -63,7 +52,6 @@ import AICommandBar from './AICommandBar'
 import { DynamicIsland, pushIslandNotification } from './DynamicIsland'
 import { ErrorBoundary } from './ErrorBoundary'
 import { addBreadcrumb } from '../lib/errorLog'
-import { MinadentLogo } from './MinadentLogo'
 import { ClinicalAlarmCenter, useClinicAlarmSummary } from './ClinicalAlarmCenter'
 import { PersianClinicAiAssistant } from './PersianClinicAiAssistant'
 import Login from '../pages/Login'
@@ -160,42 +148,6 @@ function DarkModeToggle() {
       className="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-200 hover:text-white hover:bg-white/10 dark:text-amber-300 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
     >
       {dark ? <Sun size={18} strokeWidth={2.2} /> : <Moon size={18} strokeWidth={2.2} />}
-    </button>
-  )
-}
-
-// ── Reception Privacy Mode toggle (ISO-27001 / HIPAA Counter Protection) ──
-function PrivacyModeToggle() {
-  const { privacyMode, togglePrivacyMode } = usePrivacyMode()
-
-  return (
-    <button
-      onClick={() => {
-        h.tap()
-        const next = togglePrivacyMode()
-        showToast(
-          'info',
-          next
-            ? 'حالت محرمانگی پیشخوان فعال شد — کد ملی و شماره تلفن‌ها در برابر مراجعین ماسک شدند'
-            : 'حالت محرمانگی پیشخوان غیرفعال شد'
-        )
-      }}
-      aria-label={privacyMode ? 'غیرفعال‌سازی حالت محرمانگی پیشخوان' : 'فعال‌سازی حالت محرمانگی پیشخوان'}
-      title={
-        privacyMode
-          ? 'حالت محرمانگی پیشخوان فعال است (کد ملی و تلفن ماسک شده) — جهت نمایش کامل کلیک کنید'
-          : 'حالت محرمانگی پیشخوان (مخفی‌سازی کد ملی و تلفن در برابر مراجعین)'
-      }
-      className={`relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl border transition-all press-scale hover:scale-105 active:scale-95 shrink-0 cursor-pointer touch-manipulation ${
-        privacyMode
-          ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20 shadow-[0_2px_8px_rgba(16,185,129,0.15)]'
-          : 'border-teal-200/80 dark:border-teal-800/80 bg-teal-500/10 text-teal-700 dark:text-teal-300 shadow-xs'
-      }`}
-    >
-      {privacyMode ? <EyeOff size={17} strokeWidth={2.4} className="drop-shadow-xs" /> : <Eye size={17} strokeWidth={2.4} className="drop-shadow-xs" />}
-      {privacyMode && (
-        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
-      )}
     </button>
   )
 }
@@ -477,7 +429,7 @@ function LogoutConfirmModal({
   onConfirm: () => void
   loading?: boolean
 }) {
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
   if (!open) return null
 
   return (
@@ -863,7 +815,7 @@ function useOpenWorkCounts() {
 export function BottomTabBar() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
   const [moreOpen, setMoreOpen] = useState(false)
 
   useEffect(() => {
@@ -879,11 +831,6 @@ export function BottomTabBar() {
   }, [location.pathname])
   const isActive = (path: string) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path))
   const effectiveRole = profile?.role || undefined
-  const visiblePrimary = primaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
-  const visibleSecondary = secondaryModules.filter((item: ModuleIdentity) => canAccess(effectiveRole, item.path))
-  const isMoreActive =
-    visibleSecondary.some((n) => isActive(n.path)) || visiblePrimary.slice(4).some((n) => isActive(n.path))
-  const currentMod = getModuleByPath(location.pathname)
 
   // Warm the primary route chunks after first paint rather than forcing the
   // first tap to wait for a network import. Staggering avoids a startup burst.
@@ -1024,45 +971,6 @@ export function BottomTabBar() {
 }
 
 // ── Main layout ──────────────────────────────────────────
-// ── Logout button ───────────────────────────────────
-function LogoutButton() {
-  const { signOut, profile } = useAuth()
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
-
-  const handleLogout = async () => {
-    setLoggingOut(true)
-    try {
-      await signOut()
-    } finally {
-      setLoggingOut(false)
-      setConfirmOpen(false)
-    }
-  }
-
-  return (
-    <>
-      <button
-        onClick={() => {
-          h.tap()
-          setConfirmOpen(true)
-        }}
-        aria-label="خروج از حساب کاربری"
-        title={profile?.full_name ? `خروج (${profile.full_name})` : 'خروج از حساب'}
-        className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 min-h-[44px] rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
-      >
-        <LogOut size={16} strokeWidth={2.4} />
-      </button>
-      <LogoutConfirmModal
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={handleLogout}
-        loading={loggingOut}
-      />
-    </>
-  )
-}
-
 function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
   const { bundle } = useClinicAlarmSummary()
   const hasUrgent = bundle.total > 0
@@ -1093,71 +1001,6 @@ function HeaderAlarmButton({ onClick }: { onClick: () => void }) {
           {bundle.total > 99 ? '+۹۹' : toPersianDigits(bundle.total)}
         </span>
       )}
-    </button>
-  )
-}
-
-// ── Live Jalali Persian Clock (Elevated Top Dock) ──
-function JalaliLiveClock() {
-  const [timeStr, setTimeStr] = useState(() => {
-    const d = new Date()
-    return toPersianDigits(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`)
-  })
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const d = new Date()
-      setTimeStr(toPersianDigits(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`))
-    }, 10000)
-    return () => clearInterval(timer)
-  }, [])
-
-  return (
-    <div
-      className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-white/90 dark:bg-slate-850/90 border border-slate-200/80 dark:border-slate-700/80 text-3xs sm:text-2xs font-mono font-bold text-slate-800 dark:text-slate-200 shadow-2xs select-none"
-      title="ساعت زنده سیستم کلینیک"
-      data-testid="dock-live-clock"
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-      <span>{timeStr}</span>
-    </div>
-  )
-}
-
-// ── Elevated Security & HIPAA Shield Button ──
-function SecurityShieldButton() {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        h.tap()
-        showToast('info', 'امنیت فعال: رمزنگاری محلی AES-256 و استانداردهای OWASP/HIPAA')
-      }}
-      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 active:scale-95 text-purple-600 dark:text-purple-400 border border-purple-300/80 dark:border-purple-700/80 shadow-[0_2px_8px_rgba(168,85,247,0.12)] transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
-      aria-label="وضعیت امنیت و رمزنگاری داده‌ها"
-      title="امنیت داده‌ها و گواهی رمزنگاری بالینی"
-      data-testid="dock-security-shield"
-    >
-      <ShieldCheck size={17} strokeWidth={2.4} />
-    </button>
-  )
-}
-
-// ── Elevated Dock Lock and Save Button ──
-function DockLockAndSaveButton() {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        h.confirm()
-        showToast('success', 'قفل امنیتی فعال است • تمام داده‌های بالینی و پرونده‌ها در پایگاه محلی ذخیره و قفل شدند')
-      }}
-      className="relative flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl sm:rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-600 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-700/80 shadow-[0_2px_8px_rgba(16,185,129,0.12)] transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
-      aria-label="قفل امن و ذخیره داده‌ها"
-      title="قفل امنیتی و ذخیره‌سازی داده‌های بالینی"
-      data-testid="dock-lock-save-btn"
-    >
-      <Lock size={16} strokeWidth={2.4} />
-      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
     </button>
   )
 }
@@ -1958,7 +1801,7 @@ const Reminders = lazyPage('/reminders')
 const Roadmap = lazyPage('/roadmap')
 
 function LL({ children, path }: { children: React.ReactNode; path: string }) {
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
   const navigate = useNavigate()
   const effectiveRole = profile?.role || undefined
   const allowed = canAccess(effectiveRole, path)

@@ -828,7 +828,6 @@ export default function DentalChart({
   // only becomes a single scrollable row again at the `sm` breakpoint
   // and up, where there is room for it.
   const isQuadrantZoom = ['UR', 'UL', 'LL', 'LR'].includes(jawView)
-  const isSingleJaw = jawView === 'upper' || jawView === 'lower'
   const glyphSize = jawView === 'all' ? 32 : isQuadrantZoom ? 48 : 40
 
   const renderQuadrant = (teeth: number[], jaw: 'upper' | 'lower') => {

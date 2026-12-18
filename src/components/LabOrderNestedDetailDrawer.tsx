@@ -6,20 +6,15 @@ import React, { useState } from 'react'
 import {
   FlaskConical,
   CheckCircle2,
-  Calendar,
-  Clock,
   Sparkles,
-  Layers,
   DollarSign,
   PackageCheck,
   Truck,
   ShieldCheck,
-  ChevronRight,
-  AlertCircle,
   FileCheck2,
 } from 'lucide-react'
 import { FlootNestedDrawer } from './FlootNestedDrawer'
-import { LabOrder, Laboratory, Patient } from '../types'
+import { LabOrder } from '../types'
 import { toothLabel } from '../lib/toothLabel'
 import { formatCurrency, toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { h } from '../lib/haptics'

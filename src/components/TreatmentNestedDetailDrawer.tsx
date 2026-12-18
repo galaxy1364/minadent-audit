@@ -5,23 +5,15 @@
 import React, { useState } from 'react'
 import {
   Stethoscope,
-  CheckCircle2,
-  Calendar,
   Layers,
   DollarSign,
   Package,
-  FileText,
-  User,
-  CreditCard,
-  ChevronRight,
-  Sparkles,
 } from 'lucide-react'
 import { FlootNestedDrawer } from './FlootNestedDrawer'
-import { EncounterWithRelations, Treatment, Patient, Doctor } from '../types'
+import { Treatment } from '../types'
 import { toothLabel } from '../lib/toothLabel'
-import { formatCurrency, toPersianDigits, toJalaliDisplay } from '../lib/persianDate'
+import { formatCurrency, toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
-import { showToast } from './ui'
 
 export interface TreatmentNestedDetailDrawerProps {
   open: boolean
@@ -51,7 +43,7 @@ export function TreatmentNestedDetailDrawer({
   onOpenQuickPayment,
 }: TreatmentNestedDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState<'procedures' | 'materials' | 'finance'>('procedures')
-  const [nestedSubDrawer, setNestedSubDrawer] = useState<'none' | 'ledger_detail'>('none')
+  const [nestedSubDrawer] = useState<'none' | 'ledger_detail'>('none')
 
   if (!open) return null
 

@@ -2,14 +2,8 @@ import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X,
-  Smartphone,
   Key,
-  Radio,
   Send,
-  CheckCircle2,
-  ShieldCheck,
-  MessageSquare,
-  Sparkles,
 } from 'lucide-react'
 import { toPersianDigits } from '../lib/persianDate'
 import { h } from '../lib/haptics'
@@ -33,7 +27,7 @@ export function DentifyProSmsSettingsModal({
 }: DentifyProSmsSettingsModalProps) {
   const [selectedGateway, setSelectedGateway] = useState<'kavenegar' | 'farapayamak' | 'melipayamak'>('kavenegar')
   const [apiKey, setApiKey] = useState('7A6432684B6634567A31414E737754384B617631')
-  const [senderNumber, setSenderNumber] = useState('10008585')
+  const [senderNumber] = useState('10008585')
   const [testMobile, setTestMobile] = useState('09121234567')
   const [isSendingTest, setIsSendingTest] = useState(false)
 

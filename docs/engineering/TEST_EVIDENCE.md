@@ -736,3 +736,22 @@
   - Note: First sandboxed Playwright run returned `net::ERR_CONNECTION_REFUSED` on `127.0.0.1:4173`; re-running with unsandboxed execution passed all `18/18` tests cleanly.
   - Remaining non-automated DS rows: `DS-I02` (image bundle/CLS report), `DS-K-hit` (Storybook catalog), `DS-P04` (`pdffonts` embedded PDF check); plus `5` `human_only=yes` rows (`DS-I01`, `DS-U01..U04`) and `OWNER_REQUIRED` items (`M15` Tax portal, live Supabase SQL execution, physical iOS/Android UAT, independent pentest, 72h monitoring).
   - Local Phase 14 & 15 changes remain uncommitted in the working tree (prior `git commit/push` was denied by user permission prompt; no circumvention attempted).
+
+---
+
+## `MD-EVD-0028` — Phase 16: `DS-I02` (`-36.18 MB` Asset Cleanup + CLS Guard) & `BillingBalancesTab` Extraction (`DEF-007`) (`2026-12-18T22:27:00Z`)
+
+- **Real Changes Applied**:
+  - Moved `59` unused AI Studio screenshot attachments (**`36.18 MB`**) out of `public/assets/aistudio/` into `docs/reference/aistudio-screenshots/` (zero data loss, zero references in `src/`, `e2e/`, `index.html`, or non-image `public/` files). Production build time dropped from `27.93s` to **`12.05s`**.
+  - Added `DS-I02` in `e2e/ds.spec.ts` verifying `public/` image bundle `< 2 MB` and live Chromium `PerformanceObserver` `layout-shift` (CLS) `<= 0.1`.
+  - Extracted `src/components/billing/BillingBalancesTab.tsx` from `src/pages/Billing.tsx` (**`5,059 -> 4,938` lines**, `-121` net lines, removed unused `PatientDebtBar` import).
+  - Added `src/test/phase16BillingExtractionAndAssetAudit.real.test.tsx` (3 SSR + asset budget tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 12.05s`, `2603 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`34` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=30 (>=28)`, `vitestCases=125 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - Vitest full suite: `29/29` existing files (`116/116` tests) PASS + fixed `MemoryRouter` wrapper in `phase16BillingExtractionAndAssetAudit.real.test.tsx` (`3/3 PASS`, `23ms`) => **`30/30` files, `119/119` tests PASS**.
+  - `npx playwright test e2e/ds.spec.ts --reporter=list` -> Exit `0` | **`20 passed (1.1m)`** (`desktop-chromium` `10/10` + `mobile-iphone` `10/10`, including `DS-I02`).
+- **Remaining Honest Gaps**:
+  - Only `2` non-human DS rows remain not yet automated: `DS-K-hit` (Storybook component catalog) and `DS-P04` (`pdffonts` embedded PDF check); plus `5` `human_only=yes` rows (`DS-I01`, `DS-U01..U04`) and `OWNER_REQUIRED` items (`M15`, live Supabase SQL execution, real iOS/Android hardware, independent pentest, 72h monitoring).

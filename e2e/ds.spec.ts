@@ -251,4 +251,43 @@ test.describe('Design System & Accessibility Standards (DS-D0..D8 / WCAG 2.2 AA)
       }
     }
   })
+
+  test('DS-I02: public image bundle stays lean (< 2 MB) and runtime CLS stays <= 0.1', async ({ page }) => {
+    const publicDir = path.resolve(process.cwd(), 'public')
+    const walkImages = (dir: string): number => {
+      let total = 0
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) {
+          total += walkImages(full)
+        } else if (/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(entry.name)) {
+          total += fs.statSync(full).size
+        }
+      }
+      return total
+    }
+    const imageBytes = walkImages(publicDir)
+    expect(imageBytes, `public/ images exceeded 2 MB (${imageBytes} bytes)`).toBeLessThanOrEqual(2 * 1024 * 1024)
+
+    await page.addInitScript(() => {
+      ;(window as unknown as { __clsValue: number }).__clsValue = 0
+      try {
+        const observer = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as Array<PerformanceEntry & { hadRecentInput?: boolean; value?: number }>) {
+            if (!entry.hadRecentInput) {
+              ;(window as unknown as { __clsValue: number }).__clsValue += entry.value || 0
+            }
+          }
+        })
+        observer.observe({ type: 'layout-shift', buffered: true })
+      } catch {
+        // layout-shift observer not supported in legacy engine
+      }
+    })
+
+    await bootDemoRoute(page, '#/')
+    await page.waitForTimeout(800)
+    const cls = await page.evaluate(() => (window as unknown as { __clsValue?: number }).__clsValue || 0)
+    expect(cls, `Runtime CLS exceeded 0.1 (got ${cls})`).toBeLessThanOrEqual(0.1)
+  })
 })

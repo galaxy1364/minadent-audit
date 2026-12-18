@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `027`
-- **Last Updated**: `2026-12-18T22:13:00Z`
+- **Continuity Number**: `028`
+- **Last Updated**: `2026-12-18T22:27:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -83,4 +83,9 @@
   - Extended `e2e/ds.spec.ts` with `DS-A01` (dock touch targets `>= 44px`), `DS-T05` (visible keyboard focus ring), and `DS-A05` (Light/Dark responsive screenshots at `320/390/768/1280`) -> **`18/18 PASS` (`59.5s`)**.
   - Deleted unused legacy mock `src/lib/sayadApi.ts` (`MOCK_SAYAD_DB`, `0` callers); added `scripts/protocol/generate-sbom.mjs` (`T-STA-006`, `582` components / `67` production -> `docs/engineering/evidence-protocol/sbom.json`); added `src/test/phase15NoLegacySayadAndSbom.real.test.ts` (2 tests).
   - Verified: `ESLINT=0`, `BUILD=0` (`27.93s`, `2602 modules`), `T-ENV-002` (`33` files, `0` skips), `T-ENV-003` (`29/121/4`), Vitest **`29/29` files / `116/116` tests PASS (`36.98s`)**, Playwright `e2e/ds.spec.ts` **`18/18 PASS` (`59.5s`)**.
-- **Next Exact Action**: Phase 14 & 15 changes are verified locally (uncommitted per prior permission denial on `git commit && git push`). Live production `https://minadent-audit.vercel.app` remains on `dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH` (`READY`). Ask user before committing/pushing or redeploying to `minadent-audit`.
+- **Phase 16 `DS-I02` (`-36.18 MB` Public Asset Cleanup + CLS Guard) & `BillingBalancesTab` Extraction (`MD-EVD-0028`)**:
+  - Moved `59` unused screenshots (`36.18 MB`) from `public/assets/aistudio/` -> `docs/reference/aistudio-screenshots/` (build time cut `27.93s` -> `12.05s`).
+  - Added `DS-I02` (`public/` images `< 2 MB` + CLS `<= 0.1`) in `e2e/ds.spec.ts` -> **`20/20 PASS` (`1.1m`)**.
+  - Extracted `src/components/billing/BillingBalancesTab.tsx` from `src/pages/Billing.tsx` (`5,059 -> 4,938` lines, `-121` net lines) + `src/test/phase16BillingExtractionAndAssetAudit.real.test.tsx` (`3/3 PASS`).
+  - Verified: `ESLINT=0`, `BUILD=0` (`12.05s`, `2603 modules`), `T-ENV-002` (`34` files, `0` skips), `T-ENV-003` (`30/125/4`), Vitest `30/30` files / `119/119` tests PASS, Playwright `e2e/ds.spec.ts` `20/20` PASS.
+- **Next Exact Action**: Commit/push Phase 16 (code + moved assets, skipping huge duplicate screenshots or keeping docs/reference local) and deploy lean `dist/` to `minadent-audit`.

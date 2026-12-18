@@ -2,6 +2,7 @@ import { useViewMode } from '../hooks/useViewMode'
 import { ListPagination, useListPagination } from '../components/ListPagination'
 import { BoltSaftehTab } from '../components/BoltSaftehTab'
 import { BillingCashRegisterTab } from '../components/billing/BillingCashRegisterTab'
+import { BillingBalancesTab } from '../components/billing/BillingBalancesTab'
 import { buildBillingPaymentReceiptPrintOptions } from '../components/billing/BillingPrintHelpers'
 import { DentifyProPaymentModal, type UnifiedPaymentInitialValues } from '../components/DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
@@ -11,7 +12,6 @@ import { clinicLocalDate } from '../lib/clinicDate'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 import { useDataRefresh } from '../lib/realtimeSync'
-import { PatientDebtBar } from '../components/PatientDebtBar'
 import { colorTokens, CHART_AXIS_COLOR } from '../lib/colorTokens'
 import { PatientSelect } from '../components/PatientSelect'
 import { PatientAlerts } from '../components/PatientAlerts'
@@ -3238,145 +3238,24 @@ export default function Billing() {
     />
   )
 
-  const renderBalancesTab = () => {
-    const displayedBalances =
-      balanceFilter === 'debtors'
-        ? patientBalanceList
-        : balanceFilter === 'creditors'
-          ? patientCreditList
-          : [...patientBalanceList, ...patientCreditList]
-
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">مانده حساب بیماران (بدهکار و بستانکار)</h3>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge color="error">مطالبات: {formatCurrency(stats.outstandingBalance)} ت</Badge>
-            {clinicTotalCredit > 0 && (
-              <Badge color="info">اعتبار بستانکاران: {formatCurrency(clinicTotalCredit)} ت</Badge>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {(
-            [
-              { key: 'all', label: `همه (${toPersianDigits(patientBalanceList.length + patientCreditList.length)})` },
-              { key: 'debtors', label: `بدهکاران (${toPersianDigits(patientBalanceList.length)})` },
-              { key: 'creditors', label: `بستانکاران (${toPersianDigits(patientCreditList.length)})` },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => {
-                h.select()
-                setBalanceFilter(f.key)
-              }}
-              className={`px-3 py-1.5 rounded-full text-[11.5px] font-bold transition-all cursor-pointer ${
-                balanceFilter === f.key
-                  ? f.key === 'creditors'
-                    ? 'bg-sky-600 text-white shadow-sm'
-                    : f.key === 'debtors'
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'bg-teal-600 text-white shadow-sm'
-                  : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-white/80 dark:border-slate-700'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {displayedBalances.length === 0 ? (
-          <Card className="p-6">
-            <EmptyState
-              icon={<CheckCircle2 size={56} />}
-              title={balanceFilter === 'creditors' ? 'بیمار بستانکاری وجود ندارد' : 'مطالبات معوقی وجود ندارد'}
-              description="همه حساب‌های این دسته تسویه هستند"
-            />
-          </Card>
-        ) : (
-          <div className="space-y-2">
-            {displayedBalances.map((b, idx) => {
-              const theme = tileThemes[getHashColor(b.patientId)]
-              const staggerDelay = Math.min(idx, 15) * 0.05
-              const fullBal = patientBalancesMap.get(b.patientId) || { balance: b.balance, paid: 0, totalCost: 0 }
-              const isCredit = fullBal.balance < 0
-              return (
-                <Card
-                  key={b.patientId}
-                  className={`p-3.5 cursor-pointer relative overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 stagger-item bg-gradient-to-br ${theme.bg} ${theme.border}`}
-                  style={{ animationDelay: `${staggerDelay}s` }}
-                >
-                  <div
-                    className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 breathe-slow ${theme.text}`}
-                  />
-                  <div
-                    className="relative z-10 flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-primary-400 rounded-lg"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`مشاهده پرونده مالی ${getPatientName(b.patientId) || ''}`.trim()}
-                    onClick={() => {
-                      h.tap()
-                      navigate(`/patients/${b.patientId}`, { state: { initialTab: 'payments', openPaymentModal: !isCredit } })
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        h.tap()
-                        navigate(`/patients/${b.patientId}`, {
-                          state: { initialTab: 'payments', openPaymentModal: !isCredit },
-                        })
-                      }
-                    }}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          isCredit
-                            ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300'
-                            : 'bg-error-50 text-error-600 dark:bg-rose-950/50 dark:text-rose-300'
-                        }`}
-                      >
-                        <Wallet size={18} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <p className="text-[13.5px] font-extrabold text-slate-800 dark:text-slate-100 truncate">
-                            {getPatientName(b.patientId)}
-                          </p>
-                          {patientMap.get(b.patientId)?.file_number && (
-                            <span
-                              className="patient-file-badge inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-900 dark:bg-primary-950 text-white dark:text-primary-300 text-[10px] font-mono font-bold"
-                              dir="ltr"
-                            >
-                              <FileText size={8} className="text-primary-400" />
-                              <span>{toPersianDigits(patientMap.get(b.patientId)!.file_number!)}</span>
-                            </span>
-                          )}
-                        </div>
-                        <p className={`text-[11px] font-semibold mt-0.5 ${isCredit ? 'text-sky-700 dark:text-sky-300' : 'text-error-600'}`}>
-                          {isCredit
-                            ? `اعتبار (پیش‌پرداخت / اضافه‌پرداخت): ${formatCurrency(Math.abs(fullBal.balance))} ت`
-                            : 'کلیک برای ثبت پرداخت یا تسویه فوری'}
-                        </p>
-                      </div>
-                    </div>
-                    <PatientDebtBar
-                      patientId={b.patientId}
-                      balance={fullBal}
-                      variant="compact"
-                    />
-                  </div>
-                </Card>
-              )
-            })}
-          </div>
-        )}
-      </div>
-    )
-  }
+  const renderBalancesTab = () => (
+    <BillingBalancesTab
+      balanceFilter={balanceFilter}
+      onFilterChange={setBalanceFilter}
+      patientBalanceList={patientBalanceList}
+      patientCreditList={patientCreditList}
+      patientBalancesMap={patientBalancesMap}
+      outstandingBalance={stats.outstandingBalance}
+      clinicTotalCredit={clinicTotalCredit}
+      getPatientName={getPatientName}
+      getPatientFileNumber={(patientId) => patientMap.get(patientId)?.file_number || undefined}
+      onSelectPatient={(patientId, isCredit) =>
+        navigate(`/patients/${patientId}`, { state: { initialTab: 'payments', openPaymentModal: !isCredit } })
+      }
+      onHapticSelect={() => h.select()}
+      onHapticTap={() => h.tap()}
+    />
+  )
 
   const renderDoctorShareTab = () => {
     let periodError = ''

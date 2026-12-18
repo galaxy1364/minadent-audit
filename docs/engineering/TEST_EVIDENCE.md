@@ -669,3 +669,22 @@
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_BYnmVFhqdj87QiJvcQ1WzBZAxWfF` (`READY`, `https://minadent-audit.vercel.app`)**.
   - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed `ایمپلنت` (`جراحی انجام‌شده`, `Osstem • 4.0×11.5`, 7-stepper) and `لابراتوار` (`روکش زیرکونیا` `ارسال‌شده`, `روکش E.max` `تحویل بیمار`) render identically on `390×844` mobile with **`0px` horizontal overflow** and **`0` console errors** (`final_step_129.png`).
 - **Remaining Owner-Side Items (Outside Sandbox)**: Physical iOS/Android hardware UAT, applying Supabase SQL migrations in Supabase Dashboard SQL Editor, and optional paid Mobbin upgrade.
+
+---
+
+## `MD-EVD-0024` — Phase 12: Timeline Extraction, Zero Native Dialogs Audit & Full 22/22 Playwright WCAG Sign-Off (`2026-12-18T21:51:00Z`)
+
+- **Change Scope (`MD-CHG-G18-0001`)**:
+  - Extracted `PatientTimelineTab.tsx` (`src/components/patient-detail/PatientTimelineTab.tsx`) with dark-mode contrast classes (`dark:bg-slate-700`, `dark:text-slate-100`, `dark:text-slate-400`), reducing `PatientDetail.tsx` by 33 net lines (`8,069` -> `8,036`).
+  - Added `src/test/phase12FinalVerification.real.test.ts` (3 tests: empty state SSR, populated dark-mode SSR, and automated repo-wide guard proving `0` native `window.alert`/`window.confirm`/`window.prompt` calls remain).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` -> Exit `0` (`✓ built in 10.35s`, `2602 modules transformed`).
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run` -> Exit `0` | **`28/28` files, `114/114` tests PASS (`0` failed, `0` skipped, `29.64s`)**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`104.926ms`)** | `npm run lint:css` -> Exit `0`.
+  - `npm run test:mutation` -> Exit `0` | **`10/10` killed (`100%`)** (`12/12` Vitest).
+  - `npm run health:strict` -> Exit `0` | **`rawTypeNumberInputs: 0`, critical invariants `= 0`**.
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7 PASS_CANDIDATE`**.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.0m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11: all-modules sweep, clinical workflow E2E, `axe-core` WCAG 2.2 AA `0` critical/serious, `DS-A02` mobile inputs `>= 16px`, Offline PWA, 200% font, 320px narrow, Adaptive Two-Pane Tablet).
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH` (`READY`, `https://minadent-audit.vercel.app`)**.
+- **Document Phase Status**: ALL code-executable phases across `AUDIT_ROADMAP.md` (Phases 0–5) and subsequent UI/engineering phases (Phases 6–12) are **`COMPLETED & DEPLOYED`**. Remaining items are strictly owner-side / non-code (`Supabase SQL Editor` migration execution, physical iOS/Android hardware UAT, optional paid `Mobbin` MCP upgrade) plus ongoing gradual `DEF-007` strangler modularization (`Billing.tsx`, `Treatments.tsx`, `Implants.tsx`).

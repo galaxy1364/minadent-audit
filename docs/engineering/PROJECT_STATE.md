@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `023`
-- **Last Updated**: `2026-12-18T21:42:00Z`
+- **Continuity Number**: `024`
+- **Last Updated**: `2026-12-18T21:51:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_BYnmVFhqdj87QiJvcQ1WzBZAxWfF`, `READY`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH`, `READY`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -68,4 +68,8 @@
   - Extracted `PatientImplantsTab.tsx` (`IMPLANT_STAGE_LABELS`, `IMPLANT_STAGE_INDEX_MAP`) and `PatientLabOrdersTab.tsx` (`getLabOrderStatusMeta`) from `PatientDetail.tsx` (**-319 net lines**: `8,388` -> `8,069` lines).
   - Added SSR unit tests in `src/test/phase11PatientDetailExtraction.real.test.ts` (4 tests); updated static path references in `phase6VisualDesignAudit`, `phase9ReferenceTabsAndLabBug`, & `phase10ProtocolClosure`.
   - Verified: `ESLINT=0`, `BUILD=0` (`2601 modules`), Vitest `27/27` files / `111/111` tests PASS, `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), and live `dpl_BYnmVFhqdj87QiJvcQ1WzBZAxWfF` (`0px` overflow, `0` console errors).
-- **Next Exact Action**: Deployed `dpl_BYnmVFhqdj87QiJvcQ1WzBZAxWfF` live at `https://minadent-audit.vercel.app` (`READY`) and pushed to GitHub (`galaxy1364/minadent-audit`). Owner-only optional tasks: apply SQL migrations via `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase SQL Editor, upgrade Mobbin if paid MCP templates are wanted, and verify physical iOS/Android UAT.
+- **Phase 12 Timeline Extraction, Zero Native Dialogs Audit & Full 22/22 Playwright WCAG Sign-Off (`MD-CHG-G18-0001`, `MD-EVD-0024`)**:
+  - Extracted `PatientTimelineTab.tsx` with dark-mode contrast classes (`PatientDetail.tsx`: `8,069` -> `8,036` lines).
+  - Added `src/test/phase12FinalVerification.real.test.ts` (3 tests: empty SSR, populated dark-mode SSR, repo-wide zero `window.alert/confirm/prompt`).
+  - Verified: `ESLINT=0`, `BUILD=0` (`10.35s`, `2602 modules`), Vitest `28/28` files / `114/114` tests PASS, `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), Playwright E2E + Axe WCAG 2.2 AA (`22/22` in `2.0m`), and live `dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH` (`READY`).
+- **Next Exact Action**: ALL code-executable phases (`0–12`) are **COMPLETED & DEPLOYED** at `https://minadent-audit.vercel.app` (`dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH`) and pushed to GitHub (`galaxy1364/minadent-audit`). Remaining items are strictly owner-side: execute SQL migrations in Supabase Dashboard SQL Editor (`Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL`), physical iOS/Android UAT, optional paid Mobbin upgrade, and optional further `DEF-007` modularization.

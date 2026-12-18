@@ -16,7 +16,8 @@ const STATIC_ASSETS = [
   '/icon-192.png',
   '/icon-maskable-192.png',
   '/icon-512.png',
-  'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css',
+  '/fonts/vazirmatn-arabic-wght-normal.woff2',
+  '/fonts/vazirmatn-latin-wght-normal.woff2',
 ]
 
 /**

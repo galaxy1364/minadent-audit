@@ -16,6 +16,7 @@ import { secureHexToken, securePrefixedId } from './secureId'
 
 const STORAGE_KEY = 'minadent-error-log'
 const BREADCRUMBS_KEY = 'minadent-error-breadcrumbs'
+const TELEMETRY_RUNTIME_KEY = 'minadent-runtime-telemetry-config'
 const MAX_ENTRIES = 50
 const MAX_BREADCRUMBS = 30
 
@@ -44,6 +45,12 @@ export interface TelemetryStatus {
   breadcrumbCount: number
   remoteEnabled: boolean
   provider: 'sentry' | 'webhook' | 'local-only'
+  source: 'runtime' | 'env' | 'none'
+}
+
+export interface RuntimeTelemetryConfig {
+  sentryDsn: string
+  webhookUrl: string
 }
 
 export interface ParsedSentryDsn {
@@ -141,11 +148,75 @@ export function buildSentryEnvelope(
   return `${envelopeHeader}\n${itemHeader}\n${payload}`
 }
 
-function getTelemetryConfig(): { sentryDsn: string | null; webhookUrl: string | null } {
+export function getRuntimeTelemetryConfig(): RuntimeTelemetryConfig {
+  try {
+    if (typeof localStorage === 'undefined') return { sentryDsn: '', webhookUrl: '' }
+    const raw = localStorage.getItem(TELEMETRY_RUNTIME_KEY)
+    if (!raw) return { sentryDsn: '', webhookUrl: '' }
+    const parsed = JSON.parse(raw) as Partial<RuntimeTelemetryConfig>
+    return {
+      sentryDsn: typeof parsed.sentryDsn === 'string' ? parsed.sentryDsn.trim() : '',
+      webhookUrl: typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl.trim() : '',
+    }
+  } catch {
+    return { sentryDsn: '', webhookUrl: '' }
+  }
+}
+
+export function setRuntimeTelemetryConfig(input: Partial<RuntimeTelemetryConfig>): { ok: boolean; error?: string } {
+  const sentryDsn = (input.sentryDsn ?? '').trim()
+  const webhookUrl = (input.webhookUrl ?? '').trim()
+
+  if (sentryDsn && !parseSentryDsn(sentryDsn)) {
+    return { ok: false, error: 'فرمت Sentry DSN معتبر نیست (مثال: https://key@o0.ingest.sentry.io/123)' }
+  }
+  if (webhookUrl) {
+    try {
+      const u = new URL(webhookUrl)
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') {
+        return { ok: false, error: 'آدرس Webhook باید با https:// یا http:// شروع شود' }
+      }
+    } catch {
+      return { ok: false, error: 'آدرس Webhook معتبر نیست' }
+    }
+  }
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (!sentryDsn && !webhookUrl) {
+        localStorage.removeItem(TELEMETRY_RUNTIME_KEY)
+      } else {
+        localStorage.setItem(TELEMETRY_RUNTIME_KEY, JSON.stringify({ sentryDsn, webhookUrl }))
+      }
+    }
+    return { ok: true }
+  } catch {
+    return { ok: false, error: 'خطا در ذخیره‌سازی تنظیمات تله‌متری روی حافظه مرورگر' }
+  }
+}
+
+export function clearRuntimeTelemetryConfig(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(TELEMETRY_RUNTIME_KEY)
+    }
+  } catch {
+    // ignore storage failures
+  }
+}
+
+function getTelemetryConfig(): { sentryDsn: string | null; webhookUrl: string | null; source: TelemetryStatus['source'] } {
+  const runtime = getRuntimeTelemetryConfig()
   const env = (import.meta as { env?: Record<string, string | undefined> }).env
-  const sentryDsn = env?.VITE_SENTRY_DSN?.trim() || null
-  const webhookUrl = env?.VITE_TELEMETRY_WEBHOOK_URL?.trim() || null
-  return { sentryDsn, webhookUrl }
+  const envSentry = env?.VITE_SENTRY_DSN?.trim() || null
+  const envWebhook = env?.VITE_TELEMETRY_WEBHOOK_URL?.trim() || null
+
+  const sentryDsn = runtime.sentryDsn || envSentry
+  const webhookUrl = runtime.webhookUrl || envWebhook
+  const source: TelemetryStatus['source'] =
+    runtime.sentryDsn || runtime.webhookUrl ? 'runtime' : envSentry || envWebhook ? 'env' : 'none'
+
+  return { sentryDsn, webhookUrl, source }
 }
 
 export function addBreadcrumb(
@@ -284,7 +355,7 @@ export function clearErrorLog() {
 }
 
 export function getTelemetryStatus(): TelemetryStatus {
-  const { sentryDsn, webhookUrl } = getTelemetryConfig()
+  const { sentryDsn, webhookUrl, source } = getTelemetryConfig()
   const sentryValid = sentryDsn ? Boolean(parseSentryDsn(sentryDsn)) : false
   const provider: TelemetryStatus['provider'] = sentryValid
     ? 'sentry'
@@ -297,6 +368,88 @@ export function getTelemetryStatus(): TelemetryStatus {
     breadcrumbCount: getBreadcrumbs().length,
     remoteEnabled: provider !== 'local-only',
     provider,
+    source,
+  }
+}
+
+export async function sendTestTelemetryEvent(): Promise<{
+  delivered: boolean
+  mode: TelemetryStatus['provider']
+  message: string
+}> {
+  const status = getTelemetryStatus()
+  if (isDemoMode()) {
+    return {
+      delivered: false,
+      mode: status.provider,
+      message: 'در حالت دمو (?demo=1) ارسال شبکه به سرور خارجی برای محافظت داده‌ها مسدود است.',
+    }
+  }
+  const { sentryDsn, webhookUrl } = getTelemetryConfig()
+  const syntheticEntry: LoggedError = {
+    id: securePrefixedId('test'),
+    message: scrubPii('Minadent telemetry health test (sample PII 09120000000 / 0012345678 redacted)'),
+    stack: null,
+    source: 'window',
+    context: 'Settings Diagnostic Self-Test',
+    url: typeof window !== 'undefined' ? scrubPii(window.location.href) : 'app',
+    timestamp: new Date().toISOString(),
+    breadcrumbs: getBreadcrumbs().slice(-5),
+  }
+
+  if (sentryDsn) {
+    const parsed = parseSentryDsn(sentryDsn)
+    if (parsed && typeof fetch === 'function') {
+      try {
+        const envelope = buildSentryEnvelope(syntheticEntry, parsed.rawDsn)
+        const target = `${parsed.endpointUrl}?sentry_key=${encodeURIComponent(parsed.publicKey)}&sentry_version=7`
+        const res = await fetch(target, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-sentry-envelope' },
+          body: envelope,
+        })
+        return {
+          delivered: res.ok,
+          mode: 'sentry',
+          message: res.ok
+            ? `رویداد آزمایشی (بدون PII) با موفقیت به Sentry پروژه ${parsed.projectId} ارسال شد.`
+            : `پاسخ Sentry: وضعیت ${res.status}`,
+        }
+      } catch (e) {
+        return {
+          delivered: false,
+          mode: 'sentry',
+          message: `خطا در ارسال به Sentry: ${e instanceof Error ? e.message : 'Network error'}`,
+        }
+      }
+    }
+  }
+
+  if (webhookUrl && typeof fetch === 'function') {
+    try {
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app: 'minadent-aistudio', version: APP_VERSION, test: true, entry: syntheticEntry }),
+      })
+      return {
+        delivered: res.ok,
+        mode: 'webhook',
+        message: res.ok ? 'رویداد آزمایشی (بدون PII) به Webhook ارسال شد.' : `پاسخ Webhook: وضعیت ${res.status}`,
+      }
+    } catch (e) {
+      return {
+        delivered: false,
+        mode: 'webhook',
+        message: `خطا در ارسال به Webhook: ${e instanceof Error ? e.message : 'Network error'}`,
+      }
+    }
+  }
+
+  return {
+    delivered: true,
+    mode: 'local-only',
+    message: 'تست پاک‌سازی PII انجام شد (وضعیت فعلی: ذخیره‌سازی محلی امن بدون DSN/Webhook خارجی).',
   }
 }
 

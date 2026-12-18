@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { db } from '../lib/db'
@@ -112,5 +113,14 @@ describe('Phase 5 RED/GREEN — Jalali Reports, DoctorShares Period, Dashboard S
 
     const vercelJson = fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8')
     expect(vercelJson).toContain('microphone=(self)')
+
+    // CSP hash parity: every inline <script> in index.html must match vercel.json CSP script-src
+    const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8')
+    const inlineMatches = [...indexHtml.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
+    expect(inlineMatches.length).toBeGreaterThan(0)
+    for (const m of inlineMatches) {
+      const hash = crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')
+      expect(vercelJson).toContain(`'sha256-${hash}'`)
+    }
   })
 })

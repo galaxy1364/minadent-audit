@@ -11,8 +11,13 @@ import {
   clearErrorLog,
   exportDiagnosticBundle,
   getTelemetryStatus,
+  getRuntimeTelemetryConfig,
+  setRuntimeTelemetryConfig,
+  clearRuntimeTelemetryConfig,
+  sendTestTelemetryEvent,
   type LoggedError,
 } from '../lib/errorLog'
+import { BUNDLED_SUPABASE_MIGRATIONS, RLS_SMOKE_VERIFICATION_SQL } from '../lib/supabaseDiagnostics'
 
 describe('MD-TST-OBS-0001: Observability, PII Scrubbing & Sentry Envelope Pipeline', () => {
   beforeEach(() => {
@@ -108,5 +113,34 @@ describe('MD-TST-OBS-0001: Observability, PII Scrubbing & Sentry Envelope Pipeli
     expect(() => logError(new Error('Storage full'), 'promise')).not.toThrow()
     expect(() => addBreadcrumb('clinical', 'save attempt')).not.toThrow()
     expect(spy).toHaveBeenCalled()
+  })
+
+  it('supports runtime in-app Sentry/Webhook telemetry configuration, validation, and bundled Supabase SQL scripts', async () => {
+    clearRuntimeTelemetryConfig()
+    expect(getTelemetryStatus().provider).toBe('local-only')
+
+    expect(setRuntimeTelemetryConfig({ sentryDsn: 'not-a-valid-url' }).ok).toBe(false)
+    expect(setRuntimeTelemetryConfig({ webhookUrl: 'ftp://invalid.local/hook' }).ok).toBe(false)
+
+    const valid = setRuntimeTelemetryConfig({ sentryDsn: 'https://pub999@o123.ingest.sentry.io/456' })
+    expect(valid.ok).toBe(true)
+    expect(getRuntimeTelemetryConfig().sentryDsn).toBe('https://pub999@o123.ingest.sentry.io/456')
+
+    const status = getTelemetryStatus()
+    expect(status.provider).toBe('sentry')
+    expect(status.source).toBe('runtime')
+    expect(status.remoteEnabled).toBe(true)
+
+    clearRuntimeTelemetryConfig()
+    expect(getTelemetryStatus().provider).toBe('local-only')
+
+    const testResult = await sendTestTelemetryEvent()
+    expect(testResult.delivered).toBe(true)
+    expect(testResult.mode).toBe('local-only')
+
+    expect(BUNDLED_SUPABASE_MIGRATIONS).toHaveLength(2)
+    expect(BUNDLED_SUPABASE_MIGRATIONS[0].sql).toContain('ENABLE ROW LEVEL SECURITY')
+    expect(BUNDLED_SUPABASE_MIGRATIONS[1].sql).toContain('record_payment_atomic')
+    expect(RLS_SMOKE_VERIFICATION_SQL).toContain('ROLLBACK')
   })
 })

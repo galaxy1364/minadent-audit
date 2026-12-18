@@ -167,9 +167,19 @@ import {
   getErrorLog,
   clearErrorLog,
   getTelemetryStatus,
+  getRuntimeTelemetryConfig,
+  setRuntimeTelemetryConfig,
+  clearRuntimeTelemetryConfig,
+  sendTestTelemetryEvent,
   exportDiagnosticBundle,
   LoggedError,
 } from '../lib/errorLog'
+import {
+  BUNDLED_SUPABASE_MIGRATIONS,
+  RLS_SMOKE_VERIFICATION_SQL,
+  probeLiveSupabaseHealth,
+  type SupabaseHealthReport,
+} from '../lib/supabaseDiagnostics'
 import { fetchServerAuditLog, clearAuditLog } from '../lib/auditLog'
 import { allModules } from '../theme/modules'
 import {
@@ -2876,7 +2886,78 @@ export default function Settings() {
 function ErrorLogTab() {
   const [errors, setErrors] = useState<LoggedError[]>(() => getErrorLog())
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [runtimeCfg, setRuntimeCfg] = useState(() => getRuntimeTelemetryConfig())
+  const [, setTelemetryRev] = useState(0)
+  const [testingTelemetry, setTestingTelemetry] = useState(false)
+  const [supabaseHealth, setSupabaseHealth] = useState<SupabaseHealthReport | null>(null)
+  const [checkingSupabase, setCheckingSupabase] = useState(false)
+  const [activeSqlTab, setActiveSqlTab] = useState<string>('rls')
+  const [showSqlPreview, setShowSqlPreview] = useState(false)
   const telemetry = getTelemetryStatus()
+
+  const handleSaveTelemetryConfig = () => {
+    const res = setRuntimeTelemetryConfig(runtimeCfg)
+    if (!res.ok) {
+      showToast('error', res.error || 'خطا در تنظیمات تله‌متری')
+      return
+    }
+    setTelemetryRev((r) => r + 1)
+    showToast('success', 'تنظیمات تله‌متری داخل برنامه ذخیره شد')
+  }
+
+  const handleResetTelemetryConfig = () => {
+    clearRuntimeTelemetryConfig()
+    setRuntimeCfg({ sentryDsn: '', webhookUrl: '' })
+    setTelemetryRev((r) => r + 1)
+    showToast('info', 'تنظیمات دستی تله‌متری پاک شد')
+  }
+
+  const handleTestTelemetry = async () => {
+    setTestingTelemetry(true)
+    try {
+      const result = await sendTestTelemetryEvent()
+      setTelemetryRev((r) => r + 1)
+      showToast(result.delivered ? 'success' : 'info', result.message)
+    } finally {
+      setTestingTelemetry(false)
+    }
+  }
+
+  const handleCheckSupabaseHealth = async () => {
+    setCheckingSupabase(true)
+    try {
+      const report = await probeLiveSupabaseHealth()
+      setSupabaseHealth(report)
+      showToast(report.restReachable ? 'success' : 'info', report.details)
+    } finally {
+      setCheckingSupabase(false)
+    }
+  }
+
+  const activeSqlContent =
+    activeSqlTab === 'smoke'
+      ? RLS_SMOKE_VERIFICATION_SQL
+      : BUNDLED_SUPABASE_MIGRATIONS.find((m) => m.id === activeSqlTab)?.sql || BUNDLED_SUPABASE_MIGRATIONS[0].sql
+
+  const activeSqlFilename =
+    activeSqlTab === 'smoke'
+      ? 'verify_rls_isolation.sql'
+      : BUNDLED_SUPABASE_MIGRATIONS.find((m) => m.id === activeSqlTab)?.filename || BUNDLED_SUPABASE_MIGRATIONS[0].filename
+
+  const handleCopySql = () => {
+    navigator.clipboard.writeText(activeSqlContent).then(() => showToast('success', 'اسکریپت SQL در کلیپ‌بورد کپی شد'))
+  }
+
+  const handleDownloadSql = () => {
+    const blob = new Blob([activeSqlContent], { type: 'application/sql;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = activeSqlFilename
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    showToast('success', `فایل ${activeSqlFilename} دانلود شد`)
+  }
 
   const handleClear = async () => {
     const ok = await requestConfirm({
@@ -2935,8 +3016,42 @@ function ErrorLogTab() {
           </div>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
-          تمامی خطاها و ردپای ناوبری پیش از ذخیره و ارسال به‌طور خودکار از اطلاعات حساس بیماران (کد ملی، موبایل، ایمیل و توکن) پاک‌سازی می‌شوند. برای ارسال آنلاین، متغیرهای `VITE_SENTRY_DSN` یا `VITE_TELEMETRY_WEBHOOK_URL` قابل اتصال هستند.
+          تمامی خطاها و ردپای ناوبری پیش از ذخیره و ارسال به‌طور خودکار از اطلاعات حساس بیماران (کد ملی، موبایل، ایمیل و توکن) پاک‌سازی می‌شوند. تنظیمات Sentry یا Webhook مستقیماً از همین بخش درون برنامه قابل ذخیره و آزمایش است.
         </p>
+
+        <div className="mb-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <Input
+              label="Sentry DSN (اختیاری — ذخیره مستقیم درون برنامه)"
+              type="text"
+              dir="ltr"
+              value={runtimeCfg.sentryDsn}
+              onChange={(v) => setRuntimeCfg((prev) => ({ ...prev, sentryDsn: v }))}
+              placeholder="https://publicKey@o0.ingest.sentry.io/123456"
+            />
+            <Input
+              label="Telemetry Webhook URL (اختیاری — جایگزین Sentry)"
+              type="text"
+              dir="ltr"
+              value={runtimeCfg.webhookUrl}
+              onChange={(v) => setRuntimeCfg((prev) => ({ ...prev, webhookUrl: v }))}
+              placeholder="https://your-telemetry-endpoint.example.com/ingest"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="primary" onClick={handleSaveTelemetryConfig}>
+              <Save size={14} className="inline ml-1" /> ذخیره اتصال تله‌متری
+            </Button>
+            <Button size="sm" variant="secondary" onClick={handleTestTelemetry} disabled={testingTelemetry}>
+              <RefreshCw size={14} className={`inline ml-1 ${testingTelemetry ? 'animate-spin' : ''}`} /> تست ارسال و پاک‌سازی PII
+            </Button>
+            {(runtimeCfg.sentryDsn || runtimeCfg.webhookUrl) && (
+              <Button size="sm" variant="secondary" onClick={handleResetTelemetryConfig}>
+                <Trash2 size={14} className="inline ml-1" /> حذف اتصال دستی
+              </Button>
+            )}
+          </div>
+        </div>
 
         <div className="flex flex-wrap gap-2 mb-4">
           <Button size="sm" variant="secondary" onClick={handleExportBundle}>
@@ -2983,6 +3098,110 @@ function ErrorLogTab() {
                 )}
               </div>
             ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <Database size={18} className="text-primary-600" /> وضعیت زنده Supabase، ممیزی RLS و مایگریشن‌های SQL
+          </h2>
+          {supabaseHealth && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge color={supabaseHealth.credentialsPresent ? 'success' : 'warning'}>
+                {supabaseHealth.credentialsPresent ? 'کلید ابری متصل' : 'حالت آفلاین'}
+              </Badge>
+              <Badge color={supabaseHealth.restReachable ? 'success' : 'slate'}>
+                {supabaseHealth.restReachable ? 'REST فعال' : 'بدون پاسخ REST'}
+              </Badge>
+              <Badge
+                color={
+                  supabaseHealth.atomicRpcStatus === 'installed' || supabaseHealth.atomicRpcStatus === 'auth_required'
+                    ? 'success'
+                    : supabaseHealth.atomicRpcStatus === 'missing'
+                      ? 'warning'
+                      : 'slate'
+                }
+              >
+                {supabaseHealth.atomicRpcStatus === 'installed'
+                  ? 'RPC اتمیک نصب‌شده'
+                  : supabaseHealth.atomicRpcStatus === 'auth_required'
+                    ? 'RPC محافظت‌شده با Auth'
+                    : supabaseHealth.atomicRpcStatus === 'missing'
+                      ? 'نیازمند اجرای مایگریشن ۲'
+                      : 'بررسی‌نشده'}
+              </Badge>
+            </div>
+          )}
+        </div>
+
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">
+          بررسی مستقیم اتصال کلینیک به Supabase Cloud، وضعیت قوانین RLS و دسترسی به تمام اسکریپت‌های SQL امنیتی و اتمیک مالی بدون نیاز به خروج از برنامه.
+        </p>
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          <Button size="sm" variant="primary" onClick={handleCheckSupabaseHealth} disabled={checkingSupabase}>
+            <RefreshCw size={14} className={`inline ml-1 ${checkingSupabase ? 'animate-spin' : ''}`} /> بررسی زنده اتصال و سلامت RLS/RPC
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => setShowSqlPreview((s) => !s)}>
+            <ShieldCheck size={14} className="inline ml-1" /> {showSqlPreview ? 'بستن کد SQL مایگریشن‌ها' : 'نمایش و کپی اسکریپت‌های SQL درون برنامه'}
+          </Button>
+        </div>
+
+        {supabaseHealth && (
+          <div className="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <span>میزبان سرور: <strong dir="ltr" className="font-mono">{supabaseHealth.hostLabel}</strong></span>
+              <span>نشست کاربر: <strong>{supabaseHealth.sessionAuthenticated ? `واردشده (${supabaseHealth.activeRole || 'user'})` : 'میهمان / قبل از ورود'}</strong></span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300">{supabaseHealth.details}</p>
+          </div>
+        )}
+
+        {showSqlPreview && (
+          <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex flex-wrap gap-2">
+              {BUNDLED_SUPABASE_MIGRATIONS.map((mig) => (
+                <button
+                  key={mig.id}
+                  type="button"
+                  onClick={() => setActiveSqlTab(mig.id)}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                    activeSqlTab === mig.id
+                      ? 'bg-primary-700 text-white border-primary-700'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {mig.title}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setActiveSqlTab('smoke')}
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                  activeSqlTab === 'smoke'
+                    ? 'bg-primary-700 text-white border-primary-700'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                اسکریپت تست ایزوله‌سازی RLS
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={handleCopySql}>
+                <Copy size={14} className="inline ml-1" /> کپی کامل SQL ({activeSqlFilename})
+              </Button>
+              <Button size="sm" variant="secondary" onClick={handleDownloadSql}>
+                <Download size={14} className="inline ml-1" /> دانلود {activeSqlFilename}
+              </Button>
+            </div>
+            <pre
+              dir="ltr"
+              className="text-2xs font-mono bg-slate-900 text-slate-100 p-3 rounded-xl max-h-64 overflow-y-auto whitespace-pre-wrap break-words"
+            >
+              {activeSqlContent}
+            </pre>
           </div>
         )}
       </Card>

@@ -536,3 +536,26 @@
   - `node scripts/prepare-vercel-prebuilt.mjs` -> Exit `0` | Prepared `.vercel/output` & `.vercel/stage`.
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_AN4iFPNErARJYbqd5mSJYXDiMmiG` (`READY`, `https://minadent-audit.vercel.app`)**.
 - **Honest Boundaries**: `Mobbin` remains blocked by `"Mobbin MCP requires a paid plan"`, `CodeRabbit CLI` is not installed locally, `supabase db push` / `VITE_SENTRY_DSN` / physical iOS & Android UAT remain owner-side external tasks.
+
+
+---
+
+## MD-EVD-0018 — In-App Supabase Live Console, Runtime Telemetry UI, Live Env Build, CSP Parity & Zero-CDN SW (2026-12-18)
+- **Scope (`MD-CHG-G12-0003`)**:
+  - **Live Vercel Production Env Parity Build**: Pulled Vercel production config into gitignored `.env.production.local` and verified `local_dist_has_supabase_co: true` inside compiled `dist/assets/index-*.js` so `https://minadent-audit.vercel.app` connects to Supabase Cloud rather than falling back to local-only mode.
+  - **In-App Runtime Telemetry UI (`src/lib/errorLog.ts`, `src/pages/Settings.tsx`)**: Added `getRuntimeTelemetryConfig`, `setRuntimeTelemetryConfig`, `clearRuntimeTelemetryConfig`, and `sendTestTelemetryEvent` so Sentry DSN / Webhook URL configuration, PII-scrubbing verification, and dry-run/remote self-testing run directly inside `Settings -> گزارش خطاها`.
+  - **In-App Supabase Live RLS/RPC & SQL Migrations Studio (`src/lib/supabaseDiagnostics.ts`, `src/pages/Settings.tsx`)**: Added `probeLiveSupabaseHealth()` (read-only host, session, table RLS & `update_cheque_status_atomic` RPC check) and bundled `202612130001_clinic_rls_policies.sql`, `202612130002_atomic_financial_rpcs.sql`, and RLS isolation smoke SQL directly inside `Settings -> گزارش خطاها` with one-click Copy and `.sql` Download.
+  - **CSP Inline-Script Hash Parity & Zero-CDN Service Worker (`vercel.json`, `public/sw.js`, `src/test/reportsDoctorSharesFinal.real.test.ts`)**: Replaced stale `cdn.jsdelivr.net`/`fonts.gstatic.com` CSP rules and outdated inline script hashes in `vercel.json` with exact SHA-256 `'sha256-U4yQFc5hU9vCWcg+u1gGjKxHW5i95J73EmnIC43Jbwk='` (plus Sentry `*.ingest*.sentry.io` in `connect-src`), added an automated `index.html <-> vercel.json` CSP hash parity check in `reportsDoctorSharesFinal.real.test.ts`, and replaced the legacy CDN font entry in `public/sw.js` `STATIC_ASSETS` with self-hosted `/fonts/vazirmatn-*.woff2`.
+- **Commands & Observed Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` | **`0` errors, `0` warnings**.
+  - `npm run build` -> Exit `0` | **`✓ built in 10.17s` (`local_dist_has_supabase_co: true`)**.
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> Exit `0` | **`22/22` test files, `92/92` tests PASS (`0` failed, `0` skipped, `28.93s`)**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`144.20ms`)** | `npm run lint:css` -> Exit `0`.
+  - `npm run test:mutation` -> Exit `0` | **`10/10` script + `12/12` Vitest mutants killed (`100%`)**.
+  - `npm run health:strict` -> Exit `0` | **`[HEALTH STRICT PASS]` (`rawTypeNumberInputs: 0`, critical invariants `= 0`)**.
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7` Design System checks `PASS_CANDIDATE`**.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.0m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11).
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_DvaqNdPx2zb9tRZrLHZn6DeqmEPT` (`READY`, `https://minadent-audit.vercel.app`)**.
+  - **Live Browser & HTTP Inspection (`https://minadent-audit.vercel.app`)**:
+    - `curl.exe -sI https://minadent-audit.vercel.app/` verified live `Content-Security-Policy` header includes `'sha256-U4yQFc5hU9vCWcg+u1gGjKxHW5i95J73EmnIC43Jbwk='` and Sentry ingest origins.
+    - Browser subagent (`c6a7a1f5-48ae-41d0-990c-20ceffb1775d`) verified live `https://minadent-audit.vercel.app/?_cb=...` loads with **`0` console errors**, **0 Supabase warnings**, interactive Telemetry + Supabase SQL Migration preview inside `?demo=1#/settings`, and **`0px` horizontal overflow** at `390×844` across Dashboard, Patients, Billing, and Settings (note: bare `/` reload in a previously cached SW session without `evaluate` unregister saw 1 stale SW header error before SW refresh).

@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `017`
-- **Last Updated**: `2026-12-18T17:28:00Z`
+- **Continuity Number**: `018`
+- **Last Updated**: `2026-12-18T18:32:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_AN4iFPNErARJYbqd5mSJYXDiMmiG`, `READY`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_DvaqNdPx2zb9tRZrLHZn6DeqmEPT`, `READY`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -32,13 +32,18 @@
   - `npm run lint` (`eslint .`) -> `0` errors (`299` warnings) | `npm run build` (`tsc --noEmit && vite build`) -> `PASS` | `npm run health:strict` -> `PASS` (`rawTypeNumberInputs`: `48 -> 43`)
   - **Stage Governance Docs**: `STAGE_1_2_AUDIT_AND_DEFECT_REGISTER.md`, `STAGE_8_ARCHITECTURE_ADR_RUNBOOK.md`, `scripts/protocol/registry-runner.mjs` (`7/7 PASS_CANDIDATE`).
 - **Phase 6 Zero-Warning ESLint Cleanup, Complete `rawTypeNumberInputs: 0` & Zod Write Guards (`MD-CHG-G12-0002`, `MD-EVD-0017`)**: Added `sanitizeNumericText` & `parseLocalizedNumber` (`src/lib/persianDate.ts`), refined `scripts/audit-system-health.mjs` (`rawTypeNumberInputs` skips comments/`<XAxis>`), converted all remaining `38` DOM `<input type="number">` / `<Input type="number">` controls across 12 components/pages to Persian-digit-safe `type="text" inputMode="numeric|decimal"`, wired `assertLabOrderWritePayload`, `assertImplantCaseWritePayload`, & `assertManualReminderWritePayload` (`src/lib/schemas.ts`, `src/lib/api.ts`, `concurrentIndexedDbStress.real.test.ts`), and eliminated all `299` ESLint warnings across 39 files (`npx eslint . --max-warnings=0`: `0 errors, 0 warnings`).
-- **Verified Phase 6 Automated Suite (`MD-EVD-0017`)**:
+- **Verified Phase 6 Automated Suite (`MD-EVD-0017`, commit `6db6b35`)**:
+  - `npx eslint . --max-warnings=0` (`0` errors, `0` warnings) | `npm test` (`91/91`) | `npm run test:ds` (`166/166`) | `npm run health:strict` (`rawTypeNumberInputs: 0`) | `npx playwright test` (`22/22`) -> all `PASS`.
+- **In-App Cloud Telemetry, Supabase RLS/SQL Studio, Live Env Parity & CSP Fix (`MD-CHG-G12-0003`, `MD-EVD-0018`)**:
+  - Built production bundle with Vercel Production env (`local_dist_has_supabase_co: true`), added runtime Sentry/Webhook UI (`src/lib/errorLog.ts`, `Settings.tsx`), bundled Supabase SQL migrations & live `probeLiveSupabaseHealth()` inside `Settings.tsx` (`src/lib/supabaseDiagnostics.ts`), synchronized `vercel.json` inline-script SHA-256 CSP hash + automated parity assertion (`reportsDoctorSharesFinal.real.test.ts`), and replaced legacy CDN font URL in `public/sw.js` with self-hosted `/fonts/vazirmatn-*.woff2`.
+- **Verified Final Suite (`MD-EVD-0018`)**:
   - `npx eslint . --max-warnings=0` -> **`PASS` (`0` errors, `0` warnings)**
-  - `npm run build` (`tsc --noEmit && vite build`) -> **`PASS` (`✓ built in 9.82s`)**
-  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`91/91 PASS` (`22/22` files, `0` failed, `0` skipped, `20.07s`)**
-  - `npm run test:ds` -> **`166/166 PASS` (`0` failed, `0` skipped, `109.44ms`)** | `npm run lint:css` -> **`PASS`**
+  - `npm run build` -> **`PASS` (`✓ built in 10.17s`, `local_dist_has_supabase_co: true`)**
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`92/92 PASS` (`22/22` files, `0` failed, `0` skipped, `28.93s`)**
+  - `npm run test:ds` -> **`166/166 PASS` (`144.20ms`)** | `npm run lint:css` -> **`PASS`**
   - `npm run test:mutation` -> **`10/10` script mutants + `12/12` Vitest mutants killed (`100%`)**
   - `npm run health:strict` -> **`PASS` (`rawTypeNumberInputs: 0`, critical invariants `= 0`)**
   - `node scripts/protocol/registry-runner.mjs` -> **`7/7 PASS_CANDIDATE`**
-  - `npx playwright test --reporter=list` -> **`22/22 PASS` (`desktop-chromium` 11/11 + `mobile-iphone` 11/11, `2.1m`)**
-- **Next Exact Action**: Phase 6 deploy (`dpl_AN4iFPNErARJYbqd5mSJYXDiMmiG`) live at `https://minadent-audit.vercel.app` (`READY`). Remaining owner-only remote tasks: apply `supabase/migrations/*.sql` to Staging via `supabase db push` per `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md`, optionally configure `VITE_SENTRY_DSN` in Vercel, and complete physical iPhone/Android clinical UAT.
+  - `npx playwright test --reporter=list` -> **`22/22 PASS` (`desktop-chromium` 11/11 + `mobile-iphone` 11/11, `2.0m`)**
+  - **Live URL Browser + `curl` Verification (`https://minadent-audit.vercel.app`)**: Verified updated CSP HTTP header (`sha256-U4yQFc5hU9vCWcg+u1gGjKxHW5i95J73EmnIC43Jbwk=`), `0` Supabase credential warnings, `0` console errors on cache-busted load, interactive Telemetry/Supabase SQL tabs in `?demo=1#/settings`, and `0px` mobile `390×844` overflow across Dashboard, Patients, Billing, and Settings.
+- **Next Exact Action**: Deploy `dpl_DvaqNdPx2zb9tRZrLHZn6DeqmEPT` live at `https://minadent-audit.vercel.app` (`READY`). Optional owner-only task: execute bundled SQL scripts from `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL درون برنامه` inside Supabase SQL Editor (requires service-role/dashboard SQL privileges).

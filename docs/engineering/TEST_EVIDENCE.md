@@ -904,3 +904,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`41` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=37 (>=28)`, `vitestCases=146 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`37/37` files, `140/140` tests PASS (`29.98s`)**.
+
+---
+
+## `MD-EVD-0037` — Phase 25: P1 Pure Persian SMS Copy, Calm Patient Lifecycle Badges (`جدید`/`جاری`) & Concise Reminder Chip (`2026-12-18T23:32:00Z`)
+
+- **Real Changes Applied**:
+  - `src/pages/SMS.tsx:459,839,1231,1263,1280`: Eliminated Finglish `"دلیوری"` / `"نرخ دلیوری مخابراتی"` / `"در صف دکل"` / `"تحویل داده شده"` -> **`تحویل`**, **`گزارش تحویل`**, **`در صف`**, **`نرخ تحویل`**, **`تحویل‌شده`**.
+  - `src/components/MobilePatientsDemo.tsx:1633-1698`: Added calm 1-word `data-testid="patient-lifecycle-badge"` chips on main patient cards (**`جدید`** for 0 treatments, **`جاری`** for unfinished treatments; intentionally omits badge when completed so calm layout is preserved).
+  - `src/pages/Reminders.tsx:1504`: Shortened `'همه یادآوری‌ها'` -> **`'همه'`**.
+  - Added regression test `src/test/phase25P1SmsPersianAndPatientBadges.real.test.ts` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 16.44s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`42` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=38 (>=28)`, `vitestCases=149 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`38/38` files, `143/143` tests PASS (`28.76s`)**.

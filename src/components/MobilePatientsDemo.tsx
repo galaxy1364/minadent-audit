@@ -1631,6 +1631,9 @@ export function MobilePatientsDemo({
                     const isDebtor = fin.balance > 0
                     const summary = clinicalSummary.get(patient.id)
                     const treatmentCount = summary?.items.length || 0
+                    const hasOpenTreatment = Boolean(
+                      summary?.items.some((t) => t.status === 'planned' || t.status === 'in_progress')
+                    )
                     const planCount = patientPlansMap.get(patient.id) || 0
                     const isExpanded = expandedClinicalCardId === patient.id
                     const initialLetter = patient.first_name ? patient.first_name.trim().charAt(0) : 'ب'
@@ -1679,6 +1682,22 @@ export function MobilePatientsDemo({
                               {patient.is_active === false && (
                                 <span className="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
                                   بایگانی
+                                </span>
+                              )}
+                              {patient.is_active !== false && treatmentCount === 0 && (
+                                <span
+                                  data-testid="patient-lifecycle-badge"
+                                  className="px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 text-[10px] font-bold shrink-0"
+                                >
+                                  جدید
+                                </span>
+                              )}
+                              {patient.is_active !== false && hasOpenTreatment && (
+                                <span
+                                  data-testid="patient-lifecycle-badge"
+                                  className="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold shrink-0"
+                                >
+                                  جاری
                                 </span>
                               )}
                             </div>

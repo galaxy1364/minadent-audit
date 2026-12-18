@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `036`
-- **Last Updated**: `2026-12-18T23:27:00Z`
+- **Continuity Number**: `037`
+- **Last Updated**: `2026-12-18T23:32:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -114,4 +114,7 @@
 - **Phase 24 P0 Mobile Touch Targets, Responsive Grids & `PatientDetail` 1-Word Status Parity (`MD-EVD-0036`)**:
   - Upgraded `Dashboard`, `DentifyProPaymentModal`, `Billing`, and `Staff` `< 44px` controls to `min-h-[44px]`; fixed mobile grids in `Billing` Sayad (`grid-cols-3 sm:grid-cols-5`), `Reminders` CRM (`grid-cols-2 sm:grid-cols-4`), and `Settings` weekly schedule (`flex-wrap`); unified `PatientDetail` statuses to 1-word labels.
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`15.79s`, `2609 modules`), `T-ENV-002` (`41` files, `0` skips), `T-ENV-003` (`37/146/4`), Vitest **`37/37` files / `140/140` tests PASS (`29.98s`)**.
-- **Next Exact Action**: Deploy Phase 24 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.
+- **Phase 25 P1 Pure Persian SMS Copy, Calm Patient Lifecycle Badges & Concise Reminder Chip (`MD-EVD-0037`)**:
+  - Removed Finglish `دلیوری` / `در صف دکل` in `SMS.tsx`; added calm `جدید` / `جاری` lifecycle badges on `MobilePatientsDemo.tsx` cards; shortened `Reminders.tsx` all chip to `همه`.
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`16.44s`, `2609 modules`), `T-ENV-002` (`42` files, `0` skips), `T-ENV-003` (`38/149/4`), Vitest **`38/38` files / `143/143` tests PASS (`28.76s`)**.
+- **Next Exact Action**: Deploy Phase 25 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.

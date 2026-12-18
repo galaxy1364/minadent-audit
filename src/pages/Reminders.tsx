@@ -1501,7 +1501,7 @@ export default function Reminders() {
       <EnterpriseChipToolbar
         paletteOffset={2}
         chips={[
-          { key: 'all', label: 'همه یادآوری‌ها', count: toPersianDigits(categoryCounts.all) },
+          { key: 'all', label: 'همه', count: toPersianDigits(categoryCounts.all) },
           ...(
             [
               'post_op',

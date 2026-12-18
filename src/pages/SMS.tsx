@@ -456,7 +456,7 @@ export default function SMS() {
             }`}
           >
             <History size={13} />
-            <span>دلیوری</span>
+            <span>تحویل</span>
           </button>
         </div>
       </div>
@@ -836,7 +836,7 @@ function CampaignTab({
       showToast('error', `${recipients.length - failCount} پیامک ارسال شد، ${failCount} مورد ناموفق`)
     } else {
       chimes.playSuccess()
-      showToast('success', `${recipients.length} پیامک با موفقیت ارسال شد و در گزارش دلیوری ثبت گردید`)
+      showToast('success', `${recipients.length} پیامک ارسال و در گزارش تحویل ثبت شد`)
     }
   }
 
@@ -1228,7 +1228,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 whitespace-nowrap">
             <Clock size={12} className="text-amber-600 dark:text-amber-400" />
-            در صف دکل
+            در صف
           </span>
         )
       case 'failed':
@@ -1260,7 +1260,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
           <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
             ٪{toPersianDigits(stats.deliveryRate)}
           </p>
-          <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">نرخ دلیوری مخابراتی</p>
+          <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">نرخ تحویل</p>
         </Card>
         <Card className="p-3.5 text-center border-amber-200 dark:border-amber-900/60 bg-amber-50/20">
           <p className="text-2xl font-black text-amber-600 dark:text-amber-400">{toPersianDigits(stats.queued)}</p>
@@ -1277,7 +1277,7 @@ function DeliveryLogsTab({ logs, onRefresh }: { logs: SmsDeliveryLog[]; onRefres
         {(
           [
             { key: 'all', label: 'همه گزارش‌ها', count: stats.total },
-            { key: 'delivered', label: 'تحویل داده شده', count: stats.delivered },
+            { key: 'delivered', label: 'تحویل‌شده', count: stats.delivered },
             { key: 'queued', label: 'در صف ارسال', count: stats.queued },
             { key: 'failed', label: 'ناموفق / بلک‌لیست', count: stats.failed },
           ] as const

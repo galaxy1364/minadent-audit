@@ -1,10 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `024`
-- **Last Updated**: `2026-12-18T21:51:00Z`
+- **Continuity Number**: `025`
+- **Last Updated**: `2026-12-18T21:57:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
+- **Closure Matrix**: `docs/engineering/MASTER_PHASE_CLOSURE_MATRIX.md`
 - **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH`, `READY`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
@@ -72,4 +73,7 @@
   - Extracted `PatientTimelineTab.tsx` with dark-mode contrast classes (`PatientDetail.tsx`: `8,069` -> `8,036` lines).
   - Added `src/test/phase12FinalVerification.real.test.ts` (3 tests: empty SSR, populated dark-mode SSR, repo-wide zero `window.alert/confirm/prompt`).
   - Verified: `ESLINT=0`, `BUILD=0` (`10.35s`, `2602 modules`), Vitest `28/28` files / `114/114` tests PASS, `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), Playwright E2E + Axe WCAG 2.2 AA (`22/22` in `2.0m`), and live `dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH` (`READY`).
-- **Next Exact Action**: ALL code-executable phases (`0–12`) are **COMPLETED & DEPLOYED** at `https://minadent-audit.vercel.app` (`dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH`) and pushed to GitHub (`galaxy1364/minadent-audit`). Remaining items are strictly owner-side: execute SQL migrations in Supabase Dashboard SQL Editor (`Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL`), physical iOS/Android UAT, optional paid Mobbin upgrade, and optional further `DEF-007` modularization.
+- **Phase 13 Final Master Phase Closure Matrix & Supply-Chain Audit (`MD-EVD-0025`)**:
+  - Created `docs/engineering/MASTER_PHASE_CLOSURE_MATRIX.md` mapping every stage (`0–9`), module (`M01–M18`), and test protocol phase (`0–15`) from the user-submitted documents with commit-linked evidence and honest `OWNER_REQUIRED` boundaries (`M15` Tax portal credentials, Phase 3 live Supabase SQL execution, Phase 12 physical hardware, Phase 13 staff UAT, Phase 15 72h post-release monitoring).
+  - Ran `npm audit --omit=dev --audit-level=high` -> Exit `0`, **`found 0 vulnerabilities`**.
+- **Next Exact Action**: ALL code-executable phases (`0–13`) are **COMPLETED & DEPLOYED** at `https://minadent-audit.vercel.app` (`dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH`) and pushed to GitHub (`galaxy1364/minadent-audit`). Remaining items are strictly owner-side / external credentials (`MASTER_PHASE_CLOSURE_MATRIX.md`).

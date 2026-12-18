@@ -688,3 +688,17 @@
   - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.0m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11: all-modules sweep, clinical workflow E2E, `axe-core` WCAG 2.2 AA `0` critical/serious, `DS-A02` mobile inputs `>= 16px`, Offline PWA, 200% font, 320px narrow, Adaptive Two-Pane Tablet).
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH` (`READY`, `https://minadent-audit.vercel.app`)**.
 - **Document Phase Status**: ALL code-executable phases across `AUDIT_ROADMAP.md` (Phases 0–5) and subsequent UI/engineering phases (Phases 6–12) are **`COMPLETED & DEPLOYED`**. Remaining items are strictly owner-side / non-code (`Supabase SQL Editor` migration execution, physical iOS/Android hardware UAT, optional paid `Mobbin` MCP upgrade) plus ongoing gradual `DEF-007` strangler modularization (`Billing.tsx`, `Treatments.tsx`, `Implants.tsx`).
+
+---
+
+## `MD-EVD-0025` — Phase 13: Final Master Phase Closure Matrix & Production Supply-Chain Audit (`2026-12-18T21:57:00Z`)
+
+- **Artifact Created**: `docs/engineering/MASTER_PHASE_CLOSURE_MATRIX.md` (complete honest traceability across `Minadental_AI_Studio_Prompt_Pack.md` Stages `0–9` & `M01–M18`, plus `Minadental_AI_Test_Protocol.md` Phases `0–15`).
+- **Supply-Chain Security Check**:
+  - `npm audit --omit=dev --audit-level=high` -> Exit `0` | **`found 0 vulnerabilities`**.
+- **Explicitly Documented `OWNER_REQUIRED` Items (Cannot Be Completed Inside Sandbox / Without External Credentials)**:
+  - `M15` (سامانه مودیان / Tax portal): requires official clinic Tax ID & CSR/private key from Iran Tax Organization.
+  - Test Protocol Phase 3 (live DB migration): execute bundled SQL scripts from `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase Dashboard SQL Editor.
+  - Test Protocol Phase 12 (physical iOS/Android hardware UAT).
+  - Test Protocol Phase 13 (live clinic staff UAT sign-off).
+  - Test Protocol Phase 15 (72-hour post-release monitoring with live Sentry/Webhook DSN).

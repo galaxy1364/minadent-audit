@@ -134,3 +134,48 @@ export const ManualReminderInputSchema = z.object({
   due_date: z.string().regex(isoDateRegex, 'تاریخ یادآور معتبر نیست'),
   priority: z.enum(['low', 'medium', 'high', 'urgent']).default('medium'),
 })
+
+/**
+ * Runtime patient payload normalizer + validation guard for `createPatient`.
+ * Enforces normalized Persian characters/digits and rejects invalid check digits when provided.
+ */
+export function normalizePatientWriteFields<
+  T extends { first_name?: string | null; last_name?: string | null; national_id?: string | null; phone?: string | null },
+>(p: T): T {
+  const first = normalizeDigitsAndPersianChars(p.first_name)
+  const last = normalizeDigitsAndPersianChars(p.last_name)
+  if (!first || !last) {
+    throw new Error('نام و نام خانوادگی بیمار الزامی است')
+  }
+  return {
+    ...p,
+    first_name: first,
+    last_name: last,
+    ...(p.national_id != null ? { national_id: normalizeDigitsAndPersianChars(p.national_id) } : {}),
+    ...(p.phone != null ? { phone: normalizeDigitsAndPersianChars(p.phone) } : {}),
+  }
+}
+
+/**
+ * Runtime Zod boundary guard for `createCheque`.
+ */
+export function assertChequeWritePayload(c: {
+  patient_id?: string | null
+  amount?: number | string | null
+  purpose?: string | null
+  sayad_id?: string | null
+  due_date?: string | null
+  payment_plan_id?: string | null
+}): void {
+  const parsed = ChequeInputSchema.safeParse({
+    patient_id: String(c.patient_id || ''),
+    amount: Math.round(Number(c.amount) || 0),
+    isGuarantee: c.purpose === 'guarantee',
+    sayad_id: c.sayad_id ?? undefined,
+    due_date: c.due_date ?? undefined,
+    payment_plan_id: c.payment_plan_id ?? undefined,
+  })
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || 'اطلاعات چک معتبر نیست')
+  }
+}

@@ -16,52 +16,52 @@ export type ChipColorKey =
 const CHIP_PALETTES: Record<ChipColorKey, { idle: string; active: string; badgeIdle: string }> = {
   emerald: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-emerald-800 dark:text-emerald-200 border-white/90 dark:border-emerald-800/50 hover:bg-emerald-50/90 shadow-2xs',
-    active: 'bg-emerald-600 text-white dt-keep-color border-emerald-600 shadow-sm shadow-emerald-600/25',
+    active: 'bg-emerald-800 text-white dt-keep-color border-emerald-800 shadow-sm shadow-emerald-800/25',
     badgeIdle: 'bg-emerald-100/90 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200',
   },
   sky: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-sky-800 dark:text-sky-200 border-white/90 dark:border-sky-800/50 hover:bg-sky-50/90 shadow-2xs',
-    active: 'bg-sky-600 text-white dt-keep-color border-sky-600 shadow-sm shadow-sky-600/25',
+    active: 'bg-sky-800 text-white dt-keep-color border-sky-800 shadow-sm shadow-sky-800/25',
     badgeIdle: 'bg-sky-100/90 dark:bg-sky-900/60 text-sky-800 dark:text-sky-200',
   },
   amber: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-amber-800 dark:text-amber-200 border-white/90 dark:border-amber-800/50 hover:bg-amber-50/90 shadow-2xs',
-    active: 'bg-amber-600 text-white dt-keep-color border-amber-600 shadow-sm shadow-amber-600/25',
+    active: 'bg-amber-800 text-white dt-keep-color border-amber-800 shadow-sm shadow-amber-800/25',
     badgeIdle: 'bg-amber-100/90 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200',
   },
   rose: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-rose-800 dark:text-rose-200 border-white/90 dark:border-rose-800/50 hover:bg-rose-50/90 shadow-2xs',
-    active: 'bg-rose-600 text-white dt-keep-color border-rose-600 shadow-sm shadow-rose-600/25',
+    active: 'bg-rose-700 text-white dt-keep-color border-rose-700 shadow-sm shadow-rose-700/25',
     badgeIdle: 'bg-rose-100/90 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200',
   },
   violet: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-violet-800 dark:text-violet-200 border-white/90 dark:border-violet-800/50 hover:bg-violet-50/90 shadow-2xs',
-    active: 'bg-violet-600 text-white dt-keep-color border-violet-600 shadow-sm shadow-violet-600/25',
+    active: 'bg-violet-700 text-white dt-keep-color border-violet-700 shadow-sm shadow-violet-700/25',
     badgeIdle: 'bg-violet-100/90 dark:bg-violet-900/60 text-violet-800 dark:text-violet-200',
   },
   cyan: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-cyan-800 dark:text-cyan-200 border-white/90 dark:border-cyan-800/50 hover:bg-cyan-50/90 shadow-2xs',
-    active: 'bg-cyan-600 text-white dt-keep-color border-cyan-600 shadow-sm shadow-cyan-600/25',
+    active: 'bg-cyan-800 text-white dt-keep-color border-cyan-800 shadow-sm shadow-cyan-800/25',
     badgeIdle: 'bg-cyan-100/90 dark:bg-cyan-900/60 text-cyan-800 dark:text-cyan-200',
   },
   indigo: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-indigo-800 dark:text-indigo-200 border-white/90 dark:border-indigo-800/50 hover:bg-indigo-50/90 shadow-2xs',
-    active: 'bg-indigo-600 text-white dt-keep-color border-indigo-600 shadow-sm shadow-indigo-600/25',
+    active: 'bg-indigo-700 text-white dt-keep-color border-indigo-700 shadow-sm shadow-indigo-700/25',
     badgeIdle: 'bg-indigo-100/90 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200',
   },
   orange: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-orange-800 dark:text-orange-200 border-white/90 dark:border-orange-800/50 hover:bg-orange-50/90 shadow-2xs',
-    active: 'bg-orange-600 text-white dt-keep-color border-orange-600 shadow-sm shadow-orange-600/25',
+    active: 'bg-orange-800 text-white dt-keep-color border-orange-800 shadow-sm shadow-orange-800/25',
     badgeIdle: 'bg-orange-100/90 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200',
   },
   teal: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-teal-800 dark:text-teal-200 border-white/90 dark:border-teal-800/50 hover:bg-teal-50/90 shadow-2xs',
-    active: 'bg-teal-600 text-white dt-keep-color border-teal-600 shadow-sm shadow-teal-600/25',
+    active: 'bg-teal-700 text-white dt-keep-color border-teal-700 shadow-sm shadow-teal-700/25',
     badgeIdle: 'bg-teal-100/90 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200',
   },
   fuchsia: {
     idle: 'bg-white/80 dark:bg-slate-800/80 text-fuchsia-800 dark:text-fuchsia-200 border-white/90 dark:border-fuchsia-800/50 hover:bg-fuchsia-50/90 shadow-2xs',
-    active: 'bg-fuchsia-600 text-white dt-keep-color border-fuchsia-600 shadow-sm shadow-fuchsia-600/25',
+    active: 'bg-fuchsia-700 text-white dt-keep-color border-fuchsia-700 shadow-sm shadow-fuchsia-700/25',
     badgeIdle: 'bg-fuchsia-100/90 dark:bg-fuchsia-900/60 text-fuchsia-800 dark:text-fuchsia-200',
   },
 }
@@ -185,7 +185,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
                 title="جستجو، فیلتر و نمای نمایش"
                 className={`relative w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center border transition-all press-scale cursor-pointer touch-manipulation ${
                   controlsMenuOpen || effectiveActiveCount > 0
-                    ? 'bg-teal-600 text-white dt-keep-color border-teal-600 shadow-sm'
+                    ? 'bg-teal-700 text-white dt-keep-color border-teal-700 shadow-sm'
                     : 'bg-white/85 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-white/90 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 shadow-2xs'
                 }`}
               >

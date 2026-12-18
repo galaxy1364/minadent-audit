@@ -152,7 +152,7 @@ export function generateRadiologyPortfolioHtml(params: {
           <div class="title">شناسنامه و آرشیو رادیولوژی دندانپزشکی</div>
           <div style="font-size: 12px; color: #64748b; margin-top: 4px;">${clinicName}</div>
         </div>
-        <div style="text-align: left; font-size: 12px; color: #64748b;">
+        <div style="text-align: end; font-size: 12px; color: #64748b;">
           تاریخ صدور: ${nowPersian}
         </div>
       </div>

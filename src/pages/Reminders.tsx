@@ -1429,8 +1429,8 @@ export default function Reminders() {
                 }}
                 className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
                   isActive
-                    ? 'bg-red-500 text-white shadow-sm'
-                    : 'bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    ? 'bg-red-700 text-white shadow-sm'
+                    : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {chip.label}

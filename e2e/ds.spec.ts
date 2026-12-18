@@ -109,4 +109,36 @@ test.describe('Design System & Accessibility Standards (DS-D0..D8 / WCAG 2.2 AA)
       expect(severe, `WCAG severe violations (${scheme}): ${JSON.stringify(severe.map((s) => s.id))}`).toEqual([])
     }
   })
+
+  test('DS-A02 mobile inputs >= 16px (anti-iOS-zoom) + DS-A04 Axe WCAG 2.2 AA across core clinic routes', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await bootDemoRoute(page, '#/')
+
+    for (const hash of ['#/patients', '#/appointments', '#/billing', '#/implants', '#/reminders']) {
+      await page.evaluate((h) => {
+        window.location.hash = h
+      }, hash)
+      await page.waitForTimeout(450)
+
+      const smallInputs = await page.$$eval(
+        'input:not([type="checkbox"]):not([type="radio"]), select, textarea',
+        (els) =>
+          els
+            .filter((el) => {
+              const r = el.getBoundingClientRect()
+              return r.width > 0 && r.height > 0 && parseFloat(getComputedStyle(el).fontSize) < 16
+            })
+            .map((el) => `${el.tagName}:${getComputedStyle(el).fontSize}`)
+      )
+      expect(smallInputs, `Inputs < 16px on ${hash}`).toEqual([])
+
+      const axe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze()
+      const severe = axe.violations.filter((v) => ['critical', 'serious'].includes(v.impact || ''))
+      expect(severe, `WCAG severe violations on ${hash}: ${JSON.stringify(severe.map((s) => s.id))}`).toEqual([])
+    }
+  })
 })

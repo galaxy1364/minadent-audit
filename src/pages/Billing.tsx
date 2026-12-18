@@ -4156,7 +4156,8 @@ export default function Billing() {
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label="تعداد اقساط"
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   value={planForm.installment_count}
                   onChange={(v) => setPlanForm((p) => ({ ...p, installment_count: v }))}
                   dir="ltr"
@@ -4445,8 +4446,8 @@ export default function Billing() {
                 }}
                 className={`shrink-0 min-h-[40px] px-3 py-1.5 rounded-[14px] text-xs font-bold transition-all press-scale cursor-pointer flex items-center gap-1.5 touch-manipulation ${
                   isActive
-                    ? 'bg-white dark:bg-slate-900 text-green-600 dark:text-emerald-400 shadow-sm'
-                    : 'text-slate-500 dark:text-slate-300'
+                    ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {tab.icon}
@@ -4474,12 +4475,12 @@ export default function Billing() {
                   className="glass-card p-4 text-right cursor-pointer press-scale touch-manipulation"
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">درآمد کل</span>
-                    <span className="w-7 h-7 rounded-xl bg-green-100/90 dark:bg-green-950/60 text-green-600 flex items-center justify-center">
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300">درآمد کل</span>
+                    <span className="w-7 h-7 rounded-xl bg-green-100/90 dark:bg-green-950/60 text-emerald-800 flex items-center justify-center">
                       <TrendingUp size={15} />
                     </span>
                   </div>
-                  <p className="text-base sm:text-lg font-black text-green-600 dark:text-emerald-400 tabular-nums truncate">
+                  <p className="text-base sm:text-lg font-black text-emerald-800 dark:text-emerald-300 tabular-nums truncate">
                     {formatCurrency(stats.totalRevenue)} ت
                   </p>
                 </button>
@@ -4493,12 +4494,12 @@ export default function Billing() {
                   className="glass-card p-4 text-right cursor-pointer press-scale touch-manipulation"
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400">هزینه کل</span>
-                    <span className="w-7 h-7 rounded-xl bg-rose-100/90 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center">
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300">هزینه کل</span>
+                    <span className="w-7 h-7 rounded-xl bg-rose-100/90 dark:bg-rose-950/60 text-rose-700 flex items-center justify-center">
                       <TrendingDown size={15} />
                     </span>
                   </div>
-                  <p className="text-base sm:text-lg font-black text-rose-500 dark:text-rose-400 tabular-nums truncate">
+                  <p className="text-base sm:text-lg font-black text-rose-700 dark:text-rose-300 tabular-nums truncate">
                     {formatCurrency(stats.totalExpenses)} ت
                   </p>
                 </button>
@@ -4515,17 +4516,17 @@ export default function Billing() {
                 }`}
               >
                 <div>
-                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300 block">
                     {netProfit >= 0 ? 'سود خالص کلینیک' : 'زیان خالص کلینیک'}
                   </span>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-300 block mt-0.5">
                     مطالبات باز: {formatCurrency(stats.outstandingBalance)} ت · {toPersianDigits(stats.pendingCheques)} چک در جریان
                   </span>
                 </div>
                 <span
                   dir="ltr"
                   className={`text-lg font-black tabular-nums whitespace-nowrap ${
-                    netProfit >= 0 ? 'text-green-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'
+                    netProfit >= 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
                   }`}
                 >
                   {netProfit < 0 ? '-' : '+'}

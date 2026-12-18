@@ -246,7 +246,7 @@ export const IMPLANT_PASSPORT_STYLES = `
     margin: 0;
   }
   .cert-badge {
-    text-align: left;
+    text-align: end;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -323,7 +323,7 @@ export const IMPLANT_PASSPORT_STYLES = `
   }
   .spec-table td:last-child {
     color: #1e293b;
-    text-align: left;
+    text-align: end;
   }
   .warranty-badge {
     background: #ecfdf5;
@@ -347,7 +347,7 @@ export const IMPLANT_PASSPORT_STYLES = `
   }
   .care-list {
     margin: 0;
-    padding-right: 16px;
+    padding-inline-start: 16px;
     font-size: 10.5px;
     color: #475569;
     line-height: 1.6;

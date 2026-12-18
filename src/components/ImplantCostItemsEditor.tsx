@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { X } from 'lucide-react'
 import { Select, Input } from './ui'
 import { CurrencyInput } from './CurrencyInput'
-import { formatCurrency, toPersianDigits } from '../lib/persianDate'
+import { formatCurrency, toPersianDigits, toEnglishDigits } from '../lib/persianDate'
 import {
   COST_KINDS,
   GROUP_LABELS,
@@ -248,9 +248,12 @@ export function ImplantCostItemsEditor({ items, onChange, doctors, fixturePrice 
                   {meta.countable && (
                     <Input
                       label=""
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
                       value={String(item.quantity)}
-                      onChange={(v) => update(item._key, { quantity: Math.max(1, Number(v) || 1) })}
+                      onChange={(v) =>
+                        update(item._key, { quantity: Math.max(1, Number(toEnglishDigits(v).replace(/\D/g, '')) || 1) })
+                      }
                       placeholder="تعداد"
                     />
                   )}

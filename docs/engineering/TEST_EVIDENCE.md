@@ -494,3 +494,23 @@
   - **CodeRabbit MCP (`coderabbit_coderabbit`)**: Authenticated on org `galaxy1364` (`minadent-audit`), checked historical PRs (`#1`–`#4` merged) and security scans (`0` open findings); CLI local review tool was not installed locally.
   - **Scale Reality**: Node/browser memory limits prohibit `100,000,000` live objects simultaneously in RAM; `300,000+` genuinely non-repeating multi-seed combinatorial & oracle operations were executed cleanly alongside 10k benchmarks and `100%` mutation kills.
   - **Human-Only External Gates**: Live Supabase Staging `db push`, live SMS gateway creds, and physical iPhone/Android clinic hardware UAT require owner execution outside this sandbox.
+
+---
+
+## MD-EVD-0016 — Phase 5 Deep Runtime Zod Wiring, Mobile >=16px Inputs, Multi-Route WCAG 2.2 AA & Concurrent IndexedDB Stress (2026-12-18)
+- **Scope (`MD-CHG-G12-0001`)**:
+  - **Mobile iOS Anti-Zoom & Persian Numeral Inputs**: Added `@media (max-width: 767px) { input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: max(1rem, 16px) !important; } }` in `src/styles/accessibility.css` (`DS-A02`) and upgraded raw numeric inputs in `DentifyProPaymentModal.tsx`, `DentifyProNewPatientModal.tsx`, `Billing.tsx`, `Appointments.tsx`, and `ImplantCostItemsEditor.tsx` to `type="text" inputMode="numeric|decimal"` with `toEnglishDigits` normalization (`rawTypeNumberInputs` reduced from `48` -> `43`).
+  - **Runtime Zod Boundary Normalization**: Added `normalizePatientWriteFields` and `assertChequeWritePayload` in `src/lib/schemas.ts`, wired into `createPatient` and `createCheque` in `src/lib/api.ts`.
+  - **Logical RTL Print Styles**: Converted physical `text-align: left` / `padding-right` -> `text-align: end` / `padding-inline-start` in `alternativePlans.ts`, `familyBilling.ts`, `implantPassport.ts`, and `radiologyExport.ts`.
+  - **Multi-Route WCAG 2.2 AA Contrast Remediation**: Hardened chip/tab/KPI contrast in `EnterpriseChipToolbar.tsx`, `Billing.tsx`, and `Reminders.tsx`.
+  - **Real Concurrent IndexedDB Chaos Suite**: Added `src/test/concurrentIndexedDbStress.real.test.ts` running `100+` simultaneous `Promise.all` Dexie transactions across `patients`, `appointments`, `treatments`, `payments`, `cheques`, `lab_orders`, `implant_cases`, and `manual_reminders` with zero lost rows, zero `sync_queue` drops, and zero financial balance drift.
+- **Commands & Observed Results**:
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> Exit `0` | **`22/22` test files, `91/91` tests PASS (`0` failed, `0` skipped, `36.57s`)**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`314.24ms`)**.
+  - `npm run lint` (`eslint .`) -> Exit `0` | **`0` errors (`299` warnings)**.
+  - `npm run lint:css` -> Exit `0` | **`0` Stylelint errors**.
+  - `npm run test:mutation` -> Exit `0` | **`12/12` Vitest + `10/10` script mutants killed (`100%`)**.
+  - `npm run build` -> Exit `0` (`tsc --noEmit && vite build`).
+  - `npm run health:strict` -> Exit `0` | `[HEALTH STRICT PASS]` (`rawTypeNumberInputs: 43`, critical invariants `= 0`).
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7` Design System checks `PASS_CANDIDATE`**.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.2m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11; verified `DS-A02` mobile inputs `>= 16px` and `0` critical/serious WCAG 2.2 AA violations across `#/patients`, `#/appointments`, `#/billing`, `#/implants`, `#/reminders`, and `#/patients/:id` Light+Dark).

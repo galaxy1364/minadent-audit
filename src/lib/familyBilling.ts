@@ -210,7 +210,7 @@ export function generateHouseholdStatementHtml(profile: HouseholdFinancialProfil
           <h1 style="margin: 0 0 6px; color: #0f766e; font-size: 20px; font-weight: bold;">صورت‌حساب مالی تجمیعی خانوار (Household Account)</h1>
           <p style="margin: 0; font-size: 13px; color: #64748b;">کلینیک دندانپزشکی مینادنت — سیستم حسابرسی تجمیعی مراجعین</p>
         </div>
-        <div style="text-align: left; font-size: 12px; color: #64748b;">
+        <div style="text-align: end; font-size: 12px; color: #64748b;">
           <div>تاریخ صدور: <b>${toJalaliStringPretty(new Date().toISOString())}</b></div>
           <div style="margin-top: 4px;">تعداد اعضا: <b>${toPersianDigits(profile.members.length)} نفر</b></div>
         </div>

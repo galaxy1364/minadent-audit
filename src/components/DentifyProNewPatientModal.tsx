@@ -10,7 +10,7 @@ import {
   Check,
   FileText,
 } from 'lucide-react'
-import { toPersianDigits } from '../lib/persianDate'
+import { toPersianDigits, toEnglishDigits } from '../lib/persianDate'
 import { findDuplicatePatient } from '../lib/patientDuplicateGuard'
 import type { Patient } from '../types'
 import { h } from '../lib/haptics'
@@ -241,11 +241,14 @@ export function DentifyProNewPatientModal({
                 سن
               </label>
               <input
-                type="number"
-                min={1}
-                max={120}
+                type="text"
+                inputMode="numeric"
                 value={age}
-                onChange={(e) => setAge(parseInt(e.target.value, 10) || 30)}
+                onChange={(e) => {
+                  const digits = toEnglishDigits(e.target.value).replace(/\D/g, '')
+                  const parsed = digits ? Math.min(120, Math.max(1, parseInt(digits, 10))) : 30
+                  setAge(parsed)
+                }}
                 className="w-full h-11 px-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-center text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>

@@ -17,7 +17,7 @@ import {
   ChevronUp,
   Bell,
 } from 'lucide-react'
-import { toPersianDigits, formatCurrency, toJalaliStringPretty } from '../lib/persianDate'
+import { toPersianDigits, toEnglishDigits, formatCurrency, toJalaliStringPretty } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { toothLabel, toothSideLabel, toothQuadrantOf } from '../lib/toothLabel'
@@ -1330,9 +1330,7 @@ export function DentifyProPaymentModal({
                     تخفیف (٪)
                   </label>
                   <input
-                    type="number"
-                    min={0}
-                    max={100}
+                    type="text"
                     inputMode="decimal"
                     disabled={!canApplyDiscount}
                     title={canApplyDiscount ? undefined : 'اعمال تخفیف فقط با مجوز مدیریت مجاز است'}
@@ -1340,7 +1338,7 @@ export function DentifyProPaymentModal({
                     value={canApplyDiscount ? discountPercentStr : ''}
                     onChange={(e) => {
                       if (!canApplyDiscount) return
-                      const val = e.target.value
+                      const val = toEnglishDigits(e.target.value).replace(/[^\d.]/g, '')
                       setDiscountPercentStr(val)
                       const pct = Math.min(100, Math.max(0, parseFloat(val) || 0))
                       if (pct > 0 && resolvedFinance.balance > 0) {

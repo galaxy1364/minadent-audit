@@ -196,7 +196,7 @@ export function generateComparativePlanPrintData(
       <div class="clinic-title">${clinicName}</div>
       <div style="font-size: 9pt; color: #64748b; margin-top: 2px;">برگه راهنمای گزینه‌ها و مقایسه طرح‌های درمان پیشنهادی</div>
     </div>
-    <div style="text-align: left;">
+    <div style="text-align: end;">
       <div class="doc-badge">طرح‌های درمانی بالینی</div>
       <div style="font-size: 8.5pt; color: #64748b; margin-top: 4px;">تاریخ صدور: ${todayJalali}</div>
     </div>
@@ -232,7 +232,7 @@ export function generateComparativePlanPrintData(
                   ${ph.description ? `<div class="phase-desc">${ph.description}</div>` : ''}
                   ${ph.estimated_duration_days ? `<div class="phase-desc">طول درمان تقریبی: ${toPersianDigits(ph.estimated_duration_days)} روز</div>` : ''}
                 </div>
-                <div style="text-align: left; font-weight: bold; color: #0f172a;">
+                <div style="text-align: end; font-weight: bold; color: #0f172a;">
                   ${ph.estimated_cost ? `${formatCurrency(ph.estimated_cost)} ت` : '-'}
                 </div>
               </div>

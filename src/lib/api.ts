@@ -17,6 +17,7 @@ import { isPaymentCounted } from './finance'
 import { setPermissionOverrides } from './permissions'
 import { findDuplicatePatient } from './patientDuplicateGuard'
 import { secureUuid } from './secureId'
+import { assertChequeWritePayload, normalizePatientWriteFields } from './schemas'
 import {
   Patient,
   PatientInput,
@@ -319,16 +320,17 @@ export async function createPatient(p: PatientInput): Promise<Patient> {
     return db.transaction('rw', db.tables, async () => createPatient(p))
 
   requireClinicId()
-  await assertTenantReferences(p)
+  const safePatientInput = normalizePatientWriteFields(p)
+  await assertTenantReferences(safePatientInput)
   const existingClinicPatients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
-  const dupMatch = findDuplicatePatient(p, existingClinicPatients, {
-    allowSharedFamilyPhone: Boolean(p.family_head_id),
+  const dupMatch = findDuplicatePatient(safePatientInput, existingClinicPatients, {
+    allowSharedFamilyPhone: Boolean(safePatientInput.family_head_id),
   })
   if (dupMatch) {
     throw new Error(dupMatch.message)
   }
-  const fileNumber = await generateFileNumber(p.file_number || undefined)
-  const { clinic_id, file_number_manual, file_number, ...rest } = p
+  const fileNumber = await generateFileNumber(safePatientInput.file_number || undefined)
+  const { clinic_id, file_number_manual, file_number, ...rest } = safePatientInput
   const id = uid()
   const patient: Patient = {
     ...rest,
@@ -1562,6 +1564,7 @@ export async function createCheque(c: ChequeInput): Promise<Cheque> {
     return db.transaction('rw', db.tables, async () => createCheque(c))
 
   requireClinicId()
+  assertChequeWritePayload(c)
   await assertTenantReferences(c, undefined, true)
   const { clinic_id, ...rest } = c
   const id = uid()

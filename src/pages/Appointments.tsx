@@ -3136,7 +3136,8 @@ export default function Appointments() {
                       <div className="mt-2.5">
                         <Input
                           label="تعداد جلسات"
-                          type="number"
+                          type="text"
+                          inputMode="numeric"
                           value={wizardData.recurrenceCount}
                           onChange={(v) => setWizardData((p) => ({ ...p, recurrenceCount: v }))}
                           placeholder="4"

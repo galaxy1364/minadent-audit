@@ -1678,7 +1678,7 @@ export default function Staff() {
             className="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-black flex items-center gap-1 cursor-pointer press-scale"
           >
             <Plus size={13} strokeWidth={2.6} />
-            <span>+ افزودن</span>
+            <span>افزودن</span>
           </button>
         </div>
       </div>
@@ -2031,7 +2031,7 @@ export default function Staff() {
                             h.tap()
                             openEditModal(s)
                           }}
-                          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-slate-700 shadow-xs font-extrabold text-xs press-scale cursor-pointer hover:bg-white transition-colors touch-manipulation"
+                          className="min-h-[44px] px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-slate-700 shadow-xs font-extrabold text-xs press-scale cursor-pointer hover:bg-white transition-colors touch-manipulation"
                         >
                           ویرایش
                         </button>
@@ -2042,7 +2042,7 @@ export default function Staff() {
                               h.warning()
                               handleDelete(s)
                             }}
-                            className="min-h-[36px] px-3 py-1.5 rounded-xl text-rose-600 dark:text-rose-400 bg-rose-50/95 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 font-extrabold text-xs press-scale cursor-pointer transition-colors touch-manipulation"
+                            className="min-h-[44px] px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 bg-rose-50/95 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 font-extrabold text-xs press-scale cursor-pointer transition-colors touch-manipulation"
                           >
                             حذف
                           </button>
@@ -2054,7 +2054,7 @@ export default function Staff() {
                               showToast('success', 'پرسنل فعال شد')
                               loadData()
                             }}
-                            className="min-h-[36px] px-3 py-1.5 rounded-xl text-emerald-700 bg-emerald-50/95 border border-emerald-200 font-extrabold text-xs press-scale cursor-pointer transition-colors touch-manipulation"
+                            className="min-h-[44px] px-3 py-2 rounded-xl text-emerald-700 bg-emerald-50/95 border border-emerald-200 font-extrabold text-xs press-scale cursor-pointer transition-colors touch-manipulation"
                           >
                             فعال‌سازی
                           </button>

@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `032`
-- **Last Updated**: `2026-12-18T23:02:00Z`
+- **Continuity Number**: `033`
+- **Last Updated**: `2026-12-18T23:08:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -102,4 +102,7 @@
   - Wired `more-search-back-btn` in `Layout.tsx`; upgraded `MoreDrawer` & `Modal` to `100dvh` fullscreen on mobile with `env(safe-area-inset-top)`; added interactive pointer-drag scrubbing + sliding frosted `dock-scrub-pill` on `qbank-bottom-dock`.
   - Applied concise 1-word status labels across `Laboratory`, `Appointments`, `Treatments`, `Prescriptions`, `Implants`; fixed `Laboratory` `min-h-[44px]` & `sent` chip count; removed `Appointments` noise badge; fixed `SMS`/`Reminders` `text-base sm:text-sm` anti-iOS-zoom.
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `T-ENV-002` (`37` files, `0` skips), `T-ENV-003` (`33/135/4`), Vitest **`33/33` files / `129/129` tests PASS**, Playwright `e2e/ds.spec.ts` **`20/20` PASS (`1.2m`)**.
-- **Next Exact Action**: Rebuild final `dist/`, push Phase 20 commit to GitHub, and deploy to `minadent-audit` (`https://minadent-audit.vercel.app`).
+- **Phase 21 Mobile `44px` Touch Targets, Double-Plus Fix & `FailedSyncTab` Wrap (`MD-EVD-0033`)**:
+  - Fixed `Staff.tsx` (`+ + افزودن` -> `افزودن`, card actions `min-h-[44px]`), `SMS.tsx` (header/card icons `min-w-[44px] min-h-[44px]`), `Reminders.tsx` (filter pills `min-h-[44px]`), and `Settings.tsx` (`FailedSyncTab` `flex-wrap`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`15.90s`, `2606 modules`), `T-ENV-002` (`38` files, `0` skips), `T-ENV-003` (`34/139/4`), Vitest **`34/34` files / `133/133` tests PASS (`27.71s`)**.
+- **Next Exact Action**: Deploy Phase 21 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.

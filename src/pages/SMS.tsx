@@ -305,7 +305,7 @@ export default function SMS() {
                 h.tap()
                 setDentifyCampaignsModalOpen(true)
               }}
-              className="w-10 h-10 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-pink-600 dark:text-pink-400 border border-white/80 dark:border-slate-700 flex items-center justify-center shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-pink-600 dark:text-pink-400 border border-white/80 dark:border-slate-700 flex items-center justify-center shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
               title="تبلیغات و کمپین‌های کلینیک"
               aria-label="کمپین‌های کلینیک"
             >
@@ -318,7 +318,7 @@ export default function SMS() {
                 h.tap()
                 setDentifySmsSettingsModalOpen(true)
               }}
-              className="w-10 h-10 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-sky-600 dark:text-sky-400 border border-white/80 dark:border-slate-700 flex items-center justify-center shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white text-sky-600 dark:text-sky-400 border border-white/80 dark:border-slate-700 flex items-center justify-center shadow-xs transition-all press-scale cursor-pointer touch-manipulation"
               title="تنظیمات درگاه پیامک کاوه‌نگار"
               aria-label="درگاه پیامک"
             >
@@ -671,7 +671,7 @@ function MessagesFeedTab({
                           h.tap()
                           onToggleRead(msg.id)
                         }}
-                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/95 dark:bg-slate-800 text-sky-600 dark:text-sky-400 border border-white/80 dark:border-slate-700 shadow-xs hover:bg-sky-50 transition-colors cursor-pointer touch-manipulation"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/95 dark:bg-slate-800 text-sky-600 dark:text-sky-400 border border-white/80 dark:border-slate-700 shadow-xs hover:bg-sky-50 transition-colors cursor-pointer touch-manipulation"
                         title="علامت‌گذاری به عنوان خوانده‌شده"
                         aria-label="علامت‌گذاری به عنوان خوانده‌شده"
                       >
@@ -684,7 +684,7 @@ function MessagesFeedTab({
                         h.warning()
                         onDelete(msg.id)
                       }}
-                      className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/95 dark:bg-slate-800 text-slate-400 hover:text-rose-600 border border-white/80 dark:border-slate-700 shadow-xs transition-colors cursor-pointer touch-manipulation"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/95 dark:bg-slate-800 text-slate-400 hover:text-rose-600 border border-white/80 dark:border-slate-700 shadow-xs transition-colors cursor-pointer touch-manipulation"
                       title="حذف پیام"
                       aria-label="حذف پیام"
                     >

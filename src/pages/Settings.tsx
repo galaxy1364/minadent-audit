@@ -4687,7 +4687,7 @@ function FailedSyncTab() {
                     {JSON.stringify(entry.data, null, 2)}
                   </pre>
                 )}
-                <div className="flex gap-2 mt-2">
+                <div className="flex flex-wrap gap-2 mt-2">
                   <Button
                     size="sm"
                     variant="primary"

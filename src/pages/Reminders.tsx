@@ -1441,7 +1441,7 @@ export default function Reminders() {
                   h.select()
                   setTimingFilter(chip.key as any)
                 }}
-                className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all press-scale cursor-pointer ${
                   isActive
                     ? 'bg-red-700 text-white shadow-sm'
                     : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -1458,7 +1458,7 @@ export default function Reminders() {
               setCampaignsModalOpen(true)
             }}
             data-testid="dentify-campaigns-button"
-            className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold whitespace-nowrap flex items-center gap-1 press-scale cursor-pointer shrink-0"
+            className="min-h-[44px] px-3.5 py-2 rounded-full bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold whitespace-nowrap flex items-center gap-1 press-scale cursor-pointer shrink-0"
           >
             <Sparkles size={13} className="text-amber-500" />
             <span>کمپین</span>
@@ -1470,7 +1470,7 @@ export default function Reminders() {
               setDeliveryLogsOpen((v) => !v)
             }}
             data-testid="reminders-campaigns-button"
-            className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold whitespace-nowrap flex items-center gap-1 press-scale cursor-pointer shrink-0"
+            className="min-h-[44px] px-3.5 py-2 rounded-full bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold whitespace-nowrap flex items-center gap-1 press-scale cursor-pointer shrink-0"
           >
             <FileCheck size={13} className="text-slate-500" />
             <span>گزارش</span>

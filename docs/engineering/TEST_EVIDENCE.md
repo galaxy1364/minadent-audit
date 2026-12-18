@@ -832,3 +832,21 @@
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=33 (>=28)`, `vitestCases=135 (>=110)`, `e2eFiles=4 (>=3)`**.
   - Vitest: **`33/33` files, `129/129` tests PASS** (`phase20LiquidDockAndConciseUi` `4/4` + `phase7UiWorkflowParity` `5/5` + `31` unchanged suites).
   - `npx playwright test e2e/ds.spec.ts --reporter=list` -> Exit `0` | **`20 passed (1.2m)`** (`desktop-chromium` `10/10` + `mobile-iphone` `10/10`).
+
+---
+
+## `MD-EVD-0033` — Phase 21: Mobile `44px` Touch Targets, Double-Plus Fix & `FailedSyncTab` Wrap (`Staff`, `SMS`, `Reminders`, `Settings`) (`2026-12-18T23:08:00Z`)
+
+- **Real Changes Applied**:
+  - `src/pages/Staff.tsx`: Fixed double-plus button (`+ + افزودن` -> `افزودن`) and upgraded card action buttons (`ویرایش`, `حذف`, `فعال‌سازی`) from `min-h-[36px]` to **`min-h-[44px]`**.
+  - `src/pages/SMS.tsx`: Upgraded header campaign/settings icon buttons (`w-10 h-10` -> `w-11 h-11 min-w-[44px] min-h-[44px]`) and card read/delete buttons (`w-9 h-9` -> `w-11 h-11 min-w-[44px] min-h-[44px]`).
+  - `src/pages/Reminders.tsx`: Upgraded timing & campaign/report filter pills from `min-h-[38px]` to **`min-h-[44px]`**.
+  - `src/pages/Settings.tsx`: Added `flex-wrap` to `FailedSyncTab` action row (`L4690`) to prevent horizontal overflow on `390px` screens.
+  - Added regression test `src/test/phase21MobileTouchAndParity.real.test.ts` (4 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 15.90s`, `2606 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`38` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=34 (>=28)`, `vitestCases=139 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`34/34` files, `133/133` tests PASS (`27.71s`)**.

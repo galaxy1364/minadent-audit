@@ -648,3 +648,24 @@
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_8sWyAtD1h2hgC9gNatiAESvqqwYh` (`READY`, `https://minadent-audit.vercel.app`)**.
   - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed `روکش زیرکونیا` shows **`ارسال‌شده`**, `روکش E.max` shows **`دریافت‌شده`** + `رنگ: A1` + `تحویل به بیمار`, clicking `تحویل به بیمار` updates live to **`تحویل بیمار`** (`سفارش‌های باز ۱ · تحویل‌شده ۱`) with toast `"کار لابراتوار با موفقیت به بیمار تحویل داده شد"`, and **`0` console errors** including no `navigator.vibrate` warning (`final_step_119.png`).
 - **Remaining Owner-Side Items (Outside Sandbox)**: Physical iOS/Android hardware UAT, applying Supabase SQL migrations in Supabase Dashboard SQL Editor, and optional paid Mobbin upgrade.
+
+---
+
+## `MD-EVD-0023` — Phase 11: `DEF-007` Modular Extraction of Patient Lab & Implant Tabs (`2026-12-18T21:42:00Z`)
+
+- **Change Scope (`MD-CHG-G17-0001`)**:
+  - Extracted `PatientImplantsTab.tsx` (`src/components/patient-detail/PatientImplantsTab.tsx`, exporting `IMPLANT_STAGE_LABELS` & `IMPLANT_STAGE_INDEX_MAP`).
+  - Extracted `PatientLabOrdersTab.tsx` (`src/components/patient-detail/PatientLabOrdersTab.tsx`, exporting `getLabOrderStatusMeta`).
+  - Reduced `src/pages/PatientDetail.tsx` by **319 net lines** (`8,388` -> `8,069` lines, removed unused `ChevronRight` import).
+  - Added behavioral SSR unit test suite `src/test/phase11PatientDetailExtraction.real.test.ts` (4 tests); updated static file references in `phase6VisualDesignAudit.real.test.ts`, `phase9ReferenceTabsAndLabBug.real.test.ts`, and `phase10ProtocolClosure.real.test.ts`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` -> Exit `0` (`2601 modules transformed`).
+  - Full Vitest (`task-4568`): `26/27` files (`110/111` tests) passed before updating 1 static path check (`phase6VisualDesignAudit.real.test.ts:97`); post-update run (`task-4575`) passed **`4/4` files (`16/16` tests, `2.74s`)** -> combined **`27/27` files, `111/111` tests PASS**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`113.7914ms`)** | `npm run lint:css` -> Exit `0`.
+  - `npm run test:mutation` -> Exit `0` | **`10/10` killed (`100%`)** (`12/12` Vitest).
+  - `npm run health:strict` -> Exit `0` | **`rawTypeNumberInputs: 0`, critical invariants `= 0`**.
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7 PASS_CANDIDATE`**.
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_BYnmVFhqdj87QiJvcQ1WzBZAxWfF` (`READY`, `https://minadent-audit.vercel.app`)**.
+  - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed `ایمپلنت` (`جراحی انجام‌شده`, `Osstem • 4.0×11.5`, 7-stepper) and `لابراتوار` (`روکش زیرکونیا` `ارسال‌شده`, `روکش E.max` `تحویل بیمار`) render identically on `390×844` mobile with **`0px` horizontal overflow** and **`0` console errors** (`final_step_129.png`).
+- **Remaining Owner-Side Items (Outside Sandbox)**: Physical iOS/Android hardware UAT, applying Supabase SQL migrations in Supabase Dashboard SQL Editor, and optional paid Mobbin upgrade.

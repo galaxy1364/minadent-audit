@@ -14,9 +14,9 @@ describe('Phase 10 — Protocol Closure, Haptics Policy Guard & Lab Delivery Par
   })
 
   it('MD-TST-G16-0002: PatientDetail maps both sent and sent_to_lab lab orders to ارسال‌شده', () => {
-    const src = read('src/pages/PatientDetail.tsx')
-    expect(src).toContain("o.status === 'sent_to_lab' || o.status === 'sent'")
-    expect(src).toContain("badgeText = 'ارسال‌شده'")
+    const src = read('src/components/patient-detail/PatientLabOrdersTab.tsx')
+    expect(src).toContain("status === 'sent_to_lab' || status === 'sent'")
+    expect(src).toContain("badgeText: 'ارسال‌شده'")
   })
 
   it('MD-TST-G16-0003: demoData seeds both sent and arrived lab orders for live delivery verification', () => {

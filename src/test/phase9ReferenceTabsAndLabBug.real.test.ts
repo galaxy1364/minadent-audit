@@ -6,18 +6,18 @@ const read = (rel: string) => fs.readFileSync(path.resolve(process.cwd(), rel), 
 
 describe('Phase 9 — Reference Tabs, Lab Arrived Status Fix & Hero Compactness', () => {
   it('MD-TST-G15-0001: PatientDetail lab tab handles arrived/ready/in_try_in and offers one-tap deliver button', () => {
-    const src = read('src/pages/PatientDetail.tsx')
-    expect(src).toContain("o.status === 'arrived' || o.status === 'ready'")
-    expect(src).toContain("badgeText = 'دریافت‌شده'")
-    expect(src).toContain("badgeText = 'تحویل بیمار'")
-    expect(src).toContain("o.status === 'in_try_in'")
+    const src = read('src/components/patient-detail/PatientLabOrdersTab.tsx')
+    expect(src).toContain("status === 'arrived' || status === 'ready'")
+    expect(src).toContain("badgeText: 'دریافت‌شده'")
+    expect(src).toContain("badgeText: 'تحویل بیمار'")
+    expect(src).toContain("status === 'in_try_in'")
     expect(src).toContain('data-testid="patient-lab-deliver-btn"')
     expect(src).toContain('رنگ: {o.shade}')
     expect(src).toContain('موعد: {toJalaliStringPretty(o.deadline)}')
   })
 
   it('MD-TST-G15-0002: PatientDetail implant tab shows stage badge, dimensions, and remaining balance', () => {
-    const src = read('src/pages/PatientDetail.tsx')
+    const src = read('src/components/patient-detail/PatientImplantsTab.tsx')
     expect(src).toContain('data-testid="patient-implant-stage-badge"')
     expect(src).toContain("surgery_completed: 'جراحی انجام‌شده'")
     expect(src).toContain("surgery_done: 'جراحی انجام شد'")

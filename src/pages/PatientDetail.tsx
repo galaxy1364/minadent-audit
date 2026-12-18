@@ -6,6 +6,8 @@ import { PatientCompleteLedger } from '../components/PatientCompleteLedger'
 import { PatientDoctorLedgerTab } from '../components/patient-detail/PatientDoctorLedgerTab'
 import { PatientConsentFormsTab } from '../components/patient-detail/PatientConsentFormsTab'
 import { PatientInsuranceTab } from '../components/patient-detail/PatientInsuranceTab'
+import { PatientImplantsTab } from '../components/patient-detail/PatientImplantsTab'
+import { PatientLabOrdersTab } from '../components/patient-detail/PatientLabOrdersTab'
 import { MinaCard } from '../components/MinaCard'
 import { DentifyProPalmerChartModal } from '../components/DentifyProPalmerChartModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
@@ -83,7 +85,6 @@ import {
   FileHeart,
   Camera,
   ChevronLeft,
-  ChevronRight,
   Search,
   Scissors,
   Zap,
@@ -3801,375 +3802,55 @@ export default function PatientDetail() {
   // the separate Implants module just to see their implant history.
   // ===========================================================================
 
-  const renderImplants = () => {
-    if (implantCases.length === 0) {
-      return (
-        <Card className="p-6">
-          <EmptyState
-            icon={<Bone size={56} />}
-            title="موردی ثبت نشده"
-            description="هنوز پرونده‌ی ایمپلنتی برای این بیمار ثبت نشده است"
-            action={
-              <Button
-                size="sm"
-                onClick={() => {
-                  h.tap()
-                  navigate('/implants', { state: { quickStartPatientId: patient?.id } })
-                }}
-                className="flex items-center gap-1"
-              >
-                <Plus size={14} /> تشکیل پرونده ایمپلنت جدید
-              </Button>
-            }
-          />
-        </Card>
-      )
-    }
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">پرونده‌های ایمپلنت</h3>
-          <Button
-            size="sm"
-            onClick={() => {
-              h.tap()
-              navigate('/implants', { state: { quickStartPatientId: patient?.id } })
-            }}
-            className="flex items-center gap-1 text-xs"
-          >
-            <Plus size={14} /> پرونده ایمپلنت جدید
-          </Button>
-        </div>
-        {[...implantCases]
-          .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-          .map((c) => {
-            const stageLabels: Record<string, string> = {
-              planned: 'برنامه‌ریزی',
-              surgery_scheduled: 'زمان جراحی',
-              surgery_done: 'جراحی انجام شد',
-              surgery_completed: 'جراحی انجام‌شده',
-              fixture_placed: 'کاشت فیکسچر',
-              lab: 'در لابراتوار',
-              healing: 'در حال بهبود',
-              osseointegration: 'ادغام استخوانی',
-              healing_abutment: 'هیلینگ اباتمنت',
-              impression: 'قالب‌گیری',
-              crown_delivery: 'تحویل روکش',
-              prosthesis_delivered: 'تحویل پروتز',
-              completed: 'تکمیل‌شده',
-              failed: 'ناموفق',
-            }
-            const stageLabel = stageLabels[c.stage || 'planned'] || 'برنامه‌ریزی'
-            const totalCost = Math.max(0, Number(c.total_cost) || 0)
-            const paidAmt = Math.max(0, Number(c.paid_amount) || 0)
-            const remainingAmt = Math.max(0, totalCost - paidAmt)
-            const specParts = [
-              c.brand || 'برند نامشخص',
-              c.diameter && c.length ? `${c.diameter}×${c.length}` : c.diameter || c.length || '',
-            ].filter(Boolean)
-            return (
-              <Card key={c.id} className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <h4 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 flex-wrap">
-                        <span>ایمپلنت</span>
-                        <PalmerToothBadge value={c.tooth_number} prefix="دندان" />
-                      </h4>
-                      <span
-                        data-testid="patient-implant-stage-badge"
-                        className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200/80 dark:bg-cyan-950/50 dark:text-cyan-300 dark:border-cyan-800/60"
-                      >
-                        {stageLabel}
-                      </span>
-                      {!c.is_active && <Badge color="slate">بایگانی‌شده</Badge>}
-                    </div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400" dir="ltr" style={{ textAlign: 'right' }}>
-                      {specParts.join(' • ')}
-                    </p>
-                    <div className="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      <span>جراح: {getDoctorName(c.doctor_id)}</span>
-                      {c.prosthesis_doctor_id && c.prosthesis_doctor_id !== c.doctor_id && (
-                        <span>پروتز: {getDoctorName(c.prosthesis_doctor_id)}</span>
-                      )}
-                      {c.surgery_date && <span>تاریخ جراحی: {toJalaliStringPretty(c.surgery_date)}</span>}
-                    </div>
-                    {(c.bone_graft || c.sinus_lift) && (
-                      <div className="flex gap-1.5 mt-1.5">
-                        {c.bone_graft && <Badge color="warning">پودر استخوانی</Badge>}
-                        {c.sinus_lift && <Badge color="accent">سینوس لیفت</Badge>}
-                      </div>
-                    )}
-                    {/* Exact Bolt 7-Circle Connected Horizontal Implant Stage Stepper */}
-                    {(() => {
-                      const stageIndexMap: Record<string, number> = {
-                        planned: 0,
-                        surgery_scheduled: 1,
-                        surgery_done: 2,
-                        surgery_completed: 2,
-                        fixture_placed: 2,
-                        lab: 3,
-                        healing: 3,
-                        osseointegration: 3,
-                        healing_abutment: 4,
-                        impression: 5,
-                        crown_delivery: 6,
-                        prosthesis_delivered: 6,
-                        completed: 6,
-                        failed: 0,
-                      }
-                      const currentIdx = stageIndexMap[c.stage || 'planned'] ?? 0
-                      return (
-                        <div className="flex items-center gap-0 w-full max-w-[260px] mt-3" aria-label="پیشرفت ۷ مرحله ایمپلنت" data-testid="patient-implant-7stepper">
-                          {[0, 1, 2, 3, 4, 5, 6].map((idx) => {
-                            const done = idx <= currentIdx
-                            const active = idx === currentIdx
-                            return (
-                              <React.Fragment key={idx}>
-                                <span
-                                  className={`w-2.5 h-2.5 rounded-full shrink-0 transition-all ${
-                                    done ? 'bg-cyan-500' : 'bg-slate-200 dark:bg-slate-700'
-                                  } ${active ? 'ring-4 ring-cyan-500/25 scale-110' : ''}`}
-                                />
-                                {idx < 6 && (
-                                  <span
-                                    className={`h-[2px] flex-1 transition-colors ${
-                                      idx < currentIdx ? 'bg-cyan-400' : 'bg-slate-200 dark:bg-slate-700'
-                                    }`}
-                                  />
-                                )}
-                              </React.Fragment>
-                            )
-                          })}
-                        </div>
-                      )
-                    })()}
-                  </div>
-                  <div className="text-left flex flex-col items-end gap-1 shrink-0">
-                    {c.total_cost != null && (
-                      <p className="text-sm font-black text-cyan-700 dark:text-cyan-300 tabular-nums">
-                        {formatCurrency(totalCost)} ت
-                      </p>
-                    )}
-                    {c.total_cost != null && remainingAmt > 0 && (
-                      <p
-                        data-testid="patient-implant-remaining"
-                        className="text-xs font-bold text-rose-600 dark:text-rose-400 tabular-nums"
-                      >
-                        باقی: {formatCurrency(remainingAmt)} ت
-                      </p>
-                    )}
-                    {c.total_cost != null && remainingAmt === 0 && totalCost > 0 && (
-                      <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">تسویه‌شده</p>
-                    )}
-                    {canManagerEdit && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditImplant(c)}
-                        aria-label={`ویرایش ایمپلنت دندان ${c.tooth_number || ''}`}
-                        className="min-h-[40px] px-2.5 mt-1 rounded-xl bg-cyan-50/70 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/50 border border-cyan-200/70 dark:border-cyan-800/60 text-cyan-800 dark:text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition-colors touch-manipulation"
-                      >
-                        <Edit2 size={13} />
-                        ویرایش مبلغ و جزئیات
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </Card>
+  const renderImplants = () => (
+    <PatientImplantsTab
+      implantCases={implantCases}
+      canManagerEdit={canManagerEdit}
+      getDoctorName={getDoctorName}
+      onStartNewImplant={() => {
+        h.tap()
+        navigate('/implants', { state: { quickStartPatientId: patient?.id } })
+      }}
+      onEditImplant={handleOpenEditImplant}
+    />
+  )
+
+  // ===========================================================================
+  // Render: Lab Orders Tab — extracted to PatientLabOrdersTab (DEF-007)
+  // ===========================================================================
+
+  const renderLabOrders = () => (
+    <PatientLabOrdersTab
+      patient={patient}
+      labOrders={labOrders}
+      canManagerEdit={canManagerEdit}
+      toothLabel={toothLabel}
+      getDoctorName={getDoctorName}
+      onBack={() => {
+        h.tap()
+        setSubView(null)
+      }}
+      onStartNewLabOrder={() => {
+        h.tap()
+        navigate('/laboratory', { state: { quickStartPatientId: patient?.id } })
+      }}
+      onEditLabOrder={handleOpenEditLabOrder}
+      onMarkDelivered={async (o) => {
+        try {
+          const nowIso = new Date().toISOString()
+          await updateLabOrder(o.id, { status: 'delivered', received_at: nowIso })
+          setLabOrders((prev) =>
+            prev.map((item) =>
+              item.id === o.id ? { ...item, status: 'delivered', received_at: nowIso } : item
             )
-          })}
-      </div>
-    )
-  }
-
-  // ===========================================================================
-  // Render: Lab Orders Tab — same gap as implants: loaded for the print
-  // feature already, but never viewable from inside the patient's own
-  // file otherwise.
-  // ===========================================================================
-
-  const renderLabOrders = () => {
-    const openCount = labOrders.filter((o) => o.status !== 'delivered' && o.status !== 'cancelled').length
-    const deliveredCount = labOrders.filter((o) => o.status === 'delivered').length
-
-    return (
-      <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-        {/* Sub-view Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-          <button
-            onClick={() => {
-              h.tap()
-              setSubView(null)
-            }}
-            className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors min-w-[48px] min-h-[48px]"
-            aria-label="بازگشت"
-          >
-            <ChevronRight size={20} />
-          </button>
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-100">لابراتوار</h3>
-              <p className="text-2xs text-slate-500 font-medium">
-                پرونده #{patient?.id.slice(0, 4).toUpperCase()} - {patient?.first_name} {patient?.last_name}
-              </p>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600">
-              <FlaskConical size={20} />
-            </div>
-          </div>
-        </div>
-
-        {/* New Lab Order Button */}
-        <Button
-          variant="secondary"
-          className="w-full min-h-[48px] rounded-2xl border border-blue-200 dark:border-blue-800/50 text-blue-700 dark:text-blue-300 font-bold text-sm bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-all shadow-sm flex items-center justify-center gap-2"
-          onClick={() => {
-            h.tap()
-            navigate('/laboratory', { state: { quickStartPatientId: patient?.id } })
-          }}
-        >
-          <Plus size={18} /> سفارش لابراتوار جدید
-        </Button>
-
-        {/* Bento Summary Cards */}
-        {labOrders.length > 0 && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center min-h-[80px]">
-              <span className="text-2xs font-bold text-slate-500 mb-1">سفارش‌های باز</span>
-              <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100">
-                {toPersianDigits(openCount)}
-              </span>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center min-h-[80px]">
-              <span className="text-2xs font-bold text-slate-500 mb-1">تحویل‌شده</span>
-              <span className="text-2xl font-extrabold text-slate-800 dark:text-slate-100">
-                {toPersianDigits(deliveredCount)}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* List of Orders */}
-        {labOrders.length === 0 ? (
-          <div className="py-8 text-center text-slate-400 text-sm">سفارشی یافت نشد</div>
-        ) : (
-          <div className="space-y-3">
-            {[...labOrders]
-              .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
-              .map((o) => {
-                let badgeColor = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                let badgeText = 'نامشخص'
-                if (o.status === 'delivered') {
-                  badgeColor = 'bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300'
-                  badgeText = 'تحویل بیمار'
-                } else if (o.status === 'arrived' || o.status === 'ready') {
-                  badgeColor = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
-                  badgeText = 'دریافت‌شده'
-                } else if (o.status === 'cancelled') {
-                  badgeColor = 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
-                  badgeText = 'لغو شده'
-                } else if (o.status === 'sent_to_lab' || o.status === 'sent') {
-                  badgeColor = 'bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300'
-                  badgeText = 'ارسال‌شده'
-                } else if (o.status === 'in_try_in') {
-                  badgeColor = 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300'
-                  badgeText = 'پرو بالینی'
-                } else if (o.status === 'pending') {
-                  badgeColor = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                  badgeText = 'در انتظار ارسال'
-                } else {
-                  badgeColor = 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
-                  badgeText = 'در حال ساخت'
-                }
-                const canMarkDelivered = o.status === 'arrived' || o.status === 'ready'
-
-                return (
-                  <div
-                    key={o.id}
-                    data-testid="patient-lab-order-card"
-                    className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm space-y-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1 text-right">
-                        <h4 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 mb-1 truncate">
-                          {o.work_type || 'سفارش لابراتوار'}
-                        </h4>
-                        <div className="flex items-center gap-2.5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
-                          {o.tooth_number && <span>دندان: {toothLabel(o.tooth_number)}</span>}
-                          {o.shade && <span>رنگ: {o.shade}</span>}
-                          {o.doctor_id && <span>{getDoctorName(o.doctor_id)}</span>}
-                        </div>
-                      </div>
-                      <span
-                        data-testid="patient-lab-status-badge"
-                        className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeColor}`}
-                      >
-                        {badgeText}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] pt-1 border-t border-slate-100 dark:border-slate-800/80">
-                      <div className="flex items-center gap-3 flex-wrap text-slate-500 dark:text-slate-400">
-                        <span>ارسال: {toJalaliStringPretty(o.sent_at || o.created_at)}</span>
-                        {o.deadline && (
-                          <span className="font-bold text-amber-700 dark:text-amber-300">
-                            موعد: {toJalaliStringPretty(o.deadline)}
-                          </span>
-                        )}
-                      </div>
-                      {o.cost != null && (
-                        <span className="text-xs font-black text-rose-700 dark:text-rose-300 tabular-nums whitespace-nowrap">
-                          {formatCurrency(o.cost)} ت
-                        </span>
-                      )}
-                    </div>
-
-                    {(canMarkDelivered || canManagerEdit) && (
-                      <div className="flex items-center gap-2 pt-1">
-                        {canMarkDelivered && (
-                          <button
-                            type="button"
-                            data-testid="patient-lab-deliver-btn"
-                            onClick={async () => {
-                              try {
-                                const nowIso = new Date().toISOString()
-                                await updateLabOrder(o.id, { status: 'delivered', received_at: nowIso })
-                                setLabOrders((prev) =>
-                                  prev.map((item) =>
-                                    item.id === o.id ? { ...item, status: 'delivered', received_at: nowIso } : item
-                                  )
-                                )
-                                showToast('success', 'کار لابراتوار با موفقیت به بیمار تحویل داده شد')
-                              } catch {
-                                showToast('error', 'خطا در ثبت تحویل به بیمار')
-                              }
-                            }}
-                            className="flex-1 min-h-[42px] px-3 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/50 border border-purple-200/80 dark:border-purple-800/60 text-purple-700 dark:text-purple-200 text-xs font-black transition-colors cursor-pointer touch-manipulation"
-                          >
-                            تحویل به بیمار
-                          </button>
-                        )}
-                        {canManagerEdit && (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditLabOrder(o)}
-                            aria-label={`ویرایش سفارش لابراتوار ${o.work_type || ''}`}
-                            className="min-h-[42px] px-3 rounded-xl bg-primary-50/75 dark:bg-primary-950/50 border-0 text-primary-700 dark:text-teal-300 hover:bg-primary-100 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer touch-manipulation"
-                          >
-                            <Edit2 size={13} />
-                            ویرایش
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-          </div>
-        )}
-      </div>
-    )
-  }
+          )
+          showToast('success', 'کار لابراتوار با موفقیت به بیمار تحویل داده شد')
+        } catch {
+          showToast('error', 'خطا در ثبت تحویل به بیمار')
+        }
+      }}
+    />
+  )
 
   // ===========================================================================
   // Render: Staged Treatment Plan (Phases) Tab

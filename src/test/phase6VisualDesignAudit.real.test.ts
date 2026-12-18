@@ -94,7 +94,8 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
     const pdSrc = read('src/pages/PatientDetail.tsx')
     expect(pdSrc).toContain("id: 'safteh'")
     expect(pdSrc).toContain('scopedPatientId={patient.id}')
-    expect(pdSrc).toContain('data-testid="patient-implant-7stepper"')
+    const implantsTabSrc = read('src/components/patient-detail/PatientImplantsTab.tsx')
+    expect(implantsTabSrc).toContain('data-testid="patient-implant-7stepper"')
     expect(pdSrc).toContain('[unicode-bidi:isolate]')
 
     const archSrc = read('src/components/ToothArchSelect.tsx')

@@ -7,6 +7,9 @@
 /* Mobile Data-First Density: clean spacing without CLS jumps or CSS conflicts */
 @media (max-width: 639px) {
   /* Keep hero stat strips readable in 2 balanced columns on narrow phones instead of 4 cramped micro-columns */
+  :where(#root) [data-testid$="-quick-stats"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
   :where(#root) .obsidian-hero-banner .grid-cols-2:not(.patient-action-grid),
   :where(#root) [data-testid$="-quick-stats"] {
     gap: 0.45rem !important;

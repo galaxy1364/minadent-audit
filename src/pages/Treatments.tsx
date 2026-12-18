@@ -1,5 +1,4 @@
 import { clinicLocalDate } from '../lib/clinicDate'
-import { isPaymentCounted } from '../lib/finance'
 // Treatments.tsx — Full Treatment Management with Encounter creation, Dental Chart, Billing & Lab referral
 import React from 'react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
@@ -132,6 +131,12 @@ import { chimes } from '../lib/chimes'
 import { findLinkedLabOrder, decideLabHandoff } from '../lib/labHandoff'
 import { calcEncounterTotal, calcPatientBalance } from '../lib/finance'
 import { TreatmentNestedDetailDrawer } from '../components/TreatmentNestedDetailDrawer'
+import { CardFinanceBar, CardToothAndProcedure, PriceDisplay } from '../components/UnifiedCardSlots'
+import {
+  DentifyProPaymentModal,
+  type UnifiedPaymentInitialValues,
+} from '../components/DentifyProPaymentModal'
+import { executeCanonicalPaymentSubmission } from '../lib/paymentSubmission'
 import { startingStepIndex, toothStepMode, seededSummary, findProcedureChain } from '../lib/treatmentWizardFlow'
 import { evaluateClinicalPrerequisites } from '../lib/clinicalPrerequisites'
 import { buildChartHandoff } from '../lib/chartHandoff'
@@ -262,6 +267,10 @@ export default function Treatments() {
   const [inventoryItems, setInventoryItems] = useState<InventoryItemWithRelations[]>([])
   const [expandedPatients, setExpandedPatients] = useState<Set<string>>(new Set())
   const [selectedTreatmentGroup, setSelectedTreatmentGroup] = useState<any | null>(null)
+  const [quickPayTarget, setQuickPayTarget] = useState<{
+    patientId: string
+    initialValues?: UnifiedPaymentInitialValues
+  } | null>(null)
   const [loading, setLoading] = useState(true)
   const initialLoadSettled = useRef(false)
 
@@ -792,9 +801,16 @@ export default function Treatments() {
     const totalEncounters = encounters.length
     const inProgress = encounters.filter((e) => e.status === 'in_progress').length
     const completed = encounters.filter((e) => e.status === 'completed').length
-    const totalRevenue = encounters.reduce((sum, e) => sum + (e.total_amount || 0), 0)
-    return { totalEncounters, inProgress, completed, totalRevenue }
-  }, [encounters])
+    let totalRevenue = 0
+    let totalPaid = 0
+    let totalRemaining = 0
+    patientBalancesMap.forEach((b) => {
+      totalRevenue += b.totalCost
+      totalPaid += b.paid
+      totalRemaining += Math.max(0, b.balance)
+    })
+    return { totalEncounters, inProgress, completed, totalRevenue, totalPaid, totalRemaining }
+  }, [encounters, patientBalancesMap])
 
   const categoryChartData = useMemo(() => {
     const counts: Record<string, number> = {}
@@ -1839,9 +1855,7 @@ export default function Treatments() {
               <Users size={12} />
               <span>تعرفه کل</span>
             </div>
-            <p className="text-xs font-black text-gray-800 dark:text-white tabular-nums truncate">
-              {toPersianDigits(formatCurrency(stats.totalRevenue))}
-            </p>
+            <PriceDisplay amount={stats.totalRevenue} unit="ت" size="xs" className="justify-center" />
           </button>
           <button
             type="button"
@@ -1853,9 +1867,12 @@ export default function Treatments() {
               <FlaskConical size={12} />
               <span>لابراتوار</span>
             </div>
-            <p className="text-xs font-black text-gray-800 dark:text-white tabular-nums truncate">
-              {toPersianDigits(formatCurrency(labOrders.filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + (o.cost || 0), 0)))}
-            </p>
+            <PriceDisplay
+              amount={labOrders.filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + (o.cost || 0), 0)}
+              unit="ت"
+              size="xs"
+              className="justify-center"
+            />
           </button>
           <button
             type="button"
@@ -1873,10 +1890,10 @@ export default function Treatments() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between mt-2.5 px-1 text-[10px] text-gray-400">
-          <span>کل: <b className="text-gray-700 dark:text-slate-200 tabular-nums">{toPersianDigits(formatCurrency(stats.totalRevenue))}</b> ت</span>
-          <span>پرداخت‌شده: <b className="text-green-600 tabular-nums">{toPersianDigits(formatCurrency(payments.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount || 0), 0)))}</b></span>
-          <span>باقی: <b className="text-red-500 tabular-nums">{toPersianDigits(formatCurrency(Math.max(0, stats.totalRevenue - payments.filter((p) => isPaymentCounted(p)).reduce((sum, p) => sum + (p.amount || 0), 0))))}</b></span>
+        <div className="flex items-center justify-between flex-wrap gap-2 mt-2.5 px-1 text-[10px] text-gray-500">
+          <PriceDisplay amount={stats.totalRevenue} label="کل" unit="ت" size="xs" />
+          <PriceDisplay amount={stats.totalPaid} label="پرداخت‌شده" unit="ت" tone="success" size="xs" />
+          <PriceDisplay amount={stats.totalRemaining} label="باقی" unit="ت" tone="danger" size="xs" />
         </div>
       </div>
 
@@ -1977,12 +1994,17 @@ export default function Treatments() {
                     : primaryStatus === 'planned'
                       ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/80'
                       : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80'
-              const firstTreat = patTreats[0]
+              const firstTreat =
+                activePatTreats.find((t) => Boolean(t.tooth_number)) || activePatTreats[0] || patTreats[0]
               const proc = (firstTreat as any)?.procedure || procedures.find((pr) => pr.code === firstTreat?.procedure_code)
-              const procName = proc?.name || (g.encounters[0] as any)?.diagnosis || 'ثبت درمان'
+              const procName = proc?.name || firstTreat?.procedure_name || (g.encounters[0] as any)?.diagnosis || 'ثبت درمان'
               const toothNum = firstTreat?.tooth_number || ''
-              const toothPalmer = toothNum ? toothLabel(toothNum) || toPersianDigits(toothNum) : 'بدون دندان مشخص'
               const fileNumber = p?.file_number ? toPersianDigits(p.file_number) : '—'
+              const docId = g.encounters[0]?.doctor_id || firstTreat?.doctor_id || null
+              const primaryDoctor = docId ? doctorMap.get(docId) : null
+              const primaryDoctorLabel = primaryDoctor?.name
+                ? formatDoctorTitle(primaryDoctor.name)
+                : primaryDoctor?.specialty || 'پزشک معالج'
 
               return (
                 <div
@@ -2012,11 +2034,14 @@ export default function Treatments() {
                             }}
                             className="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 text-right cursor-pointer leading-snug"
                           >
-                            {name} • {procName}
+                            {name}
                           </button>
+                          <span className="text-2xs font-bold text-slate-400">پرونده {fileNumber}</span>
                         </div>
+                        <CardToothAndProcedure toothNumber={toothNum} procedureName={procName} className="mt-1" />
                         <p className="text-2xs text-slate-500 dark:text-slate-400 mt-1 truncate">
-                          پرونده بیمار: {fileNumber} • دندان انتخاب‌شده (پالمر): {toothPalmer}
+                          {primaryDoctorLabel}
+                          {g.lastVisitDate ? ` • ${toJalaliDisplay(g.lastVisitDate)}` : ''}
                         </p>
                       </div>
                     </div>
@@ -2047,33 +2072,50 @@ export default function Treatments() {
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                       تشخیص: {(g.encounters[0] as any)?.diagnosis || 'ثبت‌نشده'}
                     </p>
-                    <div className="flex items-center justify-start gap-1.5 text-2xs font-medium text-slate-500 dark:text-slate-400">
-                      <Layers size={13} className="text-slate-400" />
-                      <span>{g.treatmentCount > 0 ? `${toPersianDigits(g.treatmentCount)} خدمت ثبت‌شده` : 'بدون ریز خدمت'}</span>
-                    </div>
-                  </div>
-
-                  {/* Bottom Financial Row (Bolt Match: Total Right, Remaining Left) */}
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-black">
-                    <span className="text-purple-700 dark:text-purple-300 tabular-nums">
-                      {toPersianDigits(formatCurrency(g.finance.totalCost ?? 0))} ت
-                    </span>
-                    <div>
-                      {owes ? (
-                        <span className="text-rose-600 dark:text-rose-400 tabular-nums">
-                          باقی: {toPersianDigits(formatCurrency(g.finance.balance))} ت
-                        </span>
-                      ) : g.finance.balance < 0 ? (
-                        <span className="text-sky-700 dark:text-sky-300 px-2.5 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 tabular-nums">
-                          بستانکار: {toPersianDigits(formatCurrency(Math.abs(g.finance.balance)))} ت
-                        </span>
-                      ) : (
-                        <span className="text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40">
-                          تسویه
+                    <div className="flex items-center justify-start gap-2 flex-wrap text-2xs font-medium text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1">
+                        <Layers size={13} className="text-slate-400" />
+                        {g.treatmentCount > 0 ? `${toPersianDigits(g.treatmentCount)} خدمت ثبت‌شده` : 'بدون ریز خدمت'}
+                      </span>
+                      {g.finance.bouncedChequeCount > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/70 font-black">
+                          <AlertTriangle size={11} />
+                          {toPersianDigits(g.finance.bouncedChequeCount)} چک برگشتی
                         </span>
                       )}
                     </div>
                   </div>
+
+                  {/* Standardized 3-Column Financial Standing + Quick Payment Action */}
+                  <CardFinanceBar
+                    totalCost={g.finance.totalCost ?? 0}
+                    paid={g.finance.paid ?? 0}
+                    balance={g.finance.balance ?? 0}
+                  />
+                  {owes && (
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          h.confirm()
+                          setQuickPayTarget({
+                            patientId: g.patientId,
+                            initialValues: {
+                              amount: Math.max(0, Math.round(g.finance.balance)),
+                              doctorId: docId || undefined,
+                              toothNumber: toothNum || undefined,
+                              treatmentId: firstTreat?.id,
+                              encounterId: g.encounters[0]?.id,
+                            },
+                          })
+                        }}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                      >
+                        <DollarSign size={14} /> ثبت دریافتی
+                      </button>
+                    </div>
+                  )}
 
                     {open && (
                       <div className="border-t border-slate-100 dark:border-slate-700">
@@ -2091,9 +2133,9 @@ export default function Treatments() {
                             className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                           >
                             <p className="text-2xs text-slate-400">کل هزینه</p>
-                            <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-0.5">
-                              {formatCurrency(g.finance.totalCost)}
-                            </p>
+                            <div className="mt-0.5 flex justify-center">
+                              <PriceDisplay amount={g.finance.totalCost ?? 0} unit="ت" size="xs" />
+                            </div>
                           </button>
                           <button
                             type="button"
@@ -2108,9 +2150,9 @@ export default function Treatments() {
                             className="bg-white dark:bg-slate-800 min-h-[44px] p-2.5 text-center hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors cursor-pointer"
                           >
                             <p className="text-2xs text-slate-400">پرداختی</p>
-                            <p className="text-xs font-bold text-success-600 mt-0.5">
-                              {formatCurrency(g.finance.paid)}
-                            </p>
+                            <div className="mt-0.5 flex justify-center">
+                              <PriceDisplay amount={g.finance.paid ?? 0} unit="ت" tone="success" size="xs" />
+                            </div>
                           </button>
                           <button
                             type="button"
@@ -2127,17 +2169,18 @@ export default function Treatments() {
                             <p className="text-2xs text-slate-400">
                               {g.finance.balance < 0 ? 'بستانکار' : owes ? 'مانده بدهی' : 'وضعیت مالی'}
                             </p>
-                            <p
-                              className={`text-xs font-bold mt-0.5 ${
-                                owes
-                                  ? 'text-error-600'
-                                  : g.finance.balance < 0
-                                    ? 'text-sky-600 dark:text-sky-400'
-                                    : 'text-success-600'
-                              }`}
-                            >
-                              {g.finance.balance === 0 ? 'تسویه' : formatCurrency(Math.abs(g.finance.balance))}
-                            </p>
+                            <div className="mt-0.5 flex justify-center">
+                              {g.finance.balance === 0 ? (
+                                <span className="text-xs font-bold text-success-600">تسویه</span>
+                              ) : (
+                                <PriceDisplay
+                                  amount={Math.abs(g.finance.balance)}
+                                  unit="ت"
+                                  tone={owes ? 'danger' : 'credit'}
+                                  size="xs"
+                                />
+                              )}
+                            </div>
                           </button>
                         </div>
                         {(g.finance.pendingChequeCount > 0 || g.finance.remainingInstallmentCount > 0) && (
@@ -2813,11 +2856,11 @@ export default function Treatments() {
 
             {/* Treatments list */}
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <Stethoscope size={14} /> درمان‌ها
                 </h4>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Button
                     size="sm"
                     variant="secondary"
@@ -3342,7 +3385,7 @@ export default function Treatments() {
                     </div>
                   )
                 })()}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <Input
                     label="تعداد"
                     value={treatForm.quantity}
@@ -4024,7 +4067,7 @@ export default function Treatments() {
                         </button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <Input
                         label="تعداد"
                         type="text"
@@ -4281,7 +4324,7 @@ export default function Treatments() {
           doctorName={(() => {
             const docId = selectedTreatmentGroup.encounters[0]?.doctor_id
             const d = doctors.find((doc) => doc.id === docId)
-            return d?.name ? `دکتر ${d.name}` : 'پزشک معالج'
+            return d?.name ? formatDoctorTitle(d.name) : 'پزشک معالج'
           })()}
           diagnosis={(selectedTreatmentGroup.encounters[0] as any)?.diagnosis || ''}
           status={selectedTreatmentGroup.encounters[0]?.status || 'completed'}
@@ -4289,12 +4332,48 @@ export default function Treatments() {
           paidAmount={selectedTreatmentGroup.finance.paid ?? 0}
           treatments={selectedTreatmentGroup.encounters.flatMap((e: any) => e.treatments || [])}
           onOpenQuickPayment={() => {
-            navigate(`/patients/${selectedTreatmentGroup.patientId}`, {
-              state: { initialTab: 'payments', openPaymentModal: true },
+            const firstTreat = selectedTreatmentGroup.encounters.flatMap((e: any) => e.treatments || []).find((t: any) => t.status !== 'cancelled')
+            setQuickPayTarget({
+              patientId: selectedTreatmentGroup.patientId,
+              initialValues: {
+                amount: Math.max(0, Math.round(selectedTreatmentGroup.finance.balance ?? 0)),
+                doctorId: selectedTreatmentGroup.encounters[0]?.doctor_id || firstTreat?.doctor_id || undefined,
+                toothNumber: firstTreat?.tooth_number || undefined,
+                treatmentId: firstTreat?.id,
+                encounterId: selectedTreatmentGroup.encounters[0]?.id,
+              },
             })
           }}
         />
       )}
+
+      {/* Quick In-Place Payment Modal from Treatments */}
+      <DentifyProPaymentModal
+        open={!!quickPayTarget}
+        onClose={() => setQuickPayTarget(null)}
+        patientId={quickPayTarget?.patientId}
+        patients={patients}
+        patientBalancesMap={patientBalancesMap}
+        payments={payments}
+        doctors={doctors}
+        treatments={treatments}
+        implantCases={implantCases}
+        labOrders={labOrders}
+        initialValues={quickPayTarget?.initialValues}
+        sourceLabel="درمان‌ها"
+        onSuccess={async (payload) => {
+          const targetId = payload.patientId || quickPayTarget?.patientId
+          if (!targetId) return
+          await executeCanonicalPaymentSubmission({
+            payload,
+            patientId: targetId,
+            sourceLabel: 'بخش درمان‌ها',
+            createdBy: profile?.id || null,
+          })
+          setQuickPayTarget(null)
+          await loadData()
+        }}
+      />
     </div>
   )
 }

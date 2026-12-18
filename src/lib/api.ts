@@ -601,12 +601,21 @@ export async function fetchEncounters(patientId?: string): Promise<EncounterWith
   items.sort((a, b) => (b.encounter_date || '').localeCompare(a.encounter_date || ''))
   const patients = await db.patients.where('clinic_id').equals(CLINIC_ID).toArray()
   const doctors = await db.doctors.where('clinic_id').equals(CLINIC_ID).toArray()
+  const allTreatments = await db.treatments.where('clinic_id').equals(CLINIC_ID).toArray()
   const pMap = new Map(patients.map((p) => [p.id, p]))
   const dMap = new Map(doctors.map((d) => [d.id, d]))
+  const tMap = new Map<string, Treatment[]>()
+  for (const t of allTreatments) {
+    if (!t.encounter_id) continue
+    const list = tMap.get(t.encounter_id)
+    if (list) list.push(t)
+    else tMap.set(t.encounter_id, [t])
+  }
   return items.map((e) => ({
     ...e,
     patient: pMap.get(e.patient_id as string) ?? null,
     doctor: dMap.get(e.doctor_id as string) ?? null,
+    treatments: tMap.get(e.id) ?? [],
   }))
 }
 

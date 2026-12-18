@@ -32,7 +32,6 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import {
   Smile,
   Plus,
-  Search,
   Edit2,
   Eye,
   Package,
@@ -51,6 +50,7 @@ import {
 } from 'lucide-react'
 import { printImplantPassport } from '../lib/implantPassport'
 import { ImplantNestedDossierDrawer } from '../components/ImplantNestedDossierDrawer'
+import { CardFinanceBar } from '../components/UnifiedCardSlots'
 import { DentifyProImplantProtocolModal } from '../components/DentifyProImplantProtocolModal'
 import { DentifyProPaymentModal } from '../components/DentifyProPaymentModal'
 import { executeCanonicalPaymentSubmission } from '../lib/paymentSubmission'
@@ -1035,7 +1035,7 @@ export default function Implants() {
       <div className="flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()} data-testid="implant-7-stepper">
         {/* Single Accurate Interconnected 7-Circle Stepper */}
         <div className="w-full space-y-1">
-          <div dir="ltr" className="w-full py-0.5">
+          <div dir="rtl" className="w-full py-0.5">
             <div className="relative flex items-center justify-between w-full">
               <div className="absolute top-1/2 left-4 right-4 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-700 -z-0 rounded-full" />
 
@@ -1459,19 +1459,6 @@ export default function Implants() {
           </div>
         </div>
 
-        {/* Clean Frosted Search Pill Inside Header Card (Screenshot 001454) */}
-        <div className="relative">
-          <Search size={17} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جستجو بیمار یا برند ایمپلنت..."
-            aria-label="جستجوی پرونده‌های ایمپلنت"
-            className="dt-search-pill w-full min-h-[46px] pr-10 pl-3 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
-          />
-        </div>
-
         {/* High-Contrast Pastel Pipeline Capsules */}
         <div data-testid="implants-quick-stats" className="grid grid-cols-4 gap-1.5 text-center">
           <div className="p-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-white/90 dark:border-slate-700/60">
@@ -1719,23 +1706,12 @@ export default function Implants() {
                   )}
                 </div>
 
-                {/* Row 3: Bolt-Matched Cost Right / Remaining Left */}
-                <div className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 text-xs font-black">
-                  <span className="text-cyan-700 dark:text-cyan-300 tabular-nums whitespace-nowrap">
-                    {formatCurrency(totalCaseCost)} ت
-                  </span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {remaining > 0 ? (
-                      <span className="text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">
-                        باقی: {formatCurrency(remaining)} ت
-                      </span>
-                    ) : (
-                      <span className="text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                        تسویه
-                      </span>
-                    )}
-                  </div>
-                </div>
+                {/* Row 3: Unified Total / Paid / Remaining Finance Standing */}
+                <CardFinanceBar
+                  totalCost={totalCaseCost}
+                  paid={paidCaseAmount}
+                  balance={totalCaseCost - paidCaseAmount}
+                />
 
                 {/* Compact Osseointegration Timeline */}
                 {renderTimeline(c)}
@@ -1743,7 +1719,7 @@ export default function Implants() {
                 {/* Row 4: Single-Row Scrollable Action Rail (zero multi-row wrapping on mobile) */}
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x [overscroll-behavior-x:contain] pt-1.5 border-t border-slate-100 dark:border-slate-800"
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-rail-affordance touch-pan-x [overscroll-behavior-x:contain] pt-1.5 border-t border-slate-100 dark:border-slate-800"
                 >
                   <button
                     type="button"
@@ -1771,8 +1747,6 @@ export default function Implants() {
                       href={`sms:+${cleanPhone}?body=${encodeURIComponent(
                         `سلام ${patientName(c)} عزیز، پیگیری درمان ایمپلنت دندان ${c.tooth_number ? toothLabel(c.tooth_number) : '-'} (${getBrandLabel(c.brand)}) — مرحله: ${meta.label}`
                       )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 press-scale cursor-pointer touch-manipulation"
                       title={`ارسال پیامک به ${patientName(c)}`}
                       aria-label={`ارسال پیامک به ${patientName(c)}`}
@@ -1835,7 +1809,6 @@ export default function Implants() {
                     type="button"
                     onClick={() => {
                       h.tap()
-                      const remaining = Math.max(0, (c.total_cost || 0) - (c.paid_amount || 0))
                       setImplantPaymentTarget({ caseItem: c, remaining })
                     }}
                     className="shrink-0 whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-2xs sm:text-xs font-bold hover:bg-emerald-100 border border-emerald-200/70 press-scale cursor-pointer touch-manipulation"
@@ -2573,6 +2546,12 @@ export default function Implants() {
         patient={selectedDossierCase?.patient}
         surgeon={doctors.find((d) => d.id === selectedDossierCase?.doctor_id)}
         prosthesisDoctor={doctors.find((d) => d.id === selectedDossierCase?.prosthesis_doctor_id)}
+        costItems={selectedDossierCase ? allCostItems.filter((i) => i.implant_case_id === selectedDossierCase.id) : []}
+        linkedLabOrder={
+          selectedDossierCase?.lab_order_id
+            ? labOrders.find((o) => o.id === selectedDossierCase.lab_order_id) || null
+            : null
+        }
         onAdvanceMilestone={(key) => {
           if (selectedDossierCase) advanceImplantStep(selectedDossierCase, key)
         }}
@@ -2586,6 +2565,15 @@ export default function Implants() {
         }}
         onSettleProsthesis={() => {
           if (selectedDossierCase) handleSettleProsthesis(selectedDossierCase)
+        }}
+        onOpenPayment={() => {
+          if (!selectedDossierCase) return
+          const totalCaseCost = caseTotal(
+            selectedDossierCase.total_cost,
+            allCostItems.filter((i) => i.implant_case_id === selectedDossierCase.id)
+          )
+          const remaining = Math.max(0, totalCaseCost - (selectedDossierCase.paid_amount || 0))
+          setImplantPaymentTarget({ caseItem: selectedDossierCase, remaining })
         }}
       />
 

@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `018`
-- **Last Updated**: `2026-12-18T18:32:00Z`
+- **Continuity Number**: `019`
+- **Last Updated**: `2026-12-18T20:52:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_DvaqNdPx2zb9tRZrLHZn6DeqmEPT`, `READY`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R`, `READY`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -46,4 +46,7 @@
   - `node scripts/protocol/registry-runner.mjs` -> **`7/7 PASS_CANDIDATE`**
   - `npx playwright test --reporter=list` -> **`22/22 PASS` (`desktop-chromium` 11/11 + `mobile-iphone` 11/11, `2.0m`)**
   - **Live URL Browser + `curl` Verification (`https://minadent-audit.vercel.app`)**: Verified updated CSP HTTP header (`sha256-U4yQFc5hU9vCWcg+u1gGjKxHW5i95J73EmnIC43Jbwk=`), `0` Supabase credential warnings, `0` console errors on cache-busted load, interactive Telemetry/Supabase SQL tabs in `?demo=1#/settings`, and `0px` mobile `390×844` overflow across Dashboard, Patients, Billing, and Settings.
-- **Next Exact Action**: Deploy `dpl_DvaqNdPx2zb9tRZrLHZn6DeqmEPT` live at `https://minadent-audit.vercel.app` (`READY`). Optional owner-only task: execute bundled SQL scripts from `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL درون برنامه` inside Supabase SQL Editor (requires service-role/dashboard SQL privileges).
+- **Phase 7 Unified Card Skeleton, Iranian Workflow Alignment & E2E Verification (`MD-CHG-G13-0001`, `MD-EVD-0019`)**:
+  - Unified all clinical/financial cards via `<PriceDisplay>`, `<CardToothAndProcedure>`, & `<CardFinanceBar>` (`src/components/UnifiedCardSlots.tsx`), hydrated `fetchEncounters().treatments`, tracked bounced cheques in `patientTreatmentGroups.ts`, wired `Billing` -> `PatientFinanceOverview` installment/cheque callbacks + `DentifyProPaymentModal` `<CurrencyInput>` + inline Sayad validation + Treatments quick settlement, ordered today's Appointments queue cleanly with inline status/checkout actions + `arrived` drawer step, restored Patient card clinical expansion with verified WCAG contrast, fixed Laboratory clinic receipt (`arrived` vs `delivered`), aligned Implants RTL timeline & `caseTotal()` & Reminders real actions/dates/amounts, and exposed Prescriptions mobile MRD.
+  - Verified post-final-edit: `npx eslint . --max-warnings=0` (`0` errors/`0` warnings), `npm run build` (`local_dist_has_supabase_co=True`), `vitest run` (`23/23` files, `97/97` tests PASS), `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), `playwright test` (`22/22` Desktop+Mobile WCAG 2.2 AA), and live `minadent-audit.vercel.app` (`dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R`, `0` console errors, `0px` `390×844` overflow).
+- **Next Exact Action**: Deployed `dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R` live at `https://minadent-audit.vercel.app` (`READY`) and pushed to GitHub (`galaxy1364/minadent-audit`). Owner-only optional tasks: apply SQL migrations via `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase SQL Editor, upgrade Mobbin if paid MCP templates are wanted, and verify physical iOS/Android UAT.

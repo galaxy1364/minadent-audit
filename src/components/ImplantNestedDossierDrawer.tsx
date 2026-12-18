@@ -15,11 +15,14 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { FlootNestedDrawer } from './FlootNestedDrawer'
-import { ImplantCaseWithRelations, Patient, Doctor } from '../types'
+import { ImplantCaseWithRelations, ImplantCostItem, LabOrder, Patient, Doctor } from '../types'
 import { toothLabel } from '../lib/toothLabel'
-import { formatCurrency, toPersianDigits } from '../lib/persianDate'
+import { toPersianDigits, toJalaliStringPretty } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { implantMilestones, nextImplantAction, implantPhase } from '../lib/implantMilestones'
+import { caseTotal } from '../lib/implantCosting'
+import { formatDoctorTitle } from '../lib/doctorName'
+import { CardFinanceBar } from './UnifiedCardSlots'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 
@@ -30,11 +33,14 @@ export interface ImplantNestedDossierDrawerProps {
   patient?: Patient | null
   surgeon?: Doctor | null
   prosthesisDoctor?: Doctor | null
+  costItems?: ImplantCostItem[]
+  linkedLabOrder?: LabOrder | null
   onAdvanceMilestone?: (milestoneKey: string) => void
   onOpenPassport?: () => void
   onOpenAddComponent?: () => void
   onSettleSurgery?: () => void
   onSettleProsthesis?: () => void
+  onOpenPayment?: () => void
 }
 
 export function ImplantNestedDossierDrawer({
@@ -44,11 +50,14 @@ export function ImplantNestedDossierDrawer({
   patient,
   surgeon,
   prosthesisDoctor,
+  costItems = [],
+  linkedLabOrder = null,
   onAdvanceMilestone,
   onOpenPassport,
   onOpenAddComponent,
   onSettleSurgery,
   onSettleProsthesis: _onSettleProsthesis,
+  onOpenPayment,
 }: ImplantNestedDossierDrawerProps) {
   const [activeTab, setActiveTab] = useState<'milestones' | 'technical' | 'lab' | 'finance'>('milestones')
   const [nestedSubDrawer, setNestedSubDrawer] = useState<'none' | 'passport_preview' | 'settlement_confirm'>('none')
@@ -63,7 +72,7 @@ export function ImplantNestedDossierDrawer({
   const nextAction = nextImplantAction(implantCase as never, today)
   const phase = implantPhase(implantCase as never, today)
 
-  const totalCost = implantCase.total_cost || 0
+  const totalCost = caseTotal(implantCase.total_cost, costItems)
   const paidAmount = implantCase.paid_amount || 0
   const remainingDebt = Math.max(0, totalCost - paidAmount)
 
@@ -200,6 +209,7 @@ export function ImplantNestedDossierDrawer({
                             {m.label}
                           </p>
                           <p className="text-3xs text-slate-400">
+                            {m.date ? `تاریخ: ${toJalaliStringPretty(m.date)} · ` : ''}
                             {m.done ? 'ثبت و تکمیل شده' : isNext ? 'مرحله جاری در انتظار اقدام' : 'مرحله بعدی'}
                           </p>
                         </div>
@@ -297,7 +307,17 @@ export function ImplantNestedDossierDrawer({
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700 text-3xs font-black">
-                {implantCase.lab_order_id ? 'سفارش متصل است' : 'آماده قالب‌گیری'}
+                {linkedLabOrder
+                  ? linkedLabOrder.status === 'delivered'
+                    ? 'تحویل بیمار'
+                    : linkedLabOrder.status === 'ready' || linkedLabOrder.status === 'received' || linkedLabOrder.work_done
+                      ? 'آماده تحویل در مطب'
+                      : linkedLabOrder.status === 'in_progress'
+                        ? 'در حال ساخت لابراتوار'
+                        : 'سفارش ارسال‌شده'
+                  : implantCase.lab_order_id
+                    ? 'سفارش متصل است'
+                    : 'آماده قالب‌گیری'}
               </span>
             </div>
 
@@ -311,7 +331,11 @@ export function ImplantNestedDossierDrawer({
               <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-0.5">پزشک پروتز</span>
                 <span className="font-bold text-slate-800 dark:text-slate-100">
-                  {prosthesisDoctor?.name ? `دکتر ${prosthesisDoctor.name}` : surgeon?.name ? `دکتر ${surgeon.name}` : 'پزشک مطب'}
+                  {prosthesisDoctor?.name
+                    ? formatDoctorTitle(prosthesisDoctor.name)
+                    : surgeon?.name
+                      ? formatDoctorTitle(surgeon.name)
+                      : 'پزشک مطب'}
                 </span>
               </div>
             </div>
@@ -322,36 +346,21 @@ export function ImplantNestedDossierDrawer({
         {activeTab === 'finance' && (
           <div className="space-y-3.5">
             {/* Clinic Ledger Box */}
-            <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-blue-900 dark:text-blue-200">
-                  دفتر مطالبات کلینیک از بیمار
-                </span>
-                <span className="text-2xs font-bold text-blue-600">صندوق مطب</span>
-              </div>
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-blue-100 dark:border-blue-900/40">
-                <span className="text-slate-500">کل هزینه ایمپلنت:</span>
-                <span className="font-black text-slate-800 dark:text-slate-100">
-                  {toPersianDigits(formatCurrency(totalCost))} تومان
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">پرداختی بیمار:</span>
-                <span className="font-black text-emerald-600 dark:text-emerald-400">
-                  {toPersianDigits(formatCurrency(paidAmount))} تومان
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">باقی‌مانده بدهی بیمار:</span>
-                <span className={`font-black ${remainingDebt > 0 ? 'text-rose-600' : remainingDebt < 0 ? 'text-sky-600' : 'text-emerald-600'}`}>
-                  {remainingDebt > 0
-                    ? `${toPersianDigits(formatCurrency(remainingDebt))} تومان`
-                    : remainingDebt < 0
-                      ? `${toPersianDigits(formatCurrency(Math.abs(remainingDebt)))} تومان بستانکار`
-                      : 'تسویه کامل'}
-                </span>
-              </div>
-            </div>
+            <CardFinanceBar totalCost={totalCost} paid={paidAmount} balance={totalCost - paidAmount} />
+
+            {remainingDebt > 0 && onOpenPayment && (
+              <button
+                type="button"
+                onClick={() => {
+                  h.confirm()
+                  onOpenPayment()
+                  onClose()
+                }}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm cursor-pointer touch-manipulation"
+              >
+                <DollarSign size={14} /> ثبت دریافتی / تسویه ایمپلنت
+              </button>
+            )}
 
             {/* Doctor Ledger Box */}
             <div className="p-4 rounded-2xl bg-violet-50/60 dark:bg-violet-950/30 border border-violet-200/80 dark:border-violet-900/60 space-y-2">
@@ -360,7 +369,7 @@ export function ImplantNestedDossierDrawer({
                   دفتر کارکرد و دستمزد جراح (مستقل از وصول بیمار)
                 </span>
                 <span className="text-2xs font-bold text-violet-600">
-                  {surgeon?.name ? `دکتر ${surgeon.name}` : 'جراح مطب'}
+                  {surgeon?.name ? formatDoctorTitle(surgeon.name) : 'جراح مطب'}
                 </span>
               </div>
               <p className="text-3xs text-slate-500 dark:text-slate-400">

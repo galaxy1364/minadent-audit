@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Calendar,
   ChevronLeft,
+  ChevronDown,
   Eye,
   EyeOff,
   Edit2,
@@ -48,6 +49,7 @@ import { usePrivacyMode } from '../lib/privacyMask'
 import { Patient, PatientInput, Treatment, Payment, Cheque, Installment, PaymentPlan, LabOrder } from '../types'
 import { createPatient, createPayment } from '../lib/api'
 import { buildCanonicalPaymentNotes, formatToothForPaymentDisplay } from '../lib/unifiedPayment'
+import { PriceDisplay } from './UnifiedCardSlots'
 import { recordAuditLog } from '../lib/auditLogger'
 import { showToast, Spinner } from './ui'
 import { summariseCheques } from '../lib/chequeSummary'
@@ -232,7 +234,7 @@ export function MobilePatientsDemo({
   const [rxModalPatient, setRxModalPatient] = useState<Patient | null>(null)
   const [newPatientModalOpen, setNewPatientModalOpen] = useState(false)
   const [qrKioskModalOpen, setQrKioskModalOpen] = useState(false)
-  const [expandedClinicalCardId] = useState<string | null>(null)
+  const [expandedClinicalCardId, setExpandedClinicalCardId] = useState<string | null>(null)
   const [activeCardPatientId, setActiveCardPatientId] = useState<string | null>(null)
   const [actionMenuPatientId, setActionMenuPatientId] = useState<string | null>(null)
   const [consentPatientId, setConsentPatientId] = useState('')
@@ -1662,10 +1664,18 @@ export function MobilePatientsDemo({
 
                           {/* Middle: Clean Name + Phone & Unboxed Colored Inline Tags (Screenshot 000700) */}
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 min-w-0">
+                            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                               <h3 className="text-[15px] font-black text-slate-800 dark:text-slate-100 leading-snug truncate">
                                 {patient.first_name} {patient.last_name}
                               </h3>
+                              {patient.file_number && (
+                                <span
+                                  dir="ltr"
+                                  className="inline-block [unicode-bidi:isolate] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-amber-200 border border-slate-200/80 dark:border-slate-700 text-[10px] font-mono font-bold shrink-0"
+                                >
+                                  {`\u2066#${toPersianDigits(patient.file_number)}\u2069`}
+                                </span>
+                              )}
                               {patient.is_active === false && (
                                 <span className="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
                                   بایگانی
@@ -1675,10 +1685,15 @@ export function MobilePatientsDemo({
 
                             <div className="flex items-center gap-2.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400 overflow-x-auto no-scrollbar whitespace-nowrap">
                               {patient.phone && (
-                                <span dir="ltr" className="flex items-center gap-1 font-mono font-medium shrink-0">
+                                <a
+                                  href={`tel:${patient.phone}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  dir="ltr"
+                                  className="flex items-center gap-1 font-mono font-medium shrink-0 hover:text-teal-600"
+                                >
                                   <Phone size={11} className="text-slate-400" />
                                   {displayPhone}
-                                </span>
+                                </a>
                               )}
                               {(!isNegativeValue(patient.allergies) || !isNegativeValue(patient.medical_conditions)) && (
                                 <span
@@ -1709,22 +1724,33 @@ export function MobilePatientsDemo({
                             </div>
                           </div>
 
-                          {/* Left: Clean Financial Balance & Treatment Count (Exact Screenshot 000700) */}
-                          <div className="text-left shrink-0 pl-0.5">
-                            {isDebtor ? (
-                              <p className="text-[13px] font-black text-rose-500 tabular-nums whitespace-nowrap">
-                                {formatCurrency(fin.balance)} ت
+                          {/* Left: Clean Financial Balance, Treatment Count & Expand Toggle */}
+                          <div className="flex items-center gap-1.5 shrink-0 pl-0.5">
+                            <div className="text-left">
+                              {isDebtor ? (
+                                <PriceDisplay amount={fin.balance} unit="ت" tone="danger" size="xs" />
+                              ) : fin.balance < 0 ? (
+                                <PriceDisplay amount={Math.abs(fin.balance)} label="بستانکار" unit="ت" tone="credit" size="xs" />
+                              ) : (
+                                <p className="text-[13px] font-black text-emerald-500 whitespace-nowrap">تسویه</p>
+                              )}
+                              <p className="text-[11px] font-medium text-slate-400 whitespace-nowrap mt-0.5">
+                                {toPersianDigits(treatmentCount)} درمان
                               </p>
-                            ) : fin.balance < 0 ? (
-                              <p className="text-[13px] font-black text-sky-600 tabular-nums whitespace-nowrap">
-                                بستانکار {formatCurrency(Math.abs(fin.balance))} ت
-                              </p>
-                            ) : (
-                              <p className="text-[13px] font-black text-emerald-500 whitespace-nowrap">تسویه</p>
-                            )}
-                            <p className="text-[11px] font-medium text-slate-400 whitespace-nowrap mt-0.5">
-                              {toPersianDigits(treatmentCount)} درمان
-                            </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                                setExpandedClinicalCardId((prev) => (prev === patient.id ? null : patient.id))
+                              }}
+                              aria-expanded={isExpanded}
+                              aria-label={`جزئیات سریع ${patient.first_name} ${patient.last_name}`}
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer touch-manipulation"
+                            >
+                              <ChevronDown size={16} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                            </button>
                           </div>
                         </div>
 
@@ -1775,32 +1801,28 @@ export function MobilePatientsDemo({
                               </button>
                             </div>
 
-                            <div className="p-3 rounded-xl bg-gradient-to-br from-indigo-700 via-teal-700 to-sky-700 border border-white/25 text-white space-y-2">
-                              <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                                <span className="flex items-center gap-1.5 text-purple-100">
-                                  <Clock size={14} className="text-amber-300 shrink-0" />
+                            <div className="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-100 space-y-2 shadow-2xs">
+                              <div className="flex items-center justify-between gap-2 flex-wrap text-xs font-bold">
+                                <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-100">
+                                  <Clock size={14} className="text-teal-600 dark:text-teal-400 shrink-0" />
                                   <span>خلاصه روند درمان ({toPersianDigits(treatmentCount)} مورد)</span>
                                 </span>
-                                <span className="font-mono text-emerald-200 font-black">
-                                  جمع درمان: {toPersianDigits(formatCurrency(fin.totalCost))} ت
-                                </span>
+                                <PriceDisplay amount={fin.totalCost} label="جمع درمان" unit="ت" tone="success" size="xs" />
                               </div>
                               {summary && summary.items.length > 0 ? (
                                 summary.items.slice(0, 4).map((item, itemIdx) => (
-                                  <div key={itemIdx} className="flex items-center justify-between gap-2 text-xs">
+                                  <div key={itemIdx} className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
                                     <div className="flex items-center gap-2 min-w-0">
-                                      <span className="px-2 py-0.5 rounded-lg bg-white/15 text-white font-mono font-bold text-2xs shrink-0">
+                                      <span className="px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-200/70 dark:border-teal-800 font-mono font-bold text-2xs shrink-0">
                                         {item.tooth_number ? toothLabel(item.tooth_number) : 'عمومی'}
                                       </span>
-                                      <span className="text-white/95 truncate">{item.procedure_name}</span>
+                                      <span className="text-slate-800 dark:text-slate-100 font-semibold truncate">{item.procedure_name}</span>
                                     </div>
-                                    <span className="text-emerald-200 font-mono text-2xs shrink-0">
-                                      {toPersianDigits(formatCurrency(item.total_price || 0))} ت
-                                    </span>
+                                    <PriceDisplay amount={item.total_price || 0} unit="ت" size="xs" className="shrink-0" />
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-xs text-white/80">هنوز درمانی برای این بیمار ثبت نشده است.</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">هنوز درمانی برای این بیمار ثبت نشده است.</p>
                               )}
                             </div>
                           </div>

@@ -48,6 +48,8 @@ import {
   type CanonicalDbPaymentMethod,
 } from '../lib/unifiedPayment'
 import { PersianDateInput } from './PersianDateInput'
+import { CurrencyInput } from './CurrencyInput'
+import { validateSayadId } from '../lib/chequeValidation'
 import { ToothArchSelect } from './ToothArchSelect'
 import { PalmerMark } from './PalmerMark'
 import { h } from '../lib/haptics'
@@ -161,6 +163,7 @@ export function DentifyProPaymentModal({
   const [chequeBankName, setChequeBankName] = useState<string>('')
   const [chequeDueDate, setChequeDueDate] = useState<string>(() => clinicLocalDate())
   const [chequeSayadId, setChequeSayadId] = useState<string>('')
+  const [chequePurpose, setChequePurpose] = useState<'payment' | 'guarantee'>('payment')
   const [referenceNumber, setReferenceNumber] = useState<string>('')
   const [description, setDescription] = useState<string>('تسویه درمان / بیعانه')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -293,6 +296,7 @@ export function DentifyProPaymentModal({
     setChequeBankName('')
     setChequeDueDate(initialValues?.paymentDate || clinicLocalDate())
     setChequeSayadId('')
+    setChequePurpose('payment')
     setReferenceNumber(initialValues?.referenceNumber || '')
     setDescription(initialValues?.description || 'تسویه درمان / بیعانه')
     setSplitMode(false)
@@ -594,6 +598,16 @@ export function DentifyProPaymentModal({
           setIsSubmitting(false)
           return
         }
+        const trimmedSayad = toEnglishDigits(chequeSayadId).replace(/\s|-/g, '').trim()
+        if (trimmedSayad) {
+          const sayadCheck = validateSayadId(trimmedSayad)
+          if (!sayadCheck.isValid) {
+            h.error()
+            showToast('error', sayadCheck.error || 'شناسه صیاد باید دقیقاً ۱۶ رقم باشد')
+            setIsSubmitting(false)
+            return
+          }
+        }
         const createdCheque = await createCheque({
           patient_id: resolvedPatientId,
           amount: check.normalizedAmount,
@@ -604,9 +618,9 @@ export function DentifyProPaymentModal({
           issue_date: paymentDate || clinicLocalDate(),
           due_date: chequeDueDate,
           payee_name: null,
-          sayad_id: chequeSayadId.trim() || null,
+          sayad_id: trimmedSayad || null,
           notes: description || null,
-          purpose: 'payment',
+          purpose: chequePurpose,
           status: 'pending',
           created_by: profile?.id || null,
         })
@@ -983,9 +997,11 @@ export function DentifyProPaymentModal({
                 ...patientTreatments.map((t) => {
                   const rawD = String(t.completed_at || t.created_at || '').slice(0, 10)
                   const jDate = rawD ? toJalaliStringPretty(rawD) : ''
+                  const payable = t.patient_share ?? t.total_price ?? 0
+                  const hasInsuranceSplit = t.patient_share != null && t.total_price != null && t.patient_share < t.total_price
                   return {
                     value: `t:${t.id}`,
-                    label: `${t.procedure_name || 'درمان'}${t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''}${jDate ? ` (${jDate})` : ''} — ${formatCurrency(t.total_price || 0)} ت`,
+                    label: `${t.procedure_name || 'درمان'}${t.tooth_number ? ` — دندان ${toothLabel(t.tooth_number)}` : ''}${jDate ? ` (${jDate})` : ''} — ${formatCurrency(payable)} ت${hasInsuranceSplit ? ' (سهم بیمار)' : ''}`,
                   }
                 }),
                 ...patientImplants.map((c) => {
@@ -1207,7 +1223,7 @@ export function DentifyProPaymentModal({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-2xs font-bold text-slate-500">ردیف {toPersianDigits(idx + 1)}</span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {(['card_to_card', 'pos', 'cash'] as const).map((m) => (
                         <button
                           key={m}
@@ -1238,7 +1254,7 @@ export function DentifyProPaymentModal({
                       )}
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="text"
                       inputMode="numeric"
@@ -1309,16 +1325,10 @@ export function DentifyProPaymentModal({
                   <label className="block text-xs font-bold leading-5 text-slate-700 dark:text-slate-300 mb-1.5 text-right">
                     مبلغ پرداختی (تومان) *
                   </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    aria-label="مبلغ پرداختی"
+                  <CurrencyInput
                     value={amountStr}
-                    onChange={(e) => setAmountStr(e.target.value)}
+                    onChange={setAmountStr}
                     placeholder="۰"
-                    className="w-full min-h-[44px] h-11 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-base font-black text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    dir="ltr"
                   />
                   <p className="text-2xs sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold mt-1 text-right">
                     معادل: {toPersianDigits(formatCurrency(amountNumber))} تومان
@@ -1359,9 +1369,30 @@ export function DentifyProPaymentModal({
 
               {!editingPayment && selectedMethod === 'cheque' && (
                 <div className="p-3 rounded-2xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800/50 space-y-2.5">
-                  <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                    مشخصات چک صیادی (ثبت در دفتر چک‌های در انتظار وصول)
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                      مشخصات چک صیادی (ثبت در دفتر چک‌های در انتظار وصول)
+                    </p>
+                    <div className="flex items-center gap-1 rounded-xl bg-white/80 dark:bg-slate-800 p-0.5 border border-amber-200/80 dark:border-amber-800/60">
+                      {([
+                        { id: 'payment', label: 'چک پرداخت' },
+                        { id: 'guarantee', label: 'چک ضمانت' },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setChequePurpose(opt.id)}
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg text-2xs font-bold cursor-pointer ${
+                            chequePurpose === opt.id
+                              ? 'bg-amber-600 text-white'
+                              : 'text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">شماره چک *</label>
@@ -1390,7 +1421,7 @@ export function DentifyProPaymentModal({
                       />
                     </div>
                     <div>
-                      <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">شناسه صیاد (اختیاری)</label>
+                      <label className="block text-2xs font-bold text-slate-700 dark:text-slate-300 mb-1">شناسه صیاد (۱۶ رقمی)</label>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -1400,6 +1431,20 @@ export function DentifyProPaymentModal({
                         dir="ltr"
                         className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left font-mono text-sm"
                       />
+                      {(() => {
+                        const clean = toEnglishDigits(chequeSayadId).replace(/\s|-/g, '').trim()
+                        if (!clean) return null
+                        const res = validateSayadId(clean)
+                        return !res.isValid ? (
+                          <p className="text-2xs font-bold text-rose-600 dark:text-rose-400 mt-1">
+                            {res.error || 'شناسه صیاد باید ۱۶ رقم باشد'} ({toPersianDigits(clean.length)}/۱۶)
+                          </p>
+                        ) : (
+                          <p className="text-2xs font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                            شناسه صیاد ۱۶ رقمی معتبر
+                          </p>
+                        )
+                      })()}
                     </div>
                   </div>
                 </div>

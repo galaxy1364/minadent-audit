@@ -292,9 +292,10 @@ export function AppointmentNestedDetailDrawer({
                   <span className="text-3xs text-slate-500">جریان کار یونیت</span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { status: 'confirmed', label: 'تایید شده', color: 'bg-teal-50 text-teal-800 border-teal-300 hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-200' },
+                    { status: 'arrived', label: 'در سالن انتظار', color: 'bg-sky-50 text-sky-800 border-sky-300 hover:bg-sky-100 dark:bg-sky-950/50 dark:text-sky-200' },
                     { status: 'in_chair', label: 'روی یونیت', color: 'bg-purple-50 text-purple-800 border-purple-300 hover:bg-purple-100 dark:bg-purple-950/50 dark:text-purple-200' },
                     { status: 'completed', label: 'پایان یافت', color: 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-200' },
                   ].map((btn) => (
@@ -307,7 +308,7 @@ export function AppointmentNestedDetailDrawer({
                         showToast('success', `وضعیت نوبت به «${btn.label}» تغییر کرد`)
                         onClose()
                       }}
-                      className={`py-2 px-2 rounded-xl border text-xs font-black text-center transition-all cursor-pointer shadow-2xs hover:scale-[1.02] active:scale-95 ${btn.color}`}
+                      className={`min-h-[44px] py-2 px-2 rounded-xl border text-xs font-black text-center transition-all cursor-pointer shadow-2xs hover:scale-[1.02] active:scale-95 ${btn.color}`}
                     >
                       {btn.label}
                     </button>

@@ -18,16 +18,18 @@ import {
 import { FlootNestedDrawer } from './FlootNestedDrawer'
 import { AggregatedReminder } from '../lib/remindersAggregator'
 import { toJalaliStringPretty } from '../lib/persianDate'
+import { PriceDisplay } from './UnifiedCardSlots'
 import { h } from '../lib/haptics'
 import { showToast } from './ui'
 
 export interface ReminderNestedDetailDrawerProps {
   open: boolean
   onClose: () => void
-  reminder: (AggregatedReminder & { manualSource?: any }) | null
+  reminder: (AggregatedReminder & { manualSource?: any; route?: string }) | null
   patientPhone?: string | null
   onResolve?: () => void
   onPostpone?: (days: number) => void
+  onOpenModule?: () => void
   onSendSms?: () => void
 }
 
@@ -38,6 +40,7 @@ export function ReminderNestedDetailDrawer({
   patientPhone,
   onResolve,
   onPostpone,
+  onOpenModule,
   onSendSms,
 }: ReminderNestedDetailDrawerProps) {
   const [nestedSubDrawer, setNestedSubDrawer] = useState<'none' | 'snooze_picker' | 'sms_template'>('none')
@@ -62,30 +65,45 @@ export function ReminderNestedDetailDrawer({
         data-testid="reminder-nested-detail-drawer"
         footerActions={
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  h.confirm()
-                  if (onResolve) onResolve()
-                  else showToast('success', 'یادآوری با موفقیت انجام شد')
-                  onClose()
-                }}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
-              >
-                <CheckCircle2 size={14} /> ثبت انجام شد
-              </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {onResolve ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.confirm()
+                    onResolve()
+                    onClose()
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                >
+                  <CheckCircle2 size={14} /> ثبت انجام شد
+                </button>
+              ) : onOpenModule ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    onOpenModule()
+                    onClose()
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                >
+                  پیگیری در بخش مربوطه
+                </button>
+              ) : null}
 
-              <button
-                type="button"
-                onClick={() => {
-                  h.tap()
-                  setNestedSubDrawer('snooze_picker')
-                }}
-                className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 border border-amber-200 transition-colors cursor-pointer"
-              >
-                <CalendarClock size={14} /> تعویق سررسید
-              </button>
+              {onPostpone && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    setNestedSubDrawer('snooze_picker')
+                  }}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 border border-amber-200 transition-colors cursor-pointer"
+                >
+                  <CalendarClock size={14} /> تعویق سررسید
+                </button>
+              )}
             </div>
 
             <button
@@ -115,16 +133,21 @@ export function ReminderNestedDetailDrawer({
 
         {/* Patient Contact Bar */}
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <span className="text-3xs text-slate-400 block mb-0.5">طرف پیگیری</span>
               <span className="text-sm font-black text-slate-800 dark:text-slate-100">{reminder.patientName}</span>
             </div>
-            {cleanPhone && (
-              <span className="text-xs font-mono text-slate-500" dir="ltr">
-                +{cleanPhone}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {reminder.amount != null && reminder.amount > 0 && (
+                <PriceDisplay amount={reminder.amount} unit="ت" size="sm" tone="danger" />
+              )}
+              {cleanPhone && (
+                <span className="text-xs font-mono text-slate-500" dir="ltr">
+                  +{cleanPhone}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/80">
@@ -144,8 +167,6 @@ export function ReminderNestedDetailDrawer({
             {cleanPhone ? (
               <a
                 href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${reminder.patientName} عزیز،\nیادآوری کلینیک دندانپزشکی مینا:\n${reminder.title}`)}`}
-                target="_blank"
-                rel="noreferrer"
                 className="min-h-[44px] py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors touch-manipulation"
               >
                 <MessageSquare size={13} /> پیامک گوشی

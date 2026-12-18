@@ -41,6 +41,7 @@ import {
 } from '../lib/chequeValidation'
 import { generatePosReceiptHtml } from '../lib/posTerminal'
 import { PatientFinanceOverview } from '../components/PatientFinanceOverview'
+import { PriceDisplay } from '../components/UnifiedCardSlots'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
   CreditCard,
@@ -1706,8 +1707,6 @@ export default function Billing() {
                     {cleanPhone && (
                       <a
                         href={`sms:+${cleanPhone}?body=${encodeURIComponent(`سلام ${pat ? `${pat.first_name} ${pat.last_name}` : 'بیمار'} عزیز، رسید پرداخت: ${formatCurrency(p.amount)} تومان.`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors touch-manipulation"
                         title="ارسال رسید به پیامک"
                       >
@@ -2380,10 +2379,11 @@ export default function Billing() {
         <div className="space-y-2">
           {chequePagination.items.map((c, idx) => {
             const statusMeta = chequeStatuses.find((s) => s.value === c.status) || chequeStatuses[0]
-            const dueDate = new Date(c.due_date)
-            const now = new Date()
-            const daysLeft = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-            const isOverdue = daysLeft < 0 && c.status === 'pending'
+            const todayStr = clinicLocalDate()
+            const dueDate = new Date(`${c.due_date}T00:00:00`)
+            const todayLocal = new Date(`${todayStr}T00:00:00`)
+            const daysLeft = Math.round((dueDate.getTime() - todayLocal.getTime()) / 86400000)
+            const isOverdue = c.due_date < todayStr && (c.status === 'pending' || c.status === 'deposited')
             const isTransferred = c.status === 'transferred'
             const isGuarantee = c.purpose === 'guarantee'
             const isGuaranteeReturned = isGuarantee && c.guarantee_status === 'returned'
@@ -2483,11 +2483,25 @@ export default function Billing() {
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {isOverdue && <Badge color="error">علی‌رغم سررسید</Badge>}
-                      {c.status === 'pending' && !isOverdue && daysLeft <= 7 && (
-                        <Badge color="warning">{toPersianDigits(daysLeft)} روز مانده</Badge>
+                      {isOverdue && <Badge color="error">سررسید گذشته</Badge>}
+                      {(c.status === 'pending' || c.status === 'deposited') && !isOverdue && daysLeft <= 7 && (
+                        <Badge color="warning">
+                          {daysLeft === 0 ? 'سررسید امروز' : `${toPersianDigits(daysLeft)} روز مانده`}
+                        </Badge>
                       )}
                       <Badge color={statusMeta.color}>{statusMeta.label}</Badge>
+
+                      {(c.status === 'pending' || c.status === 'deposited') && !isGuarantee && (
+                        <button
+                          type="button"
+                          onClick={() => quickChequeStatusChange(c, 'cleared')}
+                          title="ثبت وصول فوری چک و اعمال در مانده بیمار"
+                          className="min-h-[44px] px-2.5 py-1 text-xs font-black rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center gap-1 cursor-pointer press-scale"
+                        >
+                          <CheckCircle2 size={13} />
+                          <span>وصول شد</span>
+                        </button>
+                      )}
 
                       {/* Quick status change */}
                       <select
@@ -2840,7 +2854,7 @@ export default function Billing() {
                         {installments.map((inst: any) => (
                           <div
                             key={inst.id}
-                            className="flex items-center justify-between gap-2 p-2 rounded-lg border border-slate-100"
+                            className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800"
                           >
                             <div className="flex items-center gap-2">
                               <span className="text-xs text-slate-400">
@@ -2860,7 +2874,7 @@ export default function Billing() {
                                 <Badge color="error">لغو شده</Badge>
                               ) : (
                                 <>
-                                  {inst.status === 'overdue' ? (
+                                  {inst.status === 'overdue' || inst.due_date < clinicLocalDate() ? (
                                     <Badge color="error">سررسید گذشته</Badge>
                                   ) : (
                                     <Badge color="warning">در انتظار</Badge>
@@ -3506,9 +3520,13 @@ export default function Billing() {
             </button>
             <div className="text-left bg-emerald-50/80 dark:bg-emerald-950/30 px-4 py-2.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
               <p className="text-2xs text-emerald-800 dark:text-emerald-300 font-bold">مجموع سهم محاسبه‌شدهٔ پزشکان</p>
-              <p className="text-base font-black text-emerald-900 dark:text-emerald-200 font-mono mt-0.5" dir="ltr">
-                {periodError ? '—' : `${formatCurrency(totalPayable)} ت`}
-              </p>
+              <div className="mt-0.5">
+                {periodError ? (
+                  <span className="text-base font-black text-emerald-900 dark:text-emerald-200">—</span>
+                ) : (
+                  <PriceDisplay amount={totalPayable} unit="ت" size="md" tone="success" />
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -3751,9 +3769,7 @@ export default function Billing() {
                                     {getPatientName(t.patient_id)} · {toJalaliDisplay(treatmentEarnedDate(t as { completed_at?: string | null; created_at?: string | null }) || '')}
                                   </p>
                                 </div>
-                                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0" dir="ltr">
-                                  {formatCurrency(Number(t.total_price) || 0)} ت
-                                </span>
+                                <PriceDisplay amount={Number(t.total_price) || 0} unit="ت" size="xs" tone="success" className="shrink-0" />
                               </div>
                             )
                           })}
@@ -3771,9 +3787,7 @@ export default function Billing() {
                               <span className="truncate text-slate-700 dark:text-slate-200">
                                 {lo.work_type || 'سفارش لابراتوار'} — {getPatientName(lo.patient_id)}
                               </span>
-                              <span className="font-mono font-bold text-rose-700 dark:text-rose-300 shrink-0" dir="ltr">
-                                − {formatCurrency(Number(lo.cost) || 0)} ت
-                              </span>
+                              <PriceDisplay amount={Number(lo.cost) || 0} prefix="− " unit="ت" size="xs" tone="danger" className="shrink-0" />
                             </div>
                           ))}
                         </div>
@@ -4635,7 +4649,52 @@ export default function Billing() {
             doctors={doctors as never}
             implantCases={implantCases}
             cheques={cheques as never}
+            paymentPlans={paymentPlans}
+            installments={paymentPlans.flatMap((pl) => pl.installments || [])}
+            userRole={profile?.role}
             canEditPayments={canManagerEdit}
+            onAddPayment={() => {
+              const targetPid = financeOverviewPatientId
+              setFinanceOverviewPatientId(null)
+              openPaymentModal(targetPid)
+            }}
+            onAddCheque={() => {
+              const targetPid = financeOverviewPatientId
+              setFinanceOverviewPatientId(null)
+              setChequeForm((prev) => ({ ...prev, patient_id: targetPid }))
+              setChequeModalOpen(true)
+            }}
+            onAddPlan={() => {
+              const targetPid = financeOverviewPatientId
+              const owed = Math.max(0, Math.round(patientBalancesMap.get(targetPid)?.balance ?? 0))
+              setFinanceOverviewPatientId(null)
+              setPlanForm((prev) => ({
+                ...prev,
+                patient_id: targetPid,
+                total_amount: owed > 0 ? String(owed) : prev.total_amount,
+              }))
+              setPlanModalOpen(true)
+            }}
+            onPayInstallment={(inst, plan) => {
+              const fullPlan = paymentPlans.find((pl) => pl.id === plan.id)
+              if (fullPlan) markInstallmentPaid(inst, fullPlan)
+            }}
+            onClearCheque={(ch) => {
+              const full = cheques.find((c) => c.id === ch.id)
+              if (full) quickChequeStatusChange(full, 'cleared')
+            }}
+            onBounceCheque={(ch) => {
+              const full = cheques.find((c) => c.id === ch.id)
+              if (full) quickChequeStatusChange(full, 'bounced')
+            }}
+            onTransferCheque={(ch) => {
+              const full = cheques.find((c) => c.id === ch.id)
+              if (full) handleOpenTransferModal(full)
+            }}
+            onReturnGuarantee={(ch) => {
+              const full = cheques.find((c) => c.id === ch.id)
+              if (full) handleOpenGuaranteeReturnModal(full)
+            }}
             onEditPayment={(payment) => {
               setFinanceOverviewPatientId(null)
               openEditPaymentModal(payment)

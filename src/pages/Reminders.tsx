@@ -74,7 +74,8 @@ import {
   calculateClinicRetentionSummary,
   type ClinicRetentionSummary,
 } from '../lib/patientRecallChurn'
-import { toJalaliString, toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { toJalaliString, toJalaliStringPretty, toPersianDigits, formatCurrency } from '../lib/persianDate'
+import { PriceDisplay } from '../components/UnifiedCardSlots'
 import { downloadICSReminder } from '../lib/icsReminder'
 import {
   getNotificationPermission,
@@ -92,6 +93,7 @@ import {
   aggregateInstallmentReminders,
   aggregateAppointmentReminders,
   aggregateDoctorSettlementReminders,
+  computeDaysLeft,
   separateRemindersByLedger,
   sortAggregatedReminders,
   type AggregatedReminder,
@@ -283,7 +285,7 @@ export default function Reminders() {
             const p = loadedPatients.get(id)
             return p ? `${p.first_name} ${p.last_name}` : 'بیمار'
           }
-          const daysLeft = (d: string) => Math.floor((new Date(d).getTime() - new Date(today).getTime()) / 86400000)
+          const daysLeft = (d: string) => computeDaysLeft(d, today)
 
           const list: ReminderItem[] = []
 
@@ -1184,16 +1186,22 @@ export default function Reminders() {
                       </span>
                     )}
                   </div>
-                  <p className="text-2xs font-bold text-amber-700 dark:text-amber-400">
-                    موعد:{' '}
-                    {it.daysLeft === 0
-                      ? 'امروز'
-                      : it.daysLeft === 3
-                        ? '۳ روز دیگر'
-                        : it.daysLeft < 0
-                          ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش`
-                          : `${toPersianDigits(it.daysLeft)} روز دیگر`}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-2xs font-bold text-amber-700 dark:text-amber-400">
+                    <span>
+                      موعد: {toJalaliStringPretty(it.dueDate)} (
+                      {it.daysLeft === 0
+                        ? 'امروز'
+                        : it.daysLeft === 3
+                          ? '۳ روز دیگر'
+                          : it.daysLeft < 0
+                            ? `${toPersianDigits(Math.abs(it.daysLeft))} روز پیش`
+                            : `${toPersianDigits(it.daysLeft)} روز دیگر`}
+                      )
+                    </span>
+                    {it.amount != null && it.amount > 0 && (
+                      <PriceDisplay amount={it.amount} unit="ت" size="xs" tone="danger" />
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1212,7 +1220,7 @@ export default function Reminders() {
             {/* Bottom Single-Row Non-Wrapping Actions */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800/80"
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-rail-affordance pt-1.5 border-t border-slate-100 dark:border-slate-800/80"
             >
               <button
                 type="button"
@@ -1232,18 +1240,33 @@ export default function Reminders() {
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  h.tap()
-                  if (it.manualSource) handleResolve(it.manualSource, 'completed')
-                  else showToast('success', 'یادآوری انجام شد')
-                }}
-                className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs press-scale cursor-pointer flex items-center justify-center gap-1 hover:bg-emerald-50 transition-colors"
-              >
-                <Check size={13} />
-                <span>انجام شد</span>
-              </button>
+              {it.manualSource ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    h.tap()
+                    handleResolve(it.manualSource!, 'completed')
+                  }}
+                  className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs press-scale cursor-pointer flex items-center justify-center gap-1 hover:bg-emerald-50 transition-colors"
+                >
+                  <Check size={13} />
+                  <span>انجام شد</span>
+                </button>
+              ) : (
+                it.actionPath && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      h.tap()
+                      navigate(it.actionPath!)
+                    }}
+                    className="shrink-0 whitespace-nowrap min-h-[44px] py-1.5 px-3 rounded-xl bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-700 font-bold text-xs press-scale cursor-pointer flex items-center justify-center gap-1 hover:bg-sky-50 transition-colors"
+                  >
+                    <ExternalLink size={13} />
+                    <span>پیگیری در بخش</span>
+                  </button>
+                )
+              )}
 
               {pat?.phone && (
                 <a
@@ -1981,18 +2004,24 @@ export default function Reminders() {
         onClose={() => setSelectedReminder(null)}
         reminder={selectedReminder}
         patientPhone={patientMap.get(selectedReminder?.patientId || '')?.phone}
-        onResolve={() => {
-          if (selectedReminder?.manualSource) {
-            handleResolve(selectedReminder.manualSource, 'completed')
-          } else {
-            showToast('success', 'یادآوری انجام شد')
-          }
-        }}
-        onPostpone={(days) => {
-          showToast('info', `یادآوری برای ${days} روز بعد به تعویق افتاد`)
-        }}
+        onResolve={
+          selectedReminder?.manualSource
+            ? () => {
+                if (selectedReminder?.manualSource) {
+                  handleResolve(selectedReminder.manualSource, 'completed')
+                }
+              }
+            : undefined
+        }
+        onOpenModule={
+          selectedReminder?.actionPath
+            ? () => {
+                if (selectedReminder?.actionPath) navigate(selectedReminder.actionPath)
+              }
+            : undefined
+        }
         onSendSms={() => {
-          showToast('success', 'پیامک یادآوری ارسال گردید')
+          if (selectedReminder) handleSendSms(selectedReminder)
         }}
       />
 

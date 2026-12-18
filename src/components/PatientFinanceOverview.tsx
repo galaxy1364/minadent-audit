@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
 import { clinicLocalDate } from '../lib/clinicDate'
-import { calcPatientBalance, isPaymentVoided, type PatientBalance } from '../lib/finance'
+import { calcPatientBalance, isPaymentCounted, isPaymentVoided, type PatientBalance } from '../lib/finance'
 import { resolveAttribution, stripToothTagFromNotes } from '../lib/paymentAttribution'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { toothLabelWithWord } from '../lib/toothLabel'
@@ -391,7 +391,7 @@ export function PatientFinanceOverview({
                       return (
                         <div
                           key={inst.id}
-                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-colors ${
+                          className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-colors ${
                             isPaid
                               ? 'bg-emerald-50/60 dark:bg-emerald-950/20 text-slate-600 dark:text-slate-300'
                               : isOverdue
@@ -768,7 +768,7 @@ export function PatientFinanceOverview({
                     const docName = doc ? formatDoctorTitle(doc.name) : null
                     const workDate = String(t.completed_at || t.created_at || '').slice(0, 10)
                     const paidForWork = payments
-                      .filter((p) => !isPaymentVoided(p) && p.status !== 'pending' && p.treatment_id === t.id)
+                      .filter((p) => isPaymentCounted(p) && p.treatment_id === t.id)
                       .reduce((s, p) => s + (Number(p.amount) || 0), 0)
                     const remForWork = Math.max(0, patShare - paidForWork)
 

@@ -462,34 +462,23 @@ export default function Appointments() {
     }
 
     return list.sort((a, b) => {
-      // For today's appointments: prioritize finished appointments needing payment to Row 1 (ردیف اول)
+      // Iranian clinic active queue order:
+      // 1) In Chair  2) Arrived (Waiting Room)  3) Confirmed  4) Scheduled
+      // 5) Completed needing checkout (balance > 0)  6) Completed settled  7) Cancelled / No-show
       if (activeFilter === 'today') {
-        const aBal = a.patient_id ? patientBalances.get(a.patient_id)?.balance || 0 : 0
-        const bBal = b.patient_id ? patientBalances.get(b.patient_id)?.balance || 0 : 0
-
-        // 1. Finished by doctor today with pending payment -> HIGHEST PRIORITY (ROW 1)
-        const aNeedsCheckout = a.status === 'completed' && aBal > 0
-        const bNeedsCheckout = b.status === 'completed' && bBal > 0
-        if (aNeedsCheckout && !bNeedsCheckout) return -1
-        if (!aNeedsCheckout && bNeedsCheckout) return 1
-
-        // 2. Any other appointment completed today
-        const aCompleted = a.status === 'completed'
-        const bCompleted = b.status === 'completed'
-        if (aCompleted && !bCompleted) return -1
-        if (!aCompleted && bCompleted) return 1
-
-        // 3. Currently on chair
-        const aInChair = a.status === 'in_chair'
-        const bInChair = b.status === 'in_chair'
-        if (aInChair && !bInChair) return -1
-        if (!aInChair && bInChair) return 1
-
-        // 4. Arrived in waiting room
-        const aArrived = a.status === 'arrived'
-        const bArrived = b.status === 'arrived'
-        if (aArrived && !bArrived) return -1
-        if (!aArrived && bArrived) return 1
+        const rank = (ap: AppointmentWithRelations): number => {
+          if (ap.status === 'in_chair') return 0
+          if (ap.status === 'arrived') return 1
+          if (ap.status === 'confirmed') return 2
+          if (ap.status === 'scheduled') return 3
+          if (ap.status === 'completed') {
+            const bal = ap.patient_id ? patientBalances.get(ap.patient_id)?.balance || 0 : 0
+            return bal > 0 ? 4 : 5
+          }
+          return 6
+        }
+        const diff = rank(a) - rank(b)
+        if (diff !== 0) return diff
       }
       return a.start_time.localeCompare(b.start_time)
     })
@@ -1882,7 +1871,7 @@ export default function Appointments() {
                   return (
                     <div
                       key={`slot-${slot}-${appt.id}`}
-                      className="p-3 rounded-2xl bg-white dark:bg-slate-900 border-r-4 border-r-purple-600 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between gap-3 cursor-pointer hover:shadow-md transition-all group"
+                      className="p-3 rounded-2xl bg-white dark:bg-slate-900 border-r-4 border-r-purple-600 border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-wrap items-center justify-between gap-2.5 cursor-pointer hover:shadow-md transition-all group"
                       onClick={() => openWizard(appt)}
                     >
                       <div className="flex items-center gap-2">
@@ -1912,10 +1901,10 @@ export default function Appointments() {
                         {appt.patient?.phone && (
                           <a
                             href={`tel:${appt.patient.phone}`}
-                            className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950/60 text-primary-600 flex items-center justify-center hover:bg-primary-100"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-600 flex items-center justify-center hover:bg-primary-100 touch-manipulation"
                             title="تماس با بیمار"
                           >
-                            <Phone size={14} />
+                            <Phone size={15} />
                           </a>
                         )}
                         <button
@@ -2080,6 +2069,7 @@ export default function Appointments() {
                   })
                 : []
               const nextFuture = futureAppts[0] ?? null
+              const sm = getStatus(appt.status)
               const unitLabel = unitName(appt)
               const fileNoRaw = appt.patient?.file_number
                 ? appt.patient.file_number.startsWith('#')
@@ -2115,12 +2105,15 @@ export default function Appointments() {
                           {fileNoRaw && (
                             <span
                               dir="ltr"
-                              className="inline-block [unicode-bidi:isolate] px-1.5 py-0.5 rounded-md bg-slate-900 dark:bg-slate-800 text-amber-200 text-2xs font-mono font-bold tracking-tight"
+                              className="inline-block [unicode-bidi:isolate] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-amber-200 border border-slate-200/80 dark:border-slate-700 text-2xs font-mono font-bold tracking-tight"
                               title="شماره پرونده"
                             >
                               {`\u2066${fileNoRaw}\u2069`}
                             </span>
                           )}
+                          <span className={`status-pill ${sm.bg} ${sm.color} text-2xs font-black`}>
+                            {sm.label}
+                          </span>
                           {timeEval.label && (
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-black ${
@@ -2186,8 +2179,6 @@ export default function Appointments() {
                       {cardCleanPhone && (
                         <a
                           href={`sms:+${cardCleanPhone}?body=${encodeURIComponent(`سلام ${patientName(appt)} عزیز، نوبت دندانپزشکی شما برای تاریخ ${toJalaliStringPretty(appt.date)} ساعت ${toPersianDigits(appt.start_time)} ثبت شده است.`)}`}
-                          target="_blank"
-                          rel="noreferrer"
                           onClick={() => h.tap()}
                           className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/60 dark:border-emerald-800/50 transition-colors flex items-center justify-center touch-manipulation"
                           title="پیامک به بیمار"
@@ -2276,11 +2267,59 @@ export default function Appointments() {
                         </span>
                       </span>
                     )}
+
+                    {/* Quick Reception & Checkout Workflow Action */}
+                    {(appt.status === 'scheduled' || appt.status === 'confirmed') && (
+                      <button
+                        type="button"
+                        onClick={() => quickStatus(appt, 'arrived')}
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl text-2xs font-black bg-sky-600 hover:bg-sky-700 text-white flex items-center gap-1 shadow-2xs cursor-pointer touch-manipulation"
+                      >
+                        <CheckCircle2 size={12} />
+                        <span>ثبت حضور</span>
+                      </button>
+                    )}
+                    {appt.status === 'arrived' && (
+                      <button
+                        type="button"
+                        onClick={() => quickStatus(appt, 'in_chair')}
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl text-2xs font-black bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-1 shadow-2xs cursor-pointer touch-manipulation"
+                      >
+                        <Armchair size={12} />
+                        <span>روی یونیت</span>
+                      </button>
+                    )}
+                    {appt.status === 'in_chair' && (
+                      <button
+                        type="button"
+                        onClick={() => quickStatus(appt, 'completed')}
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl text-2xs font-black bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 shadow-2xs cursor-pointer touch-manipulation"
+                      >
+                        <CheckCircle2 size={12} />
+                        <span>تکمیل نوبت</span>
+                      </button>
+                    )}
+                    {appt.status === 'completed' && financial.status === 'debtor' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.confirm()
+                          setCheckoutAmount(String(Math.round(financial.absAmount)))
+                          setCheckoutMethod('pos')
+                          setCheckoutRrn('')
+                          setCheckoutModalAppt(appt)
+                        }}
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl text-2xs font-black bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 shadow-2xs cursor-pointer touch-manipulation"
+                      >
+                        <DollarSign size={12} />
+                        <span>تسویه سریع</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Row 3: Unified 4-Module Quick Links (درمان · مالی · ایمپلنت · لابراتوار) */}
                   <div
-                    className="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-100/80 dark:border-slate-800/80"
+                    className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-slate-100/80 dark:border-slate-800/80"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
@@ -2529,7 +2568,7 @@ export default function Appointments() {
                               {fileNo && (
                                 <span
                                   dir="ltr"
-                                  className="inline-block [unicode-bidi:isolate] px-1.5 py-0.5 rounded-md bg-slate-900 text-amber-200 text-2xs font-mono font-bold"
+                                  className="inline-block [unicode-bidi:isolate] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-amber-200 border border-slate-200/80 dark:border-slate-700 text-2xs font-mono font-bold"
                                 >
                                   {`\u2066${fileNo}\u2069`}
                                 </span>

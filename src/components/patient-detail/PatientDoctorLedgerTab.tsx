@@ -2,6 +2,7 @@ import React from 'react'
 import { Stethoscope, AlertTriangle } from 'lucide-react'
 import { Card } from '../ui'
 import { formatCurrency } from '../../lib/persianDate'
+import { PriceDisplay } from '../UnifiedCardSlots'
 import type { buildDoctorLedger } from '../../lib/doctorLedger'
 
 export type PatientDoctorLedgerData = ReturnType<typeof buildDoctorLedger>
@@ -19,7 +20,7 @@ export const PatientDoctorLedgerTab: React.FC<PatientDoctorLedgerTabProps> = ({
   doctorLedger,
   getDoctorName,
 }) => {
-  if (doctorLedger.rows.length < 2) return null
+  if (doctorLedger.rows.length === 0) return null
   const fmt = (n: number) => `${formatCurrency(n)} ت`
 
   return (
@@ -46,14 +47,12 @@ export const PatientDoctorLedgerTab: React.FC<PatientDoctorLedgerTabProps> = ({
                   getDoctorName(row.doctorId)
                 )}
               </span>
-              <span
-                className={`font-black tabular-nums ${
-                  row.balance > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'
-                }`}
-                dir="ltr"
-              >
-                مانده: {fmt(row.balance)}
-              </span>
+              <PriceDisplay
+                amount={row.balance}
+                label="مانده"
+                tone={row.balance > 0 ? 'danger' : 'success'}
+                size="xs"
+              />
             </div>
             <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
               <span>

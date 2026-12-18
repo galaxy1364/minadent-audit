@@ -42,6 +42,9 @@ export interface PatientGroupFinance {
   /** Cheques still to clear (status neither cleared nor bounced/cancelled). */
   pendingChequeCount: number
   pendingChequeAmount: number
+  /** Bounced cheques needing immediate clinic follow-up. */
+  bouncedChequeCount: number
+  bouncedChequeAmount: number
   /** Instalments not yet paid (no payment_date, not cancelled). */
   remainingInstallmentCount: number
   remainingInstallmentAmount: number
@@ -125,6 +128,7 @@ export function groupPatientTreatments(input: GroupInput): PatientTreatmentGroup
       implantCases.filter((c) => c.patient_id === id)
     )
     const patCheques = cheques.filter((c) => c.patient_id === id && isPendingCheque(c))
+    const patBouncedCheques = cheques.filter((c) => c.patient_id === id && (c.status || '').toLowerCase() === 'bounced')
     const patInstallments = installments.filter((i) => i.patient_id === id && isRemainingInstallment(i))
 
     groups.push({
@@ -140,6 +144,8 @@ export function groupPatientTreatments(input: GroupInput): PatientTreatmentGroup
         balance: finance.balance,
         pendingChequeCount: patCheques.length,
         pendingChequeAmount: patCheques.reduce((s, c) => s + (c.amount || 0), 0),
+        bouncedChequeCount: patBouncedCheques.length,
+        bouncedChequeAmount: patBouncedCheques.reduce((s, c) => s + (c.amount || 0), 0),
         remainingInstallmentCount: patInstallments.length,
         remainingInstallmentAmount: patInstallments.reduce((s, i) => s + (i.amount || 0), 0),
       },

@@ -40,6 +40,25 @@ const VITA_SHADES = [
   { code: 'BL1', name: 'BL1 - هالیوودی بلیچ', hex: '#FFFFFF' },
 ]
 
+const WORK_TYPE_LABELS: Record<string, string> = {
+  crown: 'روکش تک‌واحدی',
+  bridge: 'بریج چند دندانی',
+  post: 'پست و روکش',
+  post_and_core: 'پست و کور ریخته‌گری',
+  denture: 'دست‌دندان کامل',
+  half_denture: 'دست‌دندان نیم‌فک',
+  partial_denture: 'پارسیل کروم‌کبالت',
+  overdenture: 'اوردنچر ایمپلنت',
+  implant_crown: 'روکش ایمپلنت',
+  implant_abutment: 'آباتمنت ایمپلنت',
+  veneer: 'لمینت سرامیکی',
+  inlay: 'اینله',
+  onlay: 'آنله',
+  night_guard: 'نایت‌گارد',
+  retainer: 'ریتینر ارتودنسی',
+  other: 'سایر کارهای لابراتواری',
+}
+
 export function LabOrderNestedDetailDrawer({
   open,
   onClose,
@@ -61,6 +80,7 @@ export function LabOrderNestedDetailDrawer({
   if (!open || !order) return null
 
   const tooth = order.tooth_number ? toothLabel(order.tooth_number) : 'نامشخص'
+  const workTypeLabel = (order.work_type && WORK_TYPE_LABELS[order.work_type]) || order.work_type || 'روکش دندانی'
   const costFormatted = order.cost != null ? `${toPersianDigits(formatCurrency(order.cost))} تومان` : 'تعیین‌نشده'
 
   return (
@@ -69,7 +89,7 @@ export function LabOrderNestedDetailDrawer({
         open={open && nestedSubDrawer === 'none'}
         onClose={onClose}
         title={`سفارش لابراتوار — ${patientName}`}
-        subtitle={`${order.work_type || 'روکش دندانی'} • ${labName} • دندان: ${tooth}`}
+        subtitle={`${workTypeLabel} • ${labName} • دندان: ${tooth}`}
         icon={<FlaskConical size={20} strokeWidth={2.4} />}
         badge={{
           label:
@@ -182,13 +202,13 @@ export function LabOrderNestedDetailDrawer({
               <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-1">تاریخ ارسال به لابراتوار</span>
                 <span className="font-black text-slate-800 dark:text-slate-100">
-                  {order.sent_at ? toJalaliStringPretty(order.sent_at.slice(0, 10)) : 'امروز'}
+                  {order.sent_at ? toJalaliStringPretty(order.sent_at.slice(0, 10)) : 'ثبت‌نشده'}
                 </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
                 <span className="text-3xs text-slate-400 block mb-1">موعد مقرر تحویل</span>
                 <span className="font-black text-amber-600 dark:text-amber-400">
-                  {order.deadline ? toJalaliStringPretty(order.deadline) : '۱۰ روز بعد'}
+                  {order.deadline ? toJalaliStringPretty(order.deadline) : 'ثبت‌نشده'}
                 </span>
               </div>
             </div>
@@ -203,7 +223,7 @@ export function LabOrderNestedDetailDrawer({
               </div>
               <div className="flex items-center justify-between text-2xs">
                 <span className="text-slate-500">نوع سازه پروتزی:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-100">{order.work_type || 'ثبت نشده'}</span>
+                <span className="font-bold text-slate-800 dark:text-slate-100">{workTypeLabel}</span>
               </div>
               <div className="flex items-center justify-between text-2xs">
                 <span className="text-slate-500">دندان تحت درمان:</span>

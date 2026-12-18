@@ -888,7 +888,7 @@ export default function Prescriptions() {
               setDentifyRxPatient(patients[0] || null)
               setDentifyRxModalOpen(true)
             }}
-            className="min-h-[44px] px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-stone-100 border border-amber-300/25 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
+            className="min-h-[44px] px-3 py-2 rounded-2xl bg-teal-600/15 hover:bg-teal-600/25 text-teal-900 dark:text-teal-100 border border-teal-500/30 text-xs font-black flex items-center gap-1.5 transition-all press-scale cursor-pointer shrink-0 touch-manipulation"
             title="صدور نسخه رسمی دنتیفای پرو"
           >
             <Pill size={14} />
@@ -901,9 +901,11 @@ export default function Prescriptions() {
               setAnestheticModalOpen(true)
             }}
             variant="secondary"
-            className="hidden sm:flex items-center gap-1.5 font-bold text-teal-700 dark:text-teal-300 border-teal-300 dark:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs"
+            className="min-h-[44px] flex items-center gap-1.5 font-bold text-teal-700 dark:text-teal-300 border-teal-300 dark:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-xs"
           >
-            <ShieldAlert size={15} className="text-teal-600" /> دوز ایمن بی‌حسی (MRD)
+            <ShieldAlert size={15} className="text-teal-600" />
+            <span className="sm:hidden">دوز MRD</span>
+            <span className="hidden sm:inline">دوز ایمن بی‌حسی (MRD)</span>
           </Button>
         </div>
       </div>

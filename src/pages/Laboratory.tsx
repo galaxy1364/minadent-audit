@@ -20,7 +20,6 @@ import { canEditFinancialPrice } from '../lib/permissions'
 import {
   FlaskConical,
   Plus,
-  Search,
   Clock,
   AlertCircle,
   Edit2,
@@ -110,6 +109,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ModuleStatCard, ReorderableStatGrid } from '../components/ModuleHeader'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
+import { CardToothAndProcedure, PriceDisplay } from '../components/UnifiedCardSlots'
 
 // MOD-FEAT-034: the laboratory's internal pipeline — impression, courier,
 // CAD/CAM, firing, QC, ready — used to live here and drive the clinic's
@@ -123,7 +123,8 @@ import { tileThemes, getHashColor } from '../lib/colors'
 const labOrderStatuses: { value: string; label: string; color: string }[] = [
   { value: 'ordered', label: 'سفارش داده شده', color: 'slate' },
   { value: 'in_progress', label: 'در حال انجام', color: 'warning' },
-  { value: 'delivered', label: 'تحویل شده', color: 'success' },
+  { value: 'received', label: 'دریافت‌شده در مطب', color: 'primary' },
+  { value: 'delivered', label: 'تحویل بیمار', color: 'success' },
   { value: 'cancelled', label: 'لغو شده', color: 'error' },
 ]
 
@@ -920,8 +921,10 @@ export default function Laboratory() {
         // at once.
         const updates: any =
           newStatus === 'delivered'
-            ? { ...deliveryPatch(), received_at: new Date().toISOString() }
-            : { status: newStatus }
+            ? { ...deliveryPatch(), received_at: order.received_at || new Date().toISOString() }
+            : newStatus === 'received'
+              ? { status: 'received', received_at: clinicLocalDate(), work_done: true }
+              : { status: newStatus }
         try {
           await updateLabOrder(order.id, updates)
           if (linkedTreatment) await updateTreatment(linkedTreatment.id, { status: 'completed' })
@@ -1231,8 +1234,6 @@ export default function Laboratory() {
                         {cleanPhone && (
                           <a
                             href={`sms:+${cleanPhone}?body=${encodeURIComponent(waText)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="press-scale inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
                             title="اطلاع‌رسانی به بیمار در پیامک"
                             onClick={() => chimes.playPop()}
@@ -1279,20 +1280,23 @@ export default function Laboratory() {
     const rawDate = order.sent_at || order.created_at || new Date().toISOString()
     const sentDateStr = toJalaliStringPretty(rawDate.slice(0, 10))
     const deadlineStr = order.deadline ? toJalaliStringPretty(order.deadline) : null
-    const costFormatted = order.cost != null ? `${formatCurrency(order.cost)} ت` : '—'
+    const shelfLoc = formatShelfLocation(order)
+    const dl = deadlineState(order as never, todayISO())
+    const isAtClinic =
+      order.status === 'ready' || order.status === 'received' || Boolean(order.work_done)
 
     // Status pill matching Photo 5
     let statusPillCls = 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
     let statusLabel = 'ارسال‌شده'
-    if (order.status === 'in_progress') {
-      statusPillCls = 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
-      statusLabel = 'در حال ساخت'
-    } else if (order.status === 'ready') {
-      statusPillCls = 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-      statusLabel = 'دریافت‌شده'
-    } else if (order.status === 'delivered') {
+    if (order.status === 'delivered') {
       statusPillCls = 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300'
       statusLabel = 'تحویل بیمار'
+    } else if (isAtClinic) {
+      statusPillCls = 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+      statusLabel = 'دریافت‌شده در مطب'
+    } else if (order.status === 'in_progress') {
+      statusPillCls = 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+      statusLabel = 'در حال ساخت'
     } else if (order.status === 'cancelled') {
       statusPillCls = 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
       statusLabel = 'لغوشده'
@@ -1321,43 +1325,47 @@ export default function Laboratory() {
                 </span>
                 <span className="text-2xs text-slate-500 font-medium truncate">• {getLabName(order.lab_id)}</span>
               </div>
-              <div className="text-2xs text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5 flex-wrap mt-0.5">
-                <span>{workTypeMeta?.label || order.work_type || 'روکش'}</span>
-                {order.tooth_number && (
-                  <>
-                    <span>•</span>
-                    <PalmerToothBadge value={order.tooth_number} prefix="دندان:" />
-                  </>
-                )}
-                {order.shade && (
-                  <>
-                    <span>•</span>
-                    <span>رنگ: {order.shade}</span>
-                  </>
-                )}
-              </div>
+              <CardToothAndProcedure
+                toothNumber={order.tooth_number}
+                procedureName={`${workTypeMeta?.label || order.work_type || 'روکش'}${order.shade ? ` • رنگ: ${order.shade}` : ''}`}
+                className="mt-0.5"
+              />
             </div>
           </div>
           <div className="flex flex-col items-end gap-0.5 shrink-0">
             <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold shrink-0 ${statusPillCls}`}>{statusLabel}</span>
-            <span className="text-xs font-black text-rose-600 dark:text-rose-400 font-mono">
-              {costFormatted}
-            </span>
+            {order.cost != null ? (
+              <PriceDisplay amount={order.cost} unit="ت" size="xs" tone="danger" />
+            ) : (
+              <span className="text-xs font-bold text-slate-400">—</span>
+            )}
           </div>
         </div>
 
-        {/* Single-Line Dates Metadata Row */}
-        <div className="flex items-center gap-3 text-2xs text-slate-500 font-medium whitespace-nowrap overflow-x-auto no-scrollbar">
-          <span>✈️ {sentDateStr}</span>
+        {/* Single-Line Dates, Shelf Location & Deadline Urgency Row */}
+        <div className="flex items-center gap-2 text-2xs text-slate-500 font-medium whitespace-nowrap overflow-x-auto no-scrollbar scroll-rail-affordance">
+          <span>ارسال: {sentDateStr}</span>
           {deadlineStr && (
-            <span className="text-amber-700 dark:text-amber-400 font-bold">⏰ {deadlineStr}</span>
+            <span className={dl.kind === 'late' ? 'text-rose-600 dark:text-rose-400 font-black' : dl.kind === 'due_today' ? 'text-rose-600 font-bold' : 'text-amber-700 dark:text-amber-400 font-bold'}>
+              • موعد: {deadlineStr}
+              {dl.kind === 'late'
+                ? ` (${toPersianDigits(dl.days)} روز تاخیر)`
+                : dl.kind === 'due_today'
+                  ? ' (امروز)'
+                  : ''}
+            </span>
+          )}
+          {shelfLoc && (
+            <span className="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/70 font-bold">
+              قفسه {toPersianDigits(shelfLoc)}
+            </span>
           )}
         </div>
 
         {/* Single-Row Non-Wrapping Horizontal Action Rail */}
         <div
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 border-t border-slate-100 dark:border-slate-800/80"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-rail-affordance pt-1.5 border-t border-slate-100 dark:border-slate-800/80"
         >
           {order.patient_id && (
             <button
@@ -1373,7 +1381,7 @@ export default function Laboratory() {
               <User size={15} />
             </button>
           )}
-          {order.status !== 'in_progress' && order.status !== 'delivered' && (
+          {!isAtClinic && order.status !== 'in_progress' && order.status !== 'delivered' && order.status !== 'cancelled' && (
             <button
               type="button"
               onClick={() => {
@@ -1385,16 +1393,28 @@ export default function Laboratory() {
               در حال ساخت
             </button>
           )}
-          {order.status !== 'delivered' && order.status !== 'cancelled' && (
+          {!isAtClinic && order.status !== 'delivered' && order.status !== 'cancelled' && (
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                advanceClinicStep(order, 'arrived')
+              }}
+              className="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 border border-teal-200/70 font-bold text-2xs press-scale cursor-pointer flex items-center gap-1 hover:bg-teal-100 transition-colors touch-manipulation"
+            >
+              <span>دریافت از لابراتوار</span>
+            </button>
+          )}
+          {isAtClinic && order.status !== 'delivered' && order.status !== 'cancelled' && (
             <button
               type="button"
               onClick={() => {
                 h.tap()
                 quickStatusChange(order, 'delivered')
               }}
-              className="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 font-bold text-2xs press-scale cursor-pointer flex items-center gap-1 hover:bg-emerald-100 transition-colors touch-manipulation"
+              className="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-2xs press-scale cursor-pointer flex items-center gap-1 transition-colors touch-manipulation"
             >
-              <span>دریافت</span>
+              <span>تحویل به بیمار</span>
             </button>
           )}
           <button
@@ -1611,17 +1631,6 @@ export default function Laboratory() {
 
   const renderOrdersView = () => (
     <div className="space-y-3.5">
-      {/* Search Input (Collapsible on mobile via top chip rail) */}
-      <div className={`relative ${showMobileSearch || searchQuery ? 'block' : 'hidden sm:block'}`}>
-        <input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="جستجو بیمار یا لابراتوار..."
-          aria-label="جستجو بیمار یا لابراتوار"
-          className="w-full pr-10 pl-4 py-2 min-h-[44px] rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
-        />
-        <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-      </div>
 
       {/* Advanced Filters Card */}
       {showFilters && (

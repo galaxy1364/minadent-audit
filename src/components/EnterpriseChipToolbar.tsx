@@ -183,7 +183,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
                 aria-label="جستجو، فیلتر و نمای نمایش"
                 aria-expanded={controlsMenuOpen}
                 title="جستجو، فیلتر و نمای نمایش"
-                className={`relative w-9 h-9 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center border transition-all press-scale cursor-pointer touch-manipulation ${
+                className={`relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center border transition-all press-scale cursor-pointer touch-manipulation ${
                   controlsMenuOpen || effectiveActiveCount > 0
                     ? 'bg-teal-700 text-white dt-keep-color border-teal-700 shadow-sm'
                     : 'bg-white/85 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-white/90 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 shadow-2xs'
@@ -277,7 +277,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
                 key={chip.key}
                 type="button"
                 onClick={() => onSelect(chip.key)}
-                className={`flex items-center gap-1.5 px-3 py-1 min-h-[36px] rounded-full text-[11.5px] font-bold border shrink-0 press-scale transition-all cursor-pointer touch-manipulation whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full text-[11.5px] font-bold border shrink-0 press-scale transition-all cursor-pointer touch-manipulation whitespace-nowrap ${
                   isActive ? palette.active : palette.idle
                 }`}
               >
@@ -314,7 +314,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
               type="button"
               onClick={() => setControlsMenuOpen(false)}
               aria-label="بستن پنل فیلتر"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer touch-manipulation"
             >
               <X size={15} />
             </button>
@@ -335,7 +335,7 @@ export const EnterpriseChipToolbar: React.FC<EnterpriseChipToolbarProps> = ({
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="پاک کردن جستجو"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute left-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer touch-manipulation"
                 >
                   <X size={16} />
                 </button>

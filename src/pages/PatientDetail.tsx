@@ -1576,7 +1576,11 @@ export default function PatientDetail() {
       })
       h.confirm()
       chimes.playSuccess()
-      showToast('success', 'درمان و مبلغ با موفقیت ویرایش شد')
+      if (treatmentEditForm.status === 'completed' && editingTreatment.status !== 'completed') {
+        showToast('success', 'درمان تکمیل شد — برای ثبت دریافتی یا تنظیم یادآوری از تب مالی یا یادآوری اقدام کنید')
+      } else {
+        showToast('success', 'درمان و مبلغ با موفقیت ویرایش شد')
+      }
       setEditingTreatment(null)
       await loadTabData()
     } catch (err) {
@@ -2792,12 +2796,15 @@ export default function PatientDetail() {
             type="button"
             onClick={() => {
               h.tap()
-              handleOpenPaymentModal({ method: 'cheque' })
+              switchTab('payments')
+              setTimeout(() => {
+                document.getElementById('section-payment-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }, 80)
             }}
             className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full bg-white/90 text-amber-900 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer touch-manipulation whitespace-nowrap"
           >
             <Receipt size={14} className="text-amber-600" />
-            <span>چک و اقساط ({toPersianDigits(cheques.length)})</span>
+            <span>چک و اقساط ({toPersianDigits(cheques.length + paymentPlans.length)})</span>
           </button>
           <button
             type="button"
@@ -4455,7 +4462,7 @@ export default function PatientDetail() {
                             {doc && (
                               <>
                                 <span>•</span>
-                                <span className="text-primary-600 font-medium">دکتر {doc.name || doc.specialty}</span>
+                                <span className="text-primary-600 font-medium">{formatDoctorTitle(doc.name || doc.specialty, 'پزشک')}</span>
                               </>
                             )}
                             {a.notes && (
@@ -4504,7 +4511,7 @@ export default function PatientDetail() {
                             {doc && (
                               <>
                                 <span>•</span>
-                                <span>دکتر {doc.name || doc.specialty}</span>
+                                <span>{formatDoctorTitle(doc.name || doc.specialty, 'پزشک')}</span>
                               </>
                             )}
                             {a.notes && (

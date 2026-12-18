@@ -15,6 +15,9 @@ import { formatDoctorTitle } from '../lib/doctorName'
 import { toothLabel } from '../lib/toothLabel'
 import { resolveAttribution, stripToothTagFromNotes } from '../lib/paymentAttribution'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
+import { clinicLocalDate } from '../lib/clinicDate'
+import { CardFinanceBar, PriceDisplay } from './UnifiedCardSlots'
+import { PalmerToothBadge } from './ui/PalmerToothBadge'
 
 type EntryKind = 'all' | 'treatment' | 'implant' | 'lab' | 'payment'
 
@@ -72,6 +75,9 @@ export function PatientCompleteLedger({
   onEditPayment,
 }: PatientCompleteLedgerProps) {
   const [filter, setFilter] = useState<EntryKind>('all')
+  const [doctorFilter, setDoctorFilter] = useState<string>('all')
+  const [toothFilter, setToothFilter] = useState<string>('all')
+  const [dateWindow, setDateWindow] = useState<'all' | '30d' | 'month'>('all')
 
   const doctorNameById = useMemo(() => {
     const map = new Map<string, string>()
@@ -173,7 +179,41 @@ export function PatientCompleteLedger({
     return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
   }, [treatments, implantCases, labOrders, payments, doctors, doctorNameById, encounterById, canManagerEdit, onEditTreatment, onEditImplant, onEditLabOrder, onEditPayment])
 
-  const filtered = filter === 'all' ? rows : rows.filter((r) => r.kind === filter)
+  const filterOptions = useMemo(() => {
+    const docNames = Array.from(new Set(rows.map((r) => r.doctorName).filter((x): x is string => Boolean(x))))
+    const teeth = Array.from(new Set(rows.map((r) => r.toothNumber).filter((x): x is string => Boolean(x))))
+    return { docNames, teeth }
+  }, [rows])
+
+  const filtered = useMemo(() => {
+    const today = clinicLocalDate()
+    const d30 = new Date()
+    d30.setDate(d30.getDate() - 30)
+    const min30 = clinicLocalDate(d30)
+    const monthPrefix = today.slice(0, 7)
+
+    return rows.filter((r) => {
+      if (filter !== 'all' && r.kind !== filter) return false
+      if (doctorFilter !== 'all' && r.doctorName !== doctorFilter) return false
+      if (toothFilter !== 'all' && r.toothNumber !== toothFilter) return false
+      if (dateWindow === '30d' && (!r.date || r.date < min30)) return false
+      if (dateWindow === 'month' && (!r.date || !r.date.startsWith(monthPrefix))) return false
+      return true
+    })
+  }, [rows, filter, doctorFilter, toothFilter, dateWindow])
+
+  const ledgerTotals = useMemo(() => {
+    let totalCost = 0
+    let paid = 0
+    for (const r of filtered) {
+      if (r.isPayment) {
+        paid += r.amount || 0
+      } else if (r.kind === 'treatment' || r.kind === 'implant') {
+        totalCost += r.amount || 0
+      }
+    }
+    return { totalCost, paid, balance: totalCost - paid }
+  }, [filtered])
 
   if (rows.length === 0) return null
 
@@ -214,7 +254,54 @@ export function PatientCompleteLedger({
         </div>
       </div>
 
-      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-0.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <select
+          aria-label="فیلتر پزشک در کارنامه"
+          value={doctorFilter}
+          onChange={(e) => setDoctorFilter(e.target.value)}
+          className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100"
+        >
+          <option value="all">همه پزشکان ({toPersianDigits(filterOptions.docNames.length)})</option>
+          {filterOptions.docNames.map((doc) => (
+            <option key={doc} value={doc}>
+              {doc}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="فیلتر شماره دندان در کارنامه"
+          value={toothFilter}
+          onChange={(e) => setToothFilter(e.target.value)}
+          className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100"
+        >
+          <option value="all">همه دندان‌ها ({toPersianDigits(filterOptions.teeth.length)})</option>
+          {filterOptions.teeth.map((tooth) => (
+            <option key={tooth} value={tooth}>
+              دندان {toothLabel(tooth)}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="بازه زمانی کارنامه"
+          value={dateWindow}
+          onChange={(e) => setDateWindow(e.target.value as 'all' | '30d' | 'month')}
+          className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100"
+        >
+          <option value="all">همه تاریخ‌ها</option>
+          <option value="30d">۳۰ روز اخیر</option>
+          <option value="month">ماه جاری</option>
+        </select>
+      </div>
+
+      <CardFinanceBar
+        totalCost={ledgerTotals.totalCost}
+        paid={ledgerTotals.paid}
+        balance={ledgerTotals.balance}
+      />
+
+      <div className="space-y-2 pr-0.5">
         {filtered.map((row) => {
           const Icon =
             row.kind === 'treatment'
@@ -264,7 +351,7 @@ export function PatientCompleteLedger({
                     )}
                     {row.toothNumber && (
                       <span className="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 font-bold">
-                        دندان {toothLabel(row.toothNumber)}
+                        <PalmerToothBadge value={row.toothNumber} prefix="دندان" />
                       </span>
                     )}
                   </div>
@@ -274,14 +361,12 @@ export function PatientCompleteLedger({
 
               <div className="flex flex-col items-end gap-1.5 shrink-0">
                 {row.amount != null && (
-                  <span
-                    className={`text-xs sm:text-sm font-black tabular-nums whitespace-nowrap ${
-                      row.isPayment ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-100'
-                    }`}
-                  >
-                    {row.isPayment ? '+' : ''}
-                    {formatCurrency(row.amount)} ت
-                  </span>
+                  <PriceDisplay
+                    amount={row.amount}
+                    prefix={row.isPayment ? '+' : ''}
+                    tone={row.isPayment ? 'success' : 'neutral'}
+                    size="sm"
+                  />
                 )}
                 {row.onEdit && (
                   <button

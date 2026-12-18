@@ -921,3 +921,18 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`42` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=38 (>=28)`, `vitestCases=149 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`38/38` files, `143/143` tests PASS (`28.76s`)**.
+
+---
+
+## `MD-EVD-0038` — Phase 26: `Settings.tsx` Pure Persian UI Cleanup (`2026-12-18T23:37:00Z`)
+
+- **Real Changes Applied**:
+  - `src/pages/Settings.tsx`: Removed English developer jargon from 9 visible UI strings (`Pop Chime` -> `صدای لمس`, `Success Chime` -> `صدای تایید`, `Warning Chime` -> `صدای هشدار`, `Alarm Chime` -> `صدای زنگ`, `(Zero-Knowledge)` -> `رمزنگاری سمت کاربر`, `(Zero-State)`, `(RBAC)`, `(Feature Flags)`, `(Auto-Update)`).
+  - Added regression test `src/test/phase26SettingsPersianCleanup.real.test.ts` (1 test).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 18.77s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`43` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=39 (>=28)`, `vitestCases=150 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`39/39` files, `144/144` tests PASS (`30.03s`)**.

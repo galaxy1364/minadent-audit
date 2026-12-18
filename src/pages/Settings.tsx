@@ -2254,7 +2254,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold text-center transition-all-smooth press-scale border border-slate-200/60 dark:border-slate-700/70 flex flex-col items-center gap-1.5"
               >
                 <span>👆 کلیک نرم</span>
-                <span className="text-2xs font-normal text-slate-400">Pop Chime</span>
+                <span className="text-2xs font-normal text-slate-400">صدای لمس</span>
               </button>
               <button
                 type="button"
@@ -2265,7 +2265,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-success-50 hover:bg-success-100 text-success-700 text-xs font-bold text-center transition-all-smooth press-scale border border-success-200/60 flex flex-col items-center gap-1.5"
               >
                 <span>✅ موفقیت</span>
-                <span className="text-2xs font-normal text-success-500">Success Chime</span>
+                <span className="text-2xs font-normal text-success-500">صدای تایید</span>
               </button>
               <button
                 type="button"
@@ -2276,7 +2276,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-warning-50 hover:bg-warning-100 text-warning-700 text-xs font-bold text-center transition-all-smooth press-scale border border-warning-200/60 flex flex-col items-center gap-1.5"
               >
                 <span>⚠️ هشدار</span>
-                <span className="text-2xs font-normal text-warning-500">Warning Chime</span>
+                <span className="text-2xs font-normal text-warning-500">صدای هشدار</span>
               </button>
               <button
                 type="button"
@@ -2287,7 +2287,7 @@ export default function Settings() {
                 className="p-3.5 rounded-xl bg-error-50 hover:bg-error-100 text-error-700 text-xs font-bold text-center transition-all-smooth press-scale border border-error-200/60 flex flex-col items-center gap-1.5"
               >
                 <span>🚨 آلارم بحرانی</span>
-                <span className="text-2xs font-normal text-error-500">Alarm Chime</span>
+                <span className="text-2xs font-normal text-error-500">صدای زنگ</span>
               </button>
             </div>
           </Card>
@@ -2779,7 +2779,7 @@ export default function Settings() {
           <div className="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 flex items-start gap-3">
             <ShieldCheck size={20} className="text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
             <p className="text-xs text-indigo-950 dark:text-indigo-200 leading-relaxed">
-              رمز عبور انتخابی خود را با دقت به خاطر بسپارید. به دلیل ماهیت رمزنگاری زیرو-نالج (Zero-Knowledge) در
+              رمز عبور انتخابی خود را با دقت به خاطر بسپارید. به دلیل رمزنگاری سمت کاربر در
               مرورگر، در صورت فراموشی رمز عبور، بازیابی اطلاعات به هیچ عنوان مقدور نخواهد بود.
             </p>
           </div>
@@ -3350,7 +3350,7 @@ function ZeroStatePurgeCard({ onPurged }: { onPurged: () => void }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-rose-800 dark:text-rose-300 mb-1 flex items-center gap-2">
-              پاک‌سازی داده‌های آزمایشی و آماده‌سازی کلینیک برای انتشار (Zero-State)
+              پاک‌سازی داده‌های آزمایشی و آماده‌سازی کلینیک
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
               این ابزار تمام پرونده‌های آزمایشی بیماران، درمان‌ها، نوبت‌ها، صورت‌حساب‌ها، چک‌ها، اقساط، سفارش‌های
@@ -3635,7 +3635,7 @@ function RbacMatrixTab() {
       <Card className="p-5">
         <div className="flex items-center justify-between gap-2 mb-1">
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <Shield size={18} className="text-primary-600" /> دسترسی نقش‌ها (RBAC)
+            <Shield size={18} className="text-primary-600" /> دسترسی نقش‌ها
           </h2>
           <Button variant="secondary" size="sm" onClick={() => setNewRoleModalOpen(true)}>
             + نقش سفارشی
@@ -4823,7 +4823,7 @@ function UpdatesTab() {
 
         <div className="pt-3 mt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
           <h3 className="text-xs font-black text-slate-700 dark:text-slate-200 mb-1">
-            پرچم‌های قابلیت و تنظیمات از راه دور (Feature Flags)
+            قابلیت‌ها و تنظیمات از راه دور
           </h3>
           {(Object.keys(FEATURE_FLAG_LABELS) as Array<keyof ClinicFeatureFlags>).map((flagKey) => {
             const meta = FEATURE_FLAG_LABELS[flagKey]
@@ -4895,7 +4895,7 @@ function UpdatesTab() {
           <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
             <div>
               <span className="text-sm font-medium text-slate-700 dark:text-slate-200 block">
-                اعمال خودکار به‌روزرسانی (Auto-Update)
+                اعمال خودکار به‌روزرسانی
               </span>
               <span className="text-2xs text-slate-400">
                 به‌روزرسانی خودکار هوشمند به محض انتشار نسخه با مهلت شمارش معکوس جهت اتمام کار

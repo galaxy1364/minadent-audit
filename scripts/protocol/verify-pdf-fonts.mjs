@@ -103,7 +103,7 @@ try {
   <p>مبلغ قابل پرداخت: ۱٬۵۰۰٬۰۰۰ تومان (1500000 Toman)</p>
 </body>
 </html>`)
-  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => globalThis.document.fonts.ready)
   fs.mkdirSync(outDir, { recursive: true })
   await page.pdf({ path: pdfPath, format: 'A5', printBackground: true })
   await browser.close()

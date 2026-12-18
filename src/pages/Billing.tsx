@@ -3,7 +3,16 @@ import { ListPagination, useListPagination } from '../components/ListPagination'
 import { BoltSaftehTab } from '../components/BoltSaftehTab'
 import { BillingCashRegisterTab } from '../components/billing/BillingCashRegisterTab'
 import { BillingBalancesTab } from '../components/billing/BillingBalancesTab'
+import { BillingExpensesTab } from '../components/billing/BillingExpensesTab'
 import { BillingExpenseModal } from '../components/billing/BillingExpenseModal'
+import {
+  paymentMethods,
+  paymentStatuses,
+  chequeStatuses,
+  planStatuses,
+  pieColors,
+  persianMonthNames,
+} from '../components/billing/BillingConstants'
 import { buildBillingPaymentReceiptPrintOptions } from '../components/billing/BillingPrintHelpers'
 import { DentifyProPaymentModal, type UnifiedPaymentInitialValues } from '../components/DentifyProPaymentModal'
 import { DentifyProInvoiceModal } from '../components/DentifyProInvoiceModal'
@@ -62,7 +71,6 @@ import {
   Clock,
   Printer,
   Ban,
-  Archive,
   MessageSquare,
   Users,
   Sparkles,
@@ -180,62 +188,8 @@ import {
 import { PersianDateInput } from '../components/PersianDateInput'
 import { CurrencyInput } from '../components/CurrencyInput'
 import { tileThemes, getHashColor } from '../lib/colors'
-import { ModuleStatCard } from '../components/ModuleHeader'
 
-// ============================================================================
-// Constants
-// ============================================================================
-
-const paymentMethods: { value: string; label: string; color: string }[] = [
-  { value: 'cash', label: 'نقدی', color: 'success' },
-  { value: 'card', label: 'کارت', color: 'primary' },
-  { value: 'transfer', label: 'انتقال بانکی', color: 'accent' },
-  { value: 'installment', label: 'اقساط', color: 'warning' },
-  { value: 'cheque', label: 'چک', color: 'warning' },
-  { value: 'cheque_endorsement', label: 'واگذاری چک (خرج شده)', color: 'info' },
-  { value: 'insurance', label: 'بیمه', color: 'secondary' },
-]
-
-const paymentStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'completed', label: 'تکمیل شده', color: 'success' },
-  { value: 'pending', label: 'در انتظار', color: 'warning' },
-  { value: 'failed', label: 'ناموفق', color: 'error' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
-  { value: 'voided', label: 'باطل شده', color: 'error' },
-]
-
-const chequeStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'pending', label: 'در انتظار (نزد صندوق)', color: 'warning' },
-  { value: 'deposited', label: 'واگذار به بانک (در جریان وصول)', color: 'primary' },
-  { value: 'cleared', label: 'پاس شد', color: 'success' },
-  { value: 'transferred', label: 'خرج شده (واگذار به غیر)', color: 'info' },
-  { value: 'bounced', label: 'برگشت خورده', color: 'error' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
-]
-
-const planStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'active', label: 'فعال', color: 'success' },
-  { value: 'completed', label: 'تکمیل شده', color: 'primary' },
-  { value: 'defaulted', label: 'نکول', color: 'error' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
-]
-
-const pieColors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
-
-const persianMonthNames = [
-  'فروردین',
-  'اردیبهشت',
-  'خرداد',
-  'تیر',
-  'مرداد',
-  'شهریور',
-  'مهر',
-  'آبان',
-  'آذر',
-  'دی',
-  'بهمن',
-  'اسفند',
-]
+// Constants extracted to src/components/billing/BillingConstants.ts
 
 // ============================================================================
 // Main Component
@@ -3042,138 +2996,15 @@ export default function Billing() {
     })
   }
 
-  const renderExpensesTab = () => {
-    // Reuse the single already-memoized totalExpenses from `stats` instead of
-    // recomputing it from scratch on every render — keeps this number
-    // provably identical to the one shown elsewhere and avoids drift if the
-    // stats calculation ever gains filtering logic that this copy wouldn't.
-    const { totalExpenses } = stats
-
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <ModuleStatCard
-              moduleKey="billing"
-              icon={<Receipt size={20} />}
-              label="کل هزینه‌ها"
-              value={`${formatCurrency(totalExpenses)} ت`}
-            />
-          </div>
-          <Button variant="primary" size="sm" onClick={openCreateExpense}>
-            <Plus size={16} className="inline ml-1" /> هزینه جدید
-          </Button>
-        </div>
-
-        {expenses.length === 0 ? (
-          <Card className="p-5">
-            <EmptyState
-              icon={<Receipt size={56} />}
-              title="هزینه‌ای ثبت نشده است"
-              description="برای ثبت هزینه جدید کلیک کنید"
-              action={
-                <Button size="sm" onClick={openCreateExpense}>
-                  <Plus size={16} /> افزودن
-                </Button>
-              }
-            />
-          </Card>
-        ) : (
-          <Card className="p-0 overflow-hidden">
-            {/* Compact Mobile Expense Cards (zero horizontal scroll) */}
-            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800/70">
-              {expenses
-                .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-                .map((e) => (
-                  <div
-                    key={e.id}
-                    data-testid="floot-expense-mobile-card"
-                    className="p-3 flex items-center justify-between gap-2.5"
-                  >
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate">
-                          {e.category}
-                        </span>
-                        <span className="text-2xs text-slate-400 shrink-0">
-                          {e.date ? toJalaliDisplay(e.date) : '-'}
-                        </span>
-                      </div>
-                      <p className="text-xs font-black text-error-600 dark:text-rose-400 font-mono">
-                        {formatCurrency(e.amount)} ت
-                      </p>
-                      {e.description && (
-                        <p className="text-2xs text-slate-500 dark:text-slate-400 truncate">{e.description}</p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openEditExpense(e)}
-                        aria-label={`ویرایش هزینه ${e.category}`}
-                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-slate-800 rounded-xl transition-colors touch-manipulation"
-                      >
-                        <Edit2 size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteExpense(e)}
-                        aria-label={`غیرفعال کردن هزینه ${e.category}`}
-                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-error-600 hover:bg-error-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors touch-manipulation"
-                      >
-                        <Archive size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-            </div>
-            <div className="hidden md:block overflow-x-auto no-scrollbar">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70">
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">دسته‌بندی</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">مبلغ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">تاریخ</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400">توضیحات</th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-slate-500 dark:text-slate-400"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {expenses
-                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-                    .map((e) => (
-                      <tr key={e.id} className="border-b border-slate-50 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all-smooth">
-                        <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">{e.category}</td>
-                        <td className="px-4 py-3 text-error-600 dark:text-rose-400 font-bold">{formatCurrency(e.amount)} ت</td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{e.date ? toJalaliDisplay(e.date) : '-'}</td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400 max-w-[200px] truncate">{e.description || '-'}</td>
-                        <td className="px-4 py-3">
-                          <button
-                            onClick={() => openEditExpense(e)}
-                            aria-label={`ویرایش هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`}
-                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteExpense(e)}
-                            aria-label={`غیرفعال کردن هزینه ${e.category} به مبلغ ${formatCurrency(e.amount)} مورخ ${toJalaliDisplay(e.date)}`}
-                            title="غیرفعال کردن"
-                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-error-600 hover:bg-error-50 rounded-lg transition-colors"
-                          >
-                            <Archive size={14} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
-      </div>
-    )
-  }
+  const renderExpensesTab = () => (
+    <BillingExpensesTab
+      expenses={expenses}
+      totalExpenses={stats.totalExpenses}
+      onCreateExpense={openCreateExpense}
+      onEditExpense={openEditExpense}
+      onDeleteExpense={handleDeleteExpense}
+    />
+  )
 
   const renderExpenseModal = () => (
     <BillingExpenseModal

@@ -202,7 +202,10 @@ describe('Phase 2 RED/GREEN — Finance, Cheques & Installments (MD-BUG-G03-0005
     expect(insts.every((i) => i.status === 'cancelled')).toBe(true)
 
     // Verify Billing.tsx does not disable pay button for overdue installments & PatientDetail uses planChequeStatusTransition
-    const billingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Billing.tsx'), 'utf8')
+    const billingSrc =
+      fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Billing.tsx'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(process.cwd(), 'src/components/billing/BillingConstants.ts'), 'utf8')
     const patientDetailSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/PatientDetail.tsx'), 'utf8')
     expect(billingSrc).not.toMatch(/inst\.status === 'overdue'\s*\?\s*\(\s*<Badge color="error">نکول<\/Badge>\s*\)\s*:/)
     expect(billingSrc).toContain('cheque_endorsement')
@@ -271,7 +274,10 @@ describe('Phase 2 RED/GREEN — Finance, Cheques & Installments (MD-BUG-G03-0005
 
   it('MD-TST-G03-CAT46-0005 & 0006: DentifyProPaymentModal enforces discount RBAC, creates pending cheque for cheque method & preserves callers discount', async () => {
     const modalSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/DentifyProPaymentModal.tsx'), 'utf8')
-    const billingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Billing.tsx'), 'utf8')
+    const billingSrc =
+      fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Billing.tsx'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(process.cwd(), 'src/components/billing/BillingConstants.ts'), 'utf8')
     const patientDetailSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/PatientDetail.tsx'), 'utf8')
     expect(modalSrc).toContain('canEditFinancialPrice')
     expect(modalSrc).toContain('createCheque')
@@ -365,7 +371,10 @@ describe('Phase 2 RED/GREEN — Finance, Cheques & Installments (MD-BUG-G03-0005
   })
 
   it('MD-TST-G03-CAT46-0010: Billing expectedCashInDrawer subtracts active cash expenses & populates created_by on new payments', () => {
-    const billingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Billing.tsx'), 'utf8')
+    const billingSrc =
+      fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Billing.tsx'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(process.cwd(), 'src/components/billing/BillingConstants.ts'), 'utf8')
     const patientDetailSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/PatientDetail.tsx'), 'utf8')
     expect(billingSrc).toMatch(/expectedCashInDrawer[\s\S]{0,600}expenses/)
     expect(patientDetailSrc).toContain('editingTreatment.insurance_share')

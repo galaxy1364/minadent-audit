@@ -791,3 +791,21 @@
   - **Git history scan (`gitleaks git . --redact`)**: `65` commits (`98.35 MB`) scanned in `3.08s`, `6` findings:
     - `1` **false positive** (`src/components/ClinicalAlarmCenter.tsx:76`)
     - `5` historical commits referencing `.replit:25` (public Supabase anon JWT — zero `service_role` keys, zero private keys, zero DB passwords found).
+
+---
+
+## `MD-EVD-0031` — Phase 19: Clean `.gitleaks.toml` Gate (`Exit 0`), `BillingConstants` + `BillingExpensesTab` Extraction & Immutable Sort Fix (`2026-12-18T22:46:00Z`)
+
+- **Real Changes Applied**:
+  - Created `.gitleaks.toml` allowlisting only gitignored local/build outputs (`dist/`, `.vercel/`, `.env.production.local`, `test-results/`, `docs/reference/`) and verified false-positive constant `ALARM_PREFS_KEY = 'minadent_alarm_prefs_v1'`.
+  - Fixed ESLint `no-undef` (`document` -> `globalThis.document`) in `scripts/protocol/verify-pdf-fonts.mjs`.
+  - Extracted `src/components/billing/BillingConstants.ts` and `src/components/billing/BillingExpensesTab.tsx` from `src/pages/Billing.tsx` (**`4,890 -> 4,721` lines**, `-169` net lines; `-338` total net lines since Phase 16).
+  - Fixed real React state-mutation bug in `BillingExpensesTab.tsx`: replaced in-place `expenses.sort(...)` inside render with immutable `[...expenses].sort(...)`.
+  - Updated `src/test/financeChequesInstallments.real.test.ts` to read `BillingConstants.ts` alongside `Billing.tsx`, and added `src/test/phase19BillingExpensesAndConstants.real.test.tsx` (3 tests, verifying non-mutation).
+- **Exact Automated Verification Results**:
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.18 MB` in `305ms`)**.
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 11.10s`, `2606 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`36` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=32 (>=28)`, `vitestCases=131 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - Vitest: **`32/32` files, `125/125` tests PASS** (`financeChequesInstallments` `6/6` + `phase19BillingExpensesAndConstants` `3/3` + `30` unchanged suites).

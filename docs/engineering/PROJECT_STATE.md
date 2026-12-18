@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `030`
-- **Last Updated**: `2026-12-18T22:40:00Z`
+- **Continuity Number**: `031`
+- **Last Updated**: `2026-12-18T22:46:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -94,4 +94,8 @@
 - **Phase 18 Real Tooling Install (`Poppler`/`pdffonts` `26.09.0` & `Gitleaks` `8.30.1`) + Live Verification (`MD-EVD-0030`)**:
   - Added reusable `scripts/protocol/verify-pdf-fonts.mjs` generating a real A5 Persian PDF and verifying **`Vazirmatn-Regular` (`emb=yes`, `sub=yes`, `uni=yes`)** via real `pdffonts.exe` (`[DS-P04 PASS]`).
   - Ran real `gitleaks` across workspace (`27.31 MB`, `0` private/service keys) and full git history (`65` commits / `98.35 MB`, `0` private/service keys; `1` false positive `ALARM_PREFS_KEY`, `5` historical `.replit:25` public anon JWTs).
-- **Next Exact Action**: All locally installable & automatable verification gates pass and live production `https://minadent-audit.vercel.app` is `READY` (`dpl_GPEpBodkfa54Yf7PDbhomyMkmaa6`). Remaining items are strictly `OWNER_REQUIRED` / `human_only`.
+- **Phase 19 `.gitleaks.toml` Clean Gate, `BillingConstants` + `BillingExpensesTab` Extraction & Immutable Sort Fix (`MD-EVD-0031`)**:
+  - Added `.gitleaks.toml` (`gitleaks dir .` -> Exit `0`, **`no leaks found`**); fixed `globalThis.document` in `scripts/protocol/verify-pdf-fonts.mjs`.
+  - Extracted `BillingConstants.ts` & `BillingExpensesTab.tsx` from `Billing.tsx` (`4,890 -> 4,721` lines; `-338` net since Phase 16); replaced in-place `expenses.sort()` mutation with immutable `[...expenses].sort()`.
+  - Verified: `ESLINT=0`, `BUILD=0` (`11.10s`, `2606 modules`), `T-ENV-002` (`36` files, `0` skips), `T-ENV-003` (`32/131/4`), Vitest **`32/32` files / `125/125` tests PASS**.
+- **Next Exact Action**: Deploy Phase 19 lean bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.

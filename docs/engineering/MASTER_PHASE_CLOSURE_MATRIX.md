@@ -90,4 +90,4 @@
 
 ## 5. Ongoing Non-Blocking Technical Debt (`DEF-007`)
 - `PatientDetail.tsx`: shrunk from `8,388` -> `8,036` lines (extracted `PatientInsuranceTab`, `PatientDoctorLedgerTab`, `PatientConsentFormsTab`, `PatientImplantsTab`, `PatientLabOrdersTab`, `PatientTimelineTab`).
-- `Billing.tsx` (`5,059` -> `4,890` lines; extracted `BillingBalancesTab.tsx`, `BillingExpenseModal.tsx`, `BillingCashRegisterTab.tsx`, `BillingPrintHelpers.ts`), `Treatments.tsx` (`4,379` lines), `Implants.tsx` (`2,644` lines): gradual strangler extraction continues safely without blocking production.
+- `Billing.tsx` (`5,059` -> `4,721` lines; extracted `BillingConstants.ts`, `BillingExpensesTab.tsx`, `BillingBalancesTab.tsx`, `BillingExpenseModal.tsx`, `BillingCashRegisterTab.tsx`, `BillingPrintHelpers.ts`), `Treatments.tsx` (`4,379` lines), `Implants.tsx` (`2,644` lines): gradual strangler extraction continues safely without blocking production.

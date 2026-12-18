@@ -1,0 +1,22 @@
+# MinaDental Studio — Gitleaks Configuration
+# Allows only gitignored local/build outputs and documented false positives.
+# All real source code under src/, scripts/, supabase/, e2e/ remains strictly scanned.
+
+title = "MinaDental Studio Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude gitignored build outputs, local env files, and verified false-positive key constants"
+regexTarget = "line"
+paths = [
+  '''^\.env\.production\.local$''',
+  '''^\.vercel/''',
+  '''^dist/''',
+  '''^test-results/''',
+  '''^docs/reference/''',
+]
+regexes = [
+  '''ALARM_PREFS_KEY\s*=\s*['"]minadent_alarm_prefs_v1['"]''',
+]

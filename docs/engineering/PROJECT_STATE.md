@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `015`
-- **Last Updated**: `2026-12-18T00:57:00Z`
+- **Continuity Number**: `016`
+- **Last Updated**: `2026-12-18T00:19:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy #16 `dpl_4cMJ5dEL8cVur8wNjktQ11z5Jz3M`, `READY`, Git Commit `cde31a8`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_CokfiViLtXSBkLStmPEejHoHhXQE`, `READY`, Git Commit `71edd96` + doc stamp, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -22,12 +22,13 @@
     4. **Supabase Server-Side RLS & Atomic RPC Migrations** (`supabase/migrations/202612130001_clinic_rls_policies.sql`, `202612130002_atomic_financial_rpcs.sql`, `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md`, `supabaseSqlRlsContract.real.test.ts` `3/3 PASS`): Idempotent DDL enabling/forcing RLS across 18 clinic tables, role-gated policies, append-only `audit_log` mutation trigger, and 3 ACID `FOR UPDATE` RPCs (`record_payment_atomic`, `update_cheque_status_atomic`, `record_bulk_treatments_atomic`).
     5. **Playwright E2E + `axe-core` + GitHub Actions CI** (`playwright.config.ts`, `e2e/support/demoBoot.ts`, `e2e/daily-clinical-workflow.spec.ts`, `e2e/all-modules-sweep.spec.ts`, `.github/workflows/ci.yml`): Verified all 6 Playwright tests across Desktop `1280×800` & Mobile `390×844` (24 routes sweep, full Appointments->PatientDetail->Payment->Reminder E2E flow, and `axe-core` WCAG `0` critical violations).
 - **World-Class Lifecycle Standards (`MD-CHG-G10-0001`)**: Implemented pre-coding `ARCHITECTURE_AND_SCHEMA_BLUEPRINT.md`, Iranian validators & BIN/Sheba detection (`src/lib/iranianValidators.ts`, `Patients.tsx`, `DentifyProPaymentModal.tsx`), CWE-1236 UTF-8 BOM CSV exports (`src/lib/csvExport.ts`), PBKDF2-SHA256 AppLock (`100,000` iter) + Privacy Blur Curtain + idle auto-lock + device session revocation (`src/lib/deviceSessions.ts`, `Layout.tsx`, `Settings.tsx`), feature flags & `minSupportedVersion` Force-Update gate (`src/lib/featureFlags.ts`, `src/lib/updateCheck.ts`, `public/version.json`), Adaptive Two-Pane Tablet Patients layout (`MobilePatientsDemo.tsx`), offline route prefetch hardening, 10k-record search / 500-patient balance benchmarks (`worldClassEngineering.real.test.ts`), and Offline/200%-font/Two-Pane/Visual E2E suite (`e2e/world-class-resilience.spec.ts`).
-- **Verified Final Automated Suite (`MD-EVD-0015`)**:
-  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`89/89 PASS` (`21/21` files, `0` skipped, `44.15s`; includes `300,000+` non-repeating stress/oracle + `12/12` mutant kill tests)**
-  - `npm run test:ds` -> **`166/166 PASS` (`209.95ms`)**
+- **Phase 5 Engineering, DS & Accessibility Remediation (`MD-CHG-G11-0001`, commit `71edd96`)**: Enforced mobile anti-iOS-zoom `>= 16px` inputs (`src/styles/accessibility.css`, verified by `DS-A02`), converted payment/billing/appointment/implant `type="number"` inputs to `type="text" inputMode="numeric|decimal"` with `toEnglishDigits` normalization (`rawTypeNumberInputs`: `48 -> 43`), wired `normalizePatientWriteFields` & `assertChequeWritePayload` runtime Zod boundary guards (`src/lib/schemas.ts`, `src/lib/api.ts`), converted remaining physical LTR styles in export helpers to logical RTL CSS (`text-align: end`, `padding-inline-start`), remediated WCAG 2.2 AA contrast issues (`EnterpriseChipToolbar.tsx`, `Billing.tsx`, `Reminders.tsx`), and added 7-table concurrent IndexedDB stress test (`concurrentIndexedDbStress.real.test.ts`) + multi-route `AxeBuilder` / `DS-A02` assertions (`e2e/ds.spec.ts`).
+- **Verified Final Automated Suite (`MD-EVD-0016`, commit `71edd96`)**:
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npm test` -> **`91/91 PASS` (`22/22` files, `0` failed, `0` skipped, `36.57s`; includes concurrent 7-table IndexedDB stress, `300,000+` non-repeating stress/oracle + `12/12` mutant kill tests)**
+  - `npm run test:ds` -> **`166/166 PASS` (`0` failed, `0` skipped, `314.24ms`)**
   - `npm run lint:css` -> **`PASS` (`0` stylelint errors)**
   - `npm run test:mutation` -> **`10/10` script mutants + `12/12` Vitest mutants killed (`100%`)**
-  - `npx playwright test --reporter=list` -> **`20/20 PASS` (`desktop-chromium` 10/10 + `mobile-iphone` 10/10, `2.0m`, including `AxeBuilder` WCAG 2.2 AA Light/Dark `0` severe)**
-  - `npx tsc --noEmit` -> `PASS` (`0` errors) | `npx eslint .` -> `0 errors` (`299 warnings`) | `npm run build` -> `PASS` (`11.29s`) | `npm run health:strict` -> `PASS`
+  - `npx playwright test --reporter=list` -> **`22/22 PASS` (`desktop-chromium` 11/11 + `mobile-iphone` 11/11, `2.2m`, including `DS-A02` mobile `< 16px` input audit & multi-route `AxeBuilder` WCAG 2.2 AA across `#/patients`, `#/appointments`, `#/billing`, `#/implants`, `#/reminders`)**
+  - `npm run lint` (`eslint .`) -> `0` errors (`299` warnings) | `npm run build` (`tsc --noEmit && vite build`) -> `PASS` | `npm run health:strict` -> `PASS` (`rawTypeNumberInputs`: `48 -> 43`)
   - **Stage Governance Docs**: `STAGE_1_2_AUDIT_AND_DEFECT_REGISTER.md`, `STAGE_8_ARCHITECTURE_ADR_RUNBOOK.md`, `scripts/protocol/registry-runner.mjs` (`7/7 PASS_CANDIDATE`).
-- **Next Exact Action**: Deploy #16 (`dpl_4cMJ5dEL8cVur8wNjktQ11z5Jz3M`, commit `cde31a8`) live at `https://minadent-audit.vercel.app`. Next optional remote operations (require owner cloud credentials): apply `supabase/migrations/*.sql` to Staging via `supabase db push` per `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md` and configure `VITE_SENTRY_DSN` in Vercel Environment Variables if external cloud telemetry is desired.
+- **Next Exact Action**: Phase 5 deploy (`dpl_CokfiViLtXSBkLStmPEejHoHhXQE`, built from commit `71edd96`) live at `https://minadent-audit.vercel.app` (`READY`). Next optional tasks: clean up pre-existing `299` ESLint warnings, convert remaining `43` specialty chart/studio `type="number"` inputs, apply `supabase/migrations/*.sql` to Staging via `supabase db push` per `docs/engineering/SUPABASE_DEPLOYMENT_GUIDE.md`, and configure `VITE_SENTRY_DSN` in Vercel Environment Variables if external cloud telemetry is desired.

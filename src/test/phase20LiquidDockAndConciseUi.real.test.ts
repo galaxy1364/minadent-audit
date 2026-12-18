@@ -30,7 +30,10 @@ describe('Phase 20 — Fullscreen Sheets, More Back Button, Liquid Glass Dock Sc
   })
 
   it('enforces concise 1-word status labels, zero noise open-work badge, Laboratory 44px touch targets, and 16px mobile search inputs', () => {
-    const lab = readSrc('src/pages/Laboratory.tsx')
+    const lab =
+      readSrc('src/pages/Laboratory.tsx') +
+      '\n' +
+      readSrc('src/components/laboratory/LaboratoryConstants.ts')
     expect(lab).toContain("label: 'آماده'")
     expect(lab).toContain("label: 'تحویل'")
     expect(lab).toContain("min-h-[44px]")
@@ -50,7 +53,10 @@ describe('Phase 20 — Fullscreen Sheets, More Back Button, Liquid Glass Dock Sc
     const rx = readSrc('src/pages/Prescriptions.tsx')
     expect(rx).not.toContain("label: 'تکمیل شده'")
 
-    const implants = readSrc('src/pages/Implants.tsx')
+    const implants =
+      readSrc('src/pages/Implants.tsx') +
+      '\n' +
+      readSrc('src/components/implants/ImplantsConstants.ts')
     expect(implants).toContain("label: 'هیلینگ'")
     expect(implants).not.toContain("label: 'برنامه‌ریزی شده'")
 

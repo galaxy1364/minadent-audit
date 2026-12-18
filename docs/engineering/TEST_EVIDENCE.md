@@ -867,3 +867,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`39` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=35 (>=28)`, `vitestCases=141 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`35/35` files, `135/135` tests PASS (`30.53s`)**.
+
+---
+
+## `MD-EVD-0035` — Phase 23: `ImplantsConstants` & `LaboratoryConstants` Extraction (`DEF-007`) (`2026-12-18T23:16:00Z`)
+
+- **Real Changes Applied**:
+  - Extracted `src/components/implants/ImplantsConstants.ts` from `src/pages/Implants.tsx` (**`2,644 -> 2,584` lines**, `-60` net lines).
+  - Extracted `src/components/laboratory/LaboratoryConstants.ts` from `src/pages/Laboratory.tsx` (**`2,648 -> 2,602` lines**, `-46` net lines).
+  - Updated `phase20LiquidDockAndConciseUi.real.test.ts` and `phase7UiWorkflowParity.real.test.tsx` to read the extracted constant modules alongside their pages, and added `src/test/phase23ImplantsAndLabConstants.real.test.ts` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 19.72s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`40` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=36 (>=28)`, `vitestCases=143 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`36/36` files, `137/137` tests PASS (`32.87s`)**.

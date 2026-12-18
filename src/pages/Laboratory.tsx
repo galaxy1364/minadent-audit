@@ -120,59 +120,13 @@ import { CardToothAndProcedure, PriceDisplay } from '../components/UnifiedCardSl
 // The `stage` column is untouched in the database, so nothing recorded is
 // lost and the lab account can pick it up as-is.
 
-const labOrderStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'ordered', label: 'ثبت', color: 'slate' },
-  { value: 'in_progress', label: 'جاری', color: 'warning' },
-  { value: 'received', label: 'آماده', color: 'primary' },
-  { value: 'delivered', label: 'تحویل', color: 'success' },
-  { value: 'cancelled', label: 'لغو', color: 'error' },
-]
+import {
+  labOrderStatuses,
+  typicalTurnaroundDays,
+  workTypes,
+} from '../components/laboratory/LaboratoryConstants'
 
-// Typical real-world turnaround time per work type (business-ish days) —
-// used to auto-suggest a sensible deadline the moment staff picks a work
-// type, instead of leaving the now-required field as a blank obstacle
-// they have to think about from scratch. Always freely editable after.
-const typicalTurnaroundDays: Record<string, number> = {
-  crown: 6,
-  bridge: 7,
-  veneer: 6,
-  inlay: 5,
-  onlay: 5,
-  post: 4,
-  post_and_core: 4,
-  implant_crown: 6,
-  implant_abutment: 6,
-  denture: 12,
-  partial_denture: 10,
-  half_denture: 8,
-  overdenture: 12,
-  night_guard: 4,
-  retainer: 4,
-  orthodontic_appliance: 5,
-  flipper: 4,
-  other: 7,
-}
-
-const workTypes: { value: string; label: string; category: 'fixed' | 'removable' }[] = [
-  { value: 'crown', label: 'روکش تک‌واحدی', category: 'fixed' },
-  { value: 'bridge', label: 'بریج چند دندانی', category: 'fixed' },
-  { value: 'post', label: 'پست و روکش', category: 'fixed' },
-  { value: 'post_and_core', label: 'پست و کور ریخته‌گری', category: 'fixed' },
-  { value: 'denture', label: 'دست‌دندان کامل دو فک', category: 'removable' },
-  { value: 'half_denture', label: 'دست‌دندان نیم‌فک (تک‌فک)', category: 'removable' },
-  { value: 'partial_denture', label: 'پارسیل کروم‌کبالت / اکریل', category: 'removable' },
-  { value: 'overdenture', label: 'اوردنچر متکی بر ایمپلنت', category: 'removable' },
-  { value: 'implant_crown', label: 'روکش ایمپلنت', category: 'fixed' },
-  { value: 'implant_abutment', label: 'آباتمنت ایمپلنت', category: 'fixed' },
-  { value: 'veneer', label: 'ونیر / لمینت', category: 'fixed' },
-  { value: 'inlay', label: 'اینله', category: 'fixed' },
-  { value: 'onlay', label: 'اونله', category: 'fixed' },
-  { value: 'night_guard', label: 'محافظ شب (نایت‌گارد)', category: 'removable' },
-  { value: 'orthodontic_appliance', label: 'اپلایانس ارتودنسی', category: 'removable' },
-  { value: 'flipper', label: 'فلیپر موقت', category: 'removable' },
-  { value: 'retainer', label: 'ریتینر', category: 'removable' },
-  { value: 'other', label: 'سایر', category: 'fixed' },
-]
+// Constants extracted to src/components/laboratory/LaboratoryConstants.ts
 
 const materials: { value: string; label: string }[] = [
   { value: 'zirconia', label: 'زیرکونیا (Zirconia Multi-Layer)' },

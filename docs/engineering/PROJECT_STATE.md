@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `038`
-- **Last Updated**: `2026-12-18T23:37:00Z`
+- **Continuity Number**: `039`
+- **Last Updated**: `2026-12-18T23:44:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -120,4 +120,7 @@
 - **Phase 26 `Settings.tsx` Pure Persian UI Cleanup (`MD-EVD-0038`)**:
   - Replaced 9 English developer jargon labels (`Pop/Success/Warning/Alarm Chime`, `Zero-Knowledge`, `Zero-State`, `RBAC`, `Feature Flags`, `Auto-Update`) with clear Persian UI copy + `phase26SettingsPersianCleanup.real.test.ts` (`1/1 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`18.77s`, `2609 modules`), `T-ENV-002` (`43` files, `0` skips), `T-ENV-003` (`39/150/4`), Vitest **`39/39` files / `144/144` tests PASS (`30.03s`)**.
-- **Next Exact Action**: Deploy Phase 26 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.
+- **Phase 27 Card Label Polish & Mobile Touch Parity (`MD-EVD-0039`)**:
+  - Replaced visible `FHIR R4` with `خروجی` in `Prescriptions.tsx`; upgraded `DoctorShares.tsx` mobile patient link to `min-h-[44px]` and shortened edit CTA to `ویرایش`; improved `PersonalFinance.tsx` mobile table overflow spacing.
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`17.39s`, `2609 modules`), `T-ENV-002` (`44` files, `0` skips), `T-ENV-003` (`40/152/4`), Vitest **`40/40` files / `146/146` tests PASS (`30.04s`)**.
+- **Next Exact Action**: Deploy Phase 27 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.

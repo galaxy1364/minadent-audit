@@ -936,3 +936,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`43` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=39 (>=28)`, `vitestCases=150 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`39/39` files, `144/144` tests PASS (`30.03s`)**.
+
+---
+
+## `MD-EVD-0039` — Phase 27: Card Label Polish (`Prescriptions` / `DoctorShares`) & `PersonalFinance` Mobile Table Spacing (`2026-12-18T23:44:00Z`)
+
+- **Real Changes Applied**:
+  - `src/pages/Prescriptions.tsx:1169`: Replaced visible technical button text `FHIR R4` with concise Persian **`خروجی`** (kept `data-testid="export-fhir-button"` and JSON export handler intact).
+  - `src/pages/DoctorShares.tsx:1215,1265`: Upgraded mobile patient link to **`min-h-[44px] inline-flex items-center`** and shortened `"ویرایش مبلغ / دندان / پزشک"` -> **`"ویرایش"`**.
+  - `src/pages/PersonalFinance.tsx:549`: Added mobile horizontal breathing room (`-mx-1 px-1 sm:mx-0 sm:px-0`) on the `table` overflow wrapper.
+  - Added regression test `src/test/phase27CardParityAndPagination.real.test.ts` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 17.39s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`44` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=40 (>=28)`, `vitestCases=152 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`40/40` files, `146/146` tests PASS (`30.04s`)**.

@@ -1166,7 +1166,7 @@ export default function Prescriptions() {
                     title="صادرات بسته استاندارد FHIR R4 به کلیپ‌بورد"
                     data-testid="export-fhir-button"
                   >
-                    <FileText size={13} /> FHIR R4
+                    <FileText size={13} /> خروجی
                   </button>
                   <button
                     type="button"

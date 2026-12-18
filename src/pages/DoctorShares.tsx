@@ -1212,7 +1212,7 @@ export default function DoctorShares() {
                         <button
                           type="button"
                           onClick={() => navigate(`/patients/${row.patientId}`, { state: { initialTab: 'treatments' } })}
-                          className="text-sm font-black text-slate-900 dark:text-white hover:text-emerald-600"
+                          className="min-h-[44px] inline-flex items-center text-sm font-black text-slate-900 dark:text-white hover:text-emerald-600 touch-manipulation"
                         >
                           {row.patientName}
                         </button>
@@ -1262,7 +1262,7 @@ export default function DoctorShares() {
                         className="min-h-[44px] px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 touch-manipulation"
                       >
                         <Edit2 size={13} />
-                        ویرایش مبلغ / دندان / پزشک
+                        ویرایش
                       </button>
                     </div>
                   )}

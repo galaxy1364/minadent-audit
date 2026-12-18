@@ -546,7 +546,7 @@ export default function PersonalFinance() {
           description="با فیلترهای دیگر جستجو کنید یا مورد جدیدی ثبت نمایید"
         />
       ) : viewMode === 'table' ? (
-        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs">
+        <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xs -mx-1 px-1 sm:mx-0 sm:px-0">
           <table className="w-full text-xs text-right">
             <thead>
               <tr className="bg-slate-50/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold">

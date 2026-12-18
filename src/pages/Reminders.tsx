@@ -1722,7 +1722,7 @@ export default function Reminders() {
             </Badge>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="p-1.5 sm:p-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 text-center sm:text-right">
               <span className="text-[11px] sm:text-2xs text-slate-500 block truncate">بیماران وفادار</span>
               <p className="text-xs sm:text-base font-extrabold text-emerald-600 mt-0.5">

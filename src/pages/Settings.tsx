@@ -2526,7 +2526,7 @@ export default function Settings() {
                 {weekdays.map((label, day) => {
                   const sched = getDaySchedule(day)
                   return (
-                    <div key={day} className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div key={day} className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                       <button
                         onClick={() => toggleDay(day)}
                         role="switch"

@@ -880,7 +880,7 @@ export function DentifyProPaymentModal({
                     h.select()
                     setAmountStr(String(preview.netPayable))
                   }}
-                  className="min-h-[36px] text-2xs font-black text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 rounded-xl border border-rose-200 dark:border-rose-800 hover:bg-rose-100 cursor-pointer touch-manipulation"
+                  className="min-h-[44px] text-xs font-black text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 hover:bg-rose-100 cursor-pointer touch-manipulation"
                 >
                   پر کردن کل مانده: {toPersianDigits(formatCurrency(preview.netPayable))} ت
                 </button>
@@ -1326,7 +1326,7 @@ export function DentifyProPaymentModal({
                               prev.map((r) => (r.id === row.id ? { ...r, method: m } : r))
                             )
                           }
-                          className={`min-h-[36px] px-2.5 py-1 rounded-lg text-2xs font-bold cursor-pointer touch-manipulation ${
+                          className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer touch-manipulation ${
                             row.method === m
                               ? 'bg-emerald-700 text-white'
                               : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
@@ -1340,7 +1340,7 @@ export function DentifyProPaymentModal({
                           type="button"
                           aria-label="حذف ردیف"
                           onClick={() => setSplitRows((prev) => prev.filter((r) => r.id !== row.id))}
-                          className="min-h-[36px] min-w-[36px] flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer touch-manipulation"
                         >
                           <Trash2 size={14} />
                         </button>

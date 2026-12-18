@@ -2570,7 +2570,7 @@ export default function Billing() {
                         type="button"
                         onClick={() => handleOpenTransferModal(c)}
                         title="ویرایش مشخصات واگذاری چک"
-                        className="text-2xs px-2 py-1 rounded-lg bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-bold hover:bg-sky-50 transition-colors cursor-pointer"
+                        className="min-h-[44px] text-xs px-3 py-2 rounded-lg bg-white dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 font-bold hover:bg-sky-50 transition-colors cursor-pointer touch-manipulation"
                       >
                         ویرایش واگذاری
                       </button>
@@ -2602,7 +2602,7 @@ export default function Billing() {
                         <button
                           type="button"
                           onClick={() => handleOpenGuaranteeReturnModal(c)}
-                          className="text-2xs px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold hover:bg-teal-700 transition-colors flex items-center gap-1 cursor-pointer press-scale"
+                          className="min-h-[44px] text-xs px-3 py-2 rounded-lg bg-teal-600 text-white font-bold hover:bg-teal-700 transition-colors flex items-center gap-1 cursor-pointer press-scale touch-manipulation"
                         >
                           <Undo2 size={12} />
                           <span>استرداد به بیمار</span>
@@ -3643,7 +3643,7 @@ export default function Billing() {
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   رتبه اعتباری صیاد صادرکننده چک
                 </label>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {(Object.keys(SAYAD_STATUS_CONFIG) as SayadCreditStatus[]).map((statusKey) => {
                     const cfg = SAYAD_STATUS_CONFIG[statusKey]
                     const isSelected = chequeForm.sayad_status === statusKey
@@ -3655,7 +3655,7 @@ export default function Billing() {
                           h.select()
                           setChequeForm((p) => ({ ...p, sayad_status: statusKey }))
                         }}
-                        className={`flex flex-col items-center justify-center p-2 rounded-xl text-xs font-bold border transition-all-smooth press-scale ${
+                        className={`min-h-[44px] flex flex-col items-center justify-center p-2 rounded-xl text-xs font-bold border transition-all-smooth press-scale touch-manipulation ${
                           isSelected
                             ? `${cfg.bgClass} ${cfg.borderClass} ${cfg.textClass} ring-2 ring-primary-400 shadow-xs`
                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50'

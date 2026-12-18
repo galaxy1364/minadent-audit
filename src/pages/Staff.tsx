@@ -1140,7 +1140,7 @@ export default function Staff() {
                       h.tap()
                       openEditModal(doc, 1)
                     }}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 border border-white/80 dark:border-slate-700 shadow-xs text-xs font-extrabold flex items-center gap-1 press-scale cursor-pointer touch-manipulation"
+                    className="min-h-[44px] px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 border border-white/80 dark:border-slate-700 shadow-xs text-xs font-extrabold flex items-center gap-1 press-scale cursor-pointer touch-manipulation"
                     title="ویرایش درصد و فرمول سهم"
                   >
                     <Edit2 size={13} />

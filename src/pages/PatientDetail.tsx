@@ -275,19 +275,19 @@ const LOWER_RIGHT = [48, 47, 46, 45, 44, 43, 42, 41]
 void [UPPER_RIGHT, UPPER_LEFT, LOWER_LEFT, LOWER_RIGHT]
 
 const treatmentStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'planned', label: 'برنامه‌ریزی شده', color: 'slate' },
-  { value: 'in_progress', label: 'در حال انجام', color: 'warning' },
-  { value: 'completed', label: 'تکمیل شده', color: 'success' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
+  { value: 'planned', label: 'طرح', color: 'slate' },
+  { value: 'in_progress', label: 'جاری', color: 'warning' },
+  { value: 'completed', label: 'تکمیل', color: 'success' },
+  { value: 'cancelled', label: 'لغو', color: 'error' },
 ]
 
 const appointmentStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'scheduled', label: 'زمان‌بندی شده', color: 'slate' },
-  { value: 'confirmed', label: 'تایید شده', color: 'primary' },
-  { value: 'in_chair', label: 'روی صندلی', color: 'warning' },
-  { value: 'completed', label: 'تکمیل شده', color: 'success' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
-  { value: 'no_show', label: 'حضور نداشت', color: 'error' },
+  { value: 'scheduled', label: 'ثبت', color: 'slate' },
+  { value: 'confirmed', label: 'تایید', color: 'primary' },
+  { value: 'in_chair', label: 'صندلی', color: 'warning' },
+  { value: 'completed', label: 'تکمیل', color: 'success' },
+  { value: 'cancelled', label: 'لغو', color: 'error' },
+  { value: 'no_show', label: 'غیبت', color: 'error' },
 ]
 
 const apptTypeLabels: Record<string, string> = {
@@ -1114,11 +1114,11 @@ export default function PatientDetail() {
   const [editingPhase, setEditingPhase] = useState<TreatmentPhase | null>(null)
   const [savingPhase, setSavingPhase] = useState(false)
   const phaseStatuses = [
-    { value: 'planned', label: 'برنامه‌ریزی شده', color: 'slate' },
-    { value: 'in_progress', label: 'در حال انجام', color: 'warning' },
-    { value: 'completed', label: 'تکمیل شده', color: 'success' },
-    { value: 'on_hold', label: 'متوقف شده', color: 'error' },
-    { value: 'cancelled', label: 'لغو شده', color: 'error' },
+    { value: 'planned', label: 'طرح', color: 'slate' },
+    { value: 'in_progress', label: 'جاری', color: 'warning' },
+    { value: 'completed', label: 'تکمیل', color: 'success' },
+    { value: 'on_hold', label: 'توقف', color: 'error' },
+    { value: 'cancelled', label: 'لغو', color: 'error' },
   ]
   const [selectedPlanOption, setSelectedPlanOption] = useState<string>('all')
   const [prereqAlert, setPrereqAlert] = useState<{
@@ -5652,7 +5652,7 @@ export default function PatientDetail() {
                       </p>
                     </div>
                     <Badge color={e.status === 'completed' ? 'success' : 'warning'}>
-                      {e.status === 'completed' ? 'تکمیل شده' : e.status === 'in_progress' ? 'در حال انجام' : e.status}
+                      {e.status === 'completed' ? 'تکمیل' : e.status === 'in_progress' ? 'جاری' : e.status}
                     </Badge>
                   </div>
                 ))}
@@ -7087,12 +7087,12 @@ export default function PatientDetail() {
                 value={labEditForm.status}
                 onChange={(v) => setLabEditForm({ ...labEditForm, status: v })}
                 options={[
-                  { value: 'ordered', label: 'ثبت‌شده' },
-                  { value: 'sent_to_lab', label: 'ارسال به لابراتوار' },
-                  { value: 'in_progress', label: 'در حال ساخت' },
-                  { value: 'ready', label: 'آماده تحویل' },
-                  { value: 'delivered', label: 'تحویل شده' },
-                  { value: 'cancelled', label: 'لغو شده' },
+                  { value: 'ordered', label: 'ثبت' },
+                  { value: 'sent_to_lab', label: 'ارسال' },
+                  { value: 'in_progress', label: 'جاری' },
+                  { value: 'ready', label: 'آماده' },
+                  { value: 'delivered', label: 'تحویل' },
+                  { value: 'cancelled', label: 'لغو' },
                 ]}
               />
               <PersianDateInput

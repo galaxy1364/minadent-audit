@@ -883,3 +883,24 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`40` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=36 (>=28)`, `vitestCases=143 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`36/36` files, `137/137` tests PASS (`32.87s`)**.
+
+---
+
+## `MD-EVD-0036` — Phase 24: P0 Mobile Touch Targets, Responsive Grids & `PatientDetail` 1-Word Status Parity (`2026-12-18T23:27:00Z`)
+
+- **Real Changes Applied**:
+  - `src/pages/Dashboard.tsx:655`: `queueFilter` tabs upgraded from `min-h-[36px]` to **`min-h-[44px]`**.
+  - `src/components/DentifyProPaymentModal.tsx:883,1329,1343`: `"پر کردن کل مانده"`, split payment method buttons, and delete row button upgraded from `min-h-[36px]` to **`min-h-[44px]`** (`min-w-[44px]` on delete icon).
+  - `src/pages/Billing.tsx:2573,2605,3646`: Cheque banner buttons upgraded to **`min-h-[44px]`**; Sayad credit rating grid changed from `grid-cols-5` to **`grid-cols-3 sm:grid-cols-5 gap-2`** with `min-h-[44px]` buttons.
+  - `src/pages/Reminders.tsx:1725`: CRM Retention grid changed from `grid-cols-4` to **`grid-cols-2 sm:grid-cols-4 gap-2`**.
+  - `src/pages/Settings.tsx:2529`: Doctor weekly schedule row upgraded to **`flex-wrap`** to prevent crushing on `390px` mobile screens.
+  - `src/pages/Staff.tsx:1143`: Doctor share rule editor button upgraded from `min-h-[38px]` to **`min-h-[44px]`**.
+  - `src/pages/PatientDetail.tsx:278-289,1117-1121,5655,7095`: Remaining multi-word statuses unified to concise 1-word labels (`طرح`, `جاری`, `تکمیل`, `لغو`, `ثبت`, `تایید`, `صندلی`, `غیبت`, `توقف`, `ارسال`, `آماده`, `تحویل`).
+  - Added regression test `src/test/phase24P0MobileAndPatientDetailParity.real.test.ts` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 15.79s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`41` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=37 (>=28)`, `vitestCases=146 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`37/37` files, `140/140` tests PASS (`29.98s`)**.

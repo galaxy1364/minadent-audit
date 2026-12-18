@@ -850,3 +850,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`38` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=34 (>=28)`, `vitestCases=139 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`34/34` files, `133/133` tests PASS (`27.71s`)**.
+
+---
+
+## `MD-EVD-0034` — Phase 22: `TreatmentsConstants` Extraction (`MND-001` / `DEF-007`) & `DoctorShares`/`PersonalFinance` Mobile Polish (`2026-12-18T23:11:00Z`)
+
+- **Real Changes Applied**:
+  - Extracted `src/components/treatments/TreatmentsConstants.ts` from `src/pages/Treatments.tsx` (**`4,379 -> 4,311` lines**, `-68` net lines; addresses Kanbo card `MND-001`).
+  - `src/pages/DoctorShares.tsx`: Shortened verbose 3-sentence unlinked-payments alert banner to `"درمان تکمیل‌شده ندارد"` and upgraded CTA button to `min-h-[44px]` (`"ثبت درمان"`).
+  - `src/pages/PersonalFinance.tsx`: Shortened heading `"فهرست اقلام مالی و تعهدات"` -> `"تعهدات"` and quick-add `"افزودن مورد جدید"` -> `"افزودن"` with **`min-h-[44px]`** touch target.
+  - Updated `phase20LiquidDockAndConciseUi.real.test.ts` to read `TreatmentsConstants.ts` alongside `Treatments.tsx`, and added `src/test/phase22TreatmentsExtractionAndPolish.real.test.ts` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 17.76s`, `2607 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`39` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=35 (>=28)`, `vitestCases=141 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`35/35` files, `135/135` tests PASS (`30.53s`)**.

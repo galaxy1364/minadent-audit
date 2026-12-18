@@ -523,7 +523,7 @@ export default function PersonalFinance() {
         className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/60 dark:border-slate-800"
       >
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-black text-slate-900 dark:text-white">فهرست اقلام مالی و تعهدات</h2>
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">تعهدات</h2>
           <span className="px-2 py-0.5 rounded-full text-2xs font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800">
             {toPersianDigits(itemsForTab.length)} مورد
           </span>
@@ -532,10 +532,10 @@ export default function PersonalFinance() {
           type="button"
           onClick={openCreate}
           data-testid="personal-finance-quick-add"
-          className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center gap-1 cursor-pointer press-scale"
+          className="min-h-[44px] px-3 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 flex items-center gap-1 cursor-pointer press-scale touch-manipulation"
         >
           <Plus size={13} strokeWidth={2.5} />
-          <span>افزودن مورد جدید</span>
+          <span>افزودن</span>
         </button>
       </div>
 

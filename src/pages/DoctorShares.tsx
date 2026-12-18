@@ -855,15 +855,15 @@ export default function DoctorShares() {
               className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/50 text-xs text-sky-900 dark:text-sky-200 flex items-center justify-between gap-2 flex-wrap leading-relaxed"
             >
               <span>
-                <strong>{formatDoctorTitle(r.doctor.name)}:</strong> در این بازه{' '}
-                <strong>{formatCurrency(r.attributedPaymentsTotal)} ت</strong> پرداخت ({toPersianDigits(r.attributedPaymentsCount)} فقره) به نام این پزشک در بخش مالی ثبت شده، ولی هیچ درمان تکمیل‌شده‌ای ثبت نشده است. طبق قانون تفکیک دفتر کارکرد از وصولی، سهم پزشک فقط از درمان‌های تکمیل‌شده محاسبه می‌شود.
+                <strong>{formatDoctorTitle(r.doctor.name)}:</strong>{' '}
+                {formatCurrency(r.attributedPaymentsTotal)} ت ({toPersianDigits(r.attributedPaymentsCount)} پرداخت) — درمان تکمیل‌شده ندارد
               </span>
               <button
                 type="button"
                 onClick={() => navigate('/treatments', { state: { doctorFilter: r.doctor.name } })}
-                className="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-extrabold text-[11px] cursor-pointer shrink-0"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-sky-600 text-white font-extrabold text-xs cursor-pointer shrink-0 touch-manipulation"
               >
-                ثبت یا تکمیل درمان
+                ثبت درمان
               </button>
             </div>
           ))}

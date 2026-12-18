@@ -40,7 +40,10 @@ describe('Phase 20 — Fullscreen Sheets, More Back Button, Liquid Glass Dock Sc
     expect(appts).toContain("label: 'صندلی'")
     expect(appts).not.toContain('بدون کار نیمه‌کاره باز')
 
-    const treatments = readSrc('src/pages/Treatments.tsx')
+    const treatments =
+      readSrc('src/pages/Treatments.tsx') +
+      '\n' +
+      readSrc('src/components/treatments/TreatmentsConstants.ts')
     expect(treatments).toContain("label: 'طرح'")
     expect(treatments).toContain("label: 'جاری'")
 

@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `033`
-- **Last Updated**: `2026-12-18T23:08:00Z`
+- **Continuity Number**: `034`
+- **Last Updated**: `2026-12-18T23:11:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -105,4 +105,7 @@
 - **Phase 21 Mobile `44px` Touch Targets, Double-Plus Fix & `FailedSyncTab` Wrap (`MD-EVD-0033`)**:
   - Fixed `Staff.tsx` (`+ + افزودن` -> `افزودن`, card actions `min-h-[44px]`), `SMS.tsx` (header/card icons `min-w-[44px] min-h-[44px]`), `Reminders.tsx` (filter pills `min-h-[44px]`), and `Settings.tsx` (`FailedSyncTab` `flex-wrap`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`15.90s`, `2606 modules`), `T-ENV-002` (`38` files, `0` skips), `T-ENV-003` (`34/139/4`), Vitest **`34/34` files / `133/133` tests PASS (`27.71s`)**.
-- **Next Exact Action**: Deploy Phase 21 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.
+- **Phase 22 `TreatmentsConstants` Extraction (`MND-001`) & `DoctorShares`/`PersonalFinance` Polish (`MD-EVD-0034`)**:
+  - Extracted `src/components/treatments/TreatmentsConstants.ts` from `src/pages/Treatments.tsx` (`4,379 -> 4,311` lines); shortened `DoctorShares.tsx` alert + `44px` CTA; shortened `PersonalFinance.tsx` heading + `44px` quick-add.
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`17.76s`, `2607 modules`), `T-ENV-002` (`39` files, `0` skips), `T-ENV-003` (`35/141/4`), Vitest **`35/35` files / `135/135` tests PASS (`30.53s`)**.
+- **Next Exact Action**: Deploy Phase 22 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.

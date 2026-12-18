@@ -123,4 +123,9 @@
 - **Phase 27 Card Label Polish & Mobile Touch Parity (`MD-EVD-0039`)**:
   - Replaced visible `FHIR R4` with `خروجی` in `Prescriptions.tsx`; upgraded `DoctorShares.tsx` mobile patient link to `min-h-[44px]` and shortened edit CTA to `ویرایش`; improved `PersonalFinance.tsx` mobile table overflow spacing.
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`17.39s`, `2609 modules`), `T-ENV-002` (`44` files, `0` skips), `T-ENV-003` (`40/152/4`), Vitest **`40/40` files / `146/146` tests PASS (`30.04s`)**.
-- **Next Exact Action**: Deploy Phase 27 bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.
+- **Phase 28 Zero Hard-Delete Lock, Manager-Only Edit Guard & Storage Quota Monitor (`MD-EVD-0040`, Continuity 040)**:
+  - Locked `clearAuditLog()` in `src/lib/auditLog.ts` (never calls `db.audit_log.clear()`; throws immutability error) and removed its destructive UI call in `src/pages/Settings.tsx`.
+  - Added `canEditAnyFinancialOrDuplicateRecord(role)` (`owner`/`manager` only) in `src/lib/permissions.ts` and `src/lib/storageHealth.ts` (`classifyStorageUsage`, `checkBrowserStorageHealth`).
+  - Added `src/test/phase28ZeroHardDeleteAndStorageHealth.real.test.ts` (`3/3 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.22 MB` / `204ms`), `BUILD=0` (`9.30s`, `2609 modules`), `T-ENV-002` (`45` files, `0` skips), `T-ENV-003` (`41/155/4`), Vitest **`41/41` files / `149/149` tests PASS (`22.89s`)**.
+- **Next Exact Action**: Stage, commit, push Phase 28 to `origin/aistudio-v3.8.250-remediation`, and deploy `.vercel/stage` to `minadent-audit` (`https://minadent-audit.vercel.app`).

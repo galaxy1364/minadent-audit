@@ -180,7 +180,7 @@ import {
   probeLiveSupabaseHealth,
   type SupabaseHealthReport,
 } from '../lib/supabaseDiagnostics'
-import { fetchServerAuditLog, clearAuditLog } from '../lib/auditLog'
+import { fetchServerAuditLog } from '../lib/auditLog'
 import { allModules } from '../theme/modules'
 import {
   ROLES,
@@ -4047,17 +4047,7 @@ function AuditLogTab() {
   }, [])
 
   const handleClear = async () => {
-    const ok = await requestConfirm({
-      title: 'پاک‌سازی گزارش محلی',
-      message: 'گزارش فعالیت‌های محلی پاک شود؟ (کپی سرور غیرقابل حذف است)',
-      confirmLabel: 'پاک کردن',
-      danger: true,
-    })
-    if (!ok) return
-    clearAuditLog().then(() => {
-      setEntries([])
-      showToast('success', 'گزارش فعالیت‌های محلی پاک شد')
-    })
+    showToast('info', 'گزارش ممیزی تغییرناپذیر و غیرقابل حذف است؛ از خروجی JSON استفاده کنید.')
   }
 
   const handleExportJson = () => {

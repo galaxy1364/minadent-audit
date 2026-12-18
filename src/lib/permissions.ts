@@ -369,3 +369,13 @@ export function canRecordUnlinkedPayment(role: string | null | undefined): boole
   if (!REQUIRE_LOGIN) return true
   return role === 'owner' || role === 'manager'
 }
+
+/**
+ * Full 100% edit / correction override for sensitive records (amounts, tariffs,
+ * duplicate payments, duplicate treatments, or archived records) is strictly
+ * restricted to clinic managers and owners. Zero hard delete applies to everyone.
+ */
+export function canEditAnyFinancialOrDuplicateRecord(role: string | null | undefined): boolean {
+  if (!REQUIRE_LOGIN) return true
+  return role === 'owner' || role === 'manager'
+}

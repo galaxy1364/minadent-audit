@@ -150,9 +150,10 @@ export async function fetchServerAuditLog(limit = 100): Promise<AuditLogEntry[]>
 }
 
 /**
- * Clears the LOCAL audit log only. The server-side copy is immutable
- * and cannot be cleared — by design, via database triggers.
+ * Zero-Hard-Delete Governance Lock:
+ * Audit logs are immutable across both local IndexedDB and server Postgres.
+ * Clearing audit logs is strictly prohibited for all roles.
  */
 export async function clearAuditLog(): Promise<void> {
-  await db.audit_log.clear()
+  throw new Error('گزارش ممیزی تغییرناپذیر و غیرقابل حذف است.')
 }

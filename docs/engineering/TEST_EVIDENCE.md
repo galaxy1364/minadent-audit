@@ -953,3 +953,21 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`44` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=40 (>=28)`, `vitestCases=152 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`40/40` files, `146/146` tests PASS (`30.04s`)**.
+
+---
+
+## `MD-EVD-0040` — Phase 28: Zero Hard-Delete Lock (Immutable Audit Log), Manager-Only Financial/Duplicate Edit Guard & Browser Storage Quota Monitor (`2026-12-18T23:54:00Z`)
+
+- **Real Changes Applied**:
+  - `src/lib/auditLog.ts`: Locked `clearAuditLog()` so it **never** calls `db.audit_log.clear()`; throws `Error('گزارش ممیزی تغییرناپذیر و غیرقابل حذف است.')` to eliminate the only clinical/audit hard-delete path reachable from UI.
+  - `src/pages/Settings.tsx`: Removed `clearAuditLog` import and call from `AuditLogTab` `handleClear()`; replaced with safe informational toast advising JSON export because audit logs are immutable.
+  - `src/lib/permissions.ts`: Added `canEditAnyFinancialOrDuplicateRecord(role)` returning `role === 'owner' || role === 'manager'` (alongside `canHardDeleteRecord() => false`).
+  - `src/lib/storageHealth.ts`: Added `classifyStorageUsage(usage, quota)` and `checkBrowserStorageHealth()` backed by `navigator.storage.estimate()` for proactive IndexedDB quota monitoring.
+  - Added regression test `src/test/phase28ZeroHardDeleteAndStorageHealth.real.test.ts` (3 tests covering immutable audit lock, RBAC matrix across all 11 roles, and storage health classification).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.22 MB` in `204ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.30s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`45` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=41 (>=28)`, `vitestCases=155 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run` -> Exit `0` | **`41/41` files, `149/149` tests PASS (`22.89s`)**.

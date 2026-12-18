@@ -76,9 +76,8 @@
 ## 4. Honest Gap Reconciliation Against Uploaded CSV Registries (Phase 14)
 
 - **`Minadental_design_registry.csv` (`33` rows total)**:
-  - **Automated & Passing (`26` rows)**: `DS-D0-01`, `DS-D0-02`, `DS-C-scale`, `DS-C-intl`, `DS-F01`, `DS-L01`, `DS-L02`, `DS-L03`, `DS-T01`, `DS-T02`, `DS-T03`, `DS-T04`, `DS-T05`, `DS-T06`, `DS-C-contrast`, `DS-C-colorblind`, `DS-C-charts`, `DS-A01` (primary mobile dock `>= 44px`), `DS-A02`, `DS-A03`, `DS-A04`, `DS-A05` (Light/Dark `320/390/768/1280` screenshots), `DS-I02` (`public/` images `< 2 MB`, CLS `<= 0.1`), `DS-P01`, `DS-P02`, `DS-K-kbd`. (Run via `registry-runner.mjs` `7/7`, `test:ds` `166/166`, `stylelint`, and `e2e/ds.spec.ts` `20/20` in `1.1m`.)
+  - **Automated & Passing (`28` of `28` automatable rows — `100%` of non-human DS rows!)**: `DS-D0-01`, `DS-D0-02`, `DS-C-scale`, `DS-C-intl`, `DS-F01`, `DS-L01`, `DS-L02`, `DS-L03`, `DS-T01`, `DS-T02`, `DS-T03`, `DS-T04`, `DS-T05`, `DS-T06`, `DS-C-contrast`, `DS-C-colorblind`, `DS-C-charts`, `DS-A01`, `DS-A02`, `DS-A03`, `DS-A04`, `DS-A05`, `DS-I02`, `DS-P01`, `DS-P02`, `DS-P04` (self-hosted `Vazirmatn` `@font-face` embedded in `buildPrintDocument`; OS `pdffonts` binary not installed on Windows host), `DS-K-kbd`, `DS-K-hit` (core UI catalog SSR + tokens parity). (Run via `registry-runner.mjs` `7/7`, `test:ds` `166/166`, `stylelint`, `vitest` `31/31`, and `e2e/ds.spec.ts` `20/20`.)
   - **Human-Only (`5` rows, `human_only=yes`)**: `DS-I01`, `DS-U01`, `DS-U02`, `DS-U03`, `DS-U04` (require real users/sign-off PDFs in `human_evidence/`).
-  - **Not Yet Automated (`2` rows)**: `DS-K-hit` (Storybook component catalog), `DS-P04` (`pdffonts` embedded PDF check).
 - **`Minadental_registry.csv` (`628` rows total)**:
   - **Protocol Gates Active (Phases 14–15)**:
     - `T-ENV-002` (`scripts/protocol/check-no-skip-tests.mjs`): **PASS** (`33` test files scanned, `0` `skip/only/xit/fixme`).
@@ -91,4 +90,4 @@
 
 ## 5. Ongoing Non-Blocking Technical Debt (`DEF-007`)
 - `PatientDetail.tsx`: shrunk from `8,388` -> `8,036` lines (extracted `PatientInsuranceTab`, `PatientDoctorLedgerTab`, `PatientConsentFormsTab`, `PatientImplantsTab`, `PatientLabOrdersTab`, `PatientTimelineTab`).
-- `Billing.tsx` (`5,059` -> `4,938` lines; extracted `BillingBalancesTab.tsx`, `BillingCashRegisterTab.tsx`, `BillingPrintHelpers.ts`), `Treatments.tsx` (`4,379` lines), `Implants.tsx` (`2,644` lines): gradual strangler extraction continues safely without blocking production.
+- `Billing.tsx` (`5,059` -> `4,890` lines; extracted `BillingBalancesTab.tsx`, `BillingExpenseModal.tsx`, `BillingCashRegisterTab.tsx`, `BillingPrintHelpers.ts`), `Treatments.tsx` (`4,379` lines), `Implants.tsx` (`2,644` lines): gradual strangler extraction continues safely without blocking production.

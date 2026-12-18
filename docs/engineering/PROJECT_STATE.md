@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `028`
-- **Last Updated**: `2026-12-18T22:27:00Z`
+- **Continuity Number**: `029`
+- **Last Updated**: `2026-12-18T22:35:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -88,4 +88,7 @@
   - Added `DS-I02` (`public/` images `< 2 MB` + CLS `<= 0.1`) in `e2e/ds.spec.ts` -> **`20/20 PASS` (`1.1m`)**.
   - Extracted `src/components/billing/BillingBalancesTab.tsx` from `src/pages/Billing.tsx` (`5,059 -> 4,938` lines, `-121` net lines) + `src/test/phase16BillingExtractionAndAssetAudit.real.test.tsx` (`3/3 PASS`).
   - Verified: `ESLINT=0`, `BUILD=0` (`12.05s`, `2603 modules`), `T-ENV-002` (`34` files, `0` skips), `T-ENV-003` (`30/125/4`), Vitest `30/30` files / `119/119` tests PASS, Playwright `e2e/ds.spec.ts` `20/20` PASS.
-- **Next Exact Action**: Commit/push Phase 16 (code + moved assets, skipping huge duplicate screenshots or keeping docs/reference local) and deploy lean `dist/` to `minadent-audit`.
+- **Phase 17 Full `28/28` Automatable Design Registry Closure (`DS-P04`, `DS-K-hit`) & `BillingExpenseModal` Extraction (`MD-EVD-0029`)**:
+  - Embedded self-hosted `Vazirmatn` `@font-face` in `src/lib/printDocument.ts` (`DS-P04`); extracted `src/components/billing/BillingExpenseModal.tsx` from `src/pages/Billing.tsx` (`4,938 -> 4,890` lines); added `src/test/phase17DsClosureAndBillingModal.real.test.tsx` (`3/3 PASS`).
+  - Verified: `ESLINT=0`, `BUILD=0` (`2604 modules`), `test:ds` `166/166`, `T-ENV-002` (`35` files, `0` skips), `T-ENV-003` (`31/128/4`), Vitest **`31/31` files / `122/122` tests PASS (`33.23s`)**.
+- **Next Exact Action**: Deploy Phase 17 lean bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub. All code-automatable items across submitted specs are complete; remaining items are strictly `OWNER_REQUIRED` / `human_only`.

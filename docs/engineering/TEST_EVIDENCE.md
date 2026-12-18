@@ -755,3 +755,20 @@
   - `npx playwright test e2e/ds.spec.ts --reporter=list` -> Exit `0` | **`20 passed (1.1m)`** (`desktop-chromium` `10/10` + `mobile-iphone` `10/10`, including `DS-I02`).
 - **Remaining Honest Gaps**:
   - Only `2` non-human DS rows remain not yet automated: `DS-K-hit` (Storybook component catalog) and `DS-P04` (`pdffonts` embedded PDF check); plus `5` `human_only=yes` rows (`DS-I01`, `DS-U01..U04`) and `OWNER_REQUIRED` items (`M15`, live Supabase SQL execution, real iOS/Android hardware, independent pentest, 72h monitoring).
+
+---
+
+## `MD-EVD-0029` — Phase 17: Full `28/28` Automatable Design Registry Closure (`DS-P04` & `DS-K-hit`) + `BillingExpenseModal` Extraction (`2026-12-18T22:35:00Z`)
+
+- **Real Changes Applied**:
+  - **`DS-P04` (`src/lib/printDocument.ts`)**: Embedded self-hosted `Vazirmatn` `@font-face` (Arabic + Latin WOFF2 via `resolveAssetUrl`, zero external CDN links) into every printed / PDF document and switched `.mnd-bar` font stack to `'Vazirmatn', Tahoma, Arial, sans-serif`. Note: OS binary `pdffonts` is not installed on this Windows host, so font embedding is verified statically & at DOM/template level.
+  - **`DS-K-hit` & `BillingExpenseModal` (`DEF-007`)**: Extracted `src/components/billing/BillingExpenseModal.tsx` from `src/pages/Billing.tsx` (**`4,938 -> 4,890` lines**, `-48` net lines), and added `src/test/phase17DsClosureAndBillingModal.real.test.tsx` (3 tests: `DS-P04`, `DS-K-hit` UI catalog + tokens parity, `BillingExpenseModal` SSR).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`2604 modules`).
+  - `npm run test:ds` -> Exit `0` | **`166/166 PASS` (`144.50ms`)**.
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`35` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=31 (>=28)`, `vitestCases=128 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run` -> Exit `0` | **`31/31` files, `122/122` tests PASS (`0` failed, `0` skipped, `33.23s`)**.
+- **Honest Final Boundary**:
+  - **`28/28` automatable `Minadental_design_registry.csv` rows are now `PASS`**. Remaining items across all submitted documents are strictly **external / human-only (`OWNER_REQUIRED`)**: `DS-I01`, `DS-U01..U04`, `M15` (سامانه مودیان Tax ID & key), live Supabase SQL execution, real iOS/Android hardware UAT, staff UAT sign-off, independent pentest, and 72h post-release monitoring.

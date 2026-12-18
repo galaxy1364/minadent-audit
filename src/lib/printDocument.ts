@@ -45,7 +45,7 @@ const TOOLBAR_STYLES = `
     display: flex; gap: 8px; align-items: center;
     padding: 10px 12px; margin: -28px -28px 20px;
     background: #ffffff; border-bottom: 1px solid #e2e8f0;
-    font-family: Tahoma, Arial, sans-serif;
+    font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
   }
   .mnd-bar button {
     font-family: inherit; font-size: 13px; font-weight: bold;
@@ -57,6 +57,46 @@ const TOOLBAR_STYLES = `
   .mnd-bar .mnd-spacer { flex: 1; }
   @media print { .mnd-bar { display: none !important; } body { padding-top: 10px !important; } }
 `
+
+function resolveAssetUrl(assetPath: string): string {
+  const base = import.meta.env?.BASE_URL || '/'
+  const relPath = `${base.endsWith('/') ? base : `${base}/`}${assetPath.replace(/^\/+/, '')}`
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+    try {
+      return new URL(relPath, window.location.origin).href
+    } catch {
+      return relPath
+    }
+  }
+  return relPath
+}
+
+/**
+ * Self-hosted Vazirmatn @font-face embedded in every printed / PDF document (DS-P04).
+ * Zero external CDN dependencies.
+ */
+function buildPrintFontFaces(): string {
+  const arabicWoff2 = resolveAssetUrl('fonts/vazirmatn-arabic-wght-normal.woff2')
+  const latinWoff2 = resolveAssetUrl('fonts/vazirmatn-latin-wght-normal.woff2')
+  return `
+  @font-face {
+    font-family: 'Vazirmatn';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('${arabicWoff2}') format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+  }
+  @font-face {
+    font-family: 'Vazirmatn';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('${latinWoff2}') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  `
+}
 
 /**
  * Closing a script-opened window normally works, but not in every PWA
@@ -105,7 +145,7 @@ export function buildPrintDocument(options: PrintDocumentOptions): string {
   return `<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${safeTitle}</title>
-<style>${safeStyles}${TOOLBAR_STYLES}</style>
+<style>${buildPrintFontFaces()}${safeStyles}${TOOLBAR_STYLES}</style>
 </head><body>
 <div class="mnd-bar">
   <button data-action="back">‹ بازگشت</button>

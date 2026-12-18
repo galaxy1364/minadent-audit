@@ -772,3 +772,22 @@
   - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run` -> Exit `0` | **`31/31` files, `122/122` tests PASS (`0` failed, `0` skipped, `33.23s`)**.
 - **Honest Final Boundary**:
   - **`28/28` automatable `Minadental_design_registry.csv` rows are now `PASS`**. Remaining items across all submitted documents are strictly **external / human-only (`OWNER_REQUIRED`)**: `DS-I01`, `DS-U01..U04`, `M15` (سامانه مودیان Tax ID & key), live Supabase SQL execution, real iOS/Android hardware UAT, staff UAT sign-off, independent pentest, and 72h post-release monitoring.
+
+---
+
+## `MD-EVD-0030` — Phase 18: Installed Poppler (`pdffonts`) & Gitleaks (`v8.30.1`) + Live `DS-P04` PDF Font Embedding & Git Secrets Verification (`2026-12-18T22:40:00Z`)
+
+- **Tools Installed via `winget`**:
+  - **`oschwartz10612.Poppler` `v26.09.0-0`** (`pdffonts`, `pdfinfo`, `pdftoppm`, `pdftotext`, ...).
+  - **`Gitleaks.Gitleaks` `v8.30.1`** (`gitleaks.exe`).
+- **Real `DS-P04` Verification (`scripts/protocol/verify-pdf-fonts.mjs`)**:
+  - Generated real Chromium A5 Persian PDF (`test-results/ds-p04-print.pdf`) using self-hosted `public/fonts/vazirmatn-*.woff2`.
+  - Real `pdffonts.exe` output confirmed **`Vazirmatn-Regular`: `emb=yes`, `sub=yes`, `uni=yes`** (`9` embedded font subset entries) -> Exit `0` | **`[DS-P04 PASS]`**.
+- **Real `Gitleaks` Secrets Scan**:
+  - **Workspace scan (`gitleaks dir . --redact`)**: `27.31 MB` scanned in `638ms`, `11` findings:
+    - `2` in gitignored `.env.production.local` (public anon JWT / local env token)
+    - `8` in gitignored `dist/` & `.vercel/` JS bundles (intentionally-public `VITE_SUPABASE_ANON_KEY`)
+    - `1` **false positive** in `src/components/ClinicalAlarmCenter.tsx:78` (`const ALARM_PREFS_KEY = 'minadent_alarm_prefs_v1'`)
+  - **Git history scan (`gitleaks git . --redact`)**: `65` commits (`98.35 MB`) scanned in `3.08s`, `6` findings:
+    - `1` **false positive** (`src/components/ClinicalAlarmCenter.tsx:76`)
+    - `5` historical commits referencing `.replit:25` (public Supabase anon JWT — zero `service_role` keys, zero private keys, zero DB passwords found).

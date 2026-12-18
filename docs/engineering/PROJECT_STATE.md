@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `029`
-- **Last Updated**: `2026-12-18T22:35:00Z`
+- **Continuity Number**: `030`
+- **Last Updated**: `2026-12-18T22:40:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -91,4 +91,7 @@
 - **Phase 17 Full `28/28` Automatable Design Registry Closure (`DS-P04`, `DS-K-hit`) & `BillingExpenseModal` Extraction (`MD-EVD-0029`)**:
   - Embedded self-hosted `Vazirmatn` `@font-face` in `src/lib/printDocument.ts` (`DS-P04`); extracted `src/components/billing/BillingExpenseModal.tsx` from `src/pages/Billing.tsx` (`4,938 -> 4,890` lines); added `src/test/phase17DsClosureAndBillingModal.real.test.tsx` (`3/3 PASS`).
   - Verified: `ESLINT=0`, `BUILD=0` (`2604 modules`), `test:ds` `166/166`, `T-ENV-002` (`35` files, `0` skips), `T-ENV-003` (`31/128/4`), Vitest **`31/31` files / `122/122` tests PASS (`33.23s`)**.
-- **Next Exact Action**: Deploy Phase 17 lean bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub. All code-automatable items across submitted specs are complete; remaining items are strictly `OWNER_REQUIRED` / `human_only`.
+- **Phase 18 Real Tooling Install (`Poppler`/`pdffonts` `26.09.0` & `Gitleaks` `8.30.1`) + Live Verification (`MD-EVD-0030`)**:
+  - Added reusable `scripts/protocol/verify-pdf-fonts.mjs` generating a real A5 Persian PDF and verifying **`Vazirmatn-Regular` (`emb=yes`, `sub=yes`, `uni=yes`)** via real `pdffonts.exe` (`[DS-P04 PASS]`).
+  - Ran real `gitleaks` across workspace (`27.31 MB`, `0` private/service keys) and full git history (`65` commits / `98.35 MB`, `0` private/service keys; `1` false positive `ALARM_PREFS_KEY`, `5` historical `.replit:25` public anon JWTs).
+- **Next Exact Action**: All locally installable & automatable verification gates pass and live production `https://minadent-audit.vercel.app` is `READY` (`dpl_GPEpBodkfa54Yf7PDbhomyMkmaa6`). Remaining items are strictly `OWNER_REQUIRED` / `human_only`.

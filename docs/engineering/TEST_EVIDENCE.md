@@ -627,3 +627,24 @@
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_9VGjVqZBjen9AaDbHBWmaXGfHVaG` (`READY`, `https://minadent-audit.vercel.app`)**.
   - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed inline hero `۰ تومان` + `540px` desktop quick actions (`0px` overflow), coral-red Reminders submit button, Maryam Razavi implant (`هیلینگ اباتمنت`, `باقی: ۶,۵۰۰,۰۰۰ ت`, `Straumann • 4.1×10`), and Ali Mohammadi implant badge fixed to **`جراحی انجام‌شده`** (`final_step_107.png`). `0` JS/runtime exceptions (`1` non-fatal browser policy warning for `navigator.vibrate` before first user tap on direct deep-link load).
 - **Honest Boundaries**: Physical iOS/Android hardware UAT and Supabase SQL migration execution in Supabase Dashboard remain owner-side tasks.
+
+---
+
+## `MD-EVD-0022` — Phase 10: Protocol Closure, Haptics Policy Guard & Live Lab Delivery Verification (`2026-12-18T21:27:00Z`)
+
+- **Change Scope (`MD-CHG-G16-0001`)**:
+  - `src/lib/haptics.ts`: Gated `navigator.vibrate(...)` behind `navigator.userActivation?.hasBeenActive !== false` to eliminate the Chrome blocked-vibrate console error on deep-link loads before first user interaction.
+  - `src/pages/PatientDetail.tsx`: Mapped both `sent` and `sent_to_lab` lab order statuses to **`ارسال‌شده`** (previously `sent` fell through to `'در حال ساخت'`).
+  - `src/lib/demoData.ts`: Added a second realistic lab order (`روکش E.max`, `tooth_number: '14'`, `shade: 'A1'`, `status: 'arrived'`, `stage: 'ready_delivery'`, `cost: 2_400_000`) to enable live end-to-end verification of **`دریافت‌شده -> تحویل به بیمار`**.
+  - Tests: Added `src/test/phase10ProtocolClosure.real.test.ts` (3 tests).
+- **Exact Automated Verification Results (`task-4510`)**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` -> Exit `0` (`✓ built in 10.65s`).
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run` -> Exit `0` | **`26/26` files, `107/107` tests PASS (`0` failed, `0` skipped, `29.20s`)**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`110.6228ms`)** | `npm run lint:css` -> Exit `0`.
+  - `npm run test:mutation` -> Exit `0` | **`10/10` killed (`100%`)** (`12/12` Vitest).
+  - `npm run health:strict` -> Exit `0` | **`rawTypeNumberInputs: 0`, critical invariants `= 0`**.
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7 PASS_CANDIDATE`**.
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_8sWyAtD1h2hgC9gNatiAESvqqwYh` (`READY`, `https://minadent-audit.vercel.app`)**.
+  - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed `روکش زیرکونیا` shows **`ارسال‌شده`**, `روکش E.max` shows **`دریافت‌شده`** + `رنگ: A1` + `تحویل به بیمار`, clicking `تحویل به بیمار` updates live to **`تحویل بیمار`** (`سفارش‌های باز ۱ · تحویل‌شده ۱`) with toast `"کار لابراتوار با موفقیت به بیمار تحویل داده شد"`, and **`0` console errors** including no `navigator.vibrate` warning (`final_step_119.png`).
+- **Remaining Owner-Side Items (Outside Sandbox)**: Physical iOS/Android hardware UAT, applying Supabase SQL migrations in Supabase Dashboard SQL Editor, and optional paid Mobbin upgrade.

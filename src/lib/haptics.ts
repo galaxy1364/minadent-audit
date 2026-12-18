@@ -322,7 +322,11 @@ if (typeof window !== 'undefined') {
 export function haptic(pattern: HapticPattern = 'light') {
   if (!hapticsEnabled) return
   try {
-    if ('vibrate' in navigator) navigator.vibrate(vibratePatterns[pattern])
+    const canVibrate =
+      typeof navigator !== 'undefined' &&
+      'vibrate' in navigator &&
+      (!('userActivation' in navigator) || navigator.userActivation?.hasBeenActive !== false)
+    if (canVibrate) navigator.vibrate(vibratePatterns[pattern])
   } catch {
     // Not every browser exposes `vibrate`, and some reject the call outright.
     // Haptics are decorative; failing to buzz is not worth reporting.

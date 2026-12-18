@@ -4068,7 +4068,7 @@ export default function PatientDetail() {
                 } else if (o.status === 'cancelled') {
                   badgeColor = 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
                   badgeText = 'لغو شده'
-                } else if (o.status === 'sent_to_lab') {
+                } else if (o.status === 'sent_to_lab' || o.status === 'sent') {
                   badgeColor = 'bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300'
                   badgeText = 'ارسال‌شده'
                 } else if (o.status === 'in_try_in') {

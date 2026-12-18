@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `021`
-- **Last Updated**: `2026-12-18T21:18:00Z`
+- **Continuity Number**: `022`
+- **Last Updated**: `2026-12-18T21:27:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_9VGjVqZBjen9AaDbHBWmaXGfHVaG`, `READY`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_8sWyAtD1h2hgC9gNatiAESvqqwYh`, `READY`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -59,4 +59,9 @@
   - `Reminders.tsx`: Coral-red `"ذخیره یادآوری"` submit button matching red modal header accent.
   - `PatientDetail.tsx`: Fixed lab `arrived`/`ready`/`in_try_in`/`pending` status badges + one-tap `تحویل به بیمار` (`patient-lab-deliver-btn`); added complete Persian implant `stageLabels` (`surgery_completed: 'جراحی انجام‌شده'`, `surgery_done: 'جراحی انجام شد'`, etc.), synced `stageIndexMap` to the 7-dot stepper, `diameter×length`, and `patient-implant-remaining`.
   - Verified: `ESLINT=0`, `BUILD=0` (`9.48s`), `vitest` (`25/25` files, `104/104` tests PASS), `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), and live `dpl_9VGjVqZBjen9AaDbHBWmaXGfHVaG` (`0` JS/runtime exceptions).
-- **Next Exact Action**: Deployed `dpl_9VGjVqZBjen9AaDbHBWmaXGfHVaG` live at `https://minadent-audit.vercel.app` (`READY`) and pushed to GitHub (`galaxy1364/minadent-audit`). Owner-only optional tasks: apply SQL migrations via `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase SQL Editor, upgrade Mobbin if paid MCP templates are wanted, and verify physical iOS/Android UAT.
+- **Phase 10 Protocol Closure, Haptics Policy Guard & Live Lab Delivery Verification (`MD-CHG-G16-0001`, `MD-EVD-0022`)**:
+  - `src/lib/haptics.ts`: Gated `navigator.vibrate` on `navigator.userActivation?.hasBeenActive !== false` (eliminating blocked-vibrate console error on deep-link loads).
+  - `src/pages/PatientDetail.tsx`: Mapped both `sent` and `sent_to_lab` lab statuses to **`ارسال‌شده`**.
+  - `src/lib/demoData.ts`: Added `arrived` `روکش E.max` demo lab order for live delivery verification.
+  - Verified: `ESLINT=0`, `BUILD=0` (`10.65s`), `vitest` (`26/26` files, `107/107` tests PASS), `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), and live `dpl_8sWyAtD1h2hgC9gNatiAESvqqwYh` (`0` console errors; live `دریافت‌شده -> تحویل بیمار` transition verified).
+- **Next Exact Action**: Deployed `dpl_8sWyAtD1h2hgC9gNatiAESvqqwYh` live at `https://minadent-audit.vercel.app` (`READY`) and pushed to GitHub (`galaxy1364/minadent-audit`). Owner-only optional tasks: apply SQL migrations via `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase SQL Editor, upgrade Mobbin if paid MCP templates are wanted, and verify physical iOS/Android UAT.

@@ -1877,8 +1877,12 @@ export default function Reminders() {
             onChange={(v) => setForm((p) => ({ ...p, notes: v }))}
             rows={3}
           />
-          <Button onClick={handleSave} disabled={saving} className="w-full">
-            {saving ? <Spinner size={16} /> : editingReminder ? 'ذخیره‌ی تغییرات' : 'ثبت یادآوری'}
+          <Button
+            onClick={handleSave}
+            disabled={saving}
+            className="w-full min-h-[46px] rounded-2xl !bg-rose-500 hover:!bg-rose-600 !text-white !border-0 font-black shadow-sm"
+          >
+            {saving ? <Spinner size={16} /> : editingReminder ? 'ذخیره‌ی تغییرات' : 'ذخیره یادآوری'}
           </Button>
         </div>
       </Modal>

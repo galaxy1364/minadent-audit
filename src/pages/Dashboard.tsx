@@ -313,8 +313,8 @@ function AdminDashboard({ role }: { role: string }) {
               )}
             </div>
             {canBilling ? (
-              <>
-                <p className="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums min-h-[2rem] flex items-center">
+              <div className="flex items-baseline gap-1.5 min-h-[2.25rem]">
+                <p className="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums leading-none">
                   {loading ? (
                     <span className="inline-block h-7 w-32 rounded-lg bg-white/25 animate-pulse" aria-label="در حال بارگذاری" />
                   ) : privacyMode ? (
@@ -323,8 +323,8 @@ function AdminDashboard({ role }: { role: string }) {
                     toPersianDigits(formatCurrency(todayRevenue))
                   )}
                 </p>
-                <p className="text-[11px] text-cyan-50/90 mt-0.5">تومان</p>
-              </>
+                <span className="text-xs font-bold text-cyan-50/90">تومان</span>
+              </div>
             ) : (
               <p className="text-base sm:text-lg font-black text-white mt-1">
                 {roleTitle}
@@ -359,7 +359,7 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
 
         {/* 3 Reference Quick Action Cards inside Hero */}
-        <div className="mt-3.5 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:max-w-[540px]">
           {canBilling && (
             <button
               type="button"

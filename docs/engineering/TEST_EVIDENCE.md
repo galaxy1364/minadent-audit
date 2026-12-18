@@ -609,3 +609,21 @@
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_q75TnfH3BQQZqo1uSo3UY8astvED` (`READY`, `https://minadent-audit.vercel.app`)**.
   - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed `qbank-bottom-dock` (5 labeled items), `qbank-dashboard-icon-grid` (4×2 mobile, 8×1 desktop), financial snapshot strip, `payment-performance-guard` in `"ثبت پرداخت"` modal, **`0px` horizontal overflow** on both `390×844` and `1280×800`, and **`0` console errors** (`final_step_58.png`).
 - **Honest Boundaries**: Physical iOS/Android hardware UAT and executing the bundled Supabase SQL migrations in Supabase Dashboard SQL Editor remain owner-side tasks.
+
+---
+
+## `MD-EVD-0021` — Phase 9: Reference Tabs Polish, Lab `arrived` Fix, Implant Stage Labels & Hero Inline Revenue (`2026-12-18T21:18:00Z`)
+
+- **Change Scope (`MD-CHG-G15-0001`)**:
+  - `src/pages/Dashboard.tsx`: Put hero revenue figure and `تومان` inline (`flex items-baseline gap-1.5 min-h-[2.25rem]`) and constrained desktop quick action row (`sm:max-w-[540px]`).
+  - `src/pages/Reminders.tsx`: Matched `"ذخیره یادآوری"` submit button to coral-red `#ef4444` modal accent (`!bg-rose-500 hover:!bg-rose-600`).
+  - `src/pages/PatientDetail.tsx`:
+    - **Lab Tab**: Fixed real clinic bug where `arrived`/`ready`/`in_try_in`/`pending` lab orders fell through to `'در حال ساخت'`; added `دریافت‌شده`, `تحویل بیمار`, `پرو بالینی`, `در انتظار ارسال`, shade (`رنگ:`), sent/deadline dates, and one-tap **`تحویل به بیمار`** (`data-testid="patient-lab-deliver-btn"`).
+    - **Implant Tab**: Added complete Persian `stageLabels` map (including `surgery_completed: 'جراحی انجام‌شده'` and `surgery_done: 'جراحی انجام شد'`), synced `stageIndexMap` to the 7-circle stepper (`patient-implant-7stepper`), `diameter×length` dimensions, `patient-implant-stage-badge`, and `patient-implant-remaining`.
+  - Tests: Added `src/test/phase9ReferenceTabsAndLabBug.real.test.ts` (4 tests).
+- **Exact Automated Verification Results**:
+  - Full run (`task-4432`): `npx eslint . --max-warnings=0` (`0`/`0`), `npm run build` (`✓ built in 10.22s`), `npx vitest run` (**`25/25` files, `104/104` tests PASS, `28.15s`**), `npm run test:ds` (**`166/166` PASS, `125.702ms`**), `npm run lint:css` (Exit `0`), `npm run test:mutation` (**`10/10` killed `100%`**), `npm run health:strict` (`rawTypeNumberInputs: 0`, critical invariants `= 0`), `registry-runner.mjs` (**`7/7 PASS_CANDIDATE`**).
+  - Post-`surgery_completed`-fix rebuild (`task-4457`): `npx eslint . --max-warnings=0` (Exit `0`), `npm run build` (`✓ built in 9.48s`), `npx vitest run src/test/phase9ReferenceTabsAndLabBug.real.test.ts` (**`4/4` PASS, `2.57s`**), `prepare-vercel-prebuilt.mjs` (Exit `0`).
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_9VGjVqZBjen9AaDbHBWmaXGfHVaG` (`READY`, `https://minadent-audit.vercel.app`)**.
+  - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed inline hero `۰ تومان` + `540px` desktop quick actions (`0px` overflow), coral-red Reminders submit button, Maryam Razavi implant (`هیلینگ اباتمنت`, `باقی: ۶,۵۰۰,۰۰۰ ت`, `Straumann • 4.1×10`), and Ali Mohammadi implant badge fixed to **`جراحی انجام‌شده`** (`final_step_107.png`). `0` JS/runtime exceptions (`1` non-fatal browser policy warning for `navigator.vibrate` before first user tap on direct deep-link load).
+- **Honest Boundaries**: Physical iOS/Android hardware UAT and Supabase SQL migration execution in Supabase Dashboard remain owner-side tasks.

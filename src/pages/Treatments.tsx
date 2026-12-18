@@ -158,9 +158,9 @@ import { matchSuppliesToInventory, buildMaterialsUsedPayload } from '../lib/clin
 
 const encounterStatuses: { value: string; label: string; color: string }[] = [
   { value: 'open', label: 'باز', color: 'warning' },
-  { value: 'in_progress', label: 'در حال انجام', color: 'primary' },
-  { value: 'completed', label: 'تکمیل شده', color: 'success' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
+  { value: 'in_progress', label: 'جاری', color: 'primary' },
+  { value: 'completed', label: 'تکمیل', color: 'success' },
+  { value: 'cancelled', label: 'لغو', color: 'error' },
 ]
 
 const procedureCategories: Record<string, string> = {
@@ -179,10 +179,10 @@ const procedureCategories: Record<string, string> = {
 }
 
 const treatmentStatuses: { value: string; label: string }[] = [
-  { value: 'planned', label: 'برنامه‌ریزی شده' },
-  { value: 'in_progress', label: 'در حال انجام' },
-  { value: 'completed', label: 'تکمیل شده' },
-  { value: 'cancelled', label: 'لغو شده' },
+  { value: 'planned', label: 'طرح' },
+  { value: 'in_progress', label: 'جاری' },
+  { value: 'completed', label: 'تکمیل' },
+  { value: 'cancelled', label: 'لغو' },
 ]
 
 const labWorkTypes: { value: string; label: string }[] = [

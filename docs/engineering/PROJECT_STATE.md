@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `031`
-- **Last Updated**: `2026-12-18T22:46:00Z`
+- **Continuity Number**: `032`
+- **Last Updated**: `2026-12-18T23:02:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -98,4 +98,8 @@
   - Added `.gitleaks.toml` (`gitleaks dir .` -> Exit `0`, **`no leaks found`**); fixed `globalThis.document` in `scripts/protocol/verify-pdf-fonts.mjs`.
   - Extracted `BillingConstants.ts` & `BillingExpensesTab.tsx` from `Billing.tsx` (`4,890 -> 4,721` lines; `-338` net since Phase 16); replaced in-place `expenses.sort()` mutation with immutable `[...expenses].sort()`.
   - Verified: `ESLINT=0`, `BUILD=0` (`11.10s`, `2606 modules`), `T-ENV-002` (`36` files, `0` skips), `T-ENV-003` (`32/131/4`), Vitest **`32/32` files / `125/125` tests PASS**.
-- **Next Exact Action**: Deploy Phase 19 lean bundle to `minadent-audit` (`https://minadent-audit.vercel.app`) and push commit to GitHub.
+- **Phase 20 Fullscreen `100dvh` Mobile Sheets, `MoreDrawer` Back Button, Liquid Glass Dock Scrub & 1-Word Status Labels (`MD-EVD-0032`)**:
+  - Wired `more-search-back-btn` in `Layout.tsx`; upgraded `MoreDrawer` & `Modal` to `100dvh` fullscreen on mobile with `env(safe-area-inset-top)`; added interactive pointer-drag scrubbing + sliding frosted `dock-scrub-pill` on `qbank-bottom-dock`.
+  - Applied concise 1-word status labels across `Laboratory`, `Appointments`, `Treatments`, `Prescriptions`, `Implants`; fixed `Laboratory` `min-h-[44px]` & `sent` chip count; removed `Appointments` noise badge; fixed `SMS`/`Reminders` `text-base sm:text-sm` anti-iOS-zoom.
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `T-ENV-002` (`37` files, `0` skips), `T-ENV-003` (`33/135/4`), Vitest **`33/33` files / `129/129` tests PASS**, Playwright `e2e/ds.spec.ts` **`20/20` PASS (`1.2m`)**.
+- **Next Exact Action**: Rebuild final `dist/`, push Phase 20 commit to GitHub, and deploy to `minadent-audit` (`https://minadent-audit.vercel.app`).

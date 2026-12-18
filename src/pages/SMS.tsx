@@ -349,7 +349,7 @@ export default function SMS() {
                 onChange={(e) => setMsgSearchQuery(e.target.value)}
                 placeholder="جستجو پیام..."
                 aria-label="جستجو پیام"
-                className="flex-1 min-w-0 bg-transparent text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-base sm:text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
               />
               {msgSearchQuery && (
                 <button

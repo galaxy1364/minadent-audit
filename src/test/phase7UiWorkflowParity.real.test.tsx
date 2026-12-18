@@ -353,7 +353,7 @@ describe('Phase 7 — Unified Card Skeleton, Iranian Workflow Parity & Ledger In
   it('MD-TST-G07-CAT05-0001: Cross-module workflow invariants hold across Laboratory, Billing, Appointments, Implants, Reminders, and Prescriptions', () => {
     const labSrc = read('src/pages/Laboratory.tsx')
     expect(labSrc).toContain("advanceClinicStep(order, 'arrived')")
-    expect(labSrc).toContain("{ value: 'received', label: 'دریافت‌شده در مطب'")
+    expect(labSrc).toContain("{ value: 'received', label: 'آماده'")
 
     const billSrc = read('src/pages/Billing.tsx')
     expect(billSrc).toContain('paymentPlans={paymentPlans}')

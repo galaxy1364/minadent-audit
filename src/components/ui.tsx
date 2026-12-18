@@ -562,7 +562,7 @@ export function Modal({
         aria-labelledby={titleId}
         onKeyDown={onPanelKeyDown}
         style={modalStyle}
-        className={`dt-modal-sheet w-full ${sizes[size]} overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 flex flex-col rounded-t-[32px] sm:rounded-[28px] max-h-[93dvh] sm:max-h-[90dvh] transition-transform duration-200 drawer-in`}
+        className={`dt-modal-sheet w-full ${sizes[size]} overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 flex flex-col h-[100dvh] max-h-[100dvh] rounded-none pt-[env(safe-area-inset-top)] sm:h-auto sm:max-h-[90dvh] sm:rounded-[28px] sm:pt-0 transition-transform duration-200 drawer-in`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Bolt Dental Care Centered Grab Handle Pill */}

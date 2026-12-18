@@ -73,8 +73,8 @@ const COMMON_DENTAL_MEDS = [
 
 const prescriptionStatuses: { value: string; label: string; color: string }[] = [
   { value: 'active', label: 'فعال', color: 'success' },
-  { value: 'completed', label: 'تکمیل شده', color: 'slate' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
+  { value: 'completed', label: 'تکمیل', color: 'slate' },
+  { value: 'cancelled', label: 'لغو', color: 'error' },
 ]
 
 function getStatusMeta(status: string) {

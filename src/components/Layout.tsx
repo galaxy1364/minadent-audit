@@ -606,10 +606,7 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       >
         <div className="absolute inset-0 bg-black/50 backdrop-blur-md transition-opacity duration-300" />
         <div
-          className="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto rounded-t-[32px] shadow-2xl pb-safe drawer-in flex flex-col overflow-hidden border-t border-white/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl"
-          style={{
-            maxHeight: '96dvh',
-          }}
+          className="absolute inset-0 h-[100dvh] pt-[env(safe-area-inset-top)] sm:inset-auto sm:bottom-0 sm:left-0 sm:right-0 sm:max-w-2xl sm:mx-auto sm:h-auto sm:max-h-[92dvh] sm:rounded-t-[32px] sm:pt-0 shadow-2xl pb-safe drawer-in flex flex-col overflow-hidden sm:border-t border-white/80 dark:border-slate-700/80 bg-white/98 dark:bg-slate-900/98 backdrop-blur-2xl"
           onClick={(e) => e.stopPropagation()}
         >
 
@@ -715,9 +712,18 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           {/* Floating Luminous Search Dock at Bottom */}
           <div className="px-4 py-2 shrink-0 bg-transparent">
             <div className="bg-gradient-to-l from-teal-50/95 via-sky-50/95 to-indigo-50/95 dark:from-slate-800 dark:to-slate-900 border border-teal-200/80 dark:border-slate-700 rounded-full p-1.5 flex items-center gap-2 max-w-md mx-auto shadow-md">
-              <div className="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <ArrowLeft size={16} strokeWidth={2.5} />
-              </div>
+              <button
+                type="button"
+                data-testid="more-search-back-btn"
+                onClick={() => {
+                  h.cancel()
+                  onClose()
+                }}
+                aria-label="بازگشت و بستن منوی بیشتر"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm cursor-pointer press-scale touch-manipulation"
+              >
+                <ArrowLeft size={18} strokeWidth={2.5} />
+              </button>
               <div className="relative flex-1">
                 <input
                   type="text"
@@ -877,6 +883,72 @@ export function BottomTabBar() {
     .filter((m): m is ModuleIdentity => Boolean(m && canAccess(effectiveRole, m.path)))
 
   const activeDockBtnRef = useRef<HTMLButtonElement | null>(null)
+  const dockGridRef = useRef<HTMLDivElement | null>(null)
+  const [scrubIndex, setScrubIndex] = useState<number | null>(null)
+  const scrubIndexRef = useRef<number | null>(null)
+  const scrubMovedRef = useRef(false)
+  const scrubStartXRef = useRef(0)
+
+  const totalDockSlots = dockNavItems.length + 1 // +1 for "بیشتر"
+  const resolveDockSlotFromClientX = (clientX: number): number | null => {
+    const grid = dockGridRef.current
+    if (!grid || totalDockSlots <= 0) return null
+    const rect = grid.getBoundingClientRect()
+    if (rect.width <= 0) return null
+    // RTL grid: slot 0 is rightmost, slot (N-1) is leftmost
+    const relFromRight = rect.right - clientX
+    const ratio = Math.max(0, Math.min(0.9999, relFromRight / rect.width))
+    return Math.floor(ratio * totalDockSlots)
+  }
+
+  const handleDockPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    scrubMovedRef.current = false
+    scrubStartXRef.current = e.clientX
+    const idx = resolveDockSlotFromClientX(e.clientX)
+    scrubIndexRef.current = idx
+  }
+
+  const handleDockPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (scrubIndexRef.current === null && e.buttons === 0 && e.pointerType === 'mouse') return
+    if (e.pointerType === 'mouse' && e.buttons === 0) return
+    if (!scrubMovedRef.current && Math.abs(e.clientX - scrubStartXRef.current) > 8) {
+      scrubMovedRef.current = true
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {
+        // Ignore if pointer capture is unavailable in synthetic test environments
+      }
+    }
+    if (!scrubMovedRef.current) return
+    const idx = resolveDockSlotFromClientX(e.clientX)
+    if (idx !== null && idx !== scrubIndexRef.current) {
+      scrubIndexRef.current = idx
+      setScrubIndex(idx)
+      h.select()
+    } else if (idx !== null && scrubIndex === null) {
+      setScrubIndex(idx)
+    }
+  }
+
+  const finishDockScrub = (activate: boolean) => {
+    const didDrag = scrubMovedRef.current
+    const targetIdx = scrubIndexRef.current
+    scrubMovedRef.current = false
+    scrubIndexRef.current = null
+    setScrubIndex(null)
+    if (!activate || !didDrag || targetIdx === null) return
+    if (targetIdx < dockNavItems.length) {
+      const target = dockNavItems[targetIdx]
+      if (target) {
+        h.tap()
+        navigate(target.path, { replace: isActive(target.path) && location.pathname !== target.path })
+      }
+    } else {
+      h.tap()
+      setMoreOpen(true)
+    }
+  }
 
   const boltDockIcons: Record<string, React.ComponentType<{ size?: number | string; strokeWidth?: number | string }>> = {
     '/': LayoutGrid,
@@ -891,14 +963,34 @@ export function BottomTabBar() {
       {!keyboardOpen && (
         <nav
           data-testid="qbank-bottom-dock"
-          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2.5 right-2.5 max-w-[460px] mx-auto z-40 tab-bar pb-safe"
+          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2.5 right-2.5 max-w-[460px] mx-auto z-40 tab-bar pb-safe touch-none"
           role="navigation"
           aria-label="ناوبری اصلی"
         >
-          <div className="grid grid-cols-5 items-center px-1.5 h-[68px] w-full max-w-full overflow-visible">
-            {dockNavItems.map((item) => {
+          <div
+            ref={dockGridRef}
+            onPointerDown={handleDockPointerDown}
+            onPointerMove={handleDockPointerMove}
+            onPointerUp={() => finishDockScrub(true)}
+            onPointerCancel={() => finishDockScrub(false)}
+            className="relative grid grid-cols-5 items-center px-1.5 h-[68px] w-full max-w-full overflow-visible select-none"
+          >
+            {scrubIndex !== null && (
+              <div
+                data-testid="dock-scrub-pill"
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1.5 bottom-1.5 rounded-2xl bg-white/75 dark:bg-teal-400/20 border border-white/90 dark:border-teal-300/35 shadow-[0_8px_24px_rgba(13,148,136,0.28)] backdrop-blur-xl transition-transform duration-150 ease-out"
+                style={{
+                  right: '6px',
+                  width: `calc((100% - 12px) / ${totalDockSlots})`,
+                  transform: `translateX(-${scrubIndex * 100}%)`,
+                }}
+              />
+            )}
+            {dockNavItems.map((item, idx) => {
               const Icon = boltDockIcons[item.path] || item.icon
               const active = isActive(item.path)
+              const scrubbed = scrubIndex === idx
               const w = openWork[item.path]
               const shortLabel = shortDockLabels[item.path] || item.label
               return (
@@ -917,21 +1009,22 @@ export function BottomTabBar() {
                   title={item.label}
                   className={`dock-item flex-1 min-w-0 min-h-[52px] touch-manipulation cursor-pointer ${
                     active ? 'active' : ''
-                  }`}
+                  } ${scrubbed ? 'scrub-active' : ''}`}
                 >
                   <div
                     className="dock-icon"
                     style={
-                      active
+                      active || scrubbed
                         ? {
                             background: `${item.color}1F`,
                             color: item.color,
                             boxShadow: `0 4px 14px ${item.color}28`,
+                            transform: scrubbed ? 'translateY(-6px) scale(1.18)' : undefined,
                           }
                         : undefined
                     }
                   >
-                    <Icon size={active ? 22 : 20} strokeWidth={active ? 2.4 : 1.9} />
+                    <Icon size={active || scrubbed ? 22 : 20} strokeWidth={active || scrubbed ? 2.4 : 1.9} />
                     {w && w.count > 0 && !active && (
                       <span
                         className="absolute top-0.5 left-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-slate-900"
@@ -942,7 +1035,7 @@ export function BottomTabBar() {
                   </div>
                   <span
                     className="dock-label"
-                    style={active ? { color: item.color } : undefined}
+                    style={active || scrubbed ? { color: item.color } : undefined}
                   >
                     {shortLabel}
                   </span>
@@ -960,15 +1053,16 @@ export function BottomTabBar() {
               aria-expanded={moreOpen}
               className={`dock-item flex-1 min-w-0 min-h-[52px] touch-manipulation cursor-pointer ${
                 moreOpen ? 'active' : ''
-              }`}
+              } ${scrubIndex === dockNavItems.length ? 'scrub-active' : ''}`}
             >
               <div
                 className="dock-icon"
                 style={
-                  moreOpen
+                  moreOpen || scrubIndex === dockNavItems.length
                     ? {
                         background: 'rgba(13, 148, 136, 0.14)',
                         color: '#0f766e',
+                        transform: scrubIndex === dockNavItems.length ? 'translateY(-6px) scale(1.18)' : undefined,
                       }
                     : undefined
                 }

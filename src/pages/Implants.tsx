@@ -122,13 +122,13 @@ import { AllOnFourBiomechanicsModal } from '../components/AllOnFourBiomechanicsM
 
 // 7-stage workflow: planned -> surgery_done -> healing -> impression -> crown_delivery -> completed (+ failed)
 const implantStages: { value: string; label: string; color: string; icon: string }[] = [
-  { value: 'planned', label: 'برنامه‌ریزی شده', color: 'slate', icon: '📋' },
-  { value: 'surgery_done', label: 'جراحی انجام شد', color: 'primary', icon: '🔪' },
-  { value: 'lab', label: 'در لابراتوار', color: 'accent', icon: '🧪' },
-  { value: 'healing', label: 'در حال بهبود', color: 'warning', icon: '⏳' },
-  { value: 'impression', label: 'قالب‌گیری', color: 'accent', icon: '🦷' },
-  { value: 'crown_delivery', label: 'تحویل روکش', color: 'secondary', icon: '👑' },
-  { value: 'completed', label: 'تکمیل شده', color: 'success', icon: '✅' },
+  { value: 'planned', label: 'طرح', color: 'slate', icon: '📋' },
+  { value: 'surgery_done', label: 'جراحی', color: 'primary', icon: '🔪' },
+  { value: 'lab', label: 'لابراتوار', color: 'accent', icon: '🧪' },
+  { value: 'healing', label: 'هیلینگ', color: 'warning', icon: '⏳' },
+  { value: 'impression', label: 'قالب', color: 'accent', icon: '🦷' },
+  { value: 'crown_delivery', label: 'تحویل', color: 'secondary', icon: '👑' },
+  { value: 'completed', label: 'تکمیل', color: 'success', icon: '✅' },
   { value: 'failed', label: 'ناموفق', color: 'error', icon: '❌' },
 ]
 
@@ -183,8 +183,8 @@ const componentTypes: { value: string; label: string }[] = [
 ]
 
 const successStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'pending', label: 'در حال پیگیری', color: 'slate' },
-  { value: 'in_progress', label: 'در حال بهبود', color: 'info' },
+  { value: 'pending', label: 'جاری', color: 'slate' },
+  { value: 'in_progress', label: 'هیلینگ', color: 'info' },
   { value: 'success', label: 'موفق', color: 'success' },
   { value: 'failed', label: 'ناموفق', color: 'error' },
 ]

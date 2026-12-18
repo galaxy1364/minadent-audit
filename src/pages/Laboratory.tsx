@@ -121,11 +121,11 @@ import { CardToothAndProcedure, PriceDisplay } from '../components/UnifiedCardSl
 // lost and the lab account can pick it up as-is.
 
 const labOrderStatuses: { value: string; label: string; color: string }[] = [
-  { value: 'ordered', label: 'سفارش داده شده', color: 'slate' },
-  { value: 'in_progress', label: 'در حال انجام', color: 'warning' },
-  { value: 'received', label: 'دریافت‌شده در مطب', color: 'primary' },
-  { value: 'delivered', label: 'تحویل بیمار', color: 'success' },
-  { value: 'cancelled', label: 'لغو شده', color: 'error' },
+  { value: 'ordered', label: 'ثبت', color: 'slate' },
+  { value: 'in_progress', label: 'جاری', color: 'warning' },
+  { value: 'received', label: 'آماده', color: 'primary' },
+  { value: 'delivered', label: 'تحویل', color: 'success' },
+  { value: 'cancelled', label: 'لغو', color: 'error' },
 ]
 
 // Typical real-world turnaround time per work type (business-ish days) —
@@ -1837,7 +1837,7 @@ export default function Laboratory() {
                   <div className="flex gap-1 mt-2 pt-2 border-t border-slate-100">
                     <button
                       onClick={() => openEditLab(lab)}
-                      className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs text-slate-500 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                      className="flex-1 min-h-[44px] flex items-center justify-center gap-1 py-2 rounded-lg text-xs text-slate-500 hover:text-primary-600 hover:bg-primary-50 transition-colors touch-manipulation"
                     >
                       <Edit2 size={12} /> ویرایش
                     </button>
@@ -1851,7 +1851,7 @@ export default function Laboratory() {
                           showToast('error', 'خطا در تغییر وضعیت')
                         }
                       }}
-                      className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs transition-colors ${lab.is_active ? 'text-warning-600 hover:bg-warning-50' : 'text-success-600 hover:bg-success-50'}`}
+                      className={`flex-1 min-h-[44px] flex items-center justify-center gap-1 py-2 rounded-lg text-xs transition-colors touch-manipulation ${lab.is_active ? 'text-warning-600 hover:bg-warning-50' : 'text-success-600 hover:bg-success-50'}`}
                     >
                       {lab.is_active ? (
                         <>
@@ -2479,11 +2479,11 @@ export default function Laboratory() {
           paletteOffset={4}
           activeFilterCount={(searchQuery ? 1 : 0) + (filterLab ? 1 : 0) + (filterStatus ? 1 : 0)}
           chips={[
-            { key: 'orders', label: 'همه سفارش‌ها', count: toPersianDigits(stats.total), color: 'indigo' },
-            { key: 'sent', label: 'ارسال‌شده', count: toPersianDigits(stats.total), color: 'sky' },
-            { key: 'in_progress', label: 'در حال ساخت', count: toPersianDigits(stats.inProgress), color: 'amber' },
-            { key: 'ready', label: 'آماده تحویل', count: toPersianDigits(stats.readyCount), color: 'emerald' },
-            { key: 'delivered', label: 'تحویل بیمار', count: toPersianDigits(stats.deliveredCount), color: 'violet' },
+            { key: 'orders', label: 'همه', count: toPersianDigits(stats.total), color: 'indigo' },
+            { key: 'sent', label: 'ارسال', count: toPersianDigits(Math.max(0, stats.total - stats.deliveredCount - stats.readyCount)), color: 'sky' },
+            { key: 'in_progress', label: 'جاری', count: toPersianDigits(stats.inProgress), color: 'amber' },
+            { key: 'ready', label: 'آماده', count: toPersianDigits(stats.readyCount), color: 'emerald' },
+            { key: 'delivered', label: 'تحویل', count: toPersianDigits(stats.deliveredCount), color: 'violet' },
             { key: 'labs', label: 'لابراتوارها', count: toPersianDigits(labs.length), color: 'rose' },
           ]}
           activeKey={view === 'labs' ? 'labs' : quickFilter === 'all' ? 'orders' : quickFilter}

@@ -138,16 +138,16 @@ const typeMeta: Record<string, { label: string; color: string; bg: string; dot: 
 }
 
 const statusMeta: Record<string, { label: string; bg: string; color: string }> = {
-  scheduled: { label: 'در انتظار', bg: 'bg-slate-100', color: 'text-slate-600' },
-  confirmed: { label: 'تایید شده', bg: 'bg-primary-100', color: 'text-primary-700' },
+  scheduled: { label: 'ثبت', bg: 'bg-slate-100', color: 'text-slate-600' },
+  confirmed: { label: 'تایید', bg: 'bg-primary-100', color: 'text-primary-700' },
   arrived: {
-    label: 'در سالن انتظار',
+    label: 'انتظار',
     bg: 'bg-teal-100 dark:bg-teal-950/40',
     color: 'text-teal-800 dark:text-teal-300',
   },
-  in_chair: { label: 'روی صندلی', bg: 'bg-warning-100', color: 'text-warning-700' },
-  completed: { label: 'تکمیل شد', bg: 'bg-success-100', color: 'text-success-700' },
-  cancelled: { label: 'لغو شد', bg: 'bg-error-100', color: 'text-error-700' },
+  in_chair: { label: 'صندلی', bg: 'bg-warning-100', color: 'text-warning-700' },
+  completed: { label: 'تکمیل', bg: 'bg-success-100', color: 'text-success-700' },
+  cancelled: { label: 'لغو', bg: 'bg-error-100', color: 'text-error-700' },
   no_show: { label: 'غیبت', bg: 'bg-error-100', color: 'text-error-700' },
 }
 
@@ -2232,27 +2232,16 @@ export default function Appointments() {
                           : 'تسویه کامل'}
                     </button>
 
-                    {/* Open / Unfinished Work Badge */}
-                    <span
-                      data-testid="appointment-open-work-badge"
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-2xs font-black border ${
-                        openWork.hasOpenWork
-                          ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                          : 'bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-700'
-                      }`}
-                    >
-                      {openWork.hasOpenWork ? (
-                        <>
-                          <AlertTriangle size={12} className="shrink-0 text-amber-600 dark:text-amber-400" />
-                          <span>کار نیمه‌کاره باز: {openWork.labels.join(' · ')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 size={12} className="shrink-0 text-slate-400" />
-                          <span>بدون کار نیمه‌کاره باز</span>
-                        </>
-                      )}
-                    </span>
+                    {/* Open / Unfinished Work Badge — shown only when active unfinished work exists (zero noise) */}
+                    {openWork.hasOpenWork && (
+                      <span
+                        data-testid="appointment-open-work-badge"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-2xs font-black border bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                      >
+                        <AlertTriangle size={12} className="shrink-0 text-amber-600 dark:text-amber-400" />
+                        <span>باز: {openWork.labels.join(' · ')}</span>
+                      </span>
+                    )}
 
                     {/* Future Appointment Badge (if patient has another upcoming appointment) */}
                     {nextFuture && (
@@ -2632,7 +2621,7 @@ export default function Appointments() {
                             >
                               {ow.hasOpenWork
                                 ? `کار نیمه‌کاره باز: ${ow.labels.join(' · ')}`
-                                : 'بدون کار نیمه‌کاره باز'}
+                                : 'بدون درمان باز'}
                             </span>
                           </div>
 

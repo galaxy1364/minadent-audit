@@ -1421,7 +1421,7 @@ export default function Reminders() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="جستجو یادآوری..."
             aria-label="جستجو یادآوری"
-            className="dt-search-pill w-full pr-10 pl-4 py-2.5 min-h-[46px] text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-400/50"
+            className="dt-search-pill w-full pr-10 pl-4 py-2.5 min-h-[46px] text-base sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-400/50"
           />
         </div>
 

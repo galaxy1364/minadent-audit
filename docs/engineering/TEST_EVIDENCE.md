@@ -809,3 +809,26 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`36` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=32 (>=28)`, `vitestCases=131 (>=110)`, `e2eFiles=4 (>=3)`**.
   - Vitest: **`32/32` files, `125/125` tests PASS** (`financeChequesInstallments` `6/6` + `phase19BillingExpensesAndConstants` `3/3` + `30` unchanged suites).
+
+---
+
+## `MD-EVD-0032` — Phase 20: Fullscreen `100dvh` Mobile Sheets, `MoreDrawer` Back Button, iOS Liquid Glass Dock Scrubbing & 1-Word Status Labels (`2026-12-18T23:02:00Z`)
+
+- **Real Changes Applied**:
+  - **`MoreDrawer` bottom search back button (`src/components/Layout.tsx`)**: Converted the dead `<div>` wrapping `<ArrowLeft />` next to the bottom search bar into a real accessible `<button data-testid="more-search-back-btn">` (`min-w-[44px] min-h-[44px]`) closing the drawer cleanly for one-handed mobile use (both top `×` and bottom back button work).
+  - **Fullscreen Mobile Sheets (`src/components/Layout.tsx`, `src/components/ui.tsx`)**: Upgraded `MoreDrawer` (`maxHeight: 96dvh` -> `inset-0 h-[100dvh] pt-[env(safe-area-inset-top)]`) and `Modal` (`max-h-[93dvh]` -> `h-[100dvh] max-h-[100dvh] rounded-none pt-[env(safe-area-inset-top)]`) so every mobile modal/sheet opens 100% fullscreen from the very top with zero wasted top gap.
+  - **Interactive Liquid Glass Bottom Dock Scrubbing (`src/components/Layout.tsx`)**: Added pointer-drag scrubbing (`handleDockPointerDown`, `handleDockPointerMove`, `finishDockScrub`) with a sliding frosted pill (`data-testid="dock-scrub-pill"`), icon magnification/lift, haptic ticks (`h.select()`), and navigation on release across the 5 dock slots.
+  - **1-Word Status Labels & Real Audit Fixes**:
+    - `Laboratory.tsx`: `ثبت`, `جاری`, `آماده`, `تحویل`, `لغو`; fixed `min-h-[44px]` touch targets on `renderLabsView()` buttons; fixed `sent` chip count (no longer mirrors `stats.total`).
+    - `Appointments.tsx`: `ثبت`, `تایید`, `انتظار`, `صندلی`, `تکمیل`, `لغو`, `غیبت`; removed noise badge `"بدون کار نیمه‌کاره باز"` when `!openWork.hasOpenWork`; shortened modal empty state to `'بدون درمان باز'`.
+    - `Treatments.tsx`: `باز`, `طرح`, `جاری`, `تکمیل`, `لغو`.
+    - `Prescriptions.tsx`: `فعال`, `تکمیل`, `لغو`.
+    - `Implants.tsx`: `طرح`, `جراحی`, `لابراتوار`, `هیلینگ`, `قالب`, `تحویل`, `تکمیل`, `ناموفق`, `جاری`.
+    - `SMS.tsx:352` & `Reminders.tsx:1424`: Upgraded mobile search inputs to `text-base sm:text-sm` to prevent iOS Safari auto-zoom.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`no leaks found`**.
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`37` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=33 (>=28)`, `vitestCases=135 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - Vitest: **`33/33` files, `129/129` tests PASS** (`phase20LiquidDockAndConciseUi` `4/4` + `phase7UiWorkflowParity` `5/5` + `31` unchanged suites).
+  - `npx playwright test e2e/ds.spec.ts --reporter=list` -> Exit `0` | **`20 passed (1.2m)`** (`desktop-chromium` `10/10` + `mobile-iphone` `10/10`).

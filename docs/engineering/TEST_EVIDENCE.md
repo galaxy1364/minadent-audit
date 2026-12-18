@@ -583,3 +583,29 @@
   - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R` (`READY`, `https://minadent-audit.vercel.app`)**.
   - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`)**: Confirmed `https://minadent-audit.vercel.app/` Desktop `1280×800` & `?demo=1#/treatments`, `#/appointments`, `#/billing`, `#/laboratory`, `#/implants`, `#/reminders`, and `#/patients` (collapsed + expanded) at `390×844` load with **`0` console errors** and **`0px` horizontal overflow** (`final_step_44.png`).
 - **Requested Skills / MCP Status**: `CodeRabbit` (`galaxy1364`, repo `1398810835`, `list_security_scans: []`, local CLI not installed) and `Context7` active; `Mobbin` blocked upstream by vendor `"Mobbin MCP requires a paid plan"`; `Ralph Loop` and `Conductor` not available in Agent Marketplace (`[]`).
+
+---
+
+## `MD-EVD-0020` — Phase 8: Qbank Labeled Bottom Dock, Zero-Scroll Dashboard & Role-Gated Payment Guards (`2026-12-18T21:07:00Z`)
+
+- **Change Scope (`MD-CHG-G14-0001`)**:
+  - `src/lib/permissions.ts`: Added `canRecordDoctorPerformance(role)` and `canRecordUnlinkedPayment(role)` (owner/manager only for unlinked deposits/prepayments/overpayments).
+  - `src/lib/unifiedPayment.ts`: Extended `CanonicalPaymentValidationInput` with `hasLinkedPerformance`, `allowUnlinkedOverride`, and `linkedPerformanceRemaining` to block unlinked payments and overpayments beyond remaining balance for non-managers.
+  - `src/components/DentifyProPaymentModal.tsx`: Added `submittingRef` in-flight double-submit lock, explicit `duplicateConfirmed` confirmation checkbox, linked performance remaining balance check (normal & split mode), and `data-testid="payment-performance-guard"` banner.
+  - `src/components/PatientFinanceOverview.tsx`: Added `<PriceDisplay>` semantic tones, `<PalmerToothBadge>`, and amber `"بیعانه / پیش‌پرداخت (بدون کار ثبت‌شده)"` badge for unlinked payments.
+  - `src/components/Layout.tsx`, `src/styles/deep-teal-glass.css`: Replaced 12-icon unlabeled dock with 5-item labeled Qbank-style bottom dock (`data-testid="qbank-bottom-dock"`, `داشبورد`, `نوبت‌ها`, `بیماران`, `مالی`/`درمان`, `بیشتر`) with always-visible Persian labels (`opacity: 1; font-size: 11px; font-weight: 700`).
+  - `src/pages/Dashboard.tsx`, `src/styles/deep-teal-glass.css`: Upgraded `.dt-emerald-hero-card`, added zero-scroll Qbank squircle launcher grid (`data-testid="qbank-dashboard-icon-grid"`, 4×2 mobile / 8×1 desktop), compact 2-col financial snapshot strip (`مطالبات باز بیماران`, `چک‌های در جریان / معوق`), and royal-violet dual-ledger banner.
+  - Tests: Added `src/test/phase8QbankAndPaymentGuard.real.test.ts` (3 tests); updated `src/test/mobileUiA11yRtl.real.test.ts` & `src/test/phase6VisualDesignAudit.real.test.ts`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` | **`0` errors, `0` warnings**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` | **`local_dist_has_supabase_co=True`, `2599 modules transformed`**.
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run` -> Exit `0` | **`24/24` test files, `100/100` tests PASS (`0` failed, `0` skipped, `29.43s`)**.
+  - `npm run test:ds` -> Exit `0` | **`166/166` PASS (`0` failed, `0` skipped, `154.1628ms`)** | `npm run lint:css` -> Exit `0`.
+  - `npm run test:mutation` -> Exit `0` | **`10/10` killed (`100%`)**.
+  - `npm run health:strict` -> Exit `0` | **`rawTypeNumberInputs: 0`, critical invariants `= 0`, `failOpenOwnerFallback: 1` at `src/lib/demoData.ts:25`**.
+  - `node scripts/protocol/registry-runner.mjs` -> Exit `0` | **`7/7` `PASS_CANDIDATE`**.
+  - `node scripts/prepare-vercel-prebuilt.mjs` -> Exit `0`.
+  - `npx playwright test --reporter=list` -> Exit `0` | **`22 passed (2.0m)`** (`desktop-chromium` 11/11 + `mobile-iphone` 11/11, `0` severe WCAG 2.2 AA violations, `0px` overflow).
+  - `npx vercel deploy .vercel/stage --prod --prebuilt --yes --scope galaxymehdi1364-6831s-projects` -> Exit `0` | **`dpl_q75TnfH3BQQZqo1uSo3UY8astvED` (`READY`, `https://minadent-audit.vercel.app`)**.
+  - **Live Browser Verification (`67b58bb0-427a-4e98-92cb-f51f3b343061`, host-verified origin `https://minadent-audit.vercel.app`)**: Confirmed `qbank-bottom-dock` (5 labeled items), `qbank-dashboard-icon-grid` (4×2 mobile, 8×1 desktop), financial snapshot strip, `payment-performance-guard` in `"ثبت پرداخت"` modal, **`0px` horizontal overflow** on both `390×844` and `1280×800`, and **`0` console errors** (`final_step_58.png`).
+- **Honest Boundaries**: Physical iOS/Android hardware UAT and executing the bundled Supabase SQL migrations in Supabase Dashboard SQL Editor remain owner-side tasks.

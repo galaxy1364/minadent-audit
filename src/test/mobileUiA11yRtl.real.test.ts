@@ -7,11 +7,12 @@ function readSrc(rel: string): string {
 }
 
 describe('Phase 4 RED/GREEN — Mobile iOS/Android UI/UX, Safe Area, PWA & Accessibility', () => {
-  it('MD-TST-G05-CAT27-0001: BottomTabBar uses Bolt 12-section dock with MoreDrawer trigger & hides when soft keyboard opens', () => {
+  it('MD-TST-G05-CAT27-0001: BottomTabBar uses Qbank 5-item labeled dock with MoreDrawer trigger & hides when soft keyboard opens', () => {
     const layoutSrc = readSrc('src/components/Layout.tsx')
     expect(layoutSrc).toContain('setMoreOpen(true)')
     expect(layoutSrc).toContain('visualViewport')
-    expect(layoutSrc).toContain('boltDockPaths')
+    expect(layoutSrc).toContain('qbankDockPaths')
+    expect(layoutSrc).toContain('qbank-bottom-dock')
   })
 
   it('MD-TST-G05-CAT34-0001: standalone routes PublicBooking & WaitingRoomDisplay are vertically scrollable inside #root', () => {

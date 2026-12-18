@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X,
@@ -34,7 +34,7 @@ import {
   createManualReminder,
 } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { canEditFinancialPrice } from '../lib/permissions'
+import { canEditFinancialPrice, canRecordUnlinkedPayment } from '../lib/permissions'
 import {
   validateCanonicalPayment,
   deriveBestPaymentContext,
@@ -145,6 +145,9 @@ export function DentifyProPaymentModal({
 }: DentifyProPaymentModalProps) {
   const { profile } = useAuth()
   const canApplyDiscount = canEditFinancialPrice(profile?.role)
+  const canUnlinkedOverride = canRecordUnlinkedPayment(profile?.role)
+  const submittingRef = useRef(false)
+  const [duplicateConfirmed, setDuplicateConfirmed] = useState(false)
   const [selectedPatientId, setSelectedPatientId] = useState<string>(patientId || '')
   const [patientSearch, setPatientSearch] = useState<string>('')
   const [selectedMethod, setSelectedMethod] = useState<CanonicalUiPaymentMethod>('pos')
@@ -300,6 +303,7 @@ export function DentifyProPaymentModal({
     setReferenceNumber(initialValues?.referenceNumber || '')
     setDescription(initialValues?.description || 'تسویه درمان / بیعانه')
     setSplitMode(false)
+    setDuplicateConfirmed(false)
     setSetFollowUpReminder(false)
     setReminderTitle('')
     const plus7 = new Date(Date.now() + 7 * 86400000)
@@ -439,6 +443,31 @@ export function DentifyProPaymentModal({
     [resolvedFinance.totalCost, alreadyPaidForPreview, effectiveEnteredAmount, discountPercent]
   )
 
+  const hasLinkedPerformance = Boolean(treatmentId || implantCaseId || labOrderId || editingPayment)
+
+  const linkedPerformanceRemaining = useMemo<number | null>(() => {
+    if (treatmentId) {
+      const selT = patientTreatments.find((x) => x.id === treatmentId)
+      if (!selT) return null
+      const fee = Number(selT.patient_share ?? selT.total_price ?? 0)
+      const paid = patientPayments
+        .filter((p) => isPaymentCounted(p) && p.treatment_id === selT.id)
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0)
+      return Math.max(0, fee - paid)
+    }
+    if (implantCaseId) {
+      const selI = patientImplants.find((x) => x.id === implantCaseId)
+      if (!selI) return null
+      const fee = Number(selI.total_cost ?? 0)
+      const paidFromRows = patientPayments
+        .filter((p) => isPaymentCounted(p) && p.implant_case_id === selI.id)
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0)
+      const paid = Math.max(paidFromRows, Number(selI.paid_amount ?? 0))
+      return Math.max(0, fee - paid)
+    }
+    return null
+  }, [treatmentId, implantCaseId, patientTreatments, patientImplants, patientPayments])
+
   const duplicateMsg = useMemo(() => {
     if (editingPayment || !resolvedPatientId || effectiveEnteredAmount <= 0 || allPayments.length === 0) {
       return null
@@ -492,6 +521,13 @@ export function DentifyProPaymentModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submittingRef.current) return
+
+    if (duplicateMsg && !duplicateConfirmed) {
+      h.error()
+      showToast('error', 'برای جلوگیری از پرداخت تکراری، ابتدا تیک تأیید غیرتکراری‌بودن را بزنید.')
+      return
+    }
 
     if (splitMode && !editingPayment) {
       const validRows = splitRows
@@ -504,6 +540,21 @@ export function DentifyProPaymentModal({
         return
       }
 
+      const splitSum = validRows.reduce((s, r) => s + r.num, 0)
+      if (
+        hasLinkedPerformance &&
+        linkedPerformanceRemaining != null &&
+        splitSum > linkedPerformanceRemaining &&
+        !canUnlinkedOverride
+      ) {
+        h.error()
+        showToast(
+          'error',
+          'جمع پرداخت ترکیبی بیشتر از مانده این عملکرد پزشک است. ثبت مبلغ اضافه فقط توسط مدیر مجاز است.'
+        )
+        return
+      }
+
       for (const row of validRows) {
         const rowCheck = validateCanonicalPayment({
           patient_id: resolvedPatientId || (patients.length === 0 ? 'direct-patient' : ''),
@@ -512,6 +563,9 @@ export function DentifyProPaymentModal({
           payment_date: paymentDate,
           amount: row.num,
           payment_method: row.method,
+          hasLinkedPerformance,
+          allowUnlinkedOverride: canUnlinkedOverride,
+          linkedPerformanceRemaining,
         })
         if (!rowCheck.ok) {
           h.error()
@@ -521,6 +575,7 @@ export function DentifyProPaymentModal({
       }
 
       h.success()
+      submittingRef.current = true
       setIsSubmitting(true)
       try {
         if (onSuccess) {
@@ -533,6 +588,8 @@ export function DentifyProPaymentModal({
               payment_date: paymentDate,
               amount: row.num,
               payment_method: row.method,
+              hasLinkedPerformance,
+              allowUnlinkedOverride: canUnlinkedOverride,
             })
             if (!rowCheck.ok) continue
             await onSuccess(
@@ -555,6 +612,7 @@ export function DentifyProPaymentModal({
           { id: 'sp-2', method: 'pos', amountStr: '', ref: '' },
         ])
         setSplitMode(false)
+        setDuplicateConfirmed(false)
         setTreatmentId('')
         setImplantCaseId('')
         setLabOrderId('')
@@ -563,6 +621,7 @@ export function DentifyProPaymentModal({
       } catch (err) {
         showToast('error', err instanceof Error ? err.message : 'خطا در ثبت پرداخت ترکیبی')
       } finally {
+        submittingRef.current = false
         setIsSubmitting(false)
       }
       return
@@ -575,6 +634,9 @@ export function DentifyProPaymentModal({
       payment_date: paymentDate,
       amount: amountNumber,
       payment_method: selectedMethod,
+      hasLinkedPerformance,
+      allowUnlinkedOverride: canUnlinkedOverride,
+      linkedPerformanceRemaining,
     })
     if (!check.ok) {
       h.error()
@@ -583,6 +645,7 @@ export function DentifyProPaymentModal({
     }
 
     h.success()
+    submittingRef.current = true
     setIsSubmitting(true)
     try {
       if (!editingPayment && selectedMethod === 'cheque') {
@@ -704,6 +767,7 @@ export function DentifyProPaymentModal({
       showToast('error', err instanceof Error ? err.message : 'خطا در ثبت پرداخت')
     } finally {
       setIsSubmitting(false)
+      submittingRef.current = false
     }
   }
 
@@ -936,16 +1000,45 @@ export function DentifyProPaymentModal({
                 })()}
 
                 {duplicateMsg && (
-                  <div className="flex items-start gap-1.5 mt-1 text-2xs text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1.5 rounded-xl border border-rose-200/70 dark:border-rose-800/50">
-                    <AlertCircle size={13} className="shrink-0 mt-0.5" />
-                    <span>{duplicateMsg}</span>
+                  <div className="space-y-1.5 mt-1 text-2xs text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-2 rounded-xl border border-rose-200/80 dark:border-rose-800/50">
+                    <div className="flex items-start gap-1.5">
+                      <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                      <span className="font-bold">{duplicateMsg}</span>
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer pt-1 text-rose-900 dark:text-rose-100 font-bold">
+                      <input
+                        type="checkbox"
+                        checked={duplicateConfirmed}
+                        onChange={(e) => setDuplicateConfirmed(e.target.checked)}
+                        className="w-4 h-4 accent-rose-600 rounded"
+                      />
+                      <span>تأیید می‌کنم این پرداخت تکراری نیست و دریافتی جداگانه‌ای است</span>
+                    </label>
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* 2. Linked Treatment / Implant / Lab Order */}
+          {/* 2. Linked Treatment / Implant / Lab Order + Role Enforcement Banner */}
+          {!editingPayment && !hasLinkedPerformance && (
+            <div
+              role="alert"
+              data-testid="payment-performance-guard"
+              className={`p-2.5 rounded-2xl border text-2xs font-bold flex items-start gap-2 ${
+                canUnlinkedOverride
+                  ? 'bg-sky-50/90 dark:bg-sky-950/40 border-sky-200/80 dark:border-sky-800/60 text-sky-900 dark:text-sky-200'
+                  : 'bg-rose-50/95 dark:bg-rose-950/45 border-rose-200/90 dark:border-rose-800/70 text-rose-800 dark:text-rose-200'
+              }`}
+            >
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span>
+                {canUnlinkedOverride
+                  ? 'مجوز مدیر فعال است: در صورت عدم انتخاب عملکرد پزشک، این مبلغ به‌عنوان بیعانه / پیش‌پرداخت در پرونده ذخیره می‌شود.'
+                  : 'برای جلوگیری از خطای مالی، لطفاً ابتدا عملکرد پزشک (درمان، ایمپلنت یا سفارش لابراتوار) را انتخاب کنید. ثبت مبلغ بدون عملکرد (بیعانه یا پیش‌پرداخت) فقط توسط مدیر کلینیک مجاز است.'}
+              </span>
+            </div>
+          )}
           {(patientTreatments.length > 0 || patientImplants.length > 0 || patientLabs.length > 0) && (
             <WheelSelectField
               label="بابت درمان / ایمپلنت / لابراتوار (تکمیل خودکار پزشک و دندان)"

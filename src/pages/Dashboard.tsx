@@ -99,7 +99,7 @@ function AdminDashboard({ role }: { role: string }) {
   const [labWorkOrderOpen, setLabWorkOrderOpen] = useState(false)
 
   const [stats, setStats] = useState<DashboardStats | null>(null)
-  const [_totalOutstanding, setTotalOutstanding] = useState(0)
+  const [totalOutstanding, setTotalOutstanding] = useState(0)
   const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
   const [payments, setPayments] = useState<Payment[]>([])
@@ -421,260 +421,210 @@ function AdminDashboard({ role }: { role: string }) {
         </div>
       </section>
 
-      {/* ── 2. Exact Bolt Dental Care 2-Col Pastel Bento Tiles ────────────────── */}
-      <section className="bento shrink-0">
-        {canAccess(role, '/patients') && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/patients')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #D1FAE5, #A7F3D0)' }}
+      {/* ── 2. Qbank-Style Compact Zero-Scroll App-Icon Launcher ──────────────── */}
+      <section className="glass-card p-3 sm:p-4 shrink-0" aria-label="دسترسی سریع ماژول‌ها">
+        <div className="flex items-center justify-between mb-2.5 px-0.5">
+          <h2 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100">
+            دسترسی سریع کلینیک
+          </h2>
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            همه بخش‌ها در یک نگاه
+          </span>
+        </div>
+        <div
+          data-testid="qbank-dashboard-icon-grid"
+          className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3"
         >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-emerald-600">
-              <Users size={20} strokeWidth={2} />
-            </div>
-            <ArrowUpLeft size={13} className="text-emerald-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(patients.length || (stats as any)?.totalPatients || 0)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">بیماران</p>
-          <p className="text-[11px] text-gray-700">پرونده ثبت‌شده</p>
-        </button>
-        )}
+          {([
+            canAccess(role, '/patients') && {
+              key: 'patients',
+              path: '/patients',
+              label: 'بیماران',
+              count: patients.length || (stats as any)?.totalPatients || 0,
+              icon: Users,
+              gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              shadow: 'rgba(5, 150, 105, 0.30)',
+              badgeBg: 'bg-emerald-700',
+            },
+            canAppointments && {
+              key: 'appointments',
+              path: '/appointments',
+              label: 'نوبت‌ها',
+              count: todayAppointments.length,
+              icon: Calendar,
+              gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+              shadow: 'rgba(217, 119, 6, 0.30)',
+              badgeBg: 'bg-amber-700',
+            },
+            canAccess(role, '/treatments') && {
+              key: 'treatments',
+              path: '/treatments',
+              label: 'درمان',
+              count: treatments.filter((t) => t.status === 'in_progress' || t.status === 'planned').length,
+              icon: Stethoscope,
+              gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+              shadow: 'rgba(109, 40, 217, 0.30)',
+              badgeBg: 'bg-violet-700',
+            },
+            canAccess(role, '/laboratory') && {
+              key: 'laboratory',
+              path: '/laboratory',
+              label: 'لابراتوار',
+              count: pendingLabsCount,
+              icon: FlaskConical,
+              gradient: 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
+              shadow: 'rgba(190, 24, 93, 0.28)',
+              badgeBg: 'bg-pink-700',
+            },
+            canAccess(role, '/implants') && {
+              key: 'implants',
+              path: '/implants',
+              label: 'ایمپلنت',
+              count: activeImplantsCount,
+              icon: Anchor,
+              gradient: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
+              shadow: 'rgba(2, 132, 199, 0.28)',
+              badgeBg: 'bg-sky-700',
+            },
+            canAccess(role, '/inventory') && {
+              key: 'inventory',
+              path: '/inventory',
+              label: 'انبار',
+              count: lowStockCount > 0 ? lowStockCount : inventoryCount,
+              icon: Box,
+              gradient: 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)',
+              shadow: 'rgba(234, 88, 12, 0.28)',
+              badgeBg: lowStockCount > 0 ? 'bg-rose-600' : 'bg-orange-700',
+            },
+            canAccess(role, '/reminders') && {
+              key: 'reminders',
+              path: '/reminders',
+              label: 'یادآوری',
+              count: unscheduledPlannedCount + (canBilling ? dueChequesCount : 0),
+              icon: BellRing,
+              gradient: 'linear-gradient(135deg, #f43f5e 0%, #be123c 100%)',
+              shadow: 'rgba(190, 18, 60, 0.28)',
+              badgeBg: 'bg-rose-700',
+            },
+            canAccess(role, '/doctor-shares') && {
+              key: 'doctor-shares',
+              path: '/doctor-shares',
+              label: 'کارکرد',
+              count: treatments.filter((t) => t.status !== 'cancelled').length,
+              icon: UserCog,
+              gradient: 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
+              shadow: 'rgba(67, 56, 202, 0.28)',
+              badgeBg: 'bg-indigo-700',
+            },
+          ].filter(Boolean) as Array<{
+            key: string
+            path: string
+            label: string
+            count: number
+            icon: React.ComponentType<{ size?: number | string; strokeWidth?: number | string; className?: string }>
+            gradient: string
+            shadow: string
+            badgeBg: string
+          }>).map((tile) => {
+            const Icon = tile.icon
+            return (
+              <button
+                key={tile.key}
+                type="button"
+                onClick={() => {
+                  h.select()
+                  navigate(tile.path)
+                }}
+                className="group flex flex-col items-center justify-start gap-1.5 py-2 px-1 min-h-[76px] rounded-2xl hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-all press-scale cursor-pointer touch-manipulation"
+              >
+                <div className="relative">
+                  <div
+                    className="w-12 h-12 rounded-[16px] flex items-center justify-center text-white border border-white/25 transition-transform group-hover:-translate-y-0.5"
+                    style={{
+                      background: tile.gradient,
+                      boxShadow: `0 6px 16px ${tile.shadow}, inset 0 1px 0 rgba(255,255,255,0.32)`,
+                    }}
+                  >
+                    <Icon size={21} strokeWidth={2.2} />
+                  </div>
+                  {!loading && tile.count > 0 && (
+                    <span
+                      className={`absolute -top-1.5 -left-1.5 min-w-[20px] h-[20px] px-1 rounded-full ${tile.badgeBg} text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white dark:ring-slate-900 tabular-nums`}
+                    >
+                      {tile.count > 99 ? '۹۹+' : toPersianDigits(tile.count)}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 whitespace-nowrap leading-tight">
+                  {tile.label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
 
-        {canAppointments && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/appointments')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #FEF3C7, #FDE68A)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-amber-600">
-              <Calendar size={20} strokeWidth={2} />
-            </div>
-            <ArrowUpLeft size={13} className="text-amber-700/60" />
+        {/* Compact Financial Snapshot Strip */}
+        {canBilling && (
+          <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                navigate('/billing')
+              }}
+              className="p-2.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-200/70 dark:border-rose-800/50 text-right cursor-pointer hover:bg-rose-100/70 transition-colors"
+            >
+              <p className="text-[10.5px] font-bold text-rose-700 dark:text-rose-300">مطالبات باز بیماران</p>
+              <p className="text-xs sm:text-sm font-black text-rose-900 dark:text-rose-100 tabular-nums mt-0.5">
+                {privacyMode ? '••••••' : `${toPersianDigits(formatCurrency(totalOutstanding))} ت`}
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                navigate('/billing')
+              }}
+              className="p-2.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/70 dark:border-amber-800/50 text-right cursor-pointer hover:bg-amber-100/70 transition-colors"
+            >
+              <p className="text-[10.5px] font-bold text-amber-800 dark:text-amber-300">چک‌های در جریان / معوق</p>
+              <p className="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-100 tabular-nums mt-0.5">
+                {toPersianDigits(dueChequesCount)} فقره چک
+              </p>
+            </button>
           </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(todayAppointments.length)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">نوبت امروز</p>
-          <p className="text-[11px] text-gray-700">{toPersianDigits(completedTodayCount)} تکمیل‌شده</p>
-        </button>
         )}
+      </section>
 
-        {canAccess(role, '/treatments') && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/treatments')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #EDE9FE, #DDD6FE)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-violet-600">
-              <Stethoscope size={20} strokeWidth={2} />
-            </div>
-            <ArrowUpLeft size={13} className="text-violet-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(treatments.filter((t) => t.status === 'in_progress' || t.status === 'planned').length)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">درمان فعال</p>
-          <p className="text-[11px] text-gray-700">در حال انجام</p>
-        </button>
-        )}
-
-        {canAccess(role, '/laboratory') && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/laboratory')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #FCE7F3, #FBCFE8)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-pink-600">
-              <FlaskConical size={20} strokeWidth={2} />
-            </div>
-            <ArrowUpLeft size={13} className="text-pink-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(pendingLabsCount)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">لابراتوار</p>
-          <p className="text-[11px] text-gray-700">سفارش در انتظار</p>
-        </button>
-        )}
-
-        {canAccess(role, '/implants') && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/implants')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #CFFAFE, #A5F3FC)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-cyan-600">
-              <Anchor size={20} strokeWidth={2} />
-            </div>
-            <ArrowUpLeft size={13} className="text-cyan-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(activeImplantsCount)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">ایمپلنت</p>
-          <p className="text-[11px] text-gray-700">پرونده فعال</p>
-        </button>
-        )}
-
-        {canAccess(role, '/inventory') && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/inventory')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #FFEDD5, #FED7AA)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-orange-600">
-              <Box size={20} strokeWidth={2} />
-            </div>
-            <ArrowUpLeft size={13} className="text-orange-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(inventoryCount)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">انبار</p>
-          <p className="text-[11px] text-gray-700">
-            {lowStockCount > 0 ? `${toPersianDigits(lowStockCount)} قلم کمبود` : 'موجودی و مصرف'}
-          </p>
-        </button>
-        )}
-
-        {canAccess(role, '/reminders') && (
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/reminders')
-          }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #FEE2E2, #FECACA)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-red-500">
-              <BellRing size={20} />
-            </div>
-            <ArrowUpLeft size={13} className="text-red-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(unscheduledPlannedCount + (canBilling ? dueChequesCount : 0))
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">یادآوری</p>
-          <p className="text-[11px] text-gray-700">پیگیری در انتظار</p>
-        </button>
-        )}
-
-        {canAccess(role, '/doctor-shares') && (
-        <>
+      {/* Dual-Ledger Doctor Share Banner */}
+      {canAccess(role, '/doctor-shares') && (
         <button
           type="button"
           onClick={() => {
             h.select()
             navigate('/doctor-shares')
           }}
-          className="bento-tile text-right"
-          style={{ background: 'linear-gradient(135deg, #EDE9FE, #DDD6FE)' }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-white/60 flex items-center justify-center shadow-sm text-violet-600">
-              <UserCog size={20} />
-            </div>
-            <ArrowUpLeft size={13} className="text-violet-700/60" />
-          </div>
-          <p className="text-xl font-black text-gray-800 tabular-nums">
-            {loading ? (
-              <span className="inline-block h-6 w-10 rounded-md bg-black/10 animate-pulse" />
-            ) : (
-              toPersianDigits(treatments.filter((t) => t.status !== 'cancelled').length)
-            )}
-          </p>
-          <p className="text-xs font-extrabold text-gray-800 mt-0.5">کارکرد پزشک</p>
-          <p className="text-[11px] text-gray-700">دستمزد و سهم</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            h.select()
-            navigate('/doctor-shares')
+          className="w-full p-3.5 sm:p-4 rounded-[22px] text-right flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 cursor-pointer press-scale transition-all"
+          style={{
+            background: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 65%, #4c1d95 100%)',
+            boxShadow: '0 8px 24px rgba(109, 40, 217, 0.28), inset 0 1px 0 rgba(255,255,255,0.22)',
           }}
-          className="bento-tile col-span-2 lg:col-span-4 text-right flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5"
-          style={{ background: 'linear-gradient(135deg, #7C3AED, #5B21B6)', boxShadow: '0 6px 22px rgba(124, 58, 237, 0.30)' }}
         >
-          <div className="space-y-1 min-w-0">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2">
-              <Sparkles size={18} className="text-purple-200 shrink-0" />
+              <Sparkles size={17} className="text-purple-200 shrink-0" />
               <span className="text-xs sm:text-sm font-black text-white">سهم پزشکان و تفکیک دو دفتر مالی</span>
             </div>
             <p className="text-[11px] sm:text-xs text-purple-100/95 leading-relaxed">
               محاسبه دقیق کارکرد و دستمزد پزشکان مستقل از وضعیت وصول چک‌ها و اقساط بیمار
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 text-xs font-black text-white shrink-0 self-start sm:self-center">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-black text-white shrink-0 self-start sm:self-center">
             <span>مشاهده سهم‌بندی</span>
             <ArrowUpLeft size={14} />
           </div>
         </button>
-        </>
-        )}
-      </section>
+      )}
 
       {/* ── 3. Bolt Today's Appointments (.glass-card p-4) ──────────────── */}
       {canAppointments && (

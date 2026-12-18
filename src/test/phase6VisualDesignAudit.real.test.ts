@@ -83,9 +83,9 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
     expect(layoutSrc).toContain('minadent-open-more-drawer')
   })
 
-  it('MD-TST-G06-CAT34-0002: enforces zero 390px dock overflow, button inline-flex/contrast, PatientDetail Safteh & 7-stepper, mobile quadrant arch', () => {
+  it('MD-TST-G06-CAT34-0002: enforces zero 390px Qbank dock overflow, button inline-flex/contrast, PatientDetail Safteh & 7-stepper, mobile quadrant arch', () => {
     const cssSrc = read('src/styles/deep-teal-glass.css')
-    expect(cssSrc).toContain('clamp(26px, 7.2vw, 34px)')
+    expect(cssSrc).toContain('width: 44px;')
     expect(cssSrc).toContain(":not([class*='bg-primary-'])")
 
     const uiSrc = read('src/components/ui.tsx')

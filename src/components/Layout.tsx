@@ -34,14 +34,7 @@ import {
   Users,
   Calendar,
   Stethoscope,
-  FlaskConical,
-  Anchor,
   Wallet,
-  Box,
-  BellRing,
-  UserCog,
-  MessageSquare,
-  Settings as SettingsIcon,
 } from 'lucide-react'
 import { Spinner, ToastContainer, Button, Modal, showToast, FilterChip } from './ui'
 import { CommandPalette } from './CommandPalette'
@@ -868,22 +861,18 @@ export function BottomTabBar() {
     }
   }, [])
 
-  // Bolt 12-section floating dock (exact New folder 4 visual parity) + MoreDrawer for extended modules
-  const boltDockPaths = [
-    '/',
-    '/patients',
-    '/appointments',
-    '/treatments',
-    '/laboratory',
-    '/implants',
-    '/billing',
-    '/inventory',
-    '/reminders',
-    '/staff',
-    '/sms',
-    '/settings',
-  ]
-  const dockNavItems = boltDockPaths
+  // Qbank-inspired 5-item mobile bottom dock with always-visible Persian labels:
+  // داشبورد · نوبت‌ها · بیماران · مالی (یا درمان‌ها بر اساس نقش) · بیشتر
+  const primaryFourthPath = canAccess(effectiveRole, '/billing') ? '/billing' : '/treatments'
+  const qbankDockPaths = ['/', '/appointments', '/patients', primaryFourthPath]
+  const shortDockLabels: Record<string, string> = {
+    '/': 'داشبورد',
+    '/appointments': 'نوبت‌ها',
+    '/patients': 'بیماران',
+    '/billing': 'مالی',
+    '/treatments': 'درمان',
+  }
+  const dockNavItems = qbankDockPaths
     .map((p) => Object.values(modules).find((m) => m.path === p))
     .filter((m): m is ModuleIdentity => Boolean(m && canAccess(effectiveRole, m.path)))
 
@@ -894,29 +883,24 @@ export function BottomTabBar() {
     '/patients': Users,
     '/appointments': Calendar,
     '/treatments': Stethoscope,
-    '/laboratory': FlaskConical,
-    '/implants': Anchor,
     '/billing': Wallet,
-    '/inventory': Box,
-    '/reminders': BellRing,
-    '/staff': UserCog,
-    '/sms': MessageSquare,
-    '/settings': SettingsIcon,
   }
 
   return (
     <>
       {!keyboardOpen && (
         <nav
-          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2 right-2 sm:left-3 sm:right-3 max-w-[calc(100vw-16px)] mx-auto z-40 tab-bar pb-safe"
+          data-testid="qbank-bottom-dock"
+          className="bottom-dock clinical-mobile-dock floot-dock-floating lg:hidden fixed bottom-2 left-2.5 right-2.5 max-w-[460px] mx-auto z-40 tab-bar pb-safe"
           role="navigation"
           aria-label="ناوبری اصلی"
         >
-          <div className="flex items-center justify-between px-1.5 h-[62px] sm:h-[66px] w-full max-w-full overflow-visible">
+          <div className="grid grid-cols-5 items-center px-1.5 h-[68px] w-full max-w-full overflow-visible">
             {dockNavItems.map((item) => {
               const Icon = boltDockIcons[item.path] || item.icon
               const active = isActive(item.path)
               const w = openWork[item.path]
+              const shortLabel = shortDockLabels[item.path] || item.label
               return (
                 <button
                   key={item.path}
@@ -931,37 +915,68 @@ export function BottomTabBar() {
                   aria-label={item.label}
                   aria-current={active ? 'page' : undefined}
                   title={item.label}
-                  className={`dock-item flex-1 min-w-0 min-h-[44px] touch-manipulation cursor-pointer ${
+                  className={`dock-item flex-1 min-w-0 min-h-[52px] touch-manipulation cursor-pointer ${
                     active ? 'active' : ''
                   }`}
-                  style={{ color: active ? item.color : '#9CA3AF' }}
                 >
                   <div
                     className="dock-icon"
                     style={
                       active
                         ? {
-                            background: `${item.color}1A`,
-                            boxShadow: `0 3px 14px ${item.color}30`,
+                            background: `${item.color}1F`,
+                            color: item.color,
+                            boxShadow: `0 4px 14px ${item.color}28`,
                           }
                         : undefined
                     }
                   >
-                    <Icon size={active ? 21 : 18} strokeWidth={active ? 2.4 : 1.9} />
+                    <Icon size={active ? 22 : 20} strokeWidth={active ? 2.4 : 1.9} />
                     {w && w.count > 0 && !active && (
                       <span
-                        className="absolute top-0 left-0 w-1.5 h-1.5 rounded-full ring-1 ring-white dark:ring-slate-900"
+                        className="absolute top-0.5 left-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-slate-900"
                         style={{ backgroundColor: LEVEL_COLORS[w.level as keyof typeof LEVEL_COLORS] }}
                         aria-hidden="true"
                       />
                     )}
                   </div>
-                  <span className="dock-label" style={{ color: item.color }}>
-                    {item.label}
+                  <span
+                    className="dock-label"
+                    style={active ? { color: item.color } : undefined}
+                  >
+                    {shortLabel}
                   </span>
                 </button>
               )
             })}
+            <button
+              type="button"
+              data-testid="qbank-dock-more-btn"
+              onClick={() => {
+                h.tap()
+                setMoreOpen(true)
+              }}
+              aria-label="بیشتر و همه بخش‌ها"
+              aria-expanded={moreOpen}
+              className={`dock-item flex-1 min-w-0 min-h-[52px] touch-manipulation cursor-pointer ${
+                moreOpen ? 'active' : ''
+              }`}
+            >
+              <div
+                className="dock-icon"
+                style={
+                  moreOpen
+                    ? {
+                        background: 'rgba(13, 148, 136, 0.14)',
+                        color: '#0f766e',
+                      }
+                    : undefined
+                }
+              >
+                <MoreHorizontal size={21} strokeWidth={2.1} />
+              </div>
+              <span className="dock-label">بیشتر</span>
+            </button>
           </div>
         </nav>
       )}

@@ -140,6 +140,12 @@ export interface CanonicalPaymentValidationInput {
   payment_date?: string | null
   amount?: number | string | null
   payment_method?: string | null
+  /** Whether this payment is tied to a recorded doctor performance (treatment/implant/lab). */
+  hasLinkedPerformance?: boolean
+  /** True only for owner/manager allowed to record deposits, prepayments, or overpayments. */
+  allowUnlinkedOverride?: boolean
+  /** Optional remaining payable balance of the linked performance item. */
+  linkedPerformanceRemaining?: number | null
 }
 
 export type CanonicalPaymentValidationResult =
@@ -185,7 +191,28 @@ export function validateCanonicalPayment(input: CanonicalPaymentValidationInput)
   if (!input.payment_method?.trim()) {
     return { ok: false, error: 'انتخاب روش پرداخت الزامی است' }
   }
-  return { ok: true, normalizedAmount: Math.round(rawAmount), normalizedTooth: cleanTooth }
+  const roundedAmount = Math.round(rawAmount)
+  if (input.hasLinkedPerformance === false && !input.allowUnlinkedOverride) {
+    return {
+      ok: false,
+      error:
+        'برای ثبت پرداخت باید ابتدا عملکرد پزشک (درمان، ایمپلنت یا لابراتوار) انتخاب شود. ثبت مبلغ بدون عملکرد (بیعانه یا پیش‌پرداخت) فقط توسط مدیر مجاز است.',
+    }
+  }
+  if (
+    input.hasLinkedPerformance &&
+    input.linkedPerformanceRemaining != null &&
+    Number.isFinite(input.linkedPerformanceRemaining) &&
+    roundedAmount > input.linkedPerformanceRemaining &&
+    !input.allowUnlinkedOverride
+  ) {
+    return {
+      ok: false,
+      error:
+        'مبلغ واردشده بیشتر از مانده این عملکرد پزشک است. ثبت مبلغ اضافه یا پیش‌پرداخت فقط توسط مدیر مجاز است.',
+    }
+  }
+  return { ok: true, normalizedAmount: roundedAmount, normalizedTooth: cleanTooth }
 }
 
 export function buildCanonicalPaymentNotes(notes: string | null | undefined, toothNumber: string): string | null {

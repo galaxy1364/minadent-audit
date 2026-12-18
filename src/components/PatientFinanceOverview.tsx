@@ -18,6 +18,8 @@ import { calcPatientBalance, isPaymentCounted, isPaymentVoided, type PatientBala
 import { resolveAttribution, stripToothTagFromNotes } from '../lib/paymentAttribution'
 import { formatDoctorTitle } from '../lib/doctorName'
 import { toothLabelWithWord } from '../lib/toothLabel'
+import { PalmerToothBadge } from './ui/PalmerToothBadge'
+import { PriceDisplay } from './UnifiedCardSlots'
 import { summariseCheques, type ChequeLike } from '../lib/chequeSummary'
 import { PatientDebtBar } from './PatientDebtBar'
 import { calculateHouseholdBalance, generateHouseholdStatementHtml } from '../lib/familyBilling'
@@ -652,9 +654,12 @@ export function PatientFinanceOverview({
                     <div key={p.id} className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700/70">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 tabular-nums">
-                            {formatCurrency(p.amount)} ت
-                          </p>
+                          <PriceDisplay
+                            amount={p.amount}
+                            unit="ت"
+                            tone={isPaymentVoided(p) ? 'neutral' : p.status === 'completed' ? 'success' : 'warning'}
+                            size="sm"
+                          />
                           <span
                             className={`text-3xs px-2 py-0.5 rounded-full shrink-0 font-bold ${
                               isPaymentVoided(p)
@@ -713,13 +718,23 @@ export function PatientFinanceOverview({
                         <span className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/50">
                           پزشک: {a.doctorName ? formatDoctorTitle(a.doctorName) : 'ثبت‌نشده'}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/50">
-                          دندان: {a.toothNumber ? toothLabelWithWord(a.toothNumber).replace(/^دندان\s+/, '') : 'عمومی'}
+                        <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/50 inline-flex items-center gap-1">
+                          {a.toothNumber ? (
+                            <PalmerToothBadge value={a.toothNumber} prefix="دندان" />
+                          ) : (
+                            'دندان: عمومی'
+                          )}
                         </span>
-                        {a.procedureName && (
+                        {a.procedureName ? (
                           <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300">
                             بابت: {a.procedureName}
                           </span>
+                        ) : (
+                          !p.treatment_id && !p.implant_case_id && (
+                            <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
+                              بیعانه / پیش‌پرداخت (بدون کار ثبت‌شده)
+                            </span>
+                          )
                         )}
                         {linkedTreat?.total_price != null && (
                           <span className="text-slate-500 dark:text-slate-400">

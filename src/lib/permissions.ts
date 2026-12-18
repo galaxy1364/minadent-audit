@@ -343,3 +343,29 @@ export function canArchiveRecord(role: string | null | undefined): boolean {
   if (!REQUIRE_LOGIN) return true
   return role === 'owner' || role === 'manager'
 }
+
+/**
+ * Doctors, secretaries/receptionists, assistants, hygienists, managers, and owners
+ * may all record a doctor's clinical performance (عملکرد پزشک / درمان).
+ */
+export function canRecordDoctorPerformance(role: string | null | undefined): boolean {
+  if (!REQUIRE_LOGIN) return true
+  return (
+    role === 'owner' ||
+    role === 'manager' ||
+    role === 'doctor' ||
+    role === 'receptionist' ||
+    role === 'assistant' ||
+    role === 'hygienist'
+  )
+}
+
+/**
+ * Recording a standalone payment WITHOUT linked doctor performance (e.g. deposit/بیعانه,
+ * prepayment before treatment, or overpayment exceeding the recorded performance amount)
+ * is strictly restricted to clinic managers and owners.
+ */
+export function canRecordUnlinkedPayment(role: string | null | undefined): boolean {
+  if (!REQUIRE_LOGIN) return true
+  return role === 'owner' || role === 'manager'
+}

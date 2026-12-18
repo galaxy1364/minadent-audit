@@ -1,11 +1,11 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `019`
-- **Last Updated**: `2026-12-18T20:52:00Z`
+- **Continuity Number**: `020`
+- **Last Updated**: `2026-12-18T21:07:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
-- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R`, `READY`, Branch `aistudio-v3.8.250-remediation`)
+- **Live Production Target**: `https://minadent-audit.vercel.app` (Vercel Project `minadent-audit`, Deploy `dpl_q75TnfH3BQQZqo1uSo3UY8astvED`, `READY`, Branch `aistudio-v3.8.250-remediation`)
 - **Active Verified Changes**:
   - `MD-CHG-G03-0001`: Fixed hardcoded Dr. Mina `50%` override in `doctorShare.ts` & `doctorShareLedgerEngine.ts`.
   - `MD-CHG-G02-0002`: Reconciled unlinked legacy `doctors` rows (`staff_id: null`) by canonical normalized Persian name (`doctorName.ts`, `api.ts`, `Staff.tsx`, `Billing.tsx`).
@@ -49,4 +49,9 @@
 - **Phase 7 Unified Card Skeleton, Iranian Workflow Alignment & E2E Verification (`MD-CHG-G13-0001`, `MD-EVD-0019`)**:
   - Unified all clinical/financial cards via `<PriceDisplay>`, `<CardToothAndProcedure>`, & `<CardFinanceBar>` (`src/components/UnifiedCardSlots.tsx`), hydrated `fetchEncounters().treatments`, tracked bounced cheques in `patientTreatmentGroups.ts`, wired `Billing` -> `PatientFinanceOverview` installment/cheque callbacks + `DentifyProPaymentModal` `<CurrencyInput>` + inline Sayad validation + Treatments quick settlement, ordered today's Appointments queue cleanly with inline status/checkout actions + `arrived` drawer step, restored Patient card clinical expansion with verified WCAG contrast, fixed Laboratory clinic receipt (`arrived` vs `delivered`), aligned Implants RTL timeline & `caseTotal()` & Reminders real actions/dates/amounts, and exposed Prescriptions mobile MRD.
   - Verified post-final-edit: `npx eslint . --max-warnings=0` (`0` errors/`0` warnings), `npm run build` (`local_dist_has_supabase_co=True`), `vitest run` (`23/23` files, `97/97` tests PASS), `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), `playwright test` (`22/22` Desktop+Mobile WCAG 2.2 AA), and live `minadent-audit.vercel.app` (`dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R`, `0` console errors, `0px` `390×844` overflow).
-- **Next Exact Action**: Deployed `dpl_HoQyMDjcEyNEpem2HFVdDRSyxg7R` live at `https://minadent-audit.vercel.app` (`READY`) and pushed to GitHub (`galaxy1364/minadent-audit`). Owner-only optional tasks: apply SQL migrations via `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase SQL Editor, upgrade Mobbin if paid MCP templates are wanted, and verify physical iOS/Android UAT.
+- **Phase 8 Qbank Labeled Bottom Dock, Zero-Scroll Dashboard & Role-Gated Payment Guards (`MD-CHG-G14-0001`, `MD-EVD-0020`)**:
+  - Role-gated doctor performance vs unlinked payment override (`canRecordDoctorPerformance`, `canRecordUnlinkedPayment` in `src/lib/permissions.ts`; `validateCanonicalPayment` in `src/lib/unifiedPayment.ts`); double-submit lock (`submittingRef`), duplicate confirmation checkbox, and `payment-performance-guard` banner in `src/components/DentifyProPaymentModal.tsx`; `<PriceDisplay>`, `<PalmerToothBadge>`, and amber unlinked deposit badge in `src/components/PatientFinanceOverview.tsx`.
+  - Replaced 12-icon dock with 5-item labeled Qbank-style bottom dock (`data-testid="qbank-bottom-dock"`) and always-visible Persian labels in `src/components/Layout.tsx` & `src/styles/deep-teal-glass.css`.
+  - Upgraded Dashboard hero card, zero-scroll squircle icon grid (`data-testid="qbank-dashboard-icon-grid"`, 4×2 mobile / 8×1 desktop), compact 2-col financial snapshot strip, and royal-violet dual-ledger banner in `src/pages/Dashboard.tsx`.
+  - Verified post-final-edit: `npx eslint . --max-warnings=0` (`0`/`0`), `npm run build` (`local_dist_has_supabase_co=True`), `vitest run` (`24/24` files, `100/100` tests PASS), `test:ds` (`166/166`), `lint:css`, `test:mutation` (`10/10`), `health:strict`, `registry-runner.mjs` (`7/7`), `playwright test` (`22/22` Desktop+Mobile WCAG 2.2 AA), and live `minadent-audit.vercel.app` (`dpl_q75TnfH3BQQZqo1uSo3UY8astvED`, `0` console errors, `0px` overflow on `390×844` & `1280×800`).
+- **Next Exact Action**: Deployed `dpl_q75TnfH3BQQZqo1uSo3UY8astvED` live at `https://minadent-audit.vercel.app` (`READY`) and pushed to GitHub (`galaxy1364/minadent-audit`). Owner-only optional tasks: apply SQL migrations via `Settings -> گزارش خطاها -> نمایش و کپی اسکریپت‌های SQL` in Supabase SQL Editor, upgrade Mobbin if paid MCP templates are wanted, and verify physical iOS/Android UAT.

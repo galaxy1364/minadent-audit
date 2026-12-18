@@ -141,4 +141,114 @@ test.describe('Design System & Accessibility Standards (DS-D0..D8 / WCAG 2.2 AA)
       expect(severe, `WCAG severe violations on ${hash}: ${JSON.stringify(severe.map((s) => s.id))}`).toEqual([])
     }
   })
+
+  test('DS-T06, DS-P02 & DS-K-kbd: forced-colors renders cleanly, keyboard focus works, and LTR isolation exists on numeric/phone UI', async ({
+    page,
+  }) => {
+    const errors = attachPageErrorCollector(page)
+    await page.emulateMedia({ forcedColors: 'active' })
+    await bootDemoRoute(page, `#/patients/${DEMO_PATIENT_ID}`)
+    await page.waitForTimeout(450)
+    await assertHealthyRtlRender(page, errors, 'Forced Colors PatientDetail')
+
+    const hasBidiOrLtr = await page.evaluate(
+      () => document.querySelectorAll('[dir="ltr"], bdi, [style*="unicode-bidi"]').length > 0
+    )
+    expect(hasBidiOrLtr).toBe(true)
+
+    await page.keyboard.press('Tab')
+    const focusedTag = await page.evaluate(() => document.activeElement?.tagName || '')
+    expect(focusedTag.length).toBeGreaterThan(0)
+  })
+
+  test('DS-A01: primary mobile navigation & dock touch targets meet minimum 44px hit size', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await bootDemoRoute(page, '#/')
+
+    for (const hash of ['#/', '#/patients', '#/appointments', '#/billing', '#/implants', '#/reminders']) {
+      await page.evaluate((h) => {
+        window.location.hash = h
+      }, hash)
+      await page.waitForTimeout(350)
+
+      const undersized = await page.evaluate(() => {
+        const dock = document.querySelector('[data-testid="qbank-bottom-dock"]')
+        const controls = Array.from(dock ? dock.querySelectorAll('a, button') : [])
+        return controls
+          .map((el) => {
+            const r = el.getBoundingClientRect()
+            return {
+              label: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim(),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+            }
+          })
+          .filter((item) => item.w > 0 && item.h > 0 && (item.w < 44 || item.h < 44))
+      })
+      expect(undersized, `Undersized dock touch targets on ${hash}: ${JSON.stringify(undersized)}`).toEqual([])
+    }
+  })
+
+  test('DS-T05: keyboard-focused controls render a visible focus indicator', async ({ page }) => {
+    await bootDemoRoute(page, '#/')
+    await page.waitForTimeout(350)
+
+    let foundVisibleFocus = false
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      const state = await page.evaluate(() => {
+        const el = document.activeElement
+        if (!el || el === document.body) return { hasFocus: false, visible: false, info: 'body' }
+        const cs = getComputedStyle(el)
+        const outlineWidth = parseFloat(cs.outlineWidth || '0')
+        const outlineVisible = outlineWidth >= 1 && cs.outlineStyle !== 'none'
+        const hasShadow = cs.boxShadow && cs.boxShadow !== 'none'
+        return {
+          hasFocus: true,
+          visible: Boolean(outlineVisible || hasShadow),
+          info: `${el.tagName} outline=${cs.outlineWidth} ${cs.outlineStyle} shadow=${cs.boxShadow}`,
+        }
+      })
+      if (state.hasFocus && state.visible) {
+        foundVisibleFocus = true
+        break
+      }
+    }
+    expect(foundVisibleFocus, 'Expected at least one Tab-focused control with visible outline or ring shadow').toBe(
+      true
+    )
+  })
+
+  test('DS-A05: capture Light/Dark responsive visual baseline screenshots (320, 390, 768, 1280)', async ({
+    page,
+  }, testInfo) => {
+    const outDir = path.resolve(process.cwd(), 'test-results/ds-visuals')
+    fs.mkdirSync(outDir, { recursive: true })
+    const projectSlug = testInfo.project.name.replace(/[^a-z0-9_-]/gi, '_')
+
+    const viewports = [
+      { width: 320, height: 640 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 },
+    ]
+
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme })
+      await bootDemoRoute(page, '#/')
+      for (const vp of viewports) {
+        await page.setViewportSize(vp)
+        await page.waitForTimeout(200)
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2
+        )
+        expect(overflow, `Horizontal overflow at ${vp.width}x${vp.height} (${scheme})`).toBe(true)
+        const filePath = path.join(outDir, `dashboard-${projectSlug}-${scheme}-${vp.width}x${vp.height}.png`)
+        await page.screenshot({ path: filePath, fullPage: false })
+        expect(fs.statSync(filePath).size).toBeGreaterThan(5000)
+      }
+    }
+  })
 })

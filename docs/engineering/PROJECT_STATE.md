@@ -1,7 +1,7 @@
 # PROJECT STATE — MinaDental Studio (`minadent-aistudio`)
 
-- **Continuity Number**: `025`
-- **Last Updated**: `2026-12-18T21:57:00Z`
+- **Continuity Number**: `027`
+- **Last Updated**: `2026-12-18T22:13:00Z`
 - **Version**: `3.8.250`
 - **Master Protocol**: `docs/engineering/MASTER_EXECUTION_PROTOCOL.md` (`MD-ENG-MASTER-019`, 1,668 lines locked verbatim)
 - **Root Pointer**: `AGENTS.md`
@@ -76,4 +76,11 @@
 - **Phase 13 Final Master Phase Closure Matrix & Supply-Chain Audit (`MD-EVD-0025`)**:
   - Created `docs/engineering/MASTER_PHASE_CLOSURE_MATRIX.md` mapping every stage (`0–9`), module (`M01–M18`), and test protocol phase (`0–15`) from the user-submitted documents with commit-linked evidence and honest `OWNER_REQUIRED` boundaries (`M15` Tax portal credentials, Phase 3 live Supabase SQL execution, Phase 12 physical hardware, Phase 13 staff UAT, Phase 15 72h post-release monitoring).
   - Ran `npm audit --omit=dev --audit-level=high` -> Exit `0`, **`found 0 vulnerabilities`**.
-- **Next Exact Action**: ALL code-executable phases (`0–13`) are **COMPLETED & DEPLOYED** at `https://minadent-audit.vercel.app` (`dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH`) and pushed to GitHub (`galaxy1364/minadent-audit`). Remaining items are strictly owner-side / external credentials (`MASTER_PHASE_CLOSURE_MATRIX.md`).
+- **Phase 14 Honest CSV Registry Reconciliation & Protocol Gates (`MD-EVD-0026`)**:
+  - Added `T-ENV-002` (`check-no-skip-tests.mjs`: `32` files, `0` violations), `T-ENV-003` (`check-test-ratchet.mjs`: `28` files / `117` cases / `4` E2E specs), `T-ENV-005` (`.github/CODEOWNERS`), `T-ENV-010` (`TZ: Asia/Tehran` in CI), and `DS-T06`/`DS-P02`/`DS-K-kbd` in `e2e/ds.spec.ts` (`12/12 PASS`, `35.6s`).
+  - Updated `MASTER_PHASE_CLOSURE_MATRIX.md` with honest counts for `Minadental_design_registry.csv` (`33` rows) & `Minadental_registry.csv` (`628` rows).
+- **Phase 15 `DS-A01/T05/A05` Automation, Legacy `sayadApi.ts` Removal & CycloneDX 1.5 SBOM (`MD-EVD-0027`)**:
+  - Extended `e2e/ds.spec.ts` with `DS-A01` (dock touch targets `>= 44px`), `DS-T05` (visible keyboard focus ring), and `DS-A05` (Light/Dark responsive screenshots at `320/390/768/1280`) -> **`18/18 PASS` (`59.5s`)**.
+  - Deleted unused legacy mock `src/lib/sayadApi.ts` (`MOCK_SAYAD_DB`, `0` callers); added `scripts/protocol/generate-sbom.mjs` (`T-STA-006`, `582` components / `67` production -> `docs/engineering/evidence-protocol/sbom.json`); added `src/test/phase15NoLegacySayadAndSbom.real.test.ts` (2 tests).
+  - Verified: `ESLINT=0`, `BUILD=0` (`27.93s`, `2602 modules`), `T-ENV-002` (`33` files, `0` skips), `T-ENV-003` (`29/121/4`), Vitest **`29/29` files / `116/116` tests PASS (`36.98s`)**, Playwright `e2e/ds.spec.ts` **`18/18 PASS` (`59.5s`)**.
+- **Next Exact Action**: Phase 14 & 15 changes are verified locally (uncommitted per prior permission denial on `git commit && git push`). Live production `https://minadent-audit.vercel.app` remains on `dpl_J73HgYqGgGXT5NFBLpJSj8QgkRyH` (`READY`). Ask user before committing/pushing or redeploying to `minadent-audit`.

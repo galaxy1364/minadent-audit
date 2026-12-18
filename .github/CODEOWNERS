@@ -1,0 +1,7 @@
+# T-ENV-005 — Protected quality gates, tests, security policies & DB migrations
+/src/test/ @galaxy1364
+/e2e/ @galaxy1364
+/design-system/ @galaxy1364
+/supabase/migrations/ @galaxy1364
+/scripts/protocol/ @galaxy1364
+/.github/ @galaxy1364

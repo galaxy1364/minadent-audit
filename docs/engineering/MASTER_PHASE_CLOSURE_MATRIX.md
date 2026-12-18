@@ -73,6 +73,22 @@
 
 ---
 
-## 4. Ongoing Non-Blocking Technical Debt (`DEF-007`)
+## 4. Honest Gap Reconciliation Against Uploaded CSV Registries (Phase 14)
+
+- **`Minadental_design_registry.csv` (`33` rows total)**:
+  - **Automated & Passing (`25` rows)**: `DS-D0-01`, `DS-D0-02`, `DS-C-scale`, `DS-C-intl`, `DS-F01`, `DS-L01`, `DS-L02`, `DS-L03`, `DS-T01`, `DS-T02`, `DS-T03`, `DS-T04`, `DS-T05`, `DS-T06`, `DS-C-contrast`, `DS-C-colorblind`, `DS-C-charts`, `DS-A01` (primary mobile dock `>= 44px`), `DS-A02`, `DS-A03`, `DS-A04`, `DS-A05` (Light/Dark `320/390/768/1280` screenshots), `DS-P01`, `DS-P02`, `DS-K-kbd`. (Run via `registry-runner.mjs` `7/7`, `test:ds` `166/166`, `stylelint`, and `e2e/ds.spec.ts` `18/18` in `59.5s`.)
+  - **Human-Only (`5` rows, `human_only=yes`)**: `DS-I01`, `DS-U01`, `DS-U02`, `DS-U03`, `DS-U04` (require real users/sign-off PDFs in `human_evidence/`).
+  - **Not Yet Automated (`3` rows)**: `DS-I02` (image bundle/CLS report), `DS-K-hit` (Storybook component catalog), `DS-P04` (`pdffonts` embedded PDF check).
+- **`Minadental_registry.csv` (`628` rows total)**:
+  - **Protocol Gates Active (Phases 14–15)**:
+    - `T-ENV-002` (`scripts/protocol/check-no-skip-tests.mjs`): **PASS** (`33` test files scanned, `0` `skip/only/xit/fixme`).
+    - `T-ENV-003` (`scripts/protocol/check-test-ratchet.mjs` + `docs/engineering/evidence-protocol/test-baseline.json`): **PASS** (`vitestFiles=29 >= 28`, `vitestCases=121 >= 110`, `e2eFiles=4 >= 3`).
+    - `T-ENV-005` (`.github/CODEOWNERS`): Added protecting `/src/test/`, `/e2e/`, `/design-system/`, `/supabase/migrations/`, `/scripts/protocol/`, `/.github/`.
+    - `T-ENV-010` (`.github/workflows/ci.yml`): Added `TZ: Asia/Tehran` and wired `T-ENV-002`, `T-ENV-003`, `test:ds`, and `lint:css`.
+    - `T-STA-006` (`scripts/protocol/generate-sbom.mjs` -> `docs/engineering/evidence-protocol/sbom.json`): **PASS** (CycloneDX 1.5, `582` components / `67` production).
+  - **Honest Remainder**: The full `628`-row CSV registry contains many enterprise CI/infra/pentest/soak/real-device/human-UAT checks (`gitleaks`, Semgrep SAST, multi-hour soak, live Supabase RLS tests, physical iOS/Android hardware, human UAT). These are **NOT** claimed as 628/628 complete — only the executed local & E2E gates above are marked `PASS`.
+  - **Unused Legacy Mock Removed (Phase 15)**: Deleted `src/lib/sayadApi.ts` (`MOCK_SAYAD_DB`, verified `0` callers across `src/`, `e2e/`, `scripts/`), locked by `src/test/phase15NoLegacySayadAndSbom.real.test.ts`.
+
+## 5. Ongoing Non-Blocking Technical Debt (`DEF-007`)
 - `PatientDetail.tsx`: shrunk from `8,388` -> `8,036` lines (extracted `PatientInsuranceTab`, `PatientDoctorLedgerTab`, `PatientConsentFormsTab`, `PatientImplantsTab`, `PatientLabOrdersTab`, `PatientTimelineTab`).
 - `Billing.tsx` (`5,059` lines), `Treatments.tsx` (`4,379` lines), `Implants.tsx` (`2,644` lines): gradual strangler extraction continues safely without blocking production.

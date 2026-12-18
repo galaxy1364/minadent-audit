@@ -702,3 +702,37 @@
   - Test Protocol Phase 12 (physical iOS/Android hardware UAT).
   - Test Protocol Phase 13 (live clinic staff UAT sign-off).
   - Test Protocol Phase 15 (72-hour post-release monitoring with live Sentry/Webhook DSN).
+
+---
+
+## `MD-EVD-0026` — Phase 14: Honest CSV Registry Gap Reconciliation & `T-ENV-002/003/005/010` + `DS-T06/P02/K-kbd` Gates (`2026-12-18T22:03:00Z`)
+
+- **Real Gaps Discovered After User Pushback & Immediately Closed**:
+  - `T-ENV-002` (`scripts/protocol/check-no-skip-tests.mjs`): Exit `0` | **`32` test files scanned, `0` `skip/only/xit/fixme`**.
+  - `T-ENV-003` (`scripts/protocol/check-test-ratchet.mjs` + `docs/engineering/evidence-protocol/test-baseline.json`): Exit `0` | **`vitestFiles=28 (>=28)`, `vitestCases=117 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `T-ENV-005` (`.github/CODEOWNERS`): Added to protect tests, E2E, design-system, migrations, protocol scripts, and workflows.
+  - `T-ENV-010` (`.github/workflows/ci.yml`): Added `TZ: Asia/Tehran` and wired `T-ENV-002`, `T-ENV-003`, `test:ds`, and `lint:css`.
+  - `e2e/ds.spec.ts`: Added `DS-T06`, `DS-P02`, and `DS-K-kbd` check -> `npx playwright test e2e/ds.spec.ts --reporter=list`: Exit `0` | **`12 passed (35.6s)`** (Desktop `6/6` + Mobile `6/6`).
+- **Honest Status**: Updated `docs/engineering/MASTER_PHASE_CLOSURE_MATRIX.md` to state exact verified vs `human_only` vs not-yet-automated counts for `Minadental_design_registry.csv` (`33` rows) and `Minadental_registry.csv` (`628` rows), and flagged unused legacy mock `src/lib/sayadApi.ts` (`0` callers).
+
+---
+
+## `MD-EVD-0027` — Phase 15: `DS-A01/T05/A05` E2E Automation, Legacy `sayadApi.ts` Removal & CycloneDX 1.5 SBOM (`T-STA-006`) (`2026-12-18T22:13:00Z`)
+
+- **Real Changes Applied**:
+  - `e2e/ds.spec.ts`: Added `DS-A01` (mobile bottom dock touch targets `>= 44px` across 6 core routes), `DS-T05` (visible keyboard focus indicator), and `DS-A05` (Light/Dark responsive screenshots across `320×640`, `390×844`, `768×1024`, `1280×800` saved to `test-results/ds-visuals/`).
+  - Removed unused legacy mock `src/lib/sayadApi.ts` (`MOCK_SAYAD_DB`, verified `0` references across `src/`, `e2e/`, `scripts/`).
+  - Added `scripts/protocol/generate-sbom.mjs` (`T-STA-006`) generating `docs/engineering/evidence-protocol/sbom.json` (CycloneDX 1.5, **`582` components**, **`67` production**).
+  - Added regression test `src/test/phase15NoLegacySayadAndSbom.real.test.ts` (2 tests).
+- **Exact Automated Verification Results**:
+  - `node scripts/protocol/generate-sbom.mjs` -> Exit `0` | **`582` components (`67` production)**.
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 27.93s`, `2602 modules transformed`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`33` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=29 (>=28)`, `vitestCases=121 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `$env:VITEST_SKIP_INSTALL_CHECKS='1'; npx vitest run` -> Exit `0` | **`29/29` files, `116/116` tests PASS (`0` failed, `0` skipped, `36.98s`)**.
+  - `npx playwright test e2e/ds.spec.ts --reporter=list` -> Exit `0` | **`18 passed (59.5s)`** (`desktop-chromium` `9/9` + `mobile-iphone` `9/9`).
+- **Honest Boundaries**:
+  - Note: First sandboxed Playwright run returned `net::ERR_CONNECTION_REFUSED` on `127.0.0.1:4173`; re-running with unsandboxed execution passed all `18/18` tests cleanly.
+  - Remaining non-automated DS rows: `DS-I02` (image bundle/CLS report), `DS-K-hit` (Storybook catalog), `DS-P04` (`pdffonts` embedded PDF check); plus `5` `human_only=yes` rows (`DS-I01`, `DS-U01..U04`) and `OWNER_REQUIRED` items (`M15` Tax portal, live Supabase SQL execution, physical iOS/Android UAT, independent pentest, 72h monitoring).
+  - Local Phase 14 & 15 changes remain uncommitted in the working tree (prior `git commit/push` was denied by user permission prompt; no circumvention attempted).

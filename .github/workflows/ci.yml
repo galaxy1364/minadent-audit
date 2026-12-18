@@ -12,6 +12,8 @@ jobs:
     name: Typecheck, Lint, Unit/Fuzz, Health Audit & Playwright E2E
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      TZ: Asia/Tehran
 
     steps:
       - name: Checkout repository
@@ -25,6 +27,17 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run T-ENV-002 no-skip test pattern gate
+        run: node scripts/protocol/check-no-skip-tests.mjs
+
+      - name: Run T-ENV-003 test count ratchet gate
+        run: node scripts/protocol/check-test-ratchet.mjs
+
+      - name: Run Design System unit tests & Stylelint
+        run: |
+          npm run test:ds
+          npm run lint:css
 
       - name: Run TypeScript typecheck
         run: npm run typecheck

@@ -9,7 +9,7 @@ describe('Phase 6 — Visual Design Alignment (Bolt + iOS Reference) & Critical 
     const uiSrc = read('src/components/ui.tsx')
     expect(uiSrc).toContain('z-[110]')
     expect(uiSrc).toContain('createPortal(dialogContent, document.body)')
-    expect(uiSrc).toContain('z-[250]')
+    expect(uiSrc).toContain('z-[650]')
     expect(uiSrc).toContain('createPortal(toastLayer, document.body)')
 
     const cssSrc = read('src/styles/deep-teal-glass.css')

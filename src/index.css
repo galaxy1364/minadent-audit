@@ -494,29 +494,8 @@ body,
   );
   border: 1px solid color-mix(in srgb, var(--module-color, #0d9488) 23%, transparent);
 }
-/* Existing module cards share rounded surface utilities; this low-specificity
-   selector adds elevation without overwriting their own colors or layout. */
-@layer base {
-  :where(#root)
-    :is(.rounded-2xl, .rounded-xl, .rounded-3xl, .rounded-\[22px\]):is(
-      .bg-white,
-      .bg-white\/80,
-      .bg-white\/85,
-      .bg-white\/90,
-      .bg-white\/95,
-      .bg-slate-50
-    ):not([class*='bg-gradient-']) {
-    background-image: linear-gradient(
-      155deg,
-      color-mix(in srgb, var(--module-color-light, #e7f7f5) 64%, transparent),
-      transparent 72%
-    );
-    box-shadow:
-      0 15px 25px -13px rgba(27, 49, 72, 0.39),
-      0 5px 9px -4px rgba(27, 49, 72, 0.24),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  }
-}
+/* Card-soup prevention: nested .rounded-xl/.rounded-2xl surfaces inherit calm borders/backgrounds
+   instead of receiving a global gradient and heavy drop-shadow override. */
 .concept-icon {
   background: linear-gradient(145deg, rgba(var(--tile-rgb), 0.24), rgba(var(--tile-rgb), 0.12));
   color: rgb(var(--tile-rgb));

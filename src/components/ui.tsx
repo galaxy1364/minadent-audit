@@ -565,13 +565,8 @@ export function Modal({
         className={`dt-modal-sheet w-full ${sizes[size]} overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 flex flex-col h-[100dvh] max-h-[100dvh] rounded-none pt-[env(safe-area-inset-top)] sm:h-auto sm:max-h-[90dvh] sm:rounded-[28px] sm:pt-0 transition-transform duration-200 drawer-in`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Bolt Dental Care Centered Grab Handle Pill */}
-        <div className="dt-modal-header w-full flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
-          <div className="w-11 h-1.5 bg-slate-400/50 dark:bg-slate-600 rounded-full" />
-        </div>
-
         {/* Sticky Frosted Header: Right Module Squircle + Title, Left Soft Circular X */}
-        <div className="dt-modal-header flex items-center justify-between px-5 pt-1 pb-3.5 shrink-0 z-10">
+        <div className="dt-modal-header flex items-center justify-between px-5 pt-3 pb-3.5 shrink-0 z-10">
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
               <div
@@ -1499,7 +1494,7 @@ export function ToastContainer() {
     info: 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-700',
   }
   const toastLayer = (
-    <div className="fixed bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-md z-[250] space-y-2 pointer-events-none">
+    <div className="fixed bottom-[calc(4.85rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-md z-[650] space-y-2 pointer-events-none">
       {toasts.map((t) => (
         <div
           key={t.id}

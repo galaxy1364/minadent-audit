@@ -610,13 +610,8 @@ export function MoreDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           onClick={(e) => e.stopPropagation()}
         >
 
-          {/* Grab Handle */}
-          <div className="flex justify-center pt-2 pb-0.5 shrink-0">
-            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-          </div>
-
           {/* Header & Close matching iOS 27 Fullscreen App Library */}
-          <div className="flex items-center justify-between px-4 pt-1 pb-2 shrink-0">
+          <div className="flex items-center justify-between px-4 pt-3 pb-2 shrink-0">
             <div>
               <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 بیشتر • همه بخش‌ها
@@ -1584,20 +1579,6 @@ export function LayoutInner({ children }: { children: React.ReactNode }) {
             <SyncIndicator />
 
             <HeaderAlarmButton onClick={() => setAlarmCenterOpen(true)} />
-
-            <button
-              type="button"
-              onClick={() => {
-                h.select()
-                window.dispatchEvent(new CustomEvent('minadent-open-more-drawer'))
-              }}
-              aria-label="سایر بخش‌ها و امکانات"
-              title="سایر بخش‌ها"
-              data-testid="mobile-dock-more-btn"
-              className="lg:hidden relative flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[40px] rounded-full text-slate-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all press-scale shrink-0 cursor-pointer touch-manipulation"
-            >
-              <MoreHorizontal size={18} strokeWidth={2} />
-            </button>
 
             {/* Desktop-only quick utilities (Dark mode & Account menu — on mobile lives cleanly in Settings) */}
             <div className="hidden lg:flex items-center gap-1 mr-1">

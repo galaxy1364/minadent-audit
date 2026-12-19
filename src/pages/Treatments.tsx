@@ -1740,7 +1740,7 @@ export default function Treatments() {
                 h.tap()
                 openQuickTreatModal('bulk')
               }}
-              className="h-10 min-h-[40px] px-2.5 rounded-2xl bg-white/85 hover:bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 flex items-center gap-1 text-[11px] font-extrabold transition-all press-scale cursor-pointer touch-manipulation"
+              className="h-11 min-h-[44px] px-2.5 rounded-2xl bg-white/85 hover:bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800/60 flex items-center gap-1 text-[11px] font-extrabold transition-all press-scale cursor-pointer touch-manipulation"
               aria-label="ثبت چنددندانی و چندکاره"
               title="ثبت هم‌زمان چند دندان و چند کار مختلف"
             >
@@ -1755,7 +1755,7 @@ export default function Treatments() {
                 setSelectedDentifyPatient(patients[0] || null)
                 setDentifyPalmerModalOpen(true)
               }}
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-2xl bg-white/80 hover:bg-white dark:bg-slate-800 text-violet-600 flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-white/80 hover:bg-white dark:bg-slate-800 text-violet-600 flex items-center justify-center transition-all press-scale cursor-pointer touch-manipulation"
               aria-label="چارت پالمر"
               title="چارت دندانی پالمر"
             >
@@ -1767,7 +1767,7 @@ export default function Treatments() {
                 h.confirm()
                 openQuickTreatModal('treatment')
               }}
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-2xl bg-violet-500 hover:bg-violet-600 active:scale-95 text-white flex items-center justify-center shadow-[0_6px_16px_rgba(139,92,246,0.34)] press-scale cursor-pointer touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-2xl bg-violet-500 hover:bg-violet-600 active:scale-95 text-white flex items-center justify-center shadow-[0_6px_16px_rgba(139,92,246,0.34)] press-scale cursor-pointer touch-manipulation"
               aria-label="شروع درمان جدید"
             >
               <Plus size={20} strokeWidth={2.4} />
@@ -1823,7 +1823,6 @@ export default function Treatments() {
         </div>
 
         <div className="flex items-center justify-between flex-wrap gap-2 mt-2.5 px-1 text-[10px] text-gray-500">
-          <PriceDisplay amount={stats.totalRevenue} label="کل" unit="ت" size="xs" />
           <PriceDisplay amount={stats.totalPaid} label="پرداخت‌شده" unit="ت" tone="success" size="xs" />
           <PriceDisplay amount={stats.totalRemaining} label="باقی" unit="ت" tone="danger" size="xs" />
         </div>

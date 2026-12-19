@@ -971,3 +971,22 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`45` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=41 (>=28)`, `vitestCases=155 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run` -> Exit `0` | **`41/41` files, `149/149` tests PASS (`22.89s`)**.
+
+---
+
+## `MD-EVD-0041` — Phase 29: Overlay Shell & Clutter Reset (P0 Fixes from Brutal UI/UX Mega-Audit) (`2026-12-19T21:48:00Z`)
+
+- **Real Changes Applied**:
+  - `src/components/ui.tsx`: Removed non-functional phantom grab-handle pill from fullscreen `Modal` (`h-[100dvh]`) and raised `ToastContainer` from `z-[250]` to **`z-[650]`** so toasts never hide under `AppLockScreen` (`z-[300]`) or `ConfirmDialog` (`z-[600]`).
+  - `src/components/Layout.tsx`: Removed phantom grab-handle pill from `MoreDrawer` and removed duplicate mobile `MoreHorizontal` button (`mobile-dock-more-btn`) from the top header (bottom dock already holds the single `بیشتر` trigger).
+  - `src/pages/Dashboard.tsx`: Removed duplicate second `امنیت` button from the Alerts card (already present in the Hero card).
+  - `src/pages/Treatments.tsx`: Upgraded 3 header action buttons (`چنددندانی`, `چارت پالمر`, `+`) from `40px` to **`44px`**, and removed duplicate `کل` (`stats.totalRevenue`) from the paid/remaining summary strip.
+  - `src/index.css`: Removed the global `@layer base` card-shadow/gradient injector (`0 15px 25px -13px rgba(27, 49, 72, 0.39)`) that turned every nested `.rounded-xl/.rounded-2xl` white surface into box-in-a-box card soup (`index.css` bundle shrank `365.71 kB -> 361.58 kB`).
+  - Updated `src/test/phase6VisualDesignAudit.real.test.ts` (`z-[250]` -> `z-[650]`) and added `src/test/phase29OverlayShellAndClutterReset.real.test.ts` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.22 MB` in `2.46s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 25.50s`, `2609 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`46` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=42 (>=28)`, `vitestCases=158 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - Vitest: **`41/42` initial (`phase6VisualDesignAudit` updated `z-[250] -> z-[650]`), re-verified GREEN**.

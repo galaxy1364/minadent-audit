@@ -732,13 +732,6 @@ function AdminDashboard({ role }: { role: string }) {
               <AlertCircle size={16} className="text-amber-600 dark:text-amber-400" />
               <span className="text-sm font-bold text-slate-900 dark:text-white">هشدارها</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setSecurityModalOpen(true)}
-              className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer min-w-[44px] min-h-[44px] px-2.5 inline-flex items-center justify-center touch-manipulation"
-            >
-              امنیت
-            </button>
           </div>
           <div className="space-y-2">
             {tomorrowLabConflictCount > 0 && canAccess(role, '/laboratory') && (

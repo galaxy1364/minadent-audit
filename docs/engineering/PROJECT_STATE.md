@@ -128,4 +128,8 @@
   - Added `canEditAnyFinancialOrDuplicateRecord(role)` (`owner`/`manager` only) in `src/lib/permissions.ts` and `src/lib/storageHealth.ts` (`classifyStorageUsage`, `checkBrowserStorageHealth`).
   - Added `src/test/phase28ZeroHardDeleteAndStorageHealth.real.test.ts` (`3/3 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.22 MB` / `204ms`), `BUILD=0` (`9.30s`, `2609 modules`), `T-ENV-002` (`45` files, `0` skips), `T-ENV-003` (`41/155/4`), Vitest **`41/41` files / `149/149` tests PASS (`22.89s`)**.
-- **Next Exact Action**: Stage, commit, push Phase 28 to `origin/aistudio-v3.8.250-remediation`, and deploy `.vercel/stage` to `minadent-audit` (`https://minadent-audit.vercel.app`).
+- **Phase 29 Overlay Shell & Clutter Reset (`MD-EVD-0041`, Continuity 041)**:
+  - Removed phantom drag handles on fullscreen `Modal` (`ui.tsx`) and `MoreDrawer` (`Layout.tsx`); raised `ToastContainer` to `z-[650]`; removed duplicate mobile `MoreHorizontal` header button (`Layout.tsx`) and duplicate `امنیت` button (`Dashboard.tsx`); upgraded `Treatments.tsx` header controls to `44px` and removed duplicate `کل` row; removed global `@layer base` card-soup gradient/shadow injector in `src/index.css`.
+  - Updated `phase6VisualDesignAudit.real.test.ts` (`z-[650]`) and added `phase29OverlayShellAndClutterReset.real.test.ts` (`3/3 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`25.50s`, CSS `365.71 -> 361.58 kB`), `T-ENV-002` (`46` files, `0` skips), `T-ENV-003` (`42/158/4`).
+- **Next Exact Action**: Commit, push Phase 29 to `origin/aistudio-v3.8.250-remediation`, and deploy `.vercel/stage` to `minadent-audit` (`https://minadent-audit.vercel.app`).

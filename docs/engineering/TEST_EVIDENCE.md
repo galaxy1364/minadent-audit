@@ -1007,3 +1007,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`47` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=43 (>=28)`, `vitestCases=161 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx` -> Exit `0` | **`3/3 PASS` (`2.15s`)**.
+
+---
+
+## `MD-EVD-0043` — Phase 31: Calm v2 Patients List & Patient Profile (Manus Menu, Smart Search & Bidi Safety) (`2026-12-20T20:20:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2PatientsView.tsx`: smart Persian/Arabic/digit-normalized instant search, single visible `V2SegmentedTabs` (`همه`, `جدید`, `جاری`, `بدهکار`), bidi-isolated `file_number` & `phone` (`dir="ltr"`), calm lifecycle pills (`جدید`/`جاری`), and clean `V2Sheet` create-patient form wired to `createPatient()`.
+  - Created `src/v2/components/V2PatientProfile.tsx`: calm header with **Manus-style `V2ActionMenu` (`⋯`)** replacing 8 crowded buttons, compact balance + one-tap call bar, single 3-tab `V2SegmentedTabs` (`پرونده`, `مالی`, `لابراتوار و ایمپلنت`), and clean `V2Sheet` item detail view. Uses canonical TypeScript fields (`procedure_name`, `sent_at`, `tooth_number`).
+  - Updated `src/v2/V2App.tsx` (**`37.30 kB` / `9.05 kB` gzip** total for Dashboard + Patients + Profile vs **`675 kB`** legacy!) to switch smoothly in-app between `پیشخوان` and `بیماران`.
+  - Added regression test `src/test/phase31V2PatientsAndProfile.real.test.tsx` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.30 MB` in `2.04s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.91s`, `2613 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`48` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=44 (>=28)`, `vitestCases=164 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx` -> Exit `0` | **`6/6 PASS` (`4.45s`)**.

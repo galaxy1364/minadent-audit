@@ -136,4 +136,8 @@
   - Built brand-new flat Emerald/Teal design primitives (`src/v2/components/V2Primitives.tsx`) and live standalone Dashboard shell (`src/v2/V2App.tsx`, `17.12 kB` / `5.12 kB` gzip) on top of existing `src/lib/` engine, mounted at **`#/v2`** without disrupting `/`.
   - Added `src/test/phase30V2CleanShell.real.test.tsx` (`3/3 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.26 MB`), `BUILD=0` (`9.65s`, `2611 modules`), `T-ENV-002` (`47` files, `0` skips), `T-ENV-003` (`43/161/4`).
-- **Next Exact Action**: Commit, push Phase 30 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and let the user review **`https://minadent-audit.vercel.app/#/v2`** before building v2 Patients, Appointments, Billing, and Treatments.
+- **Phase 31 Calm v2 Patients List & Patient Profile (`MD-EVD-0043`, Continuity 043)**:
+  - Built `src/v2/components/V2PatientsView.tsx` (smart Persian/digit search, visible filters, bidi-isolated file/phone, `V2Sheet` create patient) and `src/v2/components/V2PatientProfile.tsx` (Manus `V2ActionMenu`, balance + call bar, 3 unified tabs, `V2Sheet` item details), wired smoothly inside `src/v2/V2App.tsx` (**`37.30 kB` / `9.05 kB` gzip** total vs `675 kB` legacy!).
+  - Added `src/test/phase31V2PatientsAndProfile.real.test.tsx` (`3/3 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.30 MB`), `BUILD=0` (`9.91s`, `2613 modules`), `T-ENV-002` (`48` files, `0` skips), `T-ENV-003` (`44/164/4`).
+- **Next Exact Action**: Commit, push Phase 31 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and let the user review `#/v2` Dashboard + Patients + Profile before building v2 Appointments, Billing, and Treatments.

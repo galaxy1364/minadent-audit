@@ -132,4 +132,8 @@
   - Removed phantom drag handles on fullscreen `Modal` (`ui.tsx`) and `MoreDrawer` (`Layout.tsx`); raised `ToastContainer` to `z-[650]`; removed duplicate mobile `MoreHorizontal` header button (`Layout.tsx`) and duplicate `امنیت` button (`Dashboard.tsx`); upgraded `Treatments.tsx` header controls to `44px` and removed duplicate `کل` row; removed global `@layer base` card-soup gradient/shadow injector in `src/index.css`.
   - Updated `phase6VisualDesignAudit.real.test.ts` (`z-[650]`) and added `phase29OverlayShellAndClutterReset.real.test.ts` (`3/3 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found`, `BUILD=0` (`25.50s`, CSS `365.71 -> 361.58 kB`), `T-ENV-002` (`46` files, `0` skips), `T-ENV-003` (`42/158/4`).
-- **Next Exact Action**: Commit, push Phase 29 to `origin/aistudio-v3.8.250-remediation`, and deploy `.vercel/stage` to `minadent-audit` (`https://minadent-audit.vercel.app`).
+- **Phase 30 Calm v2 UI Shell & Live Dashboard Preview (`MD-EVD-0042`, Continuity 042)**:
+  - Built brand-new flat Emerald/Teal design primitives (`src/v2/components/V2Primitives.tsx`) and live standalone Dashboard shell (`src/v2/V2App.tsx`, `17.12 kB` / `5.12 kB` gzip) on top of existing `src/lib/` engine, mounted at **`#/v2`** without disrupting `/`.
+  - Added `src/test/phase30V2CleanShell.real.test.tsx` (`3/3 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.26 MB`), `BUILD=0` (`9.65s`, `2611 modules`), `T-ENV-002` (`47` files, `0` skips), `T-ENV-003` (`43/161/4`).
+- **Next Exact Action**: Commit, push Phase 30 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and let the user review **`https://minadent-audit.vercel.app/#/v2`** before building v2 Patients, Appointments, Billing, and Treatments.

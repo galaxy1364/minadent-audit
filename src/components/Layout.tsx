@@ -1886,6 +1886,7 @@ const PersonalFinance = lazyPage('/personal-finance')
 const DoctorShares = lazyPage('/doctor-shares')
 const PublicBooking = React.lazy(() => import('../pages/PublicBooking'))
 const WaitingRoomDisplay = React.lazy(() => import('../pages/WaitingRoomDisplay'))
+const V2App = React.lazy(() => import('../v2/V2App'))
 const SMS = lazyPage('/sms')
 const Reminders = lazyPage('/reminders')
 const Roadmap = lazyPage('/roadmap')
@@ -2127,6 +2128,21 @@ export function Layout() {
 
   if (locked) {
     return <AppLockScreen onUnlock={() => setLocked(false)} />
+  }
+
+  // Clean standalone v2 UI shell preview (پوسته جدید و خلوت مینادنت)
+  if (currentHash.startsWith('#/v2')) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-[100dvh] bg-[#F4F7F6] flex items-center justify-center p-6" aria-busy="true">
+            <Spinner />
+          </div>
+        }
+      >
+        <V2App />
+      </React.Suspense>
+    )
   }
 
   // Authenticated, locked-device-aware waiting room screen (مانیتور سالن انتظار و فراخوان بیمار)

@@ -990,3 +990,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`46` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=42 (>=28)`, `vitestCases=158 (>=110)`, `e2eFiles=4 (>=3)`**.
   - Vitest: **`41/42` initial (`phase6VisualDesignAudit` updated `z-[250] -> z-[650]`), re-verified GREEN**.
+
+---
+
+## `MD-EVD-0042` — Phase 30: Brand-New Calm v2 UI Shell & Live Dashboard (`#/v2`) on Existing Engine (`2026-12-20T05:03:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2Primitives.tsx`: clean flat Emerald/Teal design primitives (`V2Card`, `V2PageHeader`, `V2StatCard`, `V2SegmentedTabs`, Manus-style `V2ActionMenu`, unified `V2Sheet` with `Escape`/backdrop close & zero phantom grab handles, `V2EmptyState`). Zero specificity hacks, zero sub-`12px` typography, unified `44px` touch targets.
+  - Created `src/v2/V2App.tsx` (**`17.12 kB` / `5.12 kB` gzip!**): calm standalone shell (`#F4F7F6` canvas, pure white hairline cards, 5-item bottom bar) + live Dashboard wired directly to existing `src/lib/api.ts` (`fetchPatients`, `fetchAppointments`, `fetchPayments`, `fetchTreatments`, `fetchImplantCases`, `fetchLabOrders`, `fetchCheques`) and `calcAllPatientBalances`.
+  - Mounted `#/v2` as a standalone lazy route inside `src/components/Layout.tsx` without altering `/` or any existing clinic routes.
+  - Added regression test `src/test/phase30V2CleanShell.real.test.tsx` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.26 MB` in `1.37s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.65s`, `2611 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`47` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=43 (>=28)`, `vitestCases=161 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx` -> Exit `0` | **`3/3 PASS` (`2.15s`)**.

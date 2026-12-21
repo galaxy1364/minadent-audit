@@ -237,4 +237,8 @@
   - Created `src/v2/components/V2PersonalFinanceView.tsx` isolated from clinic accounts (`minadent_v2_personal_finance_v1`) with categories (`اجاره مطب`/`اجاره منزل`/`قبوض`/`قسط شخصی`/`خرج‌شده به غیر`/`سایر`), due dates, 1-tap paid toggle, and live KPIs; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
   - Added `src/test/phase54V2PersonalFinanceView.real.test.tsx` (**`25/25` files, `48/48 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.62 MB`), `BUILD=0` (`12.04s`, `2628 modules`, `V2App-qik4OKWU.js: 165.48 kB / 33.03 kB gzip`), `T-ENV-002` (`71` files, `0` skips), `T-ENV-003` (`67/206/4`).
-- **Next Exact Action**: Commit and push Phase 54 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 55 Native `V2InsuranceView` — 9/9 Modules 100% Native in `V2App`! (`MD-EVD-0067`, Continuity 067)**:
+  - Created `src/v2/components/V2InsuranceView.tsx` with Iranian insurer chips, live patient vs insurer share calculator (`0–100٪`), and insured patient directory; completed **all 9/9 clinic modules natively inside `V2App`**.
+  - Added `src/test/phase55V2InsuranceView.real.test.tsx` (**`26/26` files, `49/49 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.63 MB`), `BUILD=0` (`12.52s`, `2629 modules`, `V2App-oXWhTSGI.js: 169.33 kB / 33.59 kB gzip`), `T-ENV-002` (`72` files, `0` skips), `T-ENV-003` (`68/207/4`).
+- **Next Exact Action**: Commit and push Phase 55 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

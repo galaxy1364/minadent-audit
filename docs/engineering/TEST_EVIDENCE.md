@@ -1411,3 +1411,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`71` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=67 (>=28)`, `vitestCases=206 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase54` -> Exit `0` | **`25/25` files, `48/48` tests PASS (`5.58s`)**.
+
+---
+
+## `MD-EVD-0067` — Phase 55: Native `V2InsuranceView` — **MILESTONE: 9/9 Modules (100%) Natively Inside `V2App`!** (`2026-12-21T20:57:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2InsuranceView.tsx`: Calm native `v2` insurance view with Iranian insurer chips (`تأمین اجتماعی`, `سلامت`, `نیروهای مسلح`, `ایران`, `آسیا`, `دانا`, `البرز`, `سامان`, `آتیه‌سازان حافظ`), live **patient vs insurer share calculator** (`0–100٪`), and insured patient directory linking directly to `V2PatientProfile`.
+  - Updated `src/v2/components/V2ModulesHub.tsx` and `src/v2/V2App.tsx` to open `V2InsuranceView` natively inside `v2` (`subView === 'insurance'`), completing **9/9 (`100%`) clinic modules natively in `V2App`** (removed unused `onOpenLegacyRoute` destructuring from `V2ModulesHub.tsx`).
+  - Added regression test `src/test/phase55V2InsuranceView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2ModulesHub.tsx --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.63 MB`, `no leaks found` (`228ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 12.52s`, `2629 modules`, **`V2App-oXWhTSGI.js`: `169.33 kB` / `33.59 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`72` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=68 (>=28)`, `vitestCases=207 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase55` -> Exit `0` | **`26/26` files, `49/49` tests PASS (`5.51s`)**.

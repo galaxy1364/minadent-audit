@@ -65,6 +65,7 @@ import { V2DoctorSharesView } from './components/V2DoctorSharesView'
 import { V2SmsHubView } from './components/V2SmsHubView'
 import { V2StaffView } from './components/V2StaffView'
 import { V2PersonalFinanceView } from './components/V2PersonalFinanceView'
+import { V2InsuranceView } from './components/V2InsuranceView'
 import { V2Onboarding, V2_ONBOARDING_STORAGE_KEY } from './components/V2Onboarding'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
@@ -274,6 +275,16 @@ export default function V2App() {
           onBack={() => setSubView(null)}
           onOpenV2SubView={(view) => setSubView(view)}
           onOpenLegacyRoute={navigateLegacy}
+        />
+      ) : subView === 'insurance' ? (
+        <V2InsuranceView
+          patients={patients}
+          onBack={() => setSubView(null)}
+          onOpenPatient={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('patients')
+          }}
         />
       ) : subView === 'personal-finance' ? (
         <V2PersonalFinanceView onBack={() => setSubView(null)} />

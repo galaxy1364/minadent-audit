@@ -14,7 +14,7 @@ import {
 import { toPersianDigits } from '../../lib/persianDate'
 import { V2PageHeader } from './V2Primitives'
 
-export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders' | 'doctor-shares' | 'sms' | 'staff' | 'personal-finance'
+export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders' | 'doctor-shares' | 'sms' | 'staff' | 'personal-finance' | 'insurance'
 
 /**
  * Dedicated Modules Launcher — completely separate from Settings!
@@ -25,13 +25,12 @@ export function V2ModulesHub({
   pendingCheques,
   onBack,
   onOpenV2SubView,
-  onOpenLegacyRoute,
 }: {
   pendingLabs: number
   pendingCheques: number
   onBack: () => void
   onOpenV2SubView: (view: V2SubViewKey) => void
-  onOpenLegacyRoute: (route: string) => void
+  onOpenLegacyRoute?: (route: string) => void
 }) {
   const modules = [
     {
@@ -97,7 +96,7 @@ export function V2ModulesHub({
       title: 'بیمه‌ها',
       subtitle: 'پایه و تکمیلی',
       icon: <Shield size={26} className="text-teal-600" />,
-      onClick: () => onOpenLegacyRoute('/insurance'),
+      onClick: () => onOpenV2SubView('insurance'),
     },
   ]
 

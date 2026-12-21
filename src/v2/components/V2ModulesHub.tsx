@@ -14,7 +14,7 @@ import {
 import { toPersianDigits } from '../../lib/persianDate'
 import { V2PageHeader } from './V2Primitives'
 
-export type V2SubViewKey = 'treatments' | 'lab' | 'implants'
+export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders'
 
 /**
  * Dedicated Modules Launcher — completely separate from Settings!
@@ -62,7 +62,7 @@ export function V2ModulesHub({
       subtitle: 'نوبت و سررسید',
       badge: pendingCheques > 0 ? toPersianDigits(pendingCheques) : undefined,
       icon: <Bell size={26} className="text-amber-600" />,
-      onClick: () => onOpenLegacyRoute('/reminders'),
+      onClick: () => onOpenV2SubView('reminders'),
     },
     {
       id: 'sms',

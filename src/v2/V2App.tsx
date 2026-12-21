@@ -58,6 +58,7 @@ import { V2SettingsView } from './components/V2SettingsView'
 import { V2TreatmentsView } from './components/V2TreatmentsView'
 import { V2LabImplantsView } from './components/V2LabImplantsView'
 import { V2ModulesHub, type V2SubViewKey } from './components/V2ModulesHub'
+import { V2RemindersView } from './components/V2RemindersView'
 import { V2Onboarding, V2_ONBOARDING_STORAGE_KEY } from './components/V2Onboarding'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
@@ -196,7 +197,7 @@ export default function V2App() {
       { id: 'cheques', label: `چک‌ها (${toPersianDigits(pendingCheques)})`, icon: <FileCheck2 size={18} className="text-amber-600" />, onSelect: () => { setSubView(null); setActiveTab('billing') } },
       { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} className="text-pink-600" />, onSelect: () => setSubView('lab') },
       { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} className="text-cyan-600" />, onSelect: () => setSubView('implants') },
-      { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} className="text-orange-600" />, onSelect: () => navigateLegacy('/reminders') },
+      { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} className="text-orange-600" />, onSelect: () => setSubView('reminders') },
     ],
     [pendingCheques, activeLabs],
   )
@@ -264,6 +265,20 @@ export default function V2App() {
           onBack={() => setSubView(null)}
           onOpenV2SubView={(view) => setSubView(view)}
           onOpenLegacyRoute={navigateLegacy}
+        />
+      ) : subView === 'reminders' ? (
+        <V2RemindersView
+          patients={patients}
+          cheques={cheques}
+          paymentPlans={paymentPlans}
+          implantCases={implantCases}
+          labOrders={labOrders}
+          onBack={() => setSubView(null)}
+          onOpenPatient={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('patients')
+          }}
         />
       ) : subView === 'treatments' ? (
         <V2TreatmentsView

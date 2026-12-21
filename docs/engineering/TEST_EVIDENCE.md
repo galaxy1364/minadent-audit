@@ -1331,3 +1331,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`66` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=62 (>=28)`, `vitestCases=201 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase49` -> Exit `0` | **`20/20` files, `43/43` tests PASS (`4.02s`)**.
+
+---
+
+## `MD-EVD-0062` — Phase 50: Native Unified `V2RemindersView` (`چک`/`اقساط`/`ایمپلنت`/`پروتز`) (`2026-12-21T20:36:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2RemindersView.tsx`: Calm native `v2` reminders hub aggregating live clinic reminders across **4 categories** — pending/bounced **Sayad cheques**, unpaid/overdue **installments**, **implant OPG follow-up dates**, and **ready lab prostheses** (`status === 'received'`) — with category filter tabs, patient profile jump, and 1-tap prefilled Persian `sms:` links.
+  - Updated `src/v2/components/V2ModulesHub.tsx` and `src/v2/V2App.tsx` to open `V2RemindersView` natively inside `v2` (`subView === 'reminders'`) instead of leaving for the legacy `/reminders` route.
+  - Added regression test `src/test/phase50V2NativeRemindersView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.56 MB`, `no leaks found` (`218ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 12.28s`, `2624 modules`, **`V2App-C99yqSaj.js`: `144.40 kB` / `28.88 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`67` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=63 (>=28)`, `vitestCases=202 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase50` -> Exit `0` | **`21/21` files, `44/44` tests PASS (`4.27s`)**.

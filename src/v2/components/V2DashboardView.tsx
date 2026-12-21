@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   Stethoscope,
+  UserCircle,
   UserPlus,
   Wallet,
   X,
@@ -32,6 +33,11 @@ import {
   V2Sheet,
   type V2ActionMenuItem,
 } from './V2Primitives'
+import {
+  V2AuthSheet,
+  loadV2Session,
+  type V2ActiveSession,
+} from './V2AuthSheet'
 
 export type DashboardRole = 'manager' | 'doctor' | 'secretary'
 
@@ -132,8 +138,14 @@ export function V2DashboardView({
   onQuickPay?: (patient: Patient) => void
   onUpdateApptStatus?: (apptId: string, status: 'in_progress' | 'completed') => void
 }) {
+  const [session, setSession] = useState<V2ActiveSession | null>(() =>
+    typeof window !== 'undefined' ? loadV2Session() : null,
+  )
+  const [authOpen, setAuthOpen] = useState(false)
   const [role, setRole] = useState<DashboardRole>(() => {
     try {
+      const active = typeof window !== 'undefined' ? loadV2Session() : null
+      if (active?.role) return active.role
       const saved = typeof window !== 'undefined' ? window.localStorage.getItem(DASHBOARD_ROLE_KEY) : null
       if (saved === 'manager' || saved === 'doctor' || saved === 'secretary') return saved
     } catch {
@@ -141,10 +153,24 @@ export function V2DashboardView({
     }
     return 'manager'
   })
+  const effectiveRole: DashboardRole =
+    session && session.role !== 'manager' ? session.role : role
   const [cardTab, setCardTab] = useState<DashCardTab>('today')
   const [showAll, setShowAll] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+
+  const handleSessionChange = (next: V2ActiveSession | null) => {
+    setSession(next)
+    if (next) {
+      setRole(next.role)
+      try {
+        window.localStorage.setItem(DASHBOARD_ROLE_KEY, next.role)
+      } catch {
+        // ignore
+      }
+    }
+  }
 
   const handleRoleChange = (next: DashboardRole) => {
     h.select()
@@ -401,7 +427,7 @@ export function V2DashboardView({
     secretary: ['appointments', 'patients', 'billing', 'lab', 'treatments', 'implants'],
   }
 
-  const urgentActions = urgentOrder[role]
+  const urgentActions = urgentOrder[effectiveRole]
     .map((id) => allUrgentActions.find((a) => a.id === id))
     .filter((a): a is NonNullable<typeof a> => Boolean(a))
 
@@ -424,6 +450,26 @@ export function V2DashboardView({
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              aria-label="حساب کاربری و ورود"
+              onClick={() => {
+                h.tap()
+                setAuthOpen(true)
+              }}
+              className="relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/80 border border-slate-200/80 text-slate-700 hover:bg-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            >
+              <UserCircle size={21} />
+              <span
+                className={`absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full border border-white ${
+                  effectiveRole === 'manager'
+                    ? 'bg-violet-600'
+                    : effectiveRole === 'doctor'
+                      ? 'bg-sky-600'
+                      : 'bg-emerald-600'
+                }`}
+              />
+            </button>
             <button
               type="button"
               aria-label="جستجوی سریع"
@@ -468,17 +514,19 @@ export function V2DashboardView({
       </header>
 
       <main className="max-w-4xl mx-auto px-1.5 sm:px-3 pt-2.5 space-y-2.5">
-        {/* Compact Role Switcher (مدیر / پزشک / منشی) */}
-        <V2SegmentedTabs<DashboardRole>
-          ariaLabel="نقش فعال داشبورد"
-          value={role}
-          onChange={handleRoleChange}
-          options={[
-            { id: 'manager', label: 'مدیر' },
-            { id: 'doctor', label: 'پزشک' },
-            { id: 'secretary', label: 'منشی' },
-          ]}
-        />
+        {/* Compact Role Switcher (only Manager can preview other roles) */}
+        {(!session || session.role === 'manager') && (
+          <V2SegmentedTabs<DashboardRole>
+            ariaLabel="نقش فعال داشبورد"
+            value={effectiveRole}
+            onChange={handleRoleChange}
+            options={[
+              { id: 'manager', label: 'مدیر' },
+              { id: 'doctor', label: 'پزشک' },
+              { id: 'secretary', label: 'منشی' },
+            ]}
+          />
+        )}
 
         {/* 6 Urgent 1-Tap Actions (Full-width vivid 3×2 grid, bold labels, zero prose) */}
         <section
@@ -522,7 +570,7 @@ export function V2DashboardView({
             </span>
           </button>
 
-          {role === 'doctor' ? (
+          {effectiveRole === 'doctor' ? (
             <>
               <button
                 type="button"
@@ -781,7 +829,7 @@ export function V2DashboardView({
                           <span>انجام شد</span>
                         </button>
                       )}
-                      {card.balance > 0 && role !== 'doctor' && onQuickPay && (
+                      {card.balance > 0 && effectiveRole !== 'doctor' && onQuickPay && (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -931,6 +979,13 @@ export function V2DashboardView({
           </div>
         </div>
       </V2Sheet>
+
+      <V2AuthSheet
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        session={session}
+        onSessionChange={handleSessionChange}
+      />
     </div>
   )
 }

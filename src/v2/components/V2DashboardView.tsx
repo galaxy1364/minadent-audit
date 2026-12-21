@@ -42,13 +42,13 @@ export type DashboardQuickAction =
 
 type DashCardTab = 'today' | 'debtors' | 'recent'
 
-const STATUS_BADGE: Record<string, { text: string; cls: string }> = {
-  scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700 border-sky-200/70' },
-  confirmed: { text: 'تایید', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
-  in_progress: { text: 'صندلی', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200/70' },
-  completed: { text: 'تکمیل', cls: 'bg-teal-50 text-teal-800 border-teal-200/70' },
-  cancelled: { text: 'لغو', cls: 'bg-rose-50 text-rose-700 border-rose-200/70' },
-  no_show: { text: 'غیبت', cls: 'bg-amber-50 text-amber-700 border-amber-200/70' },
+const STATUS_BADGE: Record<string, { text: string; cls: string; bar: string }> = {
+  scheduled: { text: 'ثبت', cls: 'bg-sky-600 text-white', bar: 'border-r-[5px] border-r-sky-500' },
+  confirmed: { text: 'تایید', cls: 'bg-emerald-600 text-white', bar: 'border-r-[5px] border-r-emerald-500' },
+  in_progress: { text: 'در حال انجام', cls: 'bg-amber-500 text-white', bar: 'border-r-[5px] border-r-amber-500' },
+  completed: { text: 'انجام‌شده', cls: 'bg-emerald-600 text-white', bar: 'border-r-[5px] border-r-emerald-500' },
+  cancelled: { text: 'لغو', cls: 'bg-rose-600 text-white', bar: 'border-r-[5px] border-r-rose-500' },
+  no_show: { text: 'غیبت', cls: 'bg-amber-600 text-white', bar: 'border-r-[5px] border-r-amber-500' },
 }
 
 interface DashboardPatientCardData {
@@ -62,6 +62,7 @@ interface DashboardPatientCardData {
   timeLabel?: string
   statusText: string
   statusCls: string
+  accentBar: string
   totalAmount: number
   paidAmount: number
   balance: number
@@ -190,8 +191,17 @@ export function V2DashboardView({
         (appt.patient as Patient | undefined)
       if (!pt) continue
       const summary = patientSummaryMap.get(pt.id)
-      const st = STATUS_BADGE[appt.status] || { text: 'ثبت', cls: 'bg-slate-100 text-slate-700 border-slate-200' }
+      const st = STATUS_BADGE[appt.status] || { text: 'ثبت', cls: 'bg-sky-600 text-white', bar: 'border-r-[5px] border-r-sky-500' }
       const rawDate = (appt as { appointment_date?: string }).appointment_date || appt.date || summary?.latestDate || ''
+      const bal = summary?.balance || 0
+      const accentBar =
+        appt.status === 'in_progress'
+          ? 'border-r-[5px] border-r-amber-500'
+          : bal > 0
+            ? 'border-r-[5px] border-r-rose-500'
+            : bal < 0
+              ? 'border-r-[5px] border-r-sky-500'
+              : st.bar
       list.push({
         key: `appt-${appt.id}`,
         patient: pt,
@@ -205,9 +215,10 @@ export function V2DashboardView({
         timeLabel: (appt.start_time || '').slice(0, 5) || undefined,
         statusText: st.text,
         statusCls: st.cls,
+        accentBar,
         totalAmount: summary?.totalAmount || 0,
         paidAmount: summary?.paidAmount || 0,
-        balance: summary?.balance || 0,
+        balance: bal,
       })
     }
     return list
@@ -227,7 +238,8 @@ export function V2DashboardView({
           doctorName: summary.latestDoctor,
           dateLabel: summary.latestDate ? toJalaliStringPretty(summary.latestDate) : '—',
           statusText: 'بدهکار',
-          statusCls: 'bg-rose-50 text-rose-700 border-rose-200/70',
+          statusCls: 'bg-rose-600 text-white',
+          accentBar: 'border-r-[5px] border-r-rose-500',
           totalAmount: summary.totalAmount,
           paidAmount: summary.paidAmount,
           balance: summary.balance,
@@ -245,10 +257,16 @@ export function V2DashboardView({
         const statusText = bal > 0 ? 'بدهکار' : bal < 0 ? 'بستانکار' : 'تسویه'
         const statusCls =
           bal > 0
-            ? 'bg-rose-50 text-rose-700 border-rose-200/70'
+            ? 'bg-rose-600 text-white'
             : bal < 0
-              ? 'bg-sky-50 text-sky-700 border-sky-200/70'
-              : 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
+              ? 'bg-sky-600 text-white'
+              : 'bg-emerald-600 text-white'
+        const accentBar =
+          bal > 0
+            ? 'border-r-[5px] border-r-rose-500'
+            : bal < 0
+              ? 'border-r-[5px] border-r-sky-500'
+              : 'border-r-[5px] border-r-emerald-500'
         return {
           key: `rec-${pt.id}`,
           patient: pt,
@@ -259,6 +277,7 @@ export function V2DashboardView({
           dateLabel: summary?.latestDate ? toJalaliStringPretty(summary.latestDate) : '—',
           statusText,
           statusCls,
+          accentBar,
           totalAmount: summary?.totalAmount || 0,
           paidAmount: summary?.paidAmount || 0,
           balance: bal,
@@ -296,51 +315,58 @@ export function V2DashboardView({
     id: DashboardQuickAction
     label: string
     icon: React.ReactNode
-    accent: string
+    tileCls: string
+    iconBg: string
   }> = [
     {
       id: 'appointments',
       label: 'نوبت جدید',
-      icon: <CalendarPlus size={24} className="text-sky-600" />,
-      accent: 'hover:border-sky-300',
+      icon: <CalendarPlus size={22} className="text-sky-600" />,
+      tileCls: 'bg-sky-50/70 border-sky-200/90 hover:border-sky-400',
+      iconBg: 'bg-white shadow-sm',
     },
     {
       id: 'patients',
       label: 'ثبت پرونده',
-      icon: <UserPlus size={24} className="text-teal-700" />,
-      accent: 'hover:border-teal-300',
+      icon: <UserPlus size={22} className="text-teal-700" />,
+      tileCls: 'bg-teal-50/70 border-teal-200/90 hover:border-teal-400',
+      iconBg: 'bg-white shadow-sm',
     },
     {
       id: 'treatments',
       label: 'ثبت درمان',
-      icon: <Stethoscope size={24} className="text-violet-600" />,
-      accent: 'hover:border-violet-300',
+      icon: <Stethoscope size={22} className="text-violet-600" />,
+      tileCls: 'bg-violet-50/70 border-violet-200/90 hover:border-violet-400',
+      iconBg: 'bg-white shadow-sm',
     },
     {
       id: 'billing',
       label: 'ثبت مالی',
-      icon: <Wallet size={24} className="text-emerald-600" />,
-      accent: 'hover:border-emerald-300',
+      icon: <Wallet size={22} className="text-emerald-600" />,
+      tileCls: 'bg-emerald-50/70 border-emerald-200/90 hover:border-emerald-400',
+      iconBg: 'bg-white shadow-sm',
     },
     {
       id: 'implants',
       label: 'مراحل ایمپلنت',
-      icon: <Anchor size={24} className="text-cyan-600" />,
-      accent: 'hover:border-cyan-300',
+      icon: <Anchor size={22} className="text-cyan-700" />,
+      tileCls: 'bg-cyan-50/70 border-cyan-200/90 hover:border-cyan-400',
+      iconBg: 'bg-white shadow-sm',
     },
     {
       id: 'lab',
       label: 'ثبت آزمایشگاه',
-      icon: <FlaskConical size={24} className="text-pink-600" />,
-      accent: 'hover:border-pink-300',
+      icon: <FlaskConical size={22} className="text-pink-600" />,
+      tileCls: 'bg-pink-50/70 border-pink-200/90 hover:border-pink-400',
+      iconBg: 'bg-white shadow-sm',
     },
   ]
 
   return (
     <div data-testid="v2-dashboard-view">
       {/* iOS 26 Liquid Glass Floating Header */}
-      <header className="sticky top-0 z-30 bg-[#F4F7F6]/80 backdrop-blur-xl border-b border-white/60 shadow-[0_1px_0_rgba(15,23,42,0.06)] pt-[env(safe-area-inset-top)]">
-        <div className="max-w-3xl mx-auto px-2.5 sm:px-4 h-16 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 bg-[#F4F7F6]/85 backdrop-blur-xl border-b border-white/70 shadow-[0_1px_0_rgba(15,23,42,0.06)] pt-[env(safe-area-inset-top)]">
+        <div className="max-w-4xl mx-auto px-2 sm:px-3 h-15 py-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h1 className="text-[19px] font-black text-slate-900 tracking-tight leading-tight truncate">
               مینادنت
@@ -393,12 +419,12 @@ export function V2DashboardView({
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
-        {/* 6 Urgent 1-Tap Actions (3×2 Qbank-style grid, zero prose) */}
+      <main className="max-w-4xl mx-auto px-1.5 sm:px-3 pt-2.5 space-y-2.5">
+        {/* 6 Urgent 1-Tap Actions (Full-width vivid 3×2 grid, bold labels, zero prose) */}
         <section
           aria-label="دسترسی‌های فوری"
           data-testid="v2-dashboard-urgent-grid"
-          className="grid grid-cols-3 gap-2"
+          className="grid grid-cols-3 gap-1.5"
         >
           {urgentActions.map((act) => (
             <button
@@ -408,28 +434,30 @@ export function V2DashboardView({
                 h.transition()
                 onQuickAction(act.id)
               }}
-              className={`bg-white border border-slate-200/90 ${act.accent} rounded-2xl py-3 px-2 min-h-[78px] flex flex-col items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.97] transition-all cursor-pointer touch-manipulation`}
+              className={`${act.tileCls} border rounded-2xl py-3 px-1.5 min-h-[82px] flex flex-col items-center justify-center gap-1.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] active:scale-[0.96] transition-all cursor-pointer touch-manipulation`}
             >
-              <span className="flex items-center justify-center">{act.icon}</span>
-              <span className="text-xs font-extrabold text-slate-800 leading-tight whitespace-nowrap">
+              <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${act.iconBg}`}>
+                {act.icon}
+              </span>
+              <span className="text-xs font-black text-slate-900 leading-tight whitespace-nowrap">
                 {act.label}
               </span>
             </button>
           ))}
         </section>
 
-        {/* Compact 2×2 KPI Strip (Zero prose, numbers + 1–2 word labels) */}
-        <section aria-label="آمار روز" className="grid grid-cols-2 gap-2">
+        {/* Compact Full-Width 2×2 Vivid KPI Cards */}
+        <section aria-label="آمار روز" className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => {
               h.select()
               onQuickAction('appointments')
             }}
-            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+            className="bg-white border border-slate-200/90 border-r-4 border-r-sky-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
           >
-            <span className="text-xs font-semibold text-slate-500 block">نوبت امروز</span>
-            <span className="text-lg font-black text-slate-900 tabular-nums mt-0.5 block">
+            <span className="text-xs font-bold text-slate-600 block">نوبت امروز</span>
+            <span className="text-xl font-black text-sky-700 tabular-nums mt-0.5 block">
               {toPersianDigits(todayAppointments.length)}
             </span>
           </button>
@@ -440,10 +468,10 @@ export function V2DashboardView({
               h.select()
               onQuickAction('billing')
             }}
-            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+            className="bg-white border border-slate-200/90 border-r-4 border-r-emerald-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
           >
-            <span className="text-xs font-semibold text-slate-500 block">دریافتی امروز</span>
-            <span className="text-lg font-black text-emerald-700 tabular-nums mt-0.5 block truncate">
+            <span className="text-xs font-bold text-slate-600 block">دریافتی امروز</span>
+            <span className="text-xl font-black text-emerald-700 tabular-nums mt-0.5 block truncate">
               {formatCurrency(todayRevenue)}
             </span>
           </button>
@@ -454,11 +482,13 @@ export function V2DashboardView({
               h.select()
               setCardTab('debtors')
             }}
-            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+            className={`bg-white border border-slate-200/90 border-r-4 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation ${
+              outstanding > 0 ? 'border-r-rose-500' : 'border-r-emerald-500'
+            }`}
           >
-            <span className="text-xs font-semibold text-slate-500 block">مطالبات باز</span>
+            <span className="text-xs font-bold text-slate-600 block">مطالبات باز</span>
             <span
-              className={`text-lg font-black tabular-nums mt-0.5 block truncate ${
+              className={`text-xl font-black tabular-nums mt-0.5 block truncate ${
                 outstanding > 0 ? 'text-rose-600' : 'text-emerald-700'
               }`}
             >
@@ -472,17 +502,17 @@ export function V2DashboardView({
               h.select()
               onQuickAction('lab')
             }}
-            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+            className="bg-white border border-slate-200/90 border-r-4 border-r-amber-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
           >
-            <span className="text-xs font-semibold text-slate-500 block">چک و لابراتوار</span>
-            <span className="text-lg font-black text-amber-700 tabular-nums mt-0.5 block">
+            <span className="text-xs font-bold text-slate-600 block">چک و لابراتوار</span>
+            <span className="text-xl font-black text-amber-600 tabular-nums mt-0.5 block">
               {toPersianDigits(alertCount)}
             </span>
           </button>
         </section>
 
-        {/* Tabs + Fixed-Slot Clinical & Financial Cards */}
-        <section aria-label="کارت‌های کلینیکی" className="space-y-2.5">
+        {/* Tabs + Full-Width Colored-Strip Cards with Stacked Financials */}
+        <section aria-label="کارت‌های کلینیکی" className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1">
               <V2SegmentedTabs<DashCardTab>
@@ -504,10 +534,10 @@ export function V2DashboardView({
 
           {visibleCards.length === 0 ? (
             <div className="bg-white border border-slate-200/90 rounded-2xl py-8 px-4 text-center">
-              <p className="text-sm font-bold text-slate-500">موردی ثبت نشده است</p>
+              <p className="text-sm font-black text-slate-500">موردی ثبت نشده است</p>
             </div>
           ) : (
-            <div className="space-y-2.5" data-testid="v2-dashboard-cards">
+            <div className="space-y-2" data-testid="v2-dashboard-cards">
               {visibleCards.map((card) => (
                 <button
                   key={card.key}
@@ -516,75 +546,70 @@ export function V2DashboardView({
                     h.transition()
                     onOpenPatient(card.patient)
                   }}
-                  className="w-full bg-white border border-slate-200/90 hover:border-teal-300 rounded-2xl p-3.5 text-right shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.99] transition-all cursor-pointer touch-manipulation space-y-2.5"
+                  className={`w-full bg-white border border-slate-200/90 ${card.accentBar} hover:shadow-sm rounded-2xl p-3 text-right shadow-[0_1px_3px_rgba(15,23,42,0.04)] active:scale-[0.99] transition-all cursor-pointer touch-manipulation`}
                 >
-                  {/* Row 1: Name + Palmer Tooth + Status Badge */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[15px] font-black text-slate-900 truncate">
-                        {card.patientName}
-                      </span>
-                      {card.tooth && <V2PalmerTooth tooth={card.tooth} />}
-                    </div>
-                    <span
-                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold border ${card.statusCls}`}
-                    >
-                      {card.statusText}
-                    </span>
-                  </div>
+                  <div className="flex items-stretch justify-between gap-3">
+                    {/* Right Column: Name + Tooth + Procedure + Doctor + Date */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[15.5px] font-black text-slate-950 truncate">
+                          {card.patientName}
+                        </span>
+                        {card.tooth && <V2PalmerTooth tooth={card.tooth} />}
+                      </div>
 
-                  {/* Row 2: Procedure • Doctor • Jalali Date */}
-                  <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div className="min-w-0">
-                      <span className="text-slate-400 font-medium block">کار انجام‌شده</span>
-                      <span className="font-bold text-slate-800 truncate block mt-0.5">
+                      <p className="text-xs font-extrabold text-slate-800 truncate">
                         {card.procedure}
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-slate-400 font-medium block">پزشک</span>
-                      <span className="font-bold text-slate-800 truncate block mt-0.5">
-                        {card.doctorName}
-                      </span>
-                    </div>
-                    <div className="min-w-0 text-left">
-                      <span className="text-slate-400 font-medium block">تاریخ</span>
-                      <span className="font-bold text-slate-800 tabular-nums truncate block mt-0.5">
-                        {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
-                        {card.dateLabel}
-                      </span>
-                    </div>
-                  </div>
+                      </p>
 
-                  {/* Row 3: Fixed Financial Strip (مبلغ | پرداخت‌شده | مانده) */}
-                  <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-100 text-xs">
-                    <div className="min-w-0">
-                      <span className="text-slate-400 font-medium block">مبلغ</span>
-                      <span className="font-extrabold text-slate-900 tabular-nums truncate block mt-0.5">
-                        {formatCurrency(card.totalAmount)}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-slate-600">
+                        <span className="truncate">{card.doctorName}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="tabular-nums truncate">
+                          {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
+                          {card.dateLabel}
+                        </span>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <span className="text-slate-400 font-medium block">پرداخت‌شده</span>
-                      <span className="font-extrabold text-emerald-700 tabular-nums truncate block mt-0.5">
-                        {formatCurrency(card.paidAmount)}
-                      </span>
-                    </div>
-                    <div className="min-w-0 text-left">
-                      <span className="text-slate-400 font-medium block">
-                        {card.balance > 0 ? 'مانده بدهکار' : card.balance < 0 ? 'بستانکار' : 'مانده'}
-                      </span>
+
+                    {/* Left Column: Status Badge + Vertically Stacked Money (مبلغ، پرداخت‌شده، مانده) */}
+                    <div className="shrink-0 flex flex-col items-end justify-between gap-1.5 pr-2.5 border-r border-slate-100 min-w-[126px]">
                       <span
-                        className={`font-black tabular-nums truncate block mt-0.5 ${
-                          card.balance > 0
-                            ? 'text-rose-600'
-                            : card.balance < 0
-                              ? 'text-sky-700'
-                              : 'text-emerald-700'
-                        }`}
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-black ${card.statusCls}`}
                       >
-                        {formatCurrency(Math.abs(card.balance))}
+                        {card.statusText}
                       </span>
+
+                      <div className="w-full space-y-1 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-500">مبلغ</span>
+                          <span className="font-black text-slate-900 tabular-nums">
+                            {formatCurrency(card.totalAmount)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-500">پرداخت‌شده</span>
+                          <span className="font-black text-emerald-700 tabular-nums">
+                            {formatCurrency(card.paidAmount)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-slate-100">
+                          <span className="font-extrabold text-slate-700">
+                            {card.balance > 0 ? 'مانده بدهکار' : card.balance < 0 ? 'بستانکار' : 'مانده'}
+                          </span>
+                          <span
+                            className={`font-black tabular-nums ${
+                              card.balance > 0
+                                ? 'text-rose-600'
+                                : card.balance < 0
+                                  ? 'text-sky-700'
+                                  : 'text-emerald-700'
+                            }`}
+                          >
+                            {formatCurrency(Math.abs(card.balance))}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </button>

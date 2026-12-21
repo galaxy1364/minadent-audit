@@ -245,7 +245,7 @@ export function V2LabImplantsView({
         }
       />
 
-      <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
+      <main className="max-w-4xl mx-auto px-1.5 sm:px-3 pt-2.5 space-y-2.5">
         <V2SegmentedTabs<OpsTab>
           ariaLabel="لابراتوار و ایمپلنت"
           value={tab}
@@ -264,6 +264,14 @@ export function V2LabImplantsView({
               <div className="divide-y divide-slate-100">
                 {labOrders.map((l) => {
                   const st = LAB_BADGE[l.status] || { label: 'ثبت', cls: 'bg-slate-100 text-slate-700' }
+                  const barCls =
+                    l.status === 'delivered' || l.status === 'received'
+                      ? 'border-r-[5px] border-r-emerald-500'
+                      : l.status === 'ready'
+                        ? 'border-r-[5px] border-r-sky-500'
+                        : l.status === 'cancelled'
+                          ? 'border-r-[5px] border-r-rose-500'
+                          : 'border-r-[5px] border-r-amber-500'
                   return (
                     <button
                       key={l.id}
@@ -272,13 +280,13 @@ export function V2LabImplantsView({
                         setError(null)
                         setSelectedLab(l)
                       }}
-                      className="w-full min-h-[68px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                      className={`w-full min-h-[72px] px-3 py-3 ${barCls} flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {l.tooth_number && <V2PalmerTooth tooth={l.tooth_number} />}
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-slate-900 truncate">{l.work_type || 'سفارش'}</p>
-                          <p className="text-xs text-slate-500 mt-0.5 truncate">
+                          <p className="text-[15px] font-black text-slate-950 truncate">{l.work_type || 'سفارش'}</p>
+                          <p className="text-xs font-bold text-slate-600 mt-0.5 truncate">
                             {getName(l.patient_id)}
                             {l.shade ? ` • رنگ ${l.shade}` : ''}
                             {l.deadline
@@ -289,9 +297,16 @@ export function V2LabImplantsView({
                           </p>
                         </div>
                       </div>
-                      <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
-                        {st.label}
-                      </span>
+                      <div className="shrink-0 flex flex-col items-end gap-1">
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${st.cls}`}>
+                          {st.label}
+                        </span>
+                        {Number(l.cost) > 0 && (
+                          <span className="text-xs font-black text-slate-900 tabular-nums">
+                            {formatCurrency(Number(l.cost))}
+                          </span>
+                        )}
+                      </div>
                     </button>
                   )
                 })}
@@ -304,12 +319,22 @@ export function V2LabImplantsView({
               <V2EmptyState icon={<Anchor size={24} />} title="کیس ایمپلنتی ثبت نشده" />
             ) : (
               <div className="divide-y divide-slate-100">
-                {implantCases.map((im) => (
+                {implantCases.map((im) => {
+                  const rem = Math.max(0, (Number(im.total_cost) || 0) - (Number(im.paid_amount) || 0))
+                  const barCls =
+                    im.stage === 'cancelled'
+                      ? 'border-r-[5px] border-r-rose-500'
+                      : rem > 0
+                        ? 'border-r-[5px] border-r-rose-500'
+                        : im.stage === 'completed'
+                          ? 'border-r-[5px] border-r-emerald-500'
+                          : 'border-r-[5px] border-r-amber-500'
+                  return (
                   <button
                     key={im.id}
                     type="button"
                     onClick={() => setSelectedImplant(im)}
-                    className="w-full min-h-[68px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                    className={`w-full min-h-[72px] px-3 py-3 ${barCls} flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {im.tooth_number && <V2PalmerTooth tooth={im.tooth_number} />}
@@ -329,11 +354,27 @@ export function V2LabImplantsView({
                         )}
                       </div>
                     </div>
-                    <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800">
-                      {im.stage === 'completed' ? 'تکمیل' : 'جاری'}
-                    </span>
+                    <div className="shrink-0 flex flex-col items-end gap-1">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${
+                          im.stage === 'completed'
+                            ? 'bg-emerald-600'
+                            : rem > 0
+                              ? 'bg-rose-600'
+                              : 'bg-amber-500'
+                        }`}
+                      >
+                        {im.stage === 'completed' ? 'انجام‌شده' : rem > 0 ? 'بدهکار' : 'در حال انجام'}
+                      </span>
+                      {rem > 0 && (
+                        <span className="text-xs font-black text-rose-600 tabular-nums">
+                          {formatCurrency(rem)}
+                        </span>
+                      )}
+                    </div>
                   </button>
-                ))}
+                )
+                })}
               </div>
             )}
           </V2Card>

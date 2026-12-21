@@ -60,6 +60,7 @@ import { V2LabImplantsView } from './components/V2LabImplantsView'
 import { V2ModulesHub, type V2SubViewKey } from './components/V2ModulesHub'
 import { V2RemindersView } from './components/V2RemindersView'
 import { V2DoctorSharesView } from './components/V2DoctorSharesView'
+import { V2SmsHubView } from './components/V2SmsHubView'
 import { V2Onboarding, V2_ONBOARDING_STORAGE_KEY } from './components/V2Onboarding'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
@@ -266,6 +267,14 @@ export default function V2App() {
           onBack={() => setSubView(null)}
           onOpenV2SubView={(view) => setSubView(view)}
           onOpenLegacyRoute={navigateLegacy}
+        />
+      ) : subView === 'sms' ? (
+        <V2SmsHubView
+          patients={patients}
+          payments={payments}
+          treatments={treatments}
+          implantCases={implantCases}
+          onBack={() => setSubView(null)}
         />
       ) : subView === 'doctor-shares' ? (
         <V2DoctorSharesView

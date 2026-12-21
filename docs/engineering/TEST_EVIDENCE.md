@@ -1363,3 +1363,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`68` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=64 (>=28)`, `vitestCases=203 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase51` -> Exit `0` | **`22/22` files, `45/45` tests PASS**; `phase51` re-run after lint fix -> **`1/1 PASS` (`1.36s`)**.
+
+---
+
+## `MD-EVD-0064` — Phase 52: Native `V2SmsHubView` (5 Ready Persian Templates + Live Owed Balance Auto-Fill) (`2026-12-21T20:44:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2SmsHubView.tsx`: Calm native `v2` quick-SMS hub with live patient search, 5 one-tap ready Persian templates (`یادآوری نوبت`, `یادآوری بدهی` with exact live balance auto-fill, `آماده شدن پروتز`, `کنترل ایمپلنت`, `پیگیری بعد درمان`), editable message preview, and direct `sms:` launch link.
+  - Updated `src/v2/components/V2ModulesHub.tsx` and `src/v2/V2App.tsx` to open `V2SmsHubView` natively inside `v2` (`subView === 'sms'`).
+  - Added regression test `src/test/phase52V2SmsHubView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.59 MB`, `no leaks found` (`203ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 11.99s`, `2626 modules`, **`V2App-dy8Ctwqv.js`: `155.05 kB` / `31.02 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`69` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=65 (>=28)`, `vitestCases=204 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase52` -> Exit `0` | **`23/23` files, `46/46` tests PASS (`4.42s`)**.

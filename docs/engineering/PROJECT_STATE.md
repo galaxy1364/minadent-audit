@@ -225,4 +225,8 @@
   - Created `src/v2/components/V2DoctorSharesView.tsx` calculating doctor shares strictly from non-cancelled production (`treatments` + `implantCases`, independent of cheques/debt) with live percentage slider (`0–100٪`) and itemized per-doctor `V2Sheet`; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
   - Added `src/test/phase51V2DoctorSharesView.real.test.tsx` (**`22/22` files, `45/45 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.58 MB`), `BUILD=0` (`9.48s`, `2625 modules`, `V2App-DvANb1_a.js: 149.43 kB / 29.84 kB gzip`), `T-ENV-002` (`68` files, `0` skips), `T-ENV-003` (`64/203/4`).
-- **Next Exact Action**: Commit and push Phase 51 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 52 Native `V2SmsHubView` (`MD-EVD-0064`, Continuity 064)**:
+  - Created `src/v2/components/V2SmsHubView.tsx` with 5 one-tap ready Persian templates (auto-filling exact live balance for debt reminders), searchable patient picker, editable preview, and direct `sms:` launch; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
+  - Added `src/test/phase52V2SmsHubView.real.test.tsx` (**`23/23` files, `46/46 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.59 MB`), `BUILD=0` (`11.99s`, `2626 modules`, `V2App-dy8Ctwqv.js: 155.05 kB / 31.02 kB gzip`), `T-ENV-002` (`69` files, `0` skips), `T-ENV-003` (`65/204/4`).
+- **Next Exact Action**: Commit and push Phase 52 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

@@ -5,7 +5,6 @@ import {
   ArrowUp,
   Bell,
   CalendarPlus,
-  ChevronLeft,
   CreditCard,
   FileCheck2,
   FlaskConical,
@@ -172,7 +171,6 @@ export function V2DashboardView({
   const effectiveRole: DashboardRole =
     session && session.role !== 'manager' ? session.role : role
   const [cardTab, setCardTab] = useState<DashCardTab>('today')
-  const [showAll, setShowAll] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -400,7 +398,7 @@ export function V2DashboardView({
     return todayCards.length > 0 ? todayCards : recentCards
   }, [cardTab, todayCards, debtorCards, recentCards])
 
-  const visibleCards = showAll ? activeList : activeList.slice(0, 4)
+  const visibleCards = activeList
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -485,7 +483,7 @@ export function V2DashboardView({
   )
 
   return (
-    <div data-testid="v2-dashboard-view">
+    <div data-testid="v2-dashboard-view" className="min-h-[100dvh] pb-28 overflow-y-visible">
       {/* iOS 26 Liquid Glass Floating Header */}
       <header className="sticky top-0 z-30 bg-[#F4F7F6]/85 backdrop-blur-xl border-b border-white/70 shadow-[0_1px_0_rgba(15,23,42,0.06)] pt-[env(safe-area-inset-top)]">
         <div className="max-w-4xl mx-auto px-2 sm:px-3 h-15 py-2 flex items-center justify-between gap-2">
@@ -724,7 +722,6 @@ export function V2DashboardView({
                 value={cardTab}
                 onChange={(next) => {
                   h.select()
-                  setShowAll(false)
                   setCardTab(next)
                 }}
                 options={[
@@ -763,7 +760,7 @@ export function V2DashboardView({
               <p className="text-sm font-black text-slate-500">موردی ثبت نشده است</p>
             </div>
           ) : (
-            <div className="space-y-1.5" data-testid="v2-dashboard-cards">
+            <div className="space-y-2" data-testid="v2-dashboard-cards">
               {visibleCards.map((card) => {
                 const phone = (card.patient.phone || '').replace(/\s+/g, '')
                 const smsBody =
@@ -775,7 +772,7 @@ export function V2DashboardView({
                 return (
                   <div
                     key={card.key}
-                    className={`w-full bg-white border border-slate-200/90 ${card.accentBar} hover:shadow-sm rounded-2xl px-3 py-2 text-right shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all`}
+                    className="w-full bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl px-3 py-2.5 text-right shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors"
                   >
                     <button
                       type="button"
@@ -783,84 +780,79 @@ export function V2DashboardView({
                         h.transition()
                         onOpenPatient(card.patient)
                       }}
-                      className="w-full text-right cursor-pointer touch-manipulation"
+                      className="w-full text-right cursor-pointer touch-manipulation space-y-1.5"
                     >
-                      <div className="flex items-stretch justify-between gap-2.5">
-                        {/* Right Side: Fixed File Number + Truncating Name + Tooth + Procedure + Doctor + Date */}
-                        <div className="flex-1 min-w-0 flex flex-col justify-between gap-1">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              dir="ltr"
-                              data-testid="v2-card-file-number"
-                              className="shrink-0 w-[68px] text-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-black tabular-nums truncate"
-                            >
-                              {toPersianDigits(card.fileNumber)}
-                            </span>
-                            <span className="text-[14.5px] font-black text-slate-950 truncate flex-1 min-w-0">
-                              {card.patientName}
-                            </span>
-                            {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
-                          </div>
+                      {/* Row 1: Thin Blue Vertical Bar + Name + Tooth (Right) | Fixed File Number (Left) */}
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <span
+                            aria-hidden="true"
+                            className="w-[3px] h-4 rounded-full bg-sky-600 shrink-0"
+                          />
+                          <span className="text-[15px] font-black text-slate-950 truncate min-w-0">
+                            {card.patientName}
+                          </span>
+                          {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
+                        </div>
+                        <span
+                          dir="ltr"
+                          data-testid="v2-card-file-number"
+                          className="shrink-0 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-black tabular-nums"
+                        >
+                          {toPersianDigits(card.fileNumber)}
+                        </span>
+                      </div>
 
-                          <div className="text-xs font-bold text-slate-700 truncate">
-                            {card.procedure} • {card.doctorName}
-                          </div>
+                      {/* Row 2: Procedure • Doctor | Jalali Date */}
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
+                        <span className="truncate">
+                          {card.procedure} • {card.doctorName}
+                        </span>
+                        <span className="shrink-0 tabular-nums text-slate-500">
+                          {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
+                          {card.dateLabel}
+                        </span>
+                      </div>
 
-                          <div className="text-xs font-semibold text-slate-500 tabular-nums truncate">
-                            {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
-                            {card.dateLabel}
-                          </div>
+                      {/* Row 3: Horizontal Persian RTL Math Row (مبلغ − پرداخت = بدهکار/بستانکار/تسویه) */}
+                      <div
+                        dir="rtl"
+                        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 border-t border-slate-100 text-xs tabular-nums"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-slate-500">مبلغ</span>
+                          <span className="font-black text-slate-900">
+                            {formatCurrency(card.totalAmount)}
+                          </span>
+                          <span className="font-black text-slate-400">−</span>
+                          <span className="font-bold text-emerald-700">پرداخت</span>
+                          <span className="font-black text-emerald-700">
+                            {formatCurrency(card.paidAmount)}
+                          </span>
+                          <span className="font-black text-slate-400">=</span>
                         </div>
 
-                        {/* Left Side: Math-Style Vertically Aligned Accounting (+ مبلغ / − پرداخت / = مانده) */}
-                        <div className="shrink-0 w-[142px] pr-2.5 border-r border-slate-100 flex flex-col justify-center gap-0.5 text-xs tabular-nums">
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="font-bold text-slate-500 whitespace-nowrap">+ مبلغ</span>
-                            <span className="font-black text-slate-900 text-left">
-                              {formatCurrency(card.totalAmount)}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="font-bold text-emerald-700 whitespace-nowrap">− پرداخت</span>
-                            <span className="font-black text-emerald-700 text-left">
-                              {formatCurrency(card.paidAmount)}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-1.5 pt-1 mt-0.5 border-t border-slate-200">
-                            {card.balance > 0 ? (
-                              <>
-                                <span className="inline-flex items-center gap-0.5 font-black text-rose-600 whitespace-nowrap">
-                                  <span>=</span>
-                                  <ArrowDown size={12} />
-                                  <span>بدهکار</span>
-                                </span>
-                                <span className="font-black text-rose-600 text-left">
-                                  {formatCurrency(card.balance)}
-                                </span>
-                              </>
-                            ) : card.balance < 0 ? (
-                              <>
-                                <span className="inline-flex items-center gap-0.5 font-black text-sky-700 whitespace-nowrap">
-                                  <span>=</span>
-                                  <ArrowUp size={12} />
-                                  <span>بستانکار</span>
-                                </span>
-                                <span className="font-black text-sky-700 text-left">
-                                  {formatCurrency(Math.abs(card.balance))}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="font-black text-emerald-700 whitespace-nowrap">= تسویه</span>
-                                <span className="font-black text-emerald-700 text-left">۰</span>
-                              </>
-                            )}
-                          </div>
-                        </div>
+                        {card.balance > 0 ? (
+                          <span className="inline-flex items-center gap-0.5 font-black text-rose-600 shrink-0">
+                            <ArrowDown size={13} />
+                            <span>بدهکار</span>
+                            <span dir="ltr">{formatCurrency(card.balance)}−</span>
+                          </span>
+                        ) : card.balance < 0 ? (
+                          <span className="inline-flex items-center gap-0.5 font-black text-sky-700 shrink-0">
+                            <ArrowUp size={13} />
+                            <span>بستانکار</span>
+                            <span dir="ltr">{formatCurrency(Math.abs(card.balance))}+</span>
+                          </span>
+                        ) : (
+                          <span className="font-black text-emerald-700 shrink-0">
+                            تسویه ۰
+                          </span>
+                        )}
                       </div>
                     </button>
 
-                    {/* Compact Bottom Row: Borderless Pulsing Status Icons + Borderless Call & SMS */}
+                    {/* Row 4: Borderless Pulsing Status Icons + Borderless Call & SMS */}
                     {(hasAnyFlag || phone) && (
                       <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -924,24 +916,6 @@ export function V2DashboardView({
                 )
               })}
             </div>
-          )}
-
-          {activeList.length > 4 && (
-            <button
-              type="button"
-              onClick={() => {
-                h.tap()
-                setShowAll((v) => !v)
-              }}
-              className="w-full min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 text-xs font-extrabold flex items-center justify-center gap-1 active:scale-[0.99] transition-all cursor-pointer touch-manipulation"
-            >
-              <span>
-                {showAll
-                  ? 'بستن'
-                  : `مشاهده همه (${toPersianDigits(activeList.length)})`}
-              </span>
-              <ChevronLeft size={16} className={showAll ? 'rotate-90 transition-transform' : ''} />
-            </button>
           )}
         </section>
       </main>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { V2DashboardView } from '../v2/components/V2DashboardView'
 import { clinicLocalDate } from '../lib/clinicDate'
@@ -64,7 +64,18 @@ describe('Phase 68 — Role-aware dashboard KPIs and 1-tap quick actions', () =>
     window.localStorage.clear()
   })
 
-  it('hides clinic cash KPIs when switched to پزشک role and shows clinical KPIs instead', () => {
+  it('hides clinic cash KPIs when signed in as پزشک account (no role switcher clutter)', () => {
+    window.localStorage.setItem(
+      'minadent_v2_active_session_v1',
+      JSON.stringify({
+        accountId: 'acc-doc',
+        name: 'دکتر امیری',
+        email: 'doc@gmail.com',
+        role: 'doctor',
+        signedInAt: new Date().toISOString(),
+      }),
+    )
+
     render(
       <V2DashboardView
         todayLabel="۱ دی ۱۴۰۵"
@@ -86,12 +97,7 @@ describe('Phase 68 — Role-aware dashboard KPIs and 1-tap quick actions', () =>
       />,
     )
 
-    // Default manager sees clinic revenue
-    expect(screen.getByText('دریافتی امروز (تومان)')).toBeTruthy()
-    expect(screen.getByText('مطالبات باز (تومان)')).toBeTruthy()
-
-    // Switch to Doctor role
-    fireEvent.click(screen.getByRole('tab', { name: 'پزشک' }))
+    expect(screen.queryByRole('tablist', { name: 'نقش فعال داشبورد' })).toBeNull()
     expect(screen.queryByText('دریافتی امروز (تومان)')).toBeNull()
     expect(screen.queryByText('مطالبات باز (تومان)')).toBeNull()
     expect(screen.getByText('در انتظار ویزیت')).toBeTruthy()

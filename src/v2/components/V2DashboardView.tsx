@@ -170,8 +170,7 @@ export function V2DashboardView({
     }
     return 'manager'
   })
-  const effectiveRole: DashboardRole =
-    session && session.role !== 'manager' ? session.role : role
+  const effectiveRole: DashboardRole = session?.role || role
   const [cardTab, setCardTab] = useState<DashCardTab>('today')
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -185,16 +184,6 @@ export function V2DashboardView({
       } catch {
         // ignore
       }
-    }
-  }
-
-  const handleRoleChange = (next: DashboardRole) => {
-    h.select()
-    setRole(next)
-    try {
-      window.localStorage.setItem(DASHBOARD_ROLE_KEY, next)
-    } catch {
-      // ignore storage errors
     }
   }
 
@@ -595,20 +584,6 @@ export function V2DashboardView({
       </header>
 
       <main className="max-w-4xl mx-auto px-1.5 sm:px-3 pt-2.5 space-y-2.5">
-        {/* Compact Role Switcher (only Manager can preview other roles) */}
-        {(!session || session.role === 'manager') && (
-          <V2SegmentedTabs<DashboardRole>
-            ariaLabel="نقش فعال داشبورد"
-            value={effectiveRole}
-            onChange={handleRoleChange}
-            options={[
-              { id: 'manager', label: 'مدیر' },
-              { id: 'doctor', label: 'پزشک' },
-              { id: 'secretary', label: 'منشی' },
-            ]}
-          />
-        )}
-
         {/* 6 Urgent 1-Tap Actions (Full-width vivid 3×2 grid, bold labels, zero prose) */}
         <section
           aria-label="دسترسی‌های فوری"
@@ -881,9 +856,6 @@ export function V2DashboardView({
                             {card.nextDueLabel} {toJalaliStringPretty(card.nextDueDate)}
                           </span>
                         )}
-                        <span className="font-bold text-slate-500 tabular-nums truncate">
-                          مبلغ {formatCurrency(card.totalAmount)} − پرداخت {formatCurrency(card.paidAmount)}
-                        </span>
                       </div>
 
                       {phone && (

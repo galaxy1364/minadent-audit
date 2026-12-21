@@ -134,8 +134,6 @@ describe('Phase 64 — Professional card-based V2DashboardView', () => {
     expect(screen.getByText('امیرحسین مرادی')).toBeTruthy()
     expect(screen.getByTestId('v2-palmer-tooth')).toBeTruthy()
     expect(screen.getByTestId('v2-card-file-number')).toBeTruthy()
-    expect(screen.getByText(/مبلغ/)).toBeTruthy()
-    expect(screen.getByText(/پرداخت/)).toBeTruthy()
     expect(screen.getAllByText(/بدهکار/).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByRole('link', { name: 'تماس' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'پیامک' })).toBeTruthy()

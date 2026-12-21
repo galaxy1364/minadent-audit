@@ -140,4 +140,8 @@
   - Built `src/v2/components/V2PatientsView.tsx` (smart Persian/digit search, visible filters, bidi-isolated file/phone, `V2Sheet` create patient) and `src/v2/components/V2PatientProfile.tsx` (Manus `V2ActionMenu`, balance + call bar, 3 unified tabs, `V2Sheet` item details), wired smoothly inside `src/v2/V2App.tsx` (**`37.30 kB` / `9.05 kB` gzip** total vs `675 kB` legacy!).
   - Added `src/test/phase31V2PatientsAndProfile.real.test.tsx` (`3/3 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.30 MB`), `BUILD=0` (`9.91s`, `2613 modules`), `T-ENV-002` (`48` files, `0` skips), `T-ENV-003` (`44/164/4`).
-- **Next Exact Action**: Commit, push Phase 31 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and let the user review `#/v2` Dashboard + Patients + Profile before building v2 Appointments, Billing, and Treatments.
+- **Phase 32 Calm v2 Appointments & Billing/Cheques (`MD-EVD-0044`, Continuity 044)**:
+  - Built `src/v2/components/V2AppointmentsView.tsx` (7-day Jalali strip, `V2Sheet` create & quick status transitions) and `src/v2/components/V2BillingView.tsx` (single `+ دریافت` CTA, 3 unified tabs `پرداخت‌ها`/`چک‌ها`/`بدهکاران`, `V2Sheet` payment form), wired in-app inside `src/v2/V2App.tsx` (**`55.84 kB` / `12.00 kB` gzip** total vs `944 kB` legacy!).
+  - Added `src/test/phase32V2AppointmentsAndBilling.real.test.tsx` (`3/3 PASS`; combined v2 suite `9/9 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.34 MB`), `BUILD=0` (`9.79s`, `2615 modules`), `T-ENV-002` (`49` files, `0` skips), `T-ENV-003` (`45/167/4`).
+- **Next Exact Action**: Commit, push Phase 32 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and review `#/v2` before building v2 Management/Settings (Phase 33) and switching `/` to v2 once approved.

@@ -49,6 +49,8 @@ import {
 } from './components/V2Primitives'
 import { V2PatientsView } from './components/V2PatientsView'
 import { V2PatientProfile } from './components/V2PatientProfile'
+import { V2AppointmentsView } from './components/V2AppointmentsView'
+import { V2BillingView } from './components/V2BillingView'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
@@ -66,7 +68,7 @@ const navigateLegacy = (hashRoute: string) => {
   window.location.hash = hashRoute.startsWith('#') ? hashRoute : `#${hashRoute}`
 }
 
-type V2Tab = 'home' | 'patients'
+type V2Tab = 'home' | 'patients' | 'appointments' | 'billing'
 
 export default function V2App() {
   const [activeTab, setActiveTab] = useState<V2Tab>('home')
@@ -196,8 +198,26 @@ export default function V2App() {
         setActiveTab('patients')
       },
     },
-    { id: 'appointments', label: 'نوبت‌ها', icon: <Calendar size={20} />, active: false, onClick: () => navigateLegacy('/appointments') },
-    { id: 'billing', label: 'مالی', icon: <Wallet size={20} />, active: false, onClick: () => navigateLegacy('/billing') },
+    {
+      id: 'appointments',
+      label: 'نوبت‌ها',
+      icon: <Calendar size={20} />,
+      active: activeTab === 'appointments',
+      onClick: () => {
+        setSelectedPatient(null)
+        setActiveTab('appointments')
+      },
+    },
+    {
+      id: 'billing',
+      label: 'مالی',
+      icon: <Wallet size={20} />,
+      active: activeTab === 'billing',
+      onClick: () => {
+        setSelectedPatient(null)
+        setActiveTab('billing')
+      },
+    },
     { id: 'settings', label: 'مدیریت', icon: <Settings size={20} />, active: false, onClick: () => navigateLegacy('/settings') },
   ]
 
@@ -224,6 +244,35 @@ export default function V2App() {
           onPatientCreated={(created) => {
             setPatients((prev) => [created, ...prev])
             setSelectedPatient(created)
+          }}
+        />
+      ) : activeTab === 'appointments' ? (
+        <V2AppointmentsView
+          appointments={appointments}
+          patients={patients}
+          onReload={loadData}
+          onOpenPatient={(pid) => {
+            const match = patients.find((p) => p.id === pid)
+            if (match) {
+              setSelectedPatient(match)
+              setActiveTab('patients')
+            } else {
+              navigateLegacy(`/patients/${pid}`)
+            }
+          }}
+        />
+      ) : activeTab === 'billing' ? (
+        <V2BillingView
+          patients={patients}
+          payments={payments}
+          treatments={treatments}
+          implantCases={implantCases}
+          cheques={cheques}
+          outstanding={outstanding}
+          onReload={loadData}
+          onOpenPatient={(pt) => {
+            setSelectedPatient(pt)
+            setActiveTab('patients')
           }}
         />
       ) : (

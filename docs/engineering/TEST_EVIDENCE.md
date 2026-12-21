@@ -1024,3 +1024,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`48` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=44 (>=28)`, `vitestCases=164 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx` -> Exit `0` | **`6/6 PASS` (`4.45s`)**.
+
+---
+
+## `MD-EVD-0044` — Phase 32: Calm v2 Appointments & Billing/Cheques Views (`2026-12-21T09:54:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2AppointmentsView.tsx`: clean 7-day Jalali strip, 1-row `V2SegmentedTabs` (`همه`, `انتظار`, `تکمیل`), chronological rows, `V2Sheet` quick status transitions (`updateAppointment`), and clean create-appointment `V2Sheet` (`createAppointment`).
+  - Created `src/v2/components/V2BillingView.tsx`: compact 2-KPI summary (`دریافتی امروز`, `مطالبات باز`), single `+ دریافت` CTA (zero duplicate POS/`+`), unified 3-tab `V2SegmentedTabs` (`پرداخت‌ها`, `چک‌ها`, `بدهکاران`), and clean `V2Sheet` payment form (`createPayment`).
+  - Wired `appointments` and `billing` directly in-app inside `src/v2/V2App.tsx` (**`55.84 kB` / `12.00 kB` gzip** total for 5 core clinic screens vs **`944 kB`** legacy!).
+  - Added regression test `src/test/phase32V2AppointmentsAndBilling.real.test.tsx` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.34 MB` in `2.11s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.79s`, `2615 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`49` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=45 (>=28)`, `vitestCases=167 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx` -> Exit `0` | **`9/9 PASS` (`4.58s`)**.

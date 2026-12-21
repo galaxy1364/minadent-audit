@@ -57,7 +57,9 @@ describe('Phase 31 — v2 Patients List & Calm Profile (Manus Menu + Bidi Safety
 
     expect(html).toContain('مهدی رضایی')
     expect(html).toContain('data-testid="v2-patient-menu"')
-    expect(html).toContain('مانده حساب')
+    expect(html).toContain('جمع کارکرد:')
+    expect(html).toContain('پرداخت‌شده:')
+    expect(html).toContain('تسویه:')
     expect(html).toContain('دریافت وجه')
     expect(html).toContain('پرونده')
     expect(html).toContain('مالی')

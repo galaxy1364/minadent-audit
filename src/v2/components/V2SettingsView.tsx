@@ -1,17 +1,10 @@
 import React, { useState } from 'react'
 import {
   ChevronLeft,
-  Stethoscope,
-  FlaskConical,
-  Anchor,
-  Bell,
-  MessageSquare,
   ShieldCheck,
   HardDrive,
   Settings,
   ArrowUpRight,
-  Users,
-  Wallet,
   Lock,
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
@@ -53,7 +46,7 @@ function MenuRow({
       className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <span className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+        <span className="shrink-0 flex items-center justify-center text-teal-700">
           {icon}
         </span>
         <div className="min-w-0">
@@ -74,13 +67,10 @@ function MenuRow({
 }
 
 export function V2SettingsView({
-  pendingLabs,
-  pendingCheques,
   onOpenLegacyRoute,
-  onOpenV2SubView,
 }: {
-  pendingLabs: number
-  pendingCheques: number
+  pendingLabs?: number
+  pendingCheques?: number
   onOpenLegacyRoute: (route: string) => void
   onOpenV2SubView?: (view: 'treatments' | 'lab' | 'implants') => void
 }) {
@@ -105,9 +95,9 @@ export function V2SettingsView({
 
   return (
     <div data-testid="v2-settings-view">
-      <V2PageHeader title="مدیریت" subtitle="ماژول‌ها، امنیت و تنظیمات" />
+      <V2PageHeader title="تنظیمات" subtitle="امنیت، پشتیبان‌گیری و پیکربندی مطب" />
 
-      <main className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+      <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-4">
         {/* Clean Profile Summary Card */}
         <V2Card className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-full bg-teal-900 text-white font-extrabold text-base flex items-center justify-center shrink-0">
@@ -117,63 +107,10 @@ export function V2SettingsView({
             <p className="text-base font-extrabold text-slate-900 truncate">{displayName}</p>
             <p className="text-xs font-semibold text-teal-700 mt-0.5">{roleText}</p>
           </div>
-          <span className="shrink-0 w-9 h-9 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center">
-            <ShieldCheck size={18} />
-          </span>
+          <ShieldCheck size={22} className="shrink-0 text-teal-700" />
         </V2Card>
 
-        {/* Clinic Modules Group */}
-        <div className="space-y-2">
-          <h2 className="text-xs font-bold text-slate-500 px-1">بخش‌های کلینیک</h2>
-          <V2Card padding="p-0 overflow-hidden divide-y divide-slate-100">
-            <MenuRow
-              icon={<Stethoscope size={18} />}
-              title="درمان‌ها"
-              subtitle="ثبت و پیگیری طرح درمان"
-              onClick={() => (onOpenV2SubView ? onOpenV2SubView('treatments') : onOpenLegacyRoute('/treatments'))}
-            />
-            <MenuRow
-              icon={<FlaskConical size={18} />}
-              title="لابراتوار"
-              subtitle="سفارش‌ها و تحویل کار"
-              badge={pendingLabs > 0 ? toPersianDigits(pendingLabs) : undefined}
-              onClick={() => (onOpenV2SubView ? onOpenV2SubView('lab') : onOpenLegacyRoute('/laboratory'))}
-            />
-            <MenuRow
-              icon={<Anchor size={18} />}
-              title="ایمپلنت"
-              subtitle="مراحل جراحی و پروتز"
-              onClick={() => (onOpenV2SubView ? onOpenV2SubView('implants') : onOpenLegacyRoute('/implants'))}
-            />
-            <MenuRow
-              icon={<Bell size={18} />}
-              title="یادآوری‌ها"
-              subtitle="پیگیری نوبت و سررسید"
-              badge={pendingCheques > 0 ? toPersianDigits(pendingCheques) : undefined}
-              onClick={() => onOpenLegacyRoute('/reminders')}
-            />
-            <MenuRow
-              icon={<MessageSquare size={18} />}
-              title="پیامک"
-              subtitle="اعلان و کمپین بیماران"
-              onClick={() => onOpenLegacyRoute('/sms')}
-            />
-            <MenuRow
-              icon={<Wallet size={18} />}
-              title="سهم پزشکان"
-              subtitle="محاسبه و تسویه پورسانت"
-              onClick={() => onOpenLegacyRoute('/doctor-shares')}
-            />
-            <MenuRow
-              icon={<Users size={18} />}
-              title="پرسنل و دسترسی"
-              subtitle="مدیریت تیم و نقش‌ها"
-              onClick={() => onOpenLegacyRoute('/staff')}
-            />
-          </V2Card>
-        </div>
-
-        {/* Security & System Group */}
+        {/* Security & System Group ONLY (Modules live in dedicated بخش‌ها hub!) */}
         <div className="space-y-2">
           <h2 className="text-xs font-bold text-slate-500 px-1">امنیت و سیستم</h2>
           <V2Card padding="p-0 overflow-hidden divide-y divide-slate-100">

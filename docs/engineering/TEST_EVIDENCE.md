@@ -1110,3 +1110,22 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`53` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=49 (>=28)`, `vitestCases=175 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30* ... src/test/phase36*` -> Exit `0` | **`17/17 PASS` (`3.76s`)**.
+
+---
+
+## `MD-EVD-0049` — Phase 37: Palmer L-Shape Brackets, Dedicated Modules Hub (Separated from Settings), Full-Width Mobile & Stacked Color-Coded Ledger (`2026-12-21T12:21:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2PalmerTooth.tsx`: canonical **Palmer L-shape bracket** (`┘`/`└`/`┐`/`┌`) converting FDI `11–48` and `UR6`/`UL1`/`LR4`/`LL2` cleanly with the digit **inside**; applied across `V2PatientProfile`, `V2TreatmentsView`, and `V2LabImplantsView`.
+  - Created `src/v2/components/V2ModulesHub.tsx`: dedicated **`بخش‌ها`** launcher grid with **borderless modern colored icons** separating `درمان‌ها`, `لابراتوار`, `ایمپلنت`, `یادآوری‌ها`, `پیامک`, `سهم پزشکان`, `پرسنل`, `مالی شخصی`, and `بیمه‌ها` **completely out of `Settings`**.
+  - Updated `src/v2/components/V2SettingsView.tsx`: now **strictly Settings** (profile, storage health, immutable audit log, clinic settings/backup, classic view) with borderless colored icons.
+  - Updated `src/v2/components/V2PatientProfile.tsx`: **stacked vertical color-coded ledger** (`جمع کارکرد:` slate, `پرداخت‌شده:` emerald, **`بدهکار:` red / `بستانکار:` emerald / `تسویه:` teal**), borderless colored `Phone` icon, and `V2PalmerTooth`.
+  - Tightened mobile horizontal padding (`px-2.5 sm:px-4`) in `V2Primitives.tsx`, `V2App.tsx`, `V2PatientProfile.tsx`, and `V2SettingsView.tsx` to maximize phone width.
+  - Added `src/test/phase37V2PalmerModularAndLedger.real.test.tsx` (4 tests) and updated `phase31`/`phase33` assertions.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.44 MB` in `221ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.51s`, `2621 modules`, **`V2App`: `103.48 kB` / `20.30 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`54` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=50 (>=28)`, `vitestCases=179 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - Vitest (`phase30`–`phase37`): **`20/21` initial (`phase31` updated `مانده حساب` -> `جمع کارکرد:`/`پرداخت‌شده:`/`تسویه:`), re-verified GREEN**.

@@ -56,6 +56,7 @@ import { V2BillingView } from './components/V2BillingView'
 import { V2SettingsView } from './components/V2SettingsView'
 import { V2TreatmentsView } from './components/V2TreatmentsView'
 import { V2LabImplantsView } from './components/V2LabImplantsView'
+import { V2ModulesHub, type V2SubViewKey } from './components/V2ModulesHub'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
@@ -75,7 +76,7 @@ const navigateLegacy = (hashRoute: string) => {
 
 type V2Tab = 'home' | 'patients' | 'appointments' | 'billing' | 'settings'
 
-type V2SubView = 'treatments' | 'lab' | 'implants' | null
+type V2SubView = V2SubViewKey | 'modules' | null
 
 export default function V2App() {
   const [activeTab, setActiveTab] = useState<V2Tab>('home')
@@ -179,11 +180,12 @@ export default function V2App() {
 
   const menuItems: V2ActionMenuItem[] = useMemo(
     () => [
-      { id: 'cheques', label: `چک‌ها (${toPersianDigits(pendingCheques)})`, icon: <FileCheck2 size={18} />, onSelect: () => { setSubView(null); setActiveTab('billing') } },
-      { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} />, onSelect: () => setSubView('lab') },
-      { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} />, onSelect: () => setSubView('implants') },
-      { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} />, onSelect: () => navigateLegacy('/reminders') },
-      { id: 'classic', label: 'نمای قبلی', icon: <ArrowUpRight size={18} />, onSelect: () => navigateLegacy('/'), dividerBefore: true },
+      { id: 'modules', label: 'همه بخش‌ها', icon: <LayoutGrid size={18} className="text-teal-700" />, onSelect: () => setSubView('modules') },
+      { id: 'cheques', label: `چک‌ها (${toPersianDigits(pendingCheques)})`, icon: <FileCheck2 size={18} className="text-amber-600" />, onSelect: () => { setSubView(null); setActiveTab('billing') } },
+      { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} className="text-pink-600" />, onSelect: () => setSubView('lab') },
+      { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} className="text-cyan-600" />, onSelect: () => setSubView('implants') },
+      { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} className="text-orange-600" />, onSelect: () => navigateLegacy('/reminders') },
+      { id: 'classic', label: 'نمای قبلی', icon: <ArrowUpRight size={18} className="text-slate-500" />, onSelect: () => navigateLegacy('/'), dividerBefore: true },
     ],
     [pendingCheques, activeLabs],
   )
@@ -231,19 +233,27 @@ export default function V2App() {
     },
     {
       id: 'settings',
-      label: 'مدیریت',
-      icon: <Settings size={20} />,
-      active: activeTab === 'settings',
+      label: 'بخش‌ها',
+      icon: <LayoutGrid size={20} />,
+      active: subView === 'modules',
       onClick: () => {
         setSelectedPatient(null)
-        setActiveTab('settings')
+        setSubView('modules')
       },
     },
   ]
 
   return (
     <div dir="rtl" className="min-h-[100dvh] bg-[#F4F7F6] text-slate-900 font-sans pb-24" data-testid="v2-app-shell">
-      {subView === 'treatments' ? (
+      {subView === 'modules' ? (
+        <V2ModulesHub
+          pendingLabs={activeLabs}
+          pendingCheques={pendingCheques}
+          onBack={() => setSubView(null)}
+          onOpenV2SubView={(view) => setSubView(view)}
+          onOpenLegacyRoute={navigateLegacy}
+        />
+      ) : subView === 'treatments' ? (
         <V2TreatmentsView
           treatments={treatments}
           patients={patients}
@@ -337,9 +347,20 @@ export default function V2App() {
               <>
                 <button
                   type="button"
+                  aria-label="تنظیمات"
+                  onClick={() => {
+                    setSubView(null)
+                    setActiveTab('settings')
+                  }}
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
+                >
+                  <Settings size={20} />
+                </button>
+                <button
+                  type="button"
                   aria-label="به‌روزرسانی"
                   onClick={() => void loadData()}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/90 text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
                 >
                   <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
                 </button>
@@ -348,7 +369,7 @@ export default function V2App() {
             }
           />
 
-          <main className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+          <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3.5">
             {/* Calm Primary Action Banner */}
             <div className="bg-teal-900 text-white rounded-2xl p-5 flex items-center justify-between gap-4">
               <div className="min-w-0 space-y-1">

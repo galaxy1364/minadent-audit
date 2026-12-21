@@ -9,6 +9,7 @@ import {
   V2SegmentedTabs,
   V2Sheet,
 } from './V2Primitives'
+import { V2PalmerTooth } from './V2PalmerTooth'
 
 const LAB_BADGE: Record<string, { label: string; cls: string }> = {
   ordered: { label: 'ثبت', cls: 'bg-slate-100 text-slate-700' },
@@ -124,12 +125,14 @@ export function V2LabImplantsView({
                     onClick={() => setSelectedImplant(im)}
                     className="w-full min-h-[68px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{im.brand || 'ایمپلنت'}</p>
-                      <p className="text-xs text-slate-500 mt-0.5 tabular-nums truncate">
-                        {getName(im.patient_id)}
-                        {im.tooth_number ? ` • دندان ${toPersianDigits(im.tooth_number)}` : ''}
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {im.tooth_number && <V2PalmerTooth tooth={im.tooth_number} />}
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 truncate">{im.brand || 'ایمپلنت'}</p>
+                        <p className="text-xs text-slate-500 mt-0.5 truncate">
+                          {getName(im.patient_id)}
+                        </p>
+                      </div>
                     </div>
                     <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800">
                       {im.stage === 'completed' ? 'تکمیل' : 'جاری'}

@@ -23,6 +23,7 @@ import {
   V2Sheet,
   type V2ActionMenuItem,
 } from './V2Primitives'
+import { V2PalmerTooth } from './V2PalmerTooth'
 
 const TRT_STATUS: Record<string, { label: string; cls: string }> = {
   planned: { label: 'طرح', cls: 'bg-sky-50 text-sky-700' },
@@ -140,37 +141,67 @@ export function V2PatientProfile({
         actions={<V2ActionMenu items={menuItems} ariaLabel="اقدامات پرونده" testId="v2-patient-menu" />}
       />
 
-      <main className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
-        {/* Compact Summary Bar */}
-        <V2Card className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-500">مانده حساب</p>
-            <p
-              className={`text-xl font-black tabular-nums mt-0.5 ${
-                balance.balance > 0 ? 'text-rose-600' : 'text-teal-800'
-              }`}
-            >
-              {formatCurrency(balance.balance)}{' '}
-              <span className="text-xs font-bold text-slate-500">تومان</span>
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {patient.phone && (
-              <a
-                href={`tel:${patient.phone}`}
-                aria-label="تماس با بیمار"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-teal-50 text-teal-800 hover:bg-teal-100 flex items-center justify-center transition-colors touch-manipulation"
+      <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
+        {/* Compact Stacked Vertical Balance Summary (بدهکار قرمز / بستانکار سبز) */}
+        <V2Card className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                <span>جمع کارکرد:</span>
+                <span className="text-slate-900 font-bold tabular-nums">{formatCurrency(balance.totalCost)} ت</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                <span>پرداخت‌شده:</span>
+                <span className="text-emerald-700 font-bold tabular-nums">{formatCurrency(balance.paid)} ت</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm font-extrabold pt-0.5">
+                <span
+                  className={
+                    balance.balance > 0
+                      ? 'text-rose-600'
+                      : balance.balance < 0
+                        ? 'text-emerald-700'
+                        : 'text-teal-800'
+                  }
+                >
+                  {balance.balance > 0
+                    ? 'بدهکار:'
+                    : balance.balance < 0
+                      ? 'بستانکار:'
+                      : 'تسویه:'}
+                </span>
+                <span
+                  className={`tabular-nums ${
+                    balance.balance > 0
+                      ? 'text-rose-600'
+                      : balance.balance < 0
+                        ? 'text-emerald-700'
+                        : 'text-teal-800'
+                  }`}
+                >
+                  {formatCurrency(Math.abs(balance.balance))} تومان
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {patient.phone && (
+                <a
+                  href={`tel:${patient.phone}`}
+                  aria-label="تماس با بیمار"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-emerald-600 hover:bg-emerald-50 flex items-center justify-center transition-colors touch-manipulation"
+                >
+                  <Phone size={22} />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => onOpenLegacyRoute('/billing')}
+                className="min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
               >
-                <Phone size={18} />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => onOpenLegacyRoute('/billing')}
-              className="min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
-            >
-              دریافت وجه
-            </button>
+                دریافت وجه
+              </button>
+            </div>
           </div>
         </V2Card>
 
@@ -236,7 +267,6 @@ export function V2PatientProfile({
                 <div className="divide-y divide-slate-100">
                   {pTreatments.map((t) => {
                     const st = TRT_STATUS[t.status] || { label: 'طرح', cls: 'bg-slate-100 text-slate-700' }
-                    const tooth = t.tooth_number != null ? `دندان ${toPersianDigits(t.tooth_number)}` : ''
                     return (
                       <button
                         key={t.id}
@@ -252,13 +282,21 @@ export function V2PatientProfile({
                             ],
                           })
                         }
-                        className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                        className="w-full min-h-[68px] px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
                       >
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-slate-900 truncate">{t.procedure_name || t.description || 'درمان'}</p>
-                          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                            {[tooth, `${formatCurrency(Number(t.total_price) || 0)} ت`].filter(Boolean).join(' • ')}
-                          </p>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {t.tooth_number && <V2PalmerTooth tooth={t.tooth_number} />}
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="text-sm font-bold text-slate-900 truncate">
+                              {t.procedure_name || t.description || 'درمان'}
+                            </p>
+                            <p className="text-xs text-slate-500 tabular-nums">
+                              {t.created_at ? toJalaliStringPretty(t.created_at.slice(0, 10)) : '—'}
+                            </p>
+                            <p className="text-xs font-extrabold text-teal-800 tabular-nums">
+                              {formatCurrency(Number(t.total_price) || 0)} تومان
+                            </p>
+                          </div>
                         </div>
                         <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
                           {st.label}

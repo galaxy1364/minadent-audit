@@ -10,6 +10,7 @@ import {
   V2SegmentedTabs,
   V2Sheet,
 } from './V2Primitives'
+import { V2PalmerTooth } from './V2PalmerTooth'
 
 const TRT_BADGE: Record<string, { label: string; cls: string }> = {
   planned: { label: 'طرح', cls: 'bg-sky-50 text-sky-700' },
@@ -174,15 +175,17 @@ export function V2TreatmentsView({
                     onClick={() => setSelected(t)}
                     className="w-full min-h-[68px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">
-                        {t.procedure_name || t.description || 'درمان'}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-0.5 tabular-nums truncate">
-                        {ptName}
-                        {t.tooth_number ? ` • دندان ${toPersianDigits(t.tooth_number)}` : ''}
-                        {` • ${formatCurrency(Number(t.total_price) || 0)} ت`}
-                      </p>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {t.tooth_number && <V2PalmerTooth tooth={t.tooth_number} />}
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 truncate">
+                          {t.procedure_name || t.description || 'درمان'}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5 tabular-nums truncate">
+                          {ptName}
+                          {` • ${formatCurrency(Number(t.total_price) || 0)} ت`}
+                        </p>
+                      </div>
                     </div>
                     <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
                       {st.label}

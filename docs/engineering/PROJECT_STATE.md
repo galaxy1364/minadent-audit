@@ -161,4 +161,8 @@
   - Upgraded `V2BillingView.tsx` with full 16-digit Sayad registration (`createCheque`) + external endorsement **`خرج کردن چک به غیر`** (`updateCheque` with `status: 'transferred'`, recipient name/type/notes).
   - Added `src/test/phase36V2IranianPreviewAndSayad.real.test.tsx` (`2/2 PASS`; combined v2 suite `17/17 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.42 MB`), `BUILD=0` (`9.44s`, `V2App: 99.35 kB / 19.37 kB gzip`), `T-ENV-002` (`53` files, `0` skips), `T-ENV-003` (`49/175/4`).
-- **Next Exact Action**: Commit, push Phase 36 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and let the user test the complete BluBank-standard Iranian workflow at **`https://minadent-audit.vercel.app/#/v2`**.
+- **Phase 37 Palmer L-Shape, Dedicated Modules Hub & Stacked Ledger (`MD-EVD-0049`, Continuity 049)**:
+  - Built `V2PalmerTooth.tsx` (canonical L-bracket for FDI `11–48` & Palmer shorthand) and `V2ModulesHub.tsx` (borderless colored icons; separates all 9 clinical/ops modules completely out of `V2SettingsView.tsx`).
+  - Upgraded `V2PatientProfile.tsx` with stacked vertical color-coded ledger (`بدهکار` red / `بستانکار` green / `تسویه` teal) + borderless `Phone` icon; tightened mobile width (`px-2.5 sm:px-4`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.44 MB`), `BUILD=0` (`9.51s`, `V2App: 103.48 kB / 20.30 kB gzip`), `T-ENV-002` (`54` files, `0` skips), `T-ENV-003` (`50/179/4`).
+- **Next Exact Action**: Commit, push Phase 37 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and proceed to Phase 38 (multi-tooth Treatments + surgical Implant flags `پودر استخوان`/`سینوس لیفت`/`ممبرین`/`ریج اسپلیت` + auto 4–5mo reminder!).

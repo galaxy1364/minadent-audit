@@ -22,10 +22,8 @@ describe('Phase 33 — Calm v2 Management & Settings View', () => {
       }),
     )
 
-    expect(html).toContain('مدیریت')
+    expect(html).toContain('تنظیمات')
     expect(html).toContain('دکتر مهدی')
-    expect(html).toContain('درمان‌ها')
-    expect(html).toContain('لابراتوار')
     expect(html).toContain('فضای ذخیره‌سازی')
     expect(html).toContain('گزارش ممیزی')
     expect(html).not.toContain('PostgreSQL')

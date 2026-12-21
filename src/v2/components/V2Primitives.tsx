@@ -42,7 +42,7 @@ export function V2PageHeader({
 }) {
   return (
     <header className="sticky top-0 z-30 bg-[#F4F7F6]/95 backdrop-blur-md border-b border-slate-200/70 pt-[env(safe-area-inset-top)]">
-      <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-3xl mx-auto px-2.5 sm:px-4 h-16 flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
           {leading}
           <div className="min-w-0">

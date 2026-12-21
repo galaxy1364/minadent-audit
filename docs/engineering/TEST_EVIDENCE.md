@@ -1162,3 +1162,21 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`56` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=52 (>=28)`, `vitestCases=183 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30* ... src/test/phase39*` -> Exit `0` | **`25/25 PASS` (`4.63s`)**.
+
+---
+
+## `MD-EVD-0052` — Phase 40: Iranian Market Benchmark (`لبخند`/`اکسیر`/`ایمنشی`/`همکارسافت`) — Doctor Filter, 1-Tap Reminder SMS & Implant Passport (`2026-12-21T13:24:00Z`)
+
+- **Market Research Findings Applied**:
+  - Live web research against top Iranian dental software (`لبخند`, `اکسیر`, `ایمنشی`, `همکارسافت`, `خانه‌دندان`) highlighted two critical gaps in `v2`: (1) doctor-level filtering & 1-tap reminder SMS/call inside the appointment workflow, and (2) **Implant Passport** (`قطر × طول`, `شماره LOT`, `سال گارانتی`).
+- **Real Changes Applied**:
+  - `src/v2/components/V2AppointmentsView.tsx`: Added **`همه پزشکان` / per-doctor filter pills**, doctor display inside the detail sheet, and **1-tap `تماس` / `پیامک یادآوری`** (`tel:` / prefilled Persian `sms:`).
+  - `src/v2/components/V2LabImplantsView.tsx`: Added **Implant Passport (`شناسنامه ایمپلنت`)** fields (`diameter`, `length`, `lot_number`, `warranty_years`) to both the creation `V2Sheet` and detail `V2Sheet`.
+  - Added regression test `src/test/phase40V2IranianBenchmark.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.47 MB` in `227ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.16s`, `2622 modules`, **`V2App`: `118.82 kB` / `23.58 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`57` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=53 (>=28)`, `vitestCases=185 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30* ... src/test/phase40*` -> Exit `0` | **`27/27 PASS` (`5.45s`)**.

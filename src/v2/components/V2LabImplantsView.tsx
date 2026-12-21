@@ -62,6 +62,10 @@ export function V2LabImplantsView({
   const [createOpen, setCreateOpen] = useState(false)
   const [patientId, setPatientId] = useState('')
   const [brand, setBrand] = useState('')
+  const [diameter, setDiameter] = useState('')
+  const [length, setLength] = useState('')
+  const [lotNumber, setLotNumber] = useState('')
+  const [warrantyYears, setWarrantyYears] = useState('')
   const [teethInput, setTeethInput] = useState('')
   const [costEach, setCostEach] = useState('')
   const [surgeryDate, setSurgeryDate] = useState(todayIso)
@@ -97,6 +101,10 @@ export function V2LabImplantsView({
           createImplantCase({
             patient_id: patientId,
             brand: brand.trim() || null,
+            diameter: diameter.trim() || null,
+            length: length.trim() || null,
+            lot_number: lotNumber.trim() || null,
+            warranty_years: warrantyYears ? Number(warrantyYears) || null : null,
             tooth_number: tooth,
             surgery_date: surgeryDate || todayIso,
             healing_months: recommendedMonths,
@@ -113,6 +121,10 @@ export function V2LabImplantsView({
         ),
       )
       setBrand('')
+      setDiameter('')
+      setLength('')
+      setLotNumber('')
+      setWarrantyYears('')
       setTeethInput('')
       setCostEach('')
       setExtractionNeeded(false)
@@ -350,6 +362,52 @@ export function V2LabImplantsView({
             </div>
           )}
 
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 block">
+              <span className="text-xs font-bold text-slate-700">قطر × طول (شناسنامه)</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={diameter}
+                  onChange={(e) => setDiameter(e.target.value)}
+                  placeholder="4.0"
+                  className="w-full min-h-[44px] px-2 rounded-xl border border-slate-200 text-base sm:text-sm text-center tabular-nums"
+                />
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={length}
+                  onChange={(e) => setLength(e.target.value)}
+                  placeholder="10"
+                  className="w-full min-h-[44px] px-2 rounded-xl border border-slate-200 text-base sm:text-sm text-center tabular-nums"
+                />
+              </div>
+            </label>
+            <label className="space-y-1 block">
+              <span className="text-xs font-bold text-slate-700">شماره LOT / گارانتی</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={lotNumber}
+                  onChange={(e) => setLotNumber(e.target.value)}
+                  placeholder="LOT"
+                  className="w-full min-h-[44px] px-2 rounded-xl border border-slate-200 text-base sm:text-sm text-center font-mono"
+                />
+                <input
+                  type="number"
+                  dir="ltr"
+                  min={0}
+                  value={warrantyYears}
+                  onChange={(e) => setWarrantyYears(e.target.value)}
+                  placeholder="سال"
+                  className="w-full min-h-[44px] px-2 rounded-xl border border-slate-200 text-base sm:text-sm text-center tabular-nums"
+                />
+              </div>
+            </label>
+          </div>
+
           <div className="space-y-2 pt-1">
             <span className="text-xs font-bold text-slate-700 block">اقدامات جراحی هم‌زمان</span>
             <div className="grid grid-cols-2 gap-2 text-xs font-bold">
@@ -459,6 +517,28 @@ export function V2LabImplantsView({
               <span className="text-slate-500">برند</span>
               <span className="font-bold text-slate-900">{selectedImplant.brand || '—'}</span>
             </div>
+            {(selectedImplant.diameter || selectedImplant.length) && (
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">ابعاد (قطر × طول)</span>
+                <span dir="ltr" className="font-bold text-slate-900 font-mono">
+                  {selectedImplant.diameter || '—'} × {selectedImplant.length || '—'} mm
+                </span>
+              </div>
+            )}
+            {selectedImplant.lot_number && (
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">شماره LOT</span>
+                <span dir="ltr" className="font-bold text-slate-900 font-mono">{selectedImplant.lot_number}</span>
+              </div>
+            )}
+            {selectedImplant.warranty_years != null && (
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">گارانتی</span>
+                <span className="font-bold text-teal-800 tabular-nums">
+                  {toPersianDigits(selectedImplant.warranty_years)} سال
+                </span>
+              </div>
+            )}
             <div className="py-2.5 flex items-center justify-between">
               <span className="text-slate-500">بیمار</span>
               <span className="font-bold text-slate-900">{getName(selectedImplant.patient_id)}</span>

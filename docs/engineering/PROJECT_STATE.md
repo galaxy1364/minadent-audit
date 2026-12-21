@@ -174,4 +174,8 @@
   - Added `کشیدن هم‌زمان` (`extraction_needed`) and surgical badges on `V2LabImplantsView.tsx`; built `V2Onboarding.tsx` (4-step Persian first-run tour with Skip/Next + Settings replay link).
   - Added `src/test/phase39V2ExtractionOnboardingAndHistory.real.test.tsx` (`2/2 PASS`; combined v2 suite **`25/25 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.46 MB`), `BUILD=0` (`9.18s`, `V2App: 114.48 kB / 22.88 kB gzip`), `T-ENV-002` (`56` files, `0` skips), `T-ENV-003` (`52/183/4`).
-- **Next Exact Action**: Commit, push Phase 39 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.
+- **Phase 40 Iranian Market Benchmark (`MD-EVD-0052`, Continuity 052)**:
+  - Applied live Iranian software research (`لبخند`, `اکسیر`, `ایمنشی`, `همکارسافت`): added doctor filter + 1-tap `تماس` / `پیامک یادآوری` in `V2AppointmentsView.tsx`, and **Implant Passport** (`قطر × طول`, `LOT`, `گارانتی`) in `V2LabImplantsView.tsx`.
+  - Added `src/test/phase40V2IranianBenchmark.real.test.tsx` (`2/2 PASS`; combined v2 suite **`27/27 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.47 MB`), `BUILD=0` (`9.16s`, `V2App: 118.82 kB / 23.58 kB gzip`), `T-ENV-002` (`57` files, `0` skips), `T-ENV-003` (`53/185/4`).
+- **Next Exact Action**: Commit, push Phase 40 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.

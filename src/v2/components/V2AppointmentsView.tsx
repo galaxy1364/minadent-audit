@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Calendar, Plus, Clock, CheckCircle2, ArrowRight } from 'lucide-react'
+import { Calendar, Plus, Clock, CheckCircle2, ArrowRight, Phone, MessageSquare } from 'lucide-react'
 import { createAppointment, updateAppointment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
 import { toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
@@ -58,6 +58,7 @@ export function V2AppointmentsView({
 }) {
   const todayIso = useMemo(() => clinicLocalDate(), [])
   const [selectedDate, setSelectedDate] = useState(todayIso)
+  const [doctorFilter, setDoctorFilter] = useState<string>('all')
   const [tab, setTab] = useState<ApptTab>('all')
   const [selected, setSelected] = useState<AppointmentWithRelations | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
@@ -87,12 +88,23 @@ export function V2AppointmentsView({
     [todayIso, appointments],
   )
 
+  const doctorOptions = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const a of appointments) {
+      if (a.doctor_id && a.doctor?.name) {
+        map.set(a.doctor_id, a.doctor.name)
+      }
+    }
+    return Array.from(map.entries()).map(([id, name]) => ({ id, name }))
+  }, [appointments])
+
   const dayAppointments = useMemo(
     () =>
       appointments
         .filter((a) => getApptDate(a) === selectedDate)
+        .filter((a) => doctorFilter === 'all' || a.doctor_id === doctorFilter)
         .sort((x, y) => (x.start_time || '').localeCompare(y.start_time || '')),
-    [appointments, selectedDate],
+    [appointments, selectedDate, doctorFilter],
   )
 
   const filtered = useMemo(() => {
@@ -211,6 +223,36 @@ export function V2AppointmentsView({
           })}
         </div>
 
+        {doctorOptions.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setDoctorFilter('all')}
+              className={`shrink-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                doctorFilter === 'all'
+                  ? 'bg-teal-900 text-white border-teal-900'
+                  : 'bg-white text-slate-600 border-slate-200'
+              }`}
+            >
+              همه پزشکان
+            </button>
+            {doctorOptions.map((doc) => (
+              <button
+                key={doc.id}
+                type="button"
+                onClick={() => setDoctorFilter(doc.id)}
+                className={`shrink-0 min-h-[38px] px-3 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                  doctorFilter === doc.id
+                    ? 'bg-teal-900 text-white border-teal-900'
+                    : 'bg-white text-slate-600 border-slate-200'
+                }`}
+              >
+                {doc.name}
+              </button>
+            ))}
+          </div>
+        )}
+
         <V2SegmentedTabs<ApptTab>
           ariaLabel="فیلتر نوبت‌ها"
           value={tab}
@@ -313,7 +355,34 @@ export function V2AppointmentsView({
                 <span className="text-slate-500">نوع ویزیت</span>
                 <span className="font-bold text-slate-900">{selected.type || '—'}</span>
               </div>
+              {selected.doctor?.name && (
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">پزشک</span>
+                  <span className="font-bold text-slate-900">{selected.doctor.name}</span>
+                </div>
+              )}
             </div>
+
+            {selected.patient?.phone && (
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={`tel:${selected.patient.phone}`}
+                  className="min-h-[44px] rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <Phone size={16} />
+                  <span>تماس</span>
+                </a>
+                <a
+                  href={`sms:${selected.patient.phone}?body=${encodeURIComponent(
+                    `یادآوری نوبت دندانپزشکی مینادنت: ${toJalaliStringPretty(getApptDate(selected))} ساعت ${(selected.start_time || '').slice(0, 5)}`,
+                  )}`}
+                  className="min-h-[44px] rounded-xl bg-sky-50 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <MessageSquare size={16} />
+                  <span>پیامک یادآوری</span>
+                </a>
+              </div>
+            )}
 
             <div className="space-y-2">
               <p className="text-xs font-bold text-slate-500">تغییر سریع وضعیت</p>

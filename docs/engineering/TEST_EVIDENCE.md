@@ -1395,3 +1395,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`70` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=66 (>=28)`, `vitestCases=205 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase53` -> Exit `0` | **`24/24` files, `47/47` tests PASS (`5.59s`)**.
+
+---
+
+## `MD-EVD-0066` — Phase 54: Native `V2PersonalFinanceView` (Separate from Clinic Accounts) (`2026-12-21T20:52:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2PersonalFinanceView.tsx`: Calm native `v2` personal finance ledger strictly isolated from clinic revenue/patient balances (`localStorage` key `minadent_v2_personal_finance_v1`), with categories (`اجاره مطب`, `اجاره منزل`, `قبوض`, `قسط شخصی`, `خرج‌شده به غیر`, `سایر`), Jalali due date, 1-tap `علامت پرداخت` / `پرداخت شد` toggle, live unpaid/paid KPIs, and zero hard delete.
+  - Updated `src/v2/components/V2ModulesHub.tsx` and `src/v2/V2App.tsx` to open `V2PersonalFinanceView` natively inside `v2` (`subView === 'personal-finance'`).
+  - Added regression test `src/test/phase54V2PersonalFinanceView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.62 MB`, `no leaks found` (`215ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 12.04s`, `2628 modules`, **`V2App-qik4OKWU.js`: `165.48 kB` / `33.03 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`71` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=67 (>=28)`, `vitestCases=206 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase54` -> Exit `0` | **`25/25` files, `48/48` tests PASS (`5.58s`)**.

@@ -233,4 +233,8 @@
   - Created `src/v2/components/V2StaffView.tsx` with active staff/doctors tabs, 1-tap call links, and manager-only RBAC permission sheet confirming hard delete is blocked; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
   - Added `src/test/phase53V2StaffView.real.test.tsx` (**`24/24` files, `47/47 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.60 MB`), `BUILD=0` (`12.29s`, `2627 modules`, `V2App-BHlokVZT.js: 159.15 kB / 31.66 kB gzip`), `T-ENV-002` (`70` files, `0` skips), `T-ENV-003` (`66/205/4`).
-- **Next Exact Action**: Commit and push Phase 53 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 54 Native `V2PersonalFinanceView` (`MD-EVD-0066`, Continuity 066)**:
+  - Created `src/v2/components/V2PersonalFinanceView.tsx` isolated from clinic accounts (`minadent_v2_personal_finance_v1`) with categories (`اجاره مطب`/`اجاره منزل`/`قبوض`/`قسط شخصی`/`خرج‌شده به غیر`/`سایر`), due dates, 1-tap paid toggle, and live KPIs; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
+  - Added `src/test/phase54V2PersonalFinanceView.real.test.tsx` (**`25/25` files, `48/48 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.62 MB`), `BUILD=0` (`12.04s`, `2628 modules`, `V2App-qik4OKWU.js: 165.48 kB / 33.03 kB gzip`), `T-ENV-002` (`71` files, `0` skips), `T-ENV-003` (`67/206/4`).
+- **Next Exact Action**: Commit and push Phase 54 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

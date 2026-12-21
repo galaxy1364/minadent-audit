@@ -262,7 +262,12 @@ export default function V2App() {
   ]
 
   return (
-    <div dir="rtl" className="min-h-[100dvh] bg-[#F4F7F6] text-slate-900 font-sans pb-24" data-testid="v2-app-shell">
+    <div
+      dir="rtl"
+      className="h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-y-contain bg-[#F4F7F6] text-slate-900 font-sans pb-28"
+      style={{ WebkitOverflowScrolling: 'touch' }}
+      data-testid="v2-app-shell"
+    >
       {showOnboarding && <V2Onboarding onDone={() => setShowOnboarding(false)} />}
       {subView === 'modules' ? (
         <V2ModulesHub

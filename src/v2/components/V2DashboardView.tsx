@@ -507,7 +507,7 @@ export function V2DashboardView({
   )
 
   return (
-    <div data-testid="v2-dashboard-view" className="min-h-[100dvh] pb-28 overflow-y-visible">
+    <div data-testid="v2-dashboard-view" className="pb-6">
       {/* iOS 26 Liquid Glass Floating Header */}
       <header className="sticky top-0 z-30 bg-[#F4F7F6]/85 backdrop-blur-xl border-b border-white/70 shadow-[0_1px_0_rgba(15,23,42,0.06)] pt-[env(safe-area-inset-top)]">
         <div className="max-w-4xl mx-auto px-2 sm:px-3 h-15 py-2 flex items-center justify-between gap-2">

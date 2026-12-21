@@ -5,6 +5,8 @@ import {
   CalendarPlus,
   ChevronLeft,
   FlaskConical,
+  MessageSquare,
+  Phone,
   RefreshCw,
   Search,
   Stethoscope,
@@ -470,7 +472,7 @@ export function V2DashboardView({
             }}
             className="bg-white border border-slate-200/90 border-r-4 border-r-emerald-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
           >
-            <span className="text-xs font-bold text-slate-600 block">دریافتی امروز</span>
+            <span className="text-xs font-bold text-slate-600 block">دریافتی امروز (تومان)</span>
             <span className="text-xl font-black text-emerald-700 tabular-nums mt-0.5 block truncate">
               {formatCurrency(todayRevenue)}
             </span>
@@ -486,7 +488,7 @@ export function V2DashboardView({
               outstanding > 0 ? 'border-r-rose-500' : 'border-r-emerald-500'
             }`}
           >
-            <span className="text-xs font-bold text-slate-600 block">مطالبات باز</span>
+            <span className="text-xs font-bold text-slate-600 block">مطالبات باز (تومان)</span>
             <span
               className={`text-xl font-black tabular-nums mt-0.5 block truncate ${
                 outstanding > 0 ? 'text-rose-600' : 'text-emerald-700'
@@ -532,22 +534,53 @@ export function V2DashboardView({
             </div>
           </div>
 
-          {visibleCards.length === 0 ? (
+          {loading && visibleCards.length === 0 ? (
+            <div className="space-y-2" aria-label="در حال بارگذاری" data-testid="v2-dashboard-skeleton">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="bg-white border border-slate-200/90 border-r-[5px] border-r-slate-200 rounded-2xl p-3 animate-pulse"
+                >
+                  <div className="flex items-stretch justify-between gap-3">
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 w-32 bg-slate-200 rounded" />
+                      <div className="h-3 w-40 bg-slate-100 rounded" />
+                      <div className="h-3 w-28 bg-slate-100 rounded" />
+                    </div>
+                    <div className="w-[120px] space-y-2 pr-2.5 border-r border-slate-100">
+                      <div className="h-5 w-16 bg-slate-200 rounded-full mr-auto" />
+                      <div className="h-3 w-full bg-slate-100 rounded" />
+                      <div className="h-3 w-full bg-slate-100 rounded" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : visibleCards.length === 0 ? (
             <div className="bg-white border border-slate-200/90 rounded-2xl py-8 px-4 text-center">
               <p className="text-sm font-black text-slate-500">موردی ثبت نشده است</p>
             </div>
           ) : (
             <div className="space-y-2" data-testid="v2-dashboard-cards">
-              {visibleCards.map((card) => (
-                <button
+              {visibleCards.map((card) => {
+                const phone = (card.patient.phone || '').replace(/\s+/g, '')
+                const smsBody =
+                  card.balance > 0
+                    ? `سلام ${card.patientName} عزیز، یادآوری مانده حساب شما به مبلغ ${formatCurrency(card.balance)} تومان در مطب دندانپزشکی مینادنت.`
+                    : `سلام ${card.patientName} عزیز، یادآوری ویزیت شما در مطب دندانپزشکی مینادنت.`
+                return (
+                <div
                   key={card.key}
-                  type="button"
-                  onClick={() => {
-                    h.transition()
-                    onOpenPatient(card.patient)
-                  }}
-                  className={`w-full bg-white border border-slate-200/90 ${card.accentBar} hover:shadow-sm rounded-2xl p-3 text-right shadow-[0_1px_3px_rgba(15,23,42,0.04)] active:scale-[0.99] transition-all cursor-pointer touch-manipulation`}
+                  className={`w-full bg-white border border-slate-200/90 ${card.accentBar} hover:shadow-sm rounded-2xl p-3 text-right shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all`}
                 >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      h.transition()
+                      onOpenPatient(card.patient)
+                    }}
+                    className="w-full text-right active:scale-[0.99] transition-transform cursor-pointer touch-manipulation"
+                  >
                   <div className="flex items-stretch justify-between gap-3">
                     {/* Right Column: Name + Tooth + Procedure + Doctor + Date */}
                     <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
@@ -612,8 +645,41 @@ export function V2DashboardView({
                       </div>
                     </div>
                   </div>
-                </button>
-              ))}
+                  </button>
+
+                  {phone && (
+                    <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
+                      <a
+                        href={`tel:${phone}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          h.tap()
+                        }}
+                        className="flex-1 min-h-[38px] rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1.5 touch-manipulation"
+                      >
+                        <Phone size={14} />
+                        <span>تماس</span>
+                      </a>
+                      <a
+                        href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          h.tap()
+                        }}
+                        className={`flex-1 min-h-[38px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 touch-manipulation ${
+                          card.balance > 0
+                            ? 'bg-rose-50 hover:bg-rose-100 text-rose-700'
+                            : 'bg-sky-50 hover:bg-sky-100 text-sky-800'
+                        }`}
+                      >
+                        <MessageSquare size={14} />
+                        <span>{card.balance > 0 ? 'پیامک بدهی' : 'پیامک'}</span>
+                      </a>
+                    </div>
+                  )}
+                </div>
+                )
+              })}
             </div>
           )}
 

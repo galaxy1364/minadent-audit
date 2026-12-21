@@ -1299,3 +1299,18 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`64` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=60 (>=28)`, `vitestCases=198 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase47` -> Exit `0` | **`18/18` files, `40/40` tests PASS (`3.63s`)**.
+
+---
+
+## `MD-EVD-0060` — Phase 48: Cohesive Native `v2` Home Routing & Safe `/classic` Overflow Link (`2026-12-21T20:24:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/V2App.tsx`: Replaced all remaining legacy home redirects (`navigateLegacy('/appointments')`, `navigateLegacy('/treatments')`, `navigateLegacy('/billing')`) across the hero CTA, 4 quick-create actions, 2×2 KPI cards, and today queue buttons with native `v2` navigation (`setActiveTab('appointments')`, `setSubView('treatments')`, `setActiveTab('billing')`). Fixed overflow menu **`نمای کلاسیک`** to navigate to **`/classic`** instead of looping back to `/`.
+  - Added regression test `src/test/phase48V2CohesiveHomeRouting.real.test.tsx` (2 tests — caught 5 additional KPI/queue legacy redirects during verification!).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.55 MB`, `no leaks found` (`196ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.16s`, `2623 modules`, **`V2App-dZ1onZGK.js`: `138.82 kB` / `27.77 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`65` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=61 (>=28)`, `vitestCases=200 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase48` -> Exit `0` | **`19/19` files, `42/42` tests PASS**; `phase48` re-run after fixing all 5 KPI/queue redirects -> **`2/2 PASS` (`1.03s`)**.

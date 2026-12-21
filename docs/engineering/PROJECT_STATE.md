@@ -209,4 +209,8 @@
   - Replaced `/billing` redirect in `V2PatientProfile.tsx` **`دریافت وجه`** with an inline `V2Sheet` pre-filled with the exact owed balance (`createPayment()` + `onReload()` in `V2App.tsx`) and added 1-tap **`پیامک وضعیت حساب`** (`sms:`).
   - Added `src/test/phase47V2InlinePatientPayment.real.test.tsx` (`2/2 PASS`; combined v2 suite **`18/18` files, `40/40 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.54 MB`), `BUILD=0` (`11.56s`, `2623 modules`, `V2App-D3QfpMQh.js: 138.83 kB / 27.77 kB gzip`), `T-ENV-002` (`64` files, `0` skips), `T-ENV-003` (`60/198/4`).
-- **Next Exact Action**: Commit and push Phase 47 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 48 Cohesive Native `v2` Home Routing & Safe `/classic` Link (`MD-EVD-0060`, Continuity 060)**:
+  - Replaced all 9 remaining legacy home redirects in `src/v2/V2App.tsx` (hero CTA, 4 quick actions, 2×2 KPI cards, today queue buttons) with native `v2` tabs/subViews and fixed overflow menu **`نمای کلاسیک`** to target **`/classic`**.
+  - Added `src/test/phase48V2CohesiveHomeRouting.real.test.tsx` (`2/2 PASS`; milestone **`200` Vitest cases!**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.55 MB`), `BUILD=0` (`9.16s`, `2623 modules`, `V2App-dZ1onZGK.js: 138.82 kB / 27.77 kB gzip`), `T-ENV-002` (`65` files, `0` skips), `T-ENV-003` (`61/200/4`).
+- **Next Exact Action**: Commit and push Phase 48 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

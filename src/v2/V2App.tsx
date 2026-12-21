@@ -198,7 +198,7 @@ export default function V2App() {
       { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} className="text-pink-600" />, onSelect: () => setSubView('lab') },
       { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} className="text-cyan-600" />, onSelect: () => setSubView('implants') },
       { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} className="text-orange-600" />, onSelect: () => navigateLegacy('/reminders') },
-      { id: 'classic', label: 'نمای قبلی', icon: <ArrowUpRight size={18} className="text-slate-500" />, onSelect: () => navigateLegacy('/'), dividerBefore: true },
+      { id: 'classic', label: 'نمای کلاسیک', icon: <ArrowUpRight size={18} className="text-slate-500" />, onSelect: () => navigateLegacy('/classic'), dividerBefore: true },
     ],
     [pendingCheques, activeLabs],
   )
@@ -399,7 +399,7 @@ export default function V2App() {
               </div>
               <button
                 type="button"
-                onClick={() => navigateLegacy('/appointments')}
+                onClick={() => setActiveTab('appointments')}
                 className="shrink-0 min-h-[44px] px-4 rounded-xl bg-white text-teal-900 hover:bg-teal-50 text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
               >
                 <Plus size={18} />
@@ -411,9 +411,9 @@ export default function V2App() {
             <div className="grid grid-cols-4 gap-2">
               {[
                 { id: 'new-patient', label: 'بیمار', icon: <Users size={19} />, onClick: () => setActiveTab('patients') },
-                { id: 'new-appt', label: 'نوبت', icon: <Calendar size={19} />, onClick: () => navigateLegacy('/appointments') },
-                { id: 'new-trt', label: 'درمان', icon: <Stethoscope size={19} />, onClick: () => navigateLegacy('/treatments') },
-                { id: 'new-pay', label: 'پرداخت', icon: <Wallet size={19} />, onClick: () => navigateLegacy('/billing') },
+                { id: 'new-appt', label: 'نوبت', icon: <Calendar size={19} />, onClick: () => setActiveTab('appointments') },
+                { id: 'new-trt', label: 'درمان', icon: <Stethoscope size={19} />, onClick: () => setSubView('treatments') },
+                { id: 'new-pay', label: 'پرداخت', icon: <Wallet size={19} />, onClick: () => setActiveTab('billing') },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -445,7 +445,7 @@ export default function V2App() {
                 hint={`${toPersianDigits(pendingCheques)} چک در جریان`}
                 icon={<Clock size={18} />}
                 tone="amber"
-                onClick={() => navigateLegacy('/appointments')}
+                onClick={() => setActiveTab('appointments')}
               />
               <V2StatCard
                 label="دریافتی امروز"
@@ -453,7 +453,7 @@ export default function V2App() {
                 hint="تومان"
                 icon={<Wallet size={18} />}
                 tone="slate"
-                onClick={() => navigateLegacy('/billing')}
+                onClick={() => setActiveTab('billing')}
               />
               <V2StatCard
                 label="مطالبات باز"
@@ -461,7 +461,7 @@ export default function V2App() {
                 hint="تومان"
                 icon={<FileCheck2 size={18} />}
                 tone={outstanding > 0 ? 'rose' : 'teal'}
-                onClick={() => navigateLegacy('/billing')}
+                onClick={() => setActiveTab('billing')}
               />
             </div>
 
@@ -472,7 +472,7 @@ export default function V2App() {
                   <h2 className="text-[15px] font-extrabold text-slate-900">صف ویزیت امروز</h2>
                   <button
                     type="button"
-                    onClick={() => navigateLegacy('/appointments')}
+                    onClick={() => setActiveTab('appointments')}
                     className="min-h-[44px] px-2 text-xs font-bold text-teal-700 hover:text-teal-900 cursor-pointer touch-manipulation"
                   >
                     مشاهده همه
@@ -506,7 +506,7 @@ export default function V2App() {
                   title="نوبتی در این بخش نیست"
                   description="برای شروع پذیرش، اولین نوبت امروز را ثبت کنید."
                   actionLabel="ثبت نوبت جدید"
-                  onAction={() => navigateLegacy('/appointments')}
+                  onAction={() => setActiveTab('appointments')}
                 />
               ) : (
                 <div className="divide-y divide-slate-100">

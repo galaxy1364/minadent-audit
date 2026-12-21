@@ -4,7 +4,6 @@ import {
   ShieldCheck,
   HardDrive,
   Settings,
-  ArrowUpRight,
   Lock,
   HelpCircle,
 } from 'lucide-react'
@@ -142,12 +141,6 @@ export function V2SettingsView({
               title="تنظیمات و پشتیبان‌گیری"
               subtitle="مشخصات مطب، تعرفه و خروجی"
               onClick={() => onOpenLegacyRoute('/settings')}
-            />
-            <MenuRow
-              icon={<ArrowUpRight size={18} />}
-              title="نمای کلاسیک"
-              subtitle="بازگشت به پوسته قبلی"
-              onClick={() => onOpenLegacyRoute('/classic')}
             />
           </V2Card>
         </div>

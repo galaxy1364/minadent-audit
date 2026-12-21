@@ -213,4 +213,8 @@
   - Replaced all 9 remaining legacy home redirects in `src/v2/V2App.tsx` (hero CTA, 4 quick actions, 2×2 KPI cards, today queue buttons) with native `v2` tabs/subViews and fixed overflow menu **`نمای کلاسیک`** to target **`/classic`**.
   - Added `src/test/phase48V2CohesiveHomeRouting.real.test.tsx` (`2/2 PASS`; milestone **`200` Vitest cases!**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.55 MB`), `BUILD=0` (`9.16s`, `2623 modules`, `V2App-dZ1onZGK.js: 138.82 kB / 27.77 kB gzip`), `T-ENV-002` (`65` files, `0` skips), `T-ENV-003` (`61/200/4`).
-- **Next Exact Action**: Commit and push Phase 48 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 49 Sole Unified Shell Lock (`MD-EVD-0061`, Continuity 061)**:
+  - Retired the old dashboard shell switcher completely: removed `نمای کلاسیک` from `V2App.tsx` and `V2SettingsView.tsx`, removed `path="/classic"` from `Layout.tsx`, and routed `#/classic` straight into `V2App` (specialized sub-modules from `V2ModulesHub`/`V2SettingsView` remain reachable).
+  - Added `src/test/phase49V2SoleShellLock.real.test.tsx` and updated `phase42`/`phase48` (`20/20` files, **`43/43 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.55 MB`), `BUILD=0` (`12.04s`, `2623 modules`, `V2App-BjRTKPsl.js: 138.53 kB / 27.68 kB gzip`), `T-ENV-002` (`66` files, `0` skips), `T-ENV-003` (`62/201/4`).
+- **Next Exact Action**: Commit and push Phase 49 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

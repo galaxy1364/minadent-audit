@@ -2130,13 +2130,15 @@ export function Layout() {
     return <AppLockScreen onUnlock={() => setLocked(false)} />
   }
 
-  // Clean calm v2 UI shell as default landing view (`/` / empty hash / `#/v2`).
-  // Deep routes (e.g. `#/settings`, `#/reports`) and `#/classic` open the classic shell.
+  // Sole unified MinaDental shell (`V2App`). Empty hash, `#/`, `#/v2`, and legacy `#/classic`
+  // all render V2App so there is no second/old dashboard shell. Specialized sub-modules opened
+  // from V2ModulesHub / V2SettingsView (e.g. `#/reminders`, `#/sms`, `#/settings`) stay reachable.
   const isV2DefaultRoute =
     currentHash === '' ||
     currentHash === '#' ||
     currentHash === '#/' ||
-    currentHash.startsWith('#/v2')
+    currentHash.startsWith('#/v2') ||
+    currentHash.startsWith('#/classic')
   if (isV2DefaultRoute) {
     return (
       <React.Suspense
@@ -2207,14 +2209,6 @@ export function Layout() {
         <Routes>
           <Route
             path="/"
-            element={
-              <LL path="/">
-                <Dashboard />
-              </LL>
-            }
-          />
-          <Route
-            path="/classic"
             element={
               <LL path="/">
                 <Dashboard />

@@ -1314,3 +1314,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`65` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=61 (>=28)`, `vitestCases=200 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase48` -> Exit `0` | **`19/19` files, `42/42` tests PASS**; `phase48` re-run after fixing all 5 KPI/queue redirects -> **`2/2 PASS` (`1.03s`)**.
+
+---
+
+## `MD-EVD-0061` — Phase 49: Retire Old Dashboard Shell Completely (`V2App` Sole Shell Lock) (`2026-12-21T20:32:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/V2App.tsx`: Removed `نمای کلاسیک` overflow menu item and unused `ArrowUpRight` import.
+  - `src/v2/components/V2SettingsView.tsx`: Removed `نمای کلاسیک` row and unused `ArrowUpRight` import.
+  - `src/components/Layout.tsx`: Removed `path="/classic"` Dashboard route and redirected `#/classic` straight into `V2App`, making `V2App` the sole shell (while preserving specialized sub-modules launched from `V2ModulesHub`/`V2SettingsView`).
+  - Updated `src/test/phase42V2DefaultRouteAndClassicLink.real.test.tsx`, `src/test/phase48V2CohesiveHomeRouting.real.test.tsx`, and added `src/test/phase49V2SoleShellLock.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.55 MB`, `no leaks found` (`240ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 12.04s`, `2623 modules`, **`V2App-BjRTKPsl.js`: `138.53 kB` / `27.68 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`66` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=62 (>=28)`, `vitestCases=201 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase49` -> Exit `0` | **`20/20` files, `43/43` tests PASS (`4.02s`)**.

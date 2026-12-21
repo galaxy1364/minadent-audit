@@ -11,7 +11,6 @@ import {
   Anchor,
   Bell,
   FileCheck2,
-  ArrowUpRight,
   Clock,
   RefreshCw,
 } from 'lucide-react'
@@ -198,7 +197,6 @@ export default function V2App() {
       { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} className="text-pink-600" />, onSelect: () => setSubView('lab') },
       { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} className="text-cyan-600" />, onSelect: () => setSubView('implants') },
       { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} className="text-orange-600" />, onSelect: () => navigateLegacy('/reminders') },
-      { id: 'classic', label: 'نمای کلاسیک', icon: <ArrowUpRight size={18} className="text-slate-500" />, onSelect: () => navigateLegacy('/classic'), dividerBefore: true },
     ],
     [pendingCheques, activeLabs],
   )

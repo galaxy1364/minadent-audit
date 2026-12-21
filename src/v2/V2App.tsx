@@ -18,6 +18,7 @@ import {
 import {
   fetchAppointments,
   fetchCheques,
+  fetchDoctors,
   fetchImplantCases,
   fetchLabOrders,
   fetchPatients,
@@ -32,6 +33,7 @@ import { subscribeSync } from '../lib/sync'
 import type {
   AppointmentWithRelations,
   Cheque,
+  Doctor,
   ImplantCase,
   LabOrder,
   Patient,
@@ -89,6 +91,7 @@ export default function V2App() {
   const [treatments, setTreatments] = useState<Treatment[]>([])
   const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
   const [cheques, setCheques] = useState<Cheque[]>([])
+  const [doctors, setDoctors] = useState<Doctor[]>([])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [outstanding, setOutstanding] = useState(0)
@@ -108,7 +111,7 @@ export default function V2App() {
 
   const loadData = useCallback(async () => {
     try {
-      const [p, a, pay, trt, impl, labs, chq, plans] = await Promise.all([
+      const [p, a, pay, trt, impl, labs, chq, plans, docs] = await Promise.all([
         fetchPatients(),
         fetchAppointments(),
         fetchPayments(),
@@ -117,6 +120,7 @@ export default function V2App() {
         fetchLabOrders(),
         fetchCheques(),
         fetchPaymentPlans().catch((): PaymentPlanWithRelations[] => []),
+        fetchDoctors().catch((): Doctor[] => []),
       ])
       setPatients(p)
       setAppointments(a)
@@ -126,6 +130,7 @@ export default function V2App() {
       setLabOrders(labs)
       setCheques(chq)
       setPaymentPlans(plans)
+      setDoctors(docs)
       setOutstanding(calcAllPatientBalances(pay, trt, impl).totalOutstanding)
     } catch (err) {
       console.error('[v2] Failed to load dashboard data:', err)
@@ -296,6 +301,7 @@ export default function V2App() {
           cheques={cheques}
           labOrders={labOrders}
           implantCases={implantCases}
+          doctors={doctors}
           onBack={() => setSelectedPatient(null)}
           onOpenLegacyRoute={navigateLegacy}
         />

@@ -10,10 +10,11 @@ import {
   FileText,
   ArrowUpRight,
   AlertTriangle,
+  History,
 } from 'lucide-react'
 import { calcPatientBalance } from '../../lib/finance'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
-import type { Cheque, ImplantCase, LabOrder, Patient, Payment, Treatment } from '../../types'
+import type { Cheque, Doctor, ImplantCase, LabOrder, Patient, Payment, Treatment } from '../../types'
 import {
   V2ActionMenu,
   V2Card,
@@ -24,6 +25,7 @@ import {
   type V2ActionMenuItem,
 } from './V2Primitives'
 import { V2PalmerTooth } from './V2PalmerTooth'
+import { buildPatientRunningHistory } from './V2PatientHistory'
 
 const TRT_STATUS: Record<string, { label: string; cls: string }> = {
   planned: { label: 'طرح', cls: 'bg-sky-50 text-sky-700' },
@@ -48,7 +50,7 @@ const CHQ_STATUS: Record<string, { label: string; cls: string }> = {
   cancelled: { label: 'لغو', cls: 'bg-slate-100 text-slate-600' },
 }
 
-type ProfileTab = 'clinical' | 'finance' | 'lab'
+type ProfileTab = 'clinical' | 'history' | 'finance' | 'lab'
 
 interface DetailSheetState {
   title: string
@@ -62,6 +64,7 @@ export function V2PatientProfile({
   cheques,
   labOrders,
   implantCases,
+  doctors = [],
   onBack,
   onOpenLegacyRoute,
 }: {
@@ -71,6 +74,7 @@ export function V2PatientProfile({
   cheques: Cheque[]
   labOrders: LabOrder[]
   implantCases: ImplantCase[]
+  doctors?: Doctor[]
   onBack: () => void
   onOpenLegacyRoute: (route: string) => void
 }) {
@@ -103,6 +107,11 @@ export function V2PatientProfile({
   const balance = useMemo(
     () => calcPatientBalance(pPayments, pTreatments, pImplants),
     [pPayments, pTreatments, pImplants],
+  )
+
+  const runningHistory = useMemo(
+    () => buildPatientRunningHistory(pTreatments, pPayments, pImplants, doctors),
+    [pTreatments, pPayments, pImplants, doctors],
   )
 
   // Manus-style calm overflow menu instead of 8 crowded header buttons
@@ -223,8 +232,9 @@ export function V2PatientProfile({
           onChange={setTab}
           options={[
             { id: 'clinical', label: 'پرونده', count: pTreatments.length },
+            { id: 'history', label: 'تاریخچه', count: runningHistory.length },
             { id: 'finance', label: 'مالی', count: pPayments.length + pCheques.length },
-            { id: 'lab', label: 'لابراتوار و ایمپلنت', count: pLabs.length + pImplants.length },
+            { id: 'lab', label: 'لابراتوار', count: pLabs.length + pImplants.length },
           ]}
         />
 
@@ -310,7 +320,55 @@ export function V2PatientProfile({
           </div>
         )}
 
-        {/* Tab 2: Finance */}
+        {/* Tab 2: Complete Chronological Running-Balance History */}
+        {tab === 'history' && (
+          <V2Card padding="p-0 overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-extrabold text-slate-900">تاریخچه کامل کارها و مالی</h2>
+              <span className="text-xs font-bold text-slate-500 tabular-nums">
+                {toPersianDigits(runningHistory.length)} مورد
+              </span>
+            </div>
+            {runningHistory.length === 0 ? (
+              <V2EmptyState icon={<History size={22} />} title="سابقه‌ای ثبت نشده است" />
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {runningHistory.map((row) => {
+                  const isPay = row.kind === 'payment'
+                  const rb = row.runningBalance
+                  const rbLabel = rb > 0 ? 'بدهکار' : rb < 0 ? 'بستانکار' : 'تسویه'
+                  const rbCls = rb > 0 ? 'text-rose-600' : rb < 0 ? 'text-emerald-700' : 'text-teal-800'
+                  return (
+                    <div key={row.id} className="px-3.5 py-3 space-y-1.5" data-testid="v2-history-row">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {row.toothNumber && <V2PalmerTooth tooth={row.toothNumber} />}
+                          <p className="text-sm font-bold text-slate-900 truncate">{row.title}</p>
+                        </div>
+                        <span
+                          className={`shrink-0 text-sm font-extrabold tabular-nums ${
+                            isPay ? 'text-emerald-700' : 'text-slate-900'
+                          }`}
+                        >
+                          {isPay ? '−' : '+'} {formatCurrency(row.amount)} ت
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-500 space-y-0.5">
+                        <p>پزشک: {row.doctorName}</p>
+                        <p>{row.dateIso ? toJalaliStringPretty(row.dateIso) : 'بدون تاریخ'}</p>
+                        <p className={`font-bold tabular-nums ${rbCls}`}>
+                          مانده آن زمان ({rbLabel}): {formatCurrency(Math.abs(rb))} تومان
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </V2Card>
+        )}
+
+        {/* Tab 3: Finance */}
         {tab === 'finance' && (
           <div className="space-y-3">
             <V2Card padding="p-0 overflow-hidden">

@@ -1180,3 +1180,21 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`57` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=53 (>=28)`, `vitestCases=185 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30* ... src/test/phase40*` -> Exit `0` | **`27/27 PASS` (`5.45s`)**.
+
+---
+
+## `MD-EVD-0053` — Phase 41: Chronological Running-Balance Patient History Ledger (`تاریخچه کامل کارها و مالی`) (`2026-12-21T19:40:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2PatientHistory.ts`: Pure `buildPatientRunningHistory(treatments, payments, implantCases, doctors)` helper computing exact chronological running balance oldest→newest (treatments, implant cases with surgical flags, counted payments) and returning newest→oldest entries with treating doctor name, Palmer tooth code, Jalali date, item delta, and `runningBalance`.
+  - Updated `src/v2/components/V2PatientProfile.tsx`: Added 4th tab **`تاریخچه`** (`پرونده`, `تاریخچه`, `مالی`, `لابراتوار`) rendering every stacked entry with `V2PalmerTooth`, doctor name, Jalali date, item amount (`+`/`−`), and **`مانده آن زمان`** color-coded `بدهکار`/`بستانکار`/`تسویه`.
+  - Updated `src/v2/V2App.tsx`: Loads `fetchDoctors()` and passes `doctors` into `V2PatientProfile`.
+  - Updated `src/test/phase31V2PatientsAndProfile.real.test.tsx`: Updated tab assertion from `لابراتوار و ایمپلنت` to `تاریخچه` / `لابراتوار`.
+  - Added regression test `src/test/phase41V2RunningBalanceHistory.real.test.tsx` verifying exact running balance math (`5,000,000` owed → partial payment → second treatment → implant with `کشیدن`/`پودر استخوان` → overpayment `-1,000,000` `بستانکار`).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.48 MB`, `no leaks found` (`2.03s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`11.64s`, `2623 modules`, **`V2App-Byz_DdiI.js`: `122.25 kB` / `24.55 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`58` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=54 (>=28)`, `vitestCases=186 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30* ... src/test/phase41*` -> Exit `0` | **`12/12` files, `28/28` tests PASS (`8.97s`)**.

@@ -62,8 +62,9 @@ describe('Phase 31 — v2 Patients List & Calm Profile (Manus Menu + Bidi Safety
     expect(html).toContain('تسویه:')
     expect(html).toContain('دریافت وجه')
     expect(html).toContain('پرونده')
+    expect(html).toContain('تاریخچه')
     expect(html).toContain('مالی')
-    expect(html).toContain('لابراتوار و ایمپلنت')
+    expect(html).toContain('لابراتوار')
   })
 
   it('keeps Phase 31 v2 files free of sub-12px fonts and specificity overrides', () => {

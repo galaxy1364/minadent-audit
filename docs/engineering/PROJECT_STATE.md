@@ -178,4 +178,9 @@
   - Applied live Iranian software research (`لبخند`, `اکسیر`, `ایمنشی`, `همکارسافت`): added doctor filter + 1-tap `تماس` / `پیامک یادآوری` in `V2AppointmentsView.tsx`, and **Implant Passport** (`قطر × طول`, `LOT`, `گارانتی`) in `V2LabImplantsView.tsx`.
   - Added `src/test/phase40V2IranianBenchmark.real.test.tsx` (`2/2 PASS`; combined v2 suite **`27/27 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.47 MB`), `BUILD=0` (`9.16s`, `V2App: 118.82 kB / 23.58 kB gzip`), `T-ENV-002` (`57` files, `0` skips), `T-ENV-003` (`53/185/4`).
-- **Next Exact Action**: Commit, push Phase 40 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.
+- **Phase 41 Chronological Running-Balance Patient History (`MD-EVD-0053`, Continuity 053)**:
+  - Created `src/v2/components/V2PatientHistory.ts` (`buildPatientRunningHistory`) computing exact chronological running balance oldest→newest (treatments, implants with surgical flags, counted payments) and returning newest→oldest.
+  - Added 4th tab **`تاریخچه`** in `src/v2/components/V2PatientProfile.tsx` showing `V2PalmerTooth`, doctor name, Jalali date, item amount (`+`/`−`), and **`مانده آن زمان`** color-coded `بدهکار`/`بستانکار`/`تسویه`; wired `fetchDoctors()` in `src/v2/V2App.tsx`.
+  - Updated `src/test/phase31V2PatientsAndProfile.real.test.tsx` and added `src/test/phase41V2RunningBalanceHistory.real.test.tsx` (combined v2 suite **`12/12` files, `28/28 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.48 MB`), `BUILD=0` (`11.64s`, `2623 modules`, `V2App-Byz_DdiI.js: 122.25 kB / 24.55 kB gzip`), `T-ENV-002` (`58` files, `0` skips), `T-ENV-003` (`54/186/4`).
+- **Next Exact Action**: Commit and push Phase 41 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, verify `HTTP=200`, and confirm with the user whether to make `v2` the default `/` landing view.

@@ -1379,3 +1379,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`69` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=65 (>=28)`, `vitestCases=204 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase52` -> Exit `0` | **`23/23` files, `46/46` tests PASS (`4.42s`)**.
+
+---
+
+## `MD-EVD-0065` — Phase 53: Native `V2StaffView` (Staff, Doctors & Strict RBAC Permission Summary) (`2026-12-21T20:48:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2StaffView.tsx`: Calm native `v2` view for active staff and doctors with 1-tap `tel:` call links, clear manager vs restricted permission badges (`canEditAnyFinancialOrDuplicateRecord`), and a permission summary `V2Sheet` explicitly confirming hard delete is blocked (`مسدود (فقط بایگانی)`) and financial/duplicate edits are manager-only (`فقط مدیر`).
+  - Updated `src/v2/components/V2ModulesHub.tsx` and `src/v2/V2App.tsx` (loads `fetchStaff().catch(() => [])`) to open `V2StaffView` natively inside `v2` (`subView === 'staff'`).
+  - Added regression test `src/test/phase53V2StaffView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.60 MB`, `no leaks found` (`218ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 12.29s`, `2627 modules`, **`V2App-BHlokVZT.js`: `159.15 kB` / `31.66 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`70` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=66 (>=28)`, `vitestCases=205 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase53` -> Exit `0` | **`24/24` files, `47/47` tests PASS (`5.59s`)**.

@@ -229,4 +229,8 @@
   - Created `src/v2/components/V2SmsHubView.tsx` with 5 one-tap ready Persian templates (auto-filling exact live balance for debt reminders), searchable patient picker, editable preview, and direct `sms:` launch; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
   - Added `src/test/phase52V2SmsHubView.real.test.tsx` (**`23/23` files, `46/46 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.59 MB`), `BUILD=0` (`11.99s`, `2626 modules`, `V2App-dy8Ctwqv.js: 155.05 kB / 31.02 kB gzip`), `T-ENV-002` (`69` files, `0` skips), `T-ENV-003` (`65/204/4`).
-- **Next Exact Action**: Commit and push Phase 52 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 53 Native `V2StaffView` (`MD-EVD-0065`, Continuity 065)**:
+  - Created `src/v2/components/V2StaffView.tsx` with active staff/doctors tabs, 1-tap call links, and manager-only RBAC permission sheet confirming hard delete is blocked; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
+  - Added `src/test/phase53V2StaffView.real.test.tsx` (**`24/24` files, `47/47 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.60 MB`), `BUILD=0` (`12.29s`, `2627 modules`, `V2App-BHlokVZT.js: 159.15 kB / 31.66 kB gzip`), `T-ENV-002` (`70` files, `0` skips), `T-ENV-003` (`66/205/4`).
+- **Next Exact Action**: Commit and push Phase 53 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

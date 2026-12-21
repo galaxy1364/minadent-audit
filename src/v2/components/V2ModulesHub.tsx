@@ -14,7 +14,7 @@ import {
 import { toPersianDigits } from '../../lib/persianDate'
 import { V2PageHeader } from './V2Primitives'
 
-export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders' | 'doctor-shares' | 'sms'
+export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders' | 'doctor-shares' | 'sms' | 'staff'
 
 /**
  * Dedicated Modules Launcher — completely separate from Settings!
@@ -83,7 +83,7 @@ export function V2ModulesHub({
       title: 'پرسنل',
       subtitle: 'نقش و دسترسی',
       icon: <Users size={26} className="text-indigo-600" />,
-      onClick: () => onOpenLegacyRoute('/staff'),
+      onClick: () => onOpenV2SubView('staff'),
     },
     {
       id: 'personal-finance',

@@ -23,6 +23,7 @@ import {
   fetchPatients,
   fetchPaymentPlans,
   fetchPayments,
+  fetchStaff,
   fetchTreatments,
 } from '../lib/api'
 import { clinicLocalDate } from '../lib/clinicDate'
@@ -38,6 +39,7 @@ import type {
   Patient,
   Payment,
   PaymentPlanWithRelations,
+  Staff,
   Treatment,
 } from '../types'
 import {
@@ -61,6 +63,7 @@ import { V2ModulesHub, type V2SubViewKey } from './components/V2ModulesHub'
 import { V2RemindersView } from './components/V2RemindersView'
 import { V2DoctorSharesView } from './components/V2DoctorSharesView'
 import { V2SmsHubView } from './components/V2SmsHubView'
+import { V2StaffView } from './components/V2StaffView'
 import { V2Onboarding, V2_ONBOARDING_STORAGE_KEY } from './components/V2Onboarding'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
@@ -94,6 +97,7 @@ export default function V2App() {
   const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
   const [cheques, setCheques] = useState<Cheque[]>([])
   const [doctors, setDoctors] = useState<Doctor[]>([])
+  const [staff, setStaff] = useState<Staff[]>([])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [outstanding, setOutstanding] = useState(0)
@@ -113,7 +117,7 @@ export default function V2App() {
 
   const loadData = useCallback(async () => {
     try {
-      const [p, a, pay, trt, impl, labs, chq, plans, docs] = await Promise.all([
+      const [p, a, pay, trt, impl, labs, chq, plans, docs, stf] = await Promise.all([
         fetchPatients(),
         fetchAppointments(),
         fetchPayments(),
@@ -123,6 +127,7 @@ export default function V2App() {
         fetchCheques(),
         fetchPaymentPlans().catch((): PaymentPlanWithRelations[] => []),
         fetchDoctors().catch((): Doctor[] => []),
+        fetchStaff().catch((): Staff[] => []),
       ])
       setPatients(p)
       setAppointments(a)
@@ -133,6 +138,7 @@ export default function V2App() {
       setCheques(chq)
       setPaymentPlans(plans)
       setDoctors(docs)
+      setStaff(stf)
       setOutstanding(calcAllPatientBalances(pay, trt, impl).totalOutstanding)
     } catch (err) {
       console.error('[v2] Failed to load dashboard data:', err)
@@ -267,6 +273,12 @@ export default function V2App() {
           onBack={() => setSubView(null)}
           onOpenV2SubView={(view) => setSubView(view)}
           onOpenLegacyRoute={navigateLegacy}
+        />
+      ) : subView === 'staff' ? (
+        <V2StaffView
+          staff={staff}
+          doctors={doctors}
+          onBack={() => setSubView(null)}
         />
       ) : subView === 'sms' ? (
         <V2SmsHubView

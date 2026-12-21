@@ -252,4 +252,8 @@
   - Added 1-tap **`خروجی اکسل فارسی`** button in `V2BillingView.tsx` wired to CWE-1236-protected `downloadUtf8BomCsv()` covering `پرداخت‌ها`, `چک‌ها`, `اقساط`, and `بدهکاران`.
   - Added `src/test/phase58V2BillingExcelExport.real.test.tsx` (`6/6` billing suites, `11/11 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.64 MB`), `BUILD=0` (`9.60s`, `2629 modules`, `V2App-CmmPVnZe.js: 171.31 kB / 34.08 kB gzip`), `T-ENV-002` (`74` files, `0` skips), `T-ENV-003` (`70/210/4`).
-- **Next Exact Action**: Commit and push Phase 58 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 59 Safe UTF-8 BOM Patient History Export (`MD-EVD-0071`, Continuity 071)**:
+  - Added 1-tap **`خروجی اکسل تاریخچه بیمار`** button inside the `تاریخچه` tab of `V2PatientProfile.tsx` exporting exact chronological running-balance history (`تاریخ`, `نوع`, `شرح`, `دندان`, `پزشک`, `مبلغ`, `مانده آن زمان`, `وضعیت آن زمان`).
+  - Added `src/test/phase59V2PatientHistoryExport.real.test.tsx` (`5/5` profile suites, `9/9 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.65 MB`), `BUILD=0` (`9.45s`, `2629 modules`, `V2App-CiFcWsrW.js: 172.18 kB / 34.26 kB gzip`), `T-ENV-002` (`75` files, `0` skips), `T-ENV-003` (`71/211/4`).
+- **Next Exact Action**: Commit and push Phase 59 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

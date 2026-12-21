@@ -1474,3 +1474,18 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`74` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=70 (>=28)`, `vitestCases=210 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase58 phase32 phase35 phase36 phase43 phase46` -> Exit `0` | **`6/6` files, `11/11` tests PASS (`1.88s`)**.
+
+---
+
+## `MD-EVD-0071` — Phase 59: Safe UTF-8 BOM Persian Excel/CSV Export of Patient History (`مانده آن زمان`) (`2026-12-21T21:29:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2PatientProfile.tsx`: Added 1-tap **`خروجی اکسل تاریخچه بیمار`** button inside the `تاریخچه` tab header using CWE-1236-protected `downloadUtf8BomCsv()` (`src/lib/csvExport.ts`), exporting each chronological row (`تاریخ`, `نوع`, `شرح`, `دندان`, `پزشک`, `مبلغ (تومان)`, `مانده آن زمان`, `وضعیت آن زمان`).
+  - Added regression test `src/test/phase59V2PatientHistoryExport.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2PatientProfile.tsx src/test/phase59V2PatientHistoryExport.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.65 MB`, `no leaks found` (`211ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.45s`, `2629 modules`, **`V2App-CiFcWsrW.js`: `172.18 kB` / `34.26 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`75` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=71 (>=28)`, `vitestCases=211 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase59 phase41 phase47 phase56 phase31` -> Exit `0` | **`5/5` files, `9/9` tests PASS (`1.75s`)**.

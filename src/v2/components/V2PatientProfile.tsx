@@ -12,9 +12,11 @@ import {
   AlertTriangle,
   History,
   MessageSquare,
+  Download,
 } from 'lucide-react'
 import { createPayment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
+import { downloadUtf8BomCsv } from '../../lib/csvExport'
 import { calcPatientBalance } from '../../lib/finance'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { Cheque, Doctor, ImplantCase, LabOrder, Patient, Payment, Treatment } from '../../types'
@@ -418,9 +420,36 @@ export function V2PatientProfile({
           <V2Card padding="p-0 overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold text-slate-900">تاریخچه کامل کارها و مالی</h2>
-              <span className="text-xs font-bold text-slate-500 tabular-nums">
-                {toPersianDigits(runningHistory.length)} مورد
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-500 tabular-nums">
+                  {toPersianDigits(runningHistory.length)} مورد
+                </span>
+                {runningHistory.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label="خروجی اکسل تاریخچه بیمار"
+                    onClick={() =>
+                      downloadUtf8BomCsv(
+                        `minadent-history-${patient.file_number || patient.id}`,
+                        ['تاریخ', 'نوع', 'شرح', 'دندان', 'پزشک', 'مبلغ (تومان)', 'مانده آن زمان', 'وضعیت آن زمان'],
+                        runningHistory.map((row) => [
+                          row.dateIso,
+                          row.kind === 'payment' ? 'پرداخت' : row.kind === 'implant' ? 'ایمپلنت' : 'درمان',
+                          row.title,
+                          row.toothNumber || '',
+                          row.doctorName,
+                          row.kind === 'payment' ? -row.amount : row.amount,
+                          row.runningBalance,
+                          row.runningBalance > 0 ? 'بدهکار' : row.runningBalance < 0 ? 'بستانکار' : 'تسویه',
+                        ]),
+                      )
+                    }
+                    className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-teal-800 flex items-center justify-center cursor-pointer touch-manipulation"
+                  >
+                    <Download size={17} />
+                  </button>
+                )}
+              </div>
             </div>
             {runningHistory.length === 0 ? (
               <V2EmptyState icon={<History size={22} />} title="سابقه‌ای ثبت نشده است" />

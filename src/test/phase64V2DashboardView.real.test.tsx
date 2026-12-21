@@ -133,11 +133,13 @@ describe('Phase 64 — Professional card-based V2DashboardView', () => {
 
     expect(screen.getByText('امیرحسین مرادی')).toBeTruthy()
     expect(screen.getByTestId('v2-palmer-tooth')).toBeTruthy()
-    expect(screen.getByText('روکش زیرکونیا')).toBeTruthy()
-    expect(screen.getByText('دکتر مهدی امیری')).toBeTruthy()
-    expect(screen.getByText('مبلغ')).toBeTruthy()
-    expect(screen.getByText('پرداخت‌شده')).toBeTruthy()
-    expect(screen.getByText('مانده بدهکار')).toBeTruthy()
+    expect(screen.getByText(/روکش زیرکونیا/)).toBeTruthy()
+    expect(screen.getByText(/دکتر مهدی امیری/)).toBeTruthy()
+    expect(screen.getByText(/مبلغ/)).toBeTruthy()
+    expect(screen.getByText(/پرداخت/)).toBeTruthy()
+    expect(screen.getAllByText(/بدهکار/).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByRole('link', { name: 'تماس' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'پیامک' })).toBeTruthy()
 
     fireEvent.click(screen.getByText('امیرحسین مرادی'))
     expect(onOpenPatient).toHaveBeenCalledWith(patient)

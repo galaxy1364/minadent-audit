@@ -99,10 +99,7 @@ describe('Phase 68 — Role-aware dashboard KPIs and 1-tap quick actions', () =>
     expect(screen.getByText('لابراتوار فعال')).toBeTruthy()
   })
 
-  it('triggers 1-tap روی صندلی status update and تسویه quick pay on debtor card', () => {
-    const onUpdateApptStatus = vi.fn()
-    const onQuickPay = vi.fn()
-
+  it('renders compact pulsing flag icons (چک ضمانت) and borderless تماس/پیامک links on debtor card', () => {
     render(
       <V2DashboardView
         todayLabel="۱ دی ۱۴۰۵"
@@ -112,24 +109,22 @@ describe('Phase 68 — Role-aware dashboard KPIs and 1-tap quick actions', () =>
         treatments={treatments}
         payments={payments}
         implantCases={[]}
+        cheques={[{ id: 'chq-1', patient_id: 'pt-1', status: 'pending', purpose: 'guarantee' } as never]}
         doctors={[doctor]}
         todayRevenue={4000000}
         outstanding={6000000}
-        pendingCheques={0}
+        pendingCheques={1}
         activeLabs={0}
         menuItems={[]}
         onRefresh={() => {}}
         onQuickAction={() => {}}
         onOpenPatient={() => {}}
-        onQuickPay={onQuickPay}
-        onUpdateApptStatus={onUpdateApptStatus}
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'روی صندلی' }))
-    expect(onUpdateApptStatus).toHaveBeenCalledWith('apt-1', 'in_progress')
-
-    fireEvent.click(screen.getByRole('button', { name: 'تسویه' }))
-    expect(onQuickPay).toHaveBeenCalledWith(patient)
+    expect(screen.getByLabelText('چک ضمانت')).toBeTruthy()
+    expect(screen.getAllByText(/بدهکار/).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByRole('link', { name: 'تماس' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'پیامک' })).toBeTruthy()
   })
 })

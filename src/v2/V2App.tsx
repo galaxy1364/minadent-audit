@@ -453,6 +453,9 @@ export default function V2App() {
           treatments={treatments}
           payments={payments}
           implantCases={implantCases}
+          labOrders={labOrders}
+          cheques={cheques}
+          paymentPlans={paymentPlans}
           doctors={doctors}
           todayRevenue={todayRevenue}
           outstanding={outstanding}

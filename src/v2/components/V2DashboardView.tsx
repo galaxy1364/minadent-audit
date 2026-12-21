@@ -1,9 +1,13 @@
 import React, { useMemo, useState } from 'react'
 import {
   Anchor,
+  ArrowDown,
+  ArrowUp,
   Bell,
   CalendarPlus,
   ChevronLeft,
+  CreditCard,
+  FileCheck2,
   FlaskConical,
   MessageSquare,
   Phone,
@@ -20,10 +24,13 @@ import { calcPatientBalance } from '../../lib/finance'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type {
   AppointmentWithRelations,
+  Cheque,
   Doctor,
   ImplantCase,
+  LabOrder,
   Patient,
   Payment,
+  PaymentPlanWithRelations,
   Treatment,
 } from '../../types'
 import { V2PalmerTooth } from './V2PalmerTooth'
@@ -80,6 +87,10 @@ interface DashboardPatientCardData {
   totalAmount: number
   paidAmount: number
   balance: number
+  hasImplant: boolean
+  hasLab: boolean
+  hasCheque: boolean
+  hasInstallments: boolean
 }
 
 function resolveDoctorName(doctorId: string | null | undefined, doctors: Doctor[]): string {
@@ -107,6 +118,9 @@ export function V2DashboardView({
   treatments,
   payments,
   implantCases,
+  labOrders = [],
+  cheques = [],
+  paymentPlans = [],
   doctors,
   todayRevenue,
   outstanding,
@@ -116,8 +130,6 @@ export function V2DashboardView({
   onRefresh,
   onQuickAction,
   onOpenPatient,
-  onQuickPay,
-  onUpdateApptStatus,
 }: {
   todayLabel: string
   loading: boolean
@@ -126,6 +138,9 @@ export function V2DashboardView({
   treatments: Treatment[]
   payments: Payment[]
   implantCases: ImplantCase[]
+  labOrders?: LabOrder[]
+  cheques?: Cheque[]
+  paymentPlans?: PaymentPlanWithRelations[]
   doctors: Doctor[]
   todayRevenue: number
   outstanding: number
@@ -196,6 +211,10 @@ export function V2DashboardView({
         latestProcedure: string
         latestDoctor: string
         latestDate: string
+        hasImplant: boolean
+        hasLab: boolean
+        hasCheque: boolean
+        hasInstallments: boolean
       }
     >()
 
@@ -207,6 +226,15 @@ export function V2DashboardView({
       const ptImpls = implantCases
         .filter((i) => i.patient_id === pt.id)
         .sort((a, b) => (b.surgery_date || '').localeCompare(a.surgery_date || ''))
+      const hasLab = labOrders.some(
+        (l) => l.patient_id === pt.id && l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled',
+      )
+      const hasCheque = cheques.some(
+        (c) => c.patient_id === pt.id && (c.status === 'pending' || c.status === 'bounced' || c.purpose === 'guarantee'),
+      )
+      const hasInstallments = paymentPlans.some(
+        (pl) => pl.patient_id === pt.id && pl.status !== 'completed' && pl.status !== 'cancelled',
+      )
 
       const fin = calcPatientBalance(ptPays, ptTrts, ptImpls)
       const lastTrt = ptTrts[0]
@@ -235,10 +263,14 @@ export function V2DashboardView({
         latestProcedure: procedure,
         latestDoctor: resolveDoctorName(doctorId, doctors),
         latestDate: rawDate,
+        hasImplant: ptImpls.some((i) => i.is_active !== false && i.stage !== 'cancelled'),
+        hasLab,
+        hasCheque,
+        hasInstallments,
       })
     }
     return map
-  }, [patients, payments, treatments, implantCases, doctors])
+  }, [patients, payments, treatments, implantCases, labOrders, cheques, paymentPlans, doctors])
 
   const todayCards: DashboardPatientCardData[] = useMemo(() => {
     const list: DashboardPatientCardData[] = []
@@ -278,6 +310,10 @@ export function V2DashboardView({
         totalAmount: summary?.totalAmount || 0,
         paidAmount: summary?.paidAmount || 0,
         balance: bal,
+        hasImplant: summary?.hasImplant || false,
+        hasLab: summary?.hasLab || false,
+        hasCheque: summary?.hasCheque || false,
+        hasInstallments: summary?.hasInstallments || false,
       })
     }
     return list
@@ -302,6 +338,10 @@ export function V2DashboardView({
           totalAmount: summary.totalAmount,
           paidAmount: summary.paidAmount,
           balance: summary.balance,
+          hasImplant: summary.hasImplant,
+          hasLab: summary.hasLab,
+          hasCheque: summary.hasCheque,
+          hasInstallments: summary.hasInstallments,
         }
       })
       .filter((x): x is DashboardPatientCardData => x !== null)
@@ -340,6 +380,10 @@ export function V2DashboardView({
           totalAmount: summary?.totalAmount || 0,
           paidAmount: summary?.paidAmount || 0,
           balance: bal,
+          hasImplant: summary?.hasImplant || false,
+          hasLab: summary?.hasLab || false,
+          hasCheque: summary?.hasCheque || false,
+          hasInstallments: summary?.hasInstallments || false,
           _sortDate: summary?.latestDate || '',
         }
       })
@@ -715,167 +759,129 @@ export function V2DashboardView({
               <p className="text-sm font-black text-slate-500">موردی ثبت نشده است</p>
             </div>
           ) : (
-            <div className="space-y-2" data-testid="v2-dashboard-cards">
+            <div className="space-y-1.5" data-testid="v2-dashboard-cards">
               {visibleCards.map((card) => {
                 const phone = (card.patient.phone || '').replace(/\s+/g, '')
                 const smsBody =
                   card.balance > 0
                     ? `سلام ${card.patientName} عزیز، یادآوری مانده حساب شما به مبلغ ${formatCurrency(card.balance)} تومان در مطب دندانپزشکی مینادنت.`
                     : `سلام ${card.patientName} عزیز، یادآوری ویزیت شما در مطب دندانپزشکی مینادنت.`
+                const hasAnyFlag =
+                  card.hasImplant || card.hasLab || card.hasCheque || card.hasInstallments
                 return (
-                <div
-                  key={card.key}
-                  className={`w-full bg-white border border-slate-200/90 ${card.accentBar} hover:shadow-sm rounded-2xl p-3 text-right shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      h.transition()
-                      onOpenPatient(card.patient)
-                    }}
-                    className="w-full text-right active:scale-[0.99] transition-transform cursor-pointer touch-manipulation"
+                  <div
+                    key={card.key}
+                    className={`w-full bg-white border border-slate-200/90 ${card.accentBar} hover:shadow-sm rounded-2xl px-3 py-2 text-right shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all`}
                   >
-                  <div className="flex items-stretch justify-between gap-3">
-                    {/* Right Column: Name + Tooth + Procedure + Doctor + Date */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[15.5px] font-black text-slate-950 truncate">
-                          {card.patientName}
-                        </span>
-                        {card.tooth && <V2PalmerTooth tooth={card.tooth} />}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        h.transition()
+                        onOpenPatient(card.patient)
+                      }}
+                      className="w-full text-right cursor-pointer touch-manipulation"
+                    >
+                      {/* Line 1: Name + Tooth | Status Arrow + Balance */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[14.5px] font-black text-slate-950 truncate">
+                            {card.patientName}
+                          </span>
+                          {card.tooth && <V2PalmerTooth tooth={card.tooth} />}
+                        </div>
+
+                        <div className="shrink-0 flex items-center gap-1.5">
+                          {card.balance > 0 ? (
+                            <span className="inline-flex items-center gap-0.5 text-xs font-black text-rose-600 tabular-nums">
+                              <ArrowDown size={13} />
+                              <span>بدهکار {formatCurrency(card.balance)}</span>
+                            </span>
+                          ) : card.balance < 0 ? (
+                            <span className="inline-flex items-center gap-0.5 text-xs font-black text-sky-700 tabular-nums">
+                              <ArrowUp size={13} />
+                              <span>بستانکار {formatCurrency(Math.abs(card.balance))}</span>
+                            </span>
+                          ) : (
+                            <span className="text-xs font-black text-emerald-700">تسویه</span>
+                          )}
+                        </div>
                       </div>
 
-                      <p className="text-xs font-extrabold text-slate-800 truncate">
-                        {card.procedure}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-slate-600">
-                        <span className="truncate">{card.doctorName}</span>
-                        <span className="text-slate-300">•</span>
-                        <span className="tabular-nums truncate">
-                          {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
+                      {/* Line 2: Compact Procedure • Doctor • Date */}
+                      <div className="flex items-center justify-between gap-2 mt-1 text-xs font-bold text-slate-600">
+                        <span className="truncate">
+                          {card.procedure} • {card.doctorName}
+                        </span>
+                        <span className="shrink-0 tabular-nums text-slate-500">
                           {card.dateLabel}
                         </span>
                       </div>
-                    </div>
+                    </button>
 
-                    {/* Left Column: Status Badge + Vertically Stacked Money (مبلغ، پرداخت‌شده، مانده) */}
-                    <div className="shrink-0 flex flex-col items-end justify-between gap-1.5 pr-2.5 border-r border-slate-100 min-w-[126px]">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-black ${card.statusCls}`}
-                      >
-                        {card.statusText}
-                      </span>
+                    {/* Line 3: Compact Borderless Pulsing Status Icons + Borderless Call & SMS */}
+                    {(hasAnyFlag || phone) && (
+                      <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {card.hasImplant && (
+                            <span title="ایمپلنت فعال" aria-label="ایمپلنت فعال" className="text-cyan-600 animate-pulse shrink-0">
+                              <Anchor size={15} />
+                            </span>
+                          )}
+                          {card.hasLab && (
+                            <span title="سفارش لابراتوار" aria-label="سفارش لابراتوار" className="text-pink-600 animate-pulse shrink-0">
+                              <FlaskConical size={15} />
+                            </span>
+                          )}
+                          {card.hasCheque && (
+                            <span title="چک ضمانت / در جریان" aria-label="چک ضمانت" className="text-amber-600 animate-pulse shrink-0">
+                              <FileCheck2 size={15} />
+                            </span>
+                          )}
+                          {card.hasInstallments && (
+                            <span title="اقساط فعال" aria-label="اقساط فعال" className="text-violet-600 animate-pulse shrink-0">
+                              <CreditCard size={15} />
+                            </span>
+                          )}
+                          <span className="text-xs font-bold text-slate-500 tabular-nums truncate">
+                            مبلغ {formatCurrency(card.totalAmount)} · پرداخت {formatCurrency(card.paidAmount)}
+                          </span>
+                        </div>
 
-                      <div className="w-full space-y-1 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-slate-500">مبلغ</span>
-                          <span className="font-black text-slate-900 tabular-nums">
-                            {formatCurrency(card.totalAmount)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-slate-500">پرداخت‌شده</span>
-                          <span className="font-black text-emerald-700 tabular-nums">
-                            {formatCurrency(card.paidAmount)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-slate-100">
-                          <span className="font-extrabold text-slate-700">
-                            {card.balance > 0 ? 'مانده بدهکار' : card.balance < 0 ? 'بستانکار' : 'مانده'}
-                          </span>
-                          <span
-                            className={`font-black tabular-nums ${
-                              card.balance > 0
-                                ? 'text-rose-600'
-                                : card.balance < 0
-                                  ? 'text-sky-700'
-                                  : 'text-emerald-700'
-                            }`}
-                          >
-                            {formatCurrency(Math.abs(card.balance))}
-                          </span>
-                        </div>
+                        {phone && (
+                          <div className="flex items-center gap-3 shrink-0">
+                            <a
+                              href={`tel:${phone}`}
+                              aria-label="تماس"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                              }}
+                              className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 text-xs font-extrabold touch-manipulation"
+                            >
+                              <Phone size={16} />
+                              <span>تماس</span>
+                            </a>
+                            <a
+                              href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
+                              aria-label="پیامک"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                              }}
+                              className={`inline-flex items-center gap-1 text-xs font-extrabold touch-manipulation ${
+                                card.balance > 0
+                                  ? 'text-rose-600 hover:text-rose-700'
+                                  : 'text-sky-700 hover:text-sky-800'
+                              }`}
+                            >
+                              <MessageSquare size={16} />
+                              <span>پیامک</span>
+                            </a>
+                          </div>
+                        )}
                       </div>
-                    </div>
+                    )}
                   </div>
-                  </button>
-
-                  {(phone || (card.apptId && onUpdateApptStatus && card.apptStatus !== 'completed') || (card.balance > 0 && role !== 'doctor' && onQuickPay)) && (
-                    <div className="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-100">
-                      {card.apptId && onUpdateApptStatus && (card.apptStatus === 'scheduled' || card.apptStatus === 'confirmed') && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.confirm()
-                            onUpdateApptStatus(card.apptId as string, 'in_progress')
-                          }}
-                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer touch-manipulation"
-                        >
-                          <span>روی صندلی</span>
-                        </button>
-                      )}
-                      {card.apptId && onUpdateApptStatus && card.apptStatus === 'in_progress' && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.success()
-                            onUpdateApptStatus(card.apptId as string, 'completed')
-                          }}
-                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer touch-manipulation"
-                        >
-                          <span>انجام شد</span>
-                        </button>
-                      )}
-                      {card.balance > 0 && effectiveRole !== 'doctor' && onQuickPay && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.confirm()
-                            onQuickPay(card.patient)
-                          }}
-                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer touch-manipulation"
-                        >
-                          <Wallet size={14} />
-                          <span>تسویه</span>
-                        </button>
-                      )}
-                      {phone && (
-                        <a
-                          href={`tel:${phone}`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                          }}
-                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1 touch-manipulation"
-                        >
-                          <Phone size={14} />
-                          <span>تماس</span>
-                        </a>
-                      )}
-                      {phone && (
-                        <a
-                          href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            h.tap()
-                          }}
-                          className={`flex-1 min-h-[38px] px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 touch-manipulation ${
-                            card.balance > 0
-                              ? 'bg-rose-50 hover:bg-rose-100 text-rose-700'
-                              : 'bg-sky-50 hover:bg-sky-100 text-sky-800'
-                          }`}
-                        >
-                          <MessageSquare size={14} />
-                          <span>{card.balance > 0 ? 'پیامک بدهی' : 'پیامک'}</span>
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
                 )
               })}
             </div>

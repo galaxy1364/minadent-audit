@@ -52,6 +52,8 @@ import { V2PatientProfile } from './components/V2PatientProfile'
 import { V2AppointmentsView } from './components/V2AppointmentsView'
 import { V2BillingView } from './components/V2BillingView'
 import { V2SettingsView } from './components/V2SettingsView'
+import { V2TreatmentsView } from './components/V2TreatmentsView'
+import { V2LabImplantsView } from './components/V2LabImplantsView'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
@@ -71,8 +73,11 @@ const navigateLegacy = (hashRoute: string) => {
 
 type V2Tab = 'home' | 'patients' | 'appointments' | 'billing' | 'settings'
 
+type V2SubView = 'treatments' | 'lab' | 'implants' | null
+
 export default function V2App() {
   const [activeTab, setActiveTab] = useState<V2Tab>('home')
+  const [subView, setSubView] = useState<V2SubView>(null)
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null)
   const [patients, setPatients] = useState<Patient[]>([])
   const [appointments, setAppointments] = useState<AppointmentWithRelations[]>([])
@@ -169,9 +174,9 @@ export default function V2App() {
 
   const menuItems: V2ActionMenuItem[] = useMemo(
     () => [
-      { id: 'cheques', label: `چک‌ها (${toPersianDigits(pendingCheques)})`, icon: <FileCheck2 size={18} />, onSelect: () => navigateLegacy('/billing') },
-      { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} />, onSelect: () => navigateLegacy('/laboratory') },
-      { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} />, onSelect: () => navigateLegacy('/implants') },
+      { id: 'cheques', label: `چک‌ها (${toPersianDigits(pendingCheques)})`, icon: <FileCheck2 size={18} />, onSelect: () => { setSubView(null); setActiveTab('billing') } },
+      { id: 'lab', label: `لابراتوار (${toPersianDigits(activeLabs)})`, icon: <FlaskConical size={18} />, onSelect: () => setSubView('lab') },
+      { id: 'implants', label: 'ایمپلنت', icon: <Anchor size={18} />, onSelect: () => setSubView('implants') },
       { id: 'reminders', label: 'یادآوری‌ها', icon: <Bell size={18} />, onSelect: () => navigateLegacy('/reminders') },
       { id: 'classic', label: 'نمای قبلی', icon: <ArrowUpRight size={18} />, onSelect: () => navigateLegacy('/'), dividerBefore: true },
     ],
@@ -233,7 +238,32 @@ export default function V2App() {
 
   return (
     <div dir="rtl" className="min-h-[100dvh] bg-[#F4F7F6] text-slate-900 font-sans pb-24" data-testid="v2-app-shell">
-      {activeTab === 'patients' && selectedPatient ? (
+      {subView === 'treatments' ? (
+        <V2TreatmentsView
+          treatments={treatments}
+          patients={patients}
+          onBack={() => setSubView(null)}
+          onReload={loadData}
+          onOpenPatient={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('patients')
+          }}
+        />
+      ) : subView === 'lab' || subView === 'implants' ? (
+        <V2LabImplantsView
+          initialTab={subView}
+          labOrders={labOrders}
+          implantCases={implantCases}
+          patients={patients}
+          onBack={() => setSubView(null)}
+          onOpenPatient={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('patients')
+          }}
+        />
+      ) : activeTab === 'patients' && selectedPatient ? (
         <V2PatientProfile
           patient={selectedPatient}
           treatments={treatments}
@@ -290,6 +320,7 @@ export default function V2App() {
           pendingLabs={activeLabs}
           pendingCheques={pendingCheques}
           onOpenLegacyRoute={navigateLegacy}
+          onOpenV2SubView={(view) => setSubView(view)}
         />
       ) : (
         <>

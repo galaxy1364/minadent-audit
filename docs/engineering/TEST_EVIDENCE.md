@@ -1057,3 +1057,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`50` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=46 (>=28)`, `vitestCases=169 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx src/test/phase33V2SettingsView.real.test.tsx` -> Exit `0` | **`11/11 PASS` (`5.78s`)**.
+
+---
+
+## `MD-EVD-0046` — Phase 34: Calm v2 Treatments, Laboratory & Implants Views (9 Core Screens Unified) (`2026-12-21T11:46:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2TreatmentsView.tsx`: 1-word status tabs (`همه`, `طرح`, `جاری`, `تکمیل`), clean list rows, `V2Sheet` create-treatment form (`createTreatment`), and `V2Sheet` quick status transitions (`updateTreatment`).
+  - Created `src/v2/components/V2LabImplantsView.tsx`: unified 2-tab clinical ops screen (`لابراتوار` | `ایمپلنت`) with `V2Sheet` order/case details and direct link to `V2PatientProfile`.
+  - Wired both directly in-app inside `src/v2/V2App.tsx` and `src/v2/components/V2SettingsView.tsx` (now **`78.39 kB` / `15.70 kB` gzip** total for 9 core clinic screens vs **`1,434 kB`** legacy — **18.3× smaller**!).
+  - Added regression test `src/test/phase34V2ClinicalViews.real.test.tsx` (3 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.38 MB` in `2.07s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.95s`, `2619 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`51` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=47 (>=28)`, `vitestCases=172 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx src/test/phase33V2SettingsView.real.test.tsx src/test/phase34V2ClinicalViews.real.test.tsx` -> Exit `0` | **`14/14 PASS` (`7.44s`)**.

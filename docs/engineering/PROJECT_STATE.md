@@ -148,4 +148,8 @@
   - Built `src/v2/components/V2SettingsView.tsx` (grouped clinic & security rows, live `checkBrowserStorageHealth()` `V2Sheet`, zero developer clutter) and completed all 5 bottom dock tabs inside `src/v2/V2App.tsx` (**`62.95 kB` / `13.72 kB` gzip** total vs `1,111 kB` legacy!).
   - Added `src/test/phase33V2SettingsView.real.test.tsx` (`2/2 PASS`; combined v2 suite `11/11 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.35 MB`), `BUILD=0` (`9.10s`, `2617 modules`), `T-ENV-002` (`50` files, `0` skips), `T-ENV-003` (`46/169/4`).
-- **Next Exact Action**: Commit, push Phase 33 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to flip `#/v2` to be the default `/` landing view!
+- **Phase 34 Calm v2 Treatments, Laboratory & Implants (`MD-EVD-0046`, Continuity 046)**:
+  - Built `src/v2/components/V2TreatmentsView.tsx` (`createTreatment`/`updateTreatment`) and `src/v2/components/V2LabImplantsView.tsx`, completing **9 unified calm v2 clinic screens** inside `src/v2/V2App.tsx` (**`78.39 kB` / `15.70 kB` gzip** total vs `1,434 kB` legacy!).
+  - Added `src/test/phase34V2ClinicalViews.real.test.tsx` (`3/3 PASS`; combined v2 suite `14/14 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.38 MB`), `BUILD=0` (`9.95s`, `2619 modules`), `T-ENV-002` (`51` files, `0` skips), `T-ENV-003` (`47/172/4`).
+- **Next Exact Action**: Commit, push Phase 34 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.

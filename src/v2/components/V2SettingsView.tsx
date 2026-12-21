@@ -77,10 +77,12 @@ export function V2SettingsView({
   pendingLabs,
   pendingCheques,
   onOpenLegacyRoute,
+  onOpenV2SubView,
 }: {
   pendingLabs: number
   pendingCheques: number
   onOpenLegacyRoute: (route: string) => void
+  onOpenV2SubView?: (view: 'treatments' | 'lab' | 'implants') => void
 }) {
   const { profile } = useAuth()
   const [storageOpen, setStorageOpen] = useState(false)
@@ -128,20 +130,20 @@ export function V2SettingsView({
               icon={<Stethoscope size={18} />}
               title="درمان‌ها"
               subtitle="ثبت و پیگیری طرح درمان"
-              onClick={() => onOpenLegacyRoute('/treatments')}
+              onClick={() => (onOpenV2SubView ? onOpenV2SubView('treatments') : onOpenLegacyRoute('/treatments'))}
             />
             <MenuRow
               icon={<FlaskConical size={18} />}
               title="لابراتوار"
               subtitle="سفارش‌ها و تحویل کار"
               badge={pendingLabs > 0 ? toPersianDigits(pendingLabs) : undefined}
-              onClick={() => onOpenLegacyRoute('/laboratory')}
+              onClick={() => (onOpenV2SubView ? onOpenV2SubView('lab') : onOpenLegacyRoute('/laboratory'))}
             />
             <MenuRow
               icon={<Anchor size={18} />}
               title="ایمپلنت"
               subtitle="مراحل جراحی و پروتز"
-              onClick={() => onOpenLegacyRoute('/implants')}
+              onClick={() => (onOpenV2SubView ? onOpenV2SubView('implants') : onOpenLegacyRoute('/implants'))}
             />
             <MenuRow
               icon={<Bell size={18} />}

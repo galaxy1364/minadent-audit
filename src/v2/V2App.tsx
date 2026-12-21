@@ -305,6 +305,7 @@ export default function V2App() {
           doctors={doctors}
           onBack={() => setSelectedPatient(null)}
           onOpenLegacyRoute={navigateLegacy}
+          onReload={loadData}
         />
       ) : activeTab === 'patients' ? (
         <V2PatientsView

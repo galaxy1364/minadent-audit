@@ -205,4 +205,8 @@
   - Added 1-tap **`پیامک یادآوری بدهی`** (`sms:`) inside the `بدهکاران` tab of `V2BillingView.tsx` and subtle **`آلرژی`/`ضدانعقاد`** safety badges on patient list rows in `V2PatientsView.tsx`.
   - Added `src/test/phase46V2DebtorSmsAndPatientRiskBadge.real.test.tsx` (`2/2 PASS`; combined v2 suite **`17/17` files, `38/38 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.53 MB`), `BUILD=0` (`9.36s`, `2623 modules`, `V2App-kfLraAej.js: 135.55 kB / 27.13 kB gzip`), `T-ENV-002` (`63` files, `0` skips), `T-ENV-003` (`59/196/4`).
-- **Next Exact Action**: Commit and push Phase 46 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 47 Inline Patient Profile Payment Sheet & Balance SMS (`MD-EVD-0059`, Continuity 059)**:
+  - Replaced `/billing` redirect in `V2PatientProfile.tsx` **`دریافت وجه`** with an inline `V2Sheet` pre-filled with the exact owed balance (`createPayment()` + `onReload()` in `V2App.tsx`) and added 1-tap **`پیامک وضعیت حساب`** (`sms:`).
+  - Added `src/test/phase47V2InlinePatientPayment.real.test.tsx` (`2/2 PASS`; combined v2 suite **`18/18` files, `40/40 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.54 MB`), `BUILD=0` (`11.56s`, `2623 modules`, `V2App-D3QfpMQh.js: 138.83 kB / 27.77 kB gzip`), `T-ENV-002` (`64` files, `0` skips), `T-ENV-003` (`60/198/4`).
+- **Next Exact Action**: Commit and push Phase 47 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

@@ -11,7 +11,10 @@ import {
   ArrowUpRight,
   AlertTriangle,
   History,
+  MessageSquare,
 } from 'lucide-react'
+import { createPayment } from '../../lib/api'
+import { clinicLocalDate } from '../../lib/clinicDate'
 import { calcPatientBalance } from '../../lib/finance'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { Cheque, Doctor, ImplantCase, LabOrder, Patient, Payment, Treatment } from '../../types'
@@ -67,6 +70,7 @@ export function V2PatientProfile({
   doctors = [],
   onBack,
   onOpenLegacyRoute,
+  onReload,
 }: {
   patient: Patient
   treatments: Treatment[]
@@ -77,9 +81,45 @@ export function V2PatientProfile({
   doctors?: Doctor[]
   onBack: () => void
   onOpenLegacyRoute: (route: string) => void
+  onReload?: () => Promise<void>
 }) {
   const [tab, setTab] = useState<ProfileTab>('clinical')
   const [detail, setDetail] = useState<DetailSheetState | null>(null)
+  const [payOpen, setPayOpen] = useState(false)
+  const [payAmount, setPayAmount] = useState('')
+  const [payMethod, setPayMethod] = useState('card')
+  const [payNotes, setPayNotes] = useState('')
+  const [savingPay, setSavingPay] = useState(false)
+  const [payError, setPayError] = useState<string | null>(null)
+
+  const handleSavePayment = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const num = Number(payAmount.replace(/[^\d]/g, ''))
+    if (!Number.isFinite(num) || num <= 0) {
+      setPayError('مبلغ معتبر وارد کنید.')
+      return
+    }
+    setSavingPay(true)
+    setPayError(null)
+    try {
+      await createPayment({
+        patient_id: patient.id,
+        amount: num,
+        payment_method: payMethod,
+        payment_date: clinicLocalDate(),
+        status: 'completed',
+        notes: payNotes.trim() || null,
+      })
+      setPayAmount('')
+      setPayNotes('')
+      setPayOpen(false)
+      if (onReload) await onReload()
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : 'ثبت پرداخت ناموفق بود.')
+    } finally {
+      setSavingPay(false)
+    }
+  }
 
   const fullName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار'
 
@@ -195,18 +235,39 @@ export function V2PatientProfile({
 
             <div className="flex items-center gap-1 shrink-0">
               {patient.phone && (
-                <a
-                  href={`tel:${patient.phone}`}
-                  aria-label="تماس با بیمار"
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-emerald-600 hover:bg-emerald-50 flex items-center justify-center transition-colors touch-manipulation"
-                >
-                  <Phone size={22} />
-                </a>
+                <>
+                  <a
+                    href={`tel:${patient.phone}`}
+                    aria-label="تماس با بیمار"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-emerald-600 hover:bg-emerald-50 flex items-center justify-center transition-colors touch-manipulation"
+                  >
+                    <Phone size={20} />
+                  </a>
+                  <a
+                    href={`sms:${patient.phone}?body=${encodeURIComponent(
+                      `سلام ${fullName} عزیز، وضعیت حساب شما در مطب دندانپزشکی مینادنت: ${
+                        balance.balance > 0
+                          ? `بدهکار ${formatCurrency(balance.balance)} تومان`
+                          : balance.balance < 0
+                            ? `بستانکار ${formatCurrency(Math.abs(balance.balance))} تومان`
+                            : 'تسویه کامل'
+                      }.`
+                    )}`}
+                    aria-label="پیامک وضعیت حساب"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-teal-700 hover:bg-teal-50 flex items-center justify-center transition-colors touch-manipulation"
+                  >
+                    <MessageSquare size={20} />
+                  </a>
+                </>
               )}
               <button
                 type="button"
-                onClick={() => onOpenLegacyRoute('/billing')}
-                className="min-h-[44px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
+                onClick={() => {
+                  setPayError(null)
+                  setPayAmount(balance.balance > 0 ? String(balance.balance) : '')
+                  setPayOpen(true)
+                }}
+                className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
               >
                 دریافت وجه
               </button>
@@ -514,6 +575,75 @@ export function V2PatientProfile({
           </div>
         )}
       </main>
+
+      <V2Sheet
+        open={payOpen}
+        onClose={() => setPayOpen(false)}
+        title={`دریافت وجه — ${fullName}`}
+        footer={
+          <button
+            type="submit"
+            form="v2-profile-payment-form"
+            disabled={savingPay}
+            className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-bold cursor-pointer touch-manipulation"
+          >
+            {savingPay ? 'در حال ثبت...' : 'ثبت پرداخت'}
+          </button>
+        }
+      >
+        <form id="v2-profile-payment-form" onSubmit={handleSavePayment} className="space-y-4">
+          {payError && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+              {payError}
+            </div>
+          )}
+          <label className="space-y-1.5 block">
+            <span className="text-xs font-bold text-slate-700">مبلغ دریافتی (تومان) *</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              dir="ltr"
+              required
+              value={payAmount}
+              onChange={(e) => setPayAmount(e.target.value)}
+              placeholder="1500000"
+              className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none text-base sm:text-sm text-left tabular-nums"
+            />
+          </label>
+          <div className="space-y-1.5">
+            <span className="text-xs font-bold text-slate-700 block">روش پرداخت</span>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'card', label: 'کارت‌خوان' },
+                { id: 'cash', label: 'نقد' },
+                { id: 'transfer', label: 'انتقال' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setPayMethod(m.id)}
+                  className={`min-h-[44px] rounded-xl border text-xs font-bold transition-colors cursor-pointer touch-manipulation ${
+                    payMethod === m.id
+                      ? 'bg-teal-900 text-white border-teal-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="space-y-1.5 block">
+            <span className="text-xs font-bold text-slate-700">یادداشت (مثلاً شماره دندان یا بابت)</span>
+            <textarea
+              rows={2}
+              value={payNotes}
+              onChange={(e) => setPayNotes(e.target.value)}
+              className="w-full p-3 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none text-base sm:text-sm"
+            />
+          </label>
+        </form>
+      </V2Sheet>
 
       <V2Sheet open={!!detail} onClose={() => setDetail(null)} title={detail?.title || ''}>
         {detail && (

@@ -1283,3 +1283,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`63` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=59 (>=28)`, `vitestCases=196 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase46` -> Exit `0` | **`17/17` files, `38/38` tests PASS**; `phase46` re-run after TS prop fix -> **`2/2 PASS` (`1.75s`)**.
+
+---
+
+## `MD-EVD-0059` — Phase 47: Inline Patient Profile Payment Sheet (Prefilled Owed Balance) & 1-Tap Balance SMS (`2026-12-21T20:18:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2PatientProfile.tsx`: Replaced the legacy `/billing` redirect on **`دریافت وجه`** with an **inline `V2Sheet` (`دریافت وجه — [نام بیمار]`)** pre-filled with the exact owed balance (when `balance.balance > 0`), payment method chips (`کارت‌خوان`/`نقد`/`انتقال`), note field, and `createPayment()` + `onReload()` so balance & `تاریخچه` update immediately without leaving `v2`. Added borderless 1-tap **`پیامک وضعیت حساب`** (`sms:`) link next to the call icon.
+  - `src/v2/V2App.tsx`: Passed `onReload={loadData}` into `V2PatientProfile`.
+  - Added regression test `src/test/phase47V2InlinePatientPayment.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.54 MB`, `no leaks found` (`212ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 11.56s`, `2623 modules`, **`V2App-D3QfpMQh.js`: `138.83 kB` / `27.77 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`64` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=60 (>=28)`, `vitestCases=198 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase47` -> Exit `0` | **`18/18` files, `40/40` tests PASS (`3.63s`)**.

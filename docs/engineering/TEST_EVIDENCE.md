@@ -1214,3 +1214,21 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`59` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=55 (>=28)`, `vitestCases=188 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase42` -> Exit `0` | **`13/13` files, `30/30` tests PASS (`2.40s`)**.
+
+---
+
+## `MD-EVD-0055` — Phase 43: Iranian Benchmark (`لبخند`/`اکسیر`/`سلامت‌نگار`/`چالاک‌حساب`) — Digital Payment Receipt SMS/Print, Due-Date SMS Reminders & Medical/Allergy Safety Banner (`2026-12-21T19:53:00Z`)
+
+- **Market Research Findings Applied**:
+  - Live web research against Iranian dental software (`لبخند`, `اکسیر`, `سلامت‌نگار`, `ایمنشی`, `چالاک‌حساب`, `مینادنت`) highlighted two high-impact daily-use gaps in `v2`: (1) instant digital payment receipt (`رسید پرداخت`) with 1-tap SMS confirmation & print + 1-tap SMS due-date reminders on cheques and installments, and (2) a prominent medical history / drug allergy safety banner at the top of the patient profile.
+- **Real Changes Applied**:
+  - `src/v2/components/V2BillingView.tsx`: Made every payment row tappable to open a calm **Digital Receipt `V2Sheet`** (amount, method, Jalali date, live remaining balance `بدهکار`/`بستانکار`/`تسویه`, 1-tap `پیامک رسید` `sms:` link, `چاپ رسید`), auto-opens receipt after recording a new payment, and added 1-tap **`پیامک یادآوری سررسید`** on cheques and unpaid installments.
+  - `src/v2/components/V2PatientProfile.tsx`: Upgraded the top medical safety alert (`role="alert"`) to highlight drug allergies (`هشدار حساسیت دارویی`) in rose tint alongside `anticoagulant_use` and `medical_history`.
+  - Added regression test `src/test/phase43V2ReceiptsRemindersAndMedicalAlert.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.50 MB`, `no leaks found` (`209ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.14s`, `2623 modules`, **`V2App-S0uW8I5a.js`: `127.67 kB` / `25.65 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`60` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=56 (>=28)`, `vitestCases=190 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase43` -> Exit `0` | **`14/14` files, `32/32` tests PASS (`2.74s`)**.

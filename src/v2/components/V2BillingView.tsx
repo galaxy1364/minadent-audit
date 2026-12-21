@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Plus, Wallet, FileCheck2, Users, CalendarClock, CheckCircle2, ArrowLeftRight } from 'lucide-react'
+import { Plus, Wallet, FileCheck2, Users, CalendarClock, CheckCircle2, ArrowLeftRight, MessageSquare, Printer } from 'lucide-react'
 import { createCheque, createPayment, updateCheque, updateInstallment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
 import { calcPatientBalance, isPaymentCounted } from '../../lib/finance'
@@ -91,6 +91,13 @@ export function V2BillingView({
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState('card')
   const [notes, setNotes] = useState('')
+  const [receipt, setReceipt] = useState<{
+    patientId: string
+    amount: number
+    method: string
+    date: string
+    notes?: string | null
+  } | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -251,18 +258,29 @@ export function V2BillingView({
     setSaving(true)
     setError(null)
     try {
+      const savedAmount = numericAmount
+      const savedPatientId = patientId
+      const savedMethod = method
+      const savedNotes = notes.trim() || null
       await createPayment({
-        patient_id: patientId,
-        amount: numericAmount,
-        payment_method: method,
+        patient_id: savedPatientId,
+        amount: savedAmount,
+        payment_method: savedMethod,
         payment_date: todayIso,
         status: 'completed',
-        notes: notes.trim() || null,
+        notes: savedNotes,
       })
       setAmount('')
       setNotes('')
       setPayOpen(false)
       await onReload()
+      setReceipt({
+        patientId: savedPatientId,
+        amount: savedAmount,
+        method: savedMethod,
+        date: todayIso,
+        notes: savedNotes,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ثبت پرداخت با خطا مواجه شد.')
     } finally {
@@ -347,7 +365,20 @@ export function V2BillingView({
                   const pt = patientMap.get(pay.patient_id)
                   const name = pt ? `${pt.first_name || ''} ${pt.last_name || ''}`.trim() : 'بیمار'
                   return (
-                    <div key={pay.id} className="px-4 py-3 min-h-[64px] flex items-center justify-between gap-3">
+                    <button
+                      key={pay.id}
+                      type="button"
+                      onClick={() =>
+                        setReceipt({
+                          patientId: pay.patient_id,
+                          amount: Number(pay.amount) || 0,
+                          method: pay.payment_method,
+                          date: (pay.payment_date || '').slice(0, 10) || todayIso,
+                          notes: pay.notes,
+                        })
+                      }
+                      className="w-full px-4 py-3 min-h-[64px] flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                    >
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-slate-900 truncate">{name}</p>
                         <p className="text-xs text-slate-500 mt-0.5">
@@ -358,7 +389,7 @@ export function V2BillingView({
                       <span className="shrink-0 text-sm font-black text-teal-800 tabular-nums">
                         {formatCurrency(Number(pay.amount) || 0)}
                       </span>
-                    </div>
+                    </button>
                   )
                 })}
               </div>
@@ -638,6 +669,22 @@ export function V2BillingView({
 
               {selectedCheque.status !== 'cleared' && selectedCheque.status !== 'cancelled' && (
                 <div className="space-y-2 pt-2">
+                  {(() => {
+                    const chqPt = selectedCheque.patient_id ? patientMap.get(selectedCheque.patient_id) : undefined
+                    if (!chqPt?.phone) return null
+                    const chqName = `${chqPt.first_name || ''} ${chqPt.last_name || ''}`.trim() || 'مراجع'
+                    const chqDue = selectedCheque.due_date ? toJalaliStringPretty(selectedCheque.due_date.slice(0, 10)) : ''
+                    const chqBody = `سلام ${chqName} عزیز، یادآوری سررسید چک به مبلغ ${formatCurrency(Number(selectedCheque.amount) || 0)} تومان${chqDue ? ` در تاریخ ${chqDue}` : ''}. مطب دندانپزشکی مینادنت`
+                    return (
+                      <a
+                        href={`sms:${chqPt.phone}?body=${encodeURIComponent(chqBody)}`}
+                        className="w-full min-h-[44px] rounded-xl border border-teal-200 bg-teal-50 text-teal-800 text-sm font-bold flex items-center justify-center gap-2 touch-manipulation"
+                      >
+                        <MessageSquare size={17} />
+                        <span>پیامک یادآوری سررسید</span>
+                      </a>
+                    )
+                  })()}
                   <button
                     type="button"
                     disabled={saving}
@@ -856,18 +903,36 @@ export function V2BillingView({
                           {st.label}
                         </span>
                       ) : (
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => void handleMarkInstallmentPaid(inst)}
-                          className={`shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer touch-manipulation ${
-                            inst.status === 'overdue'
-                              ? 'bg-rose-600 text-white hover:bg-rose-700'
-                              : 'bg-teal-700 text-white hover:bg-teal-800'
-                          }`}
-                        >
-                          ثبت پرداخت
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {(() => {
+                            const instPt = patientMap.get(selectedPlan.patient_id)
+                            if (!instPt?.phone) return null
+                            const instName = `${instPt.first_name || ''} ${instPt.last_name || ''}`.trim() || 'مراجع'
+                            const instDue = inst.due_date ? toJalaliStringPretty(inst.due_date.slice(0, 10)) : ''
+                            const instBody = `سلام ${instName} عزیز، یادآوری قسط ${toPersianDigits(inst.installment_number)} به مبلغ ${formatCurrency(Number(inst.amount) || 0)} تومان${instDue ? ` سررسید ${instDue}` : ''}. مطب دندانپزشکی مینادنت`
+                            return (
+                              <a
+                                href={`sms:${instPt.phone}?body=${encodeURIComponent(instBody)}`}
+                                aria-label="پیامک یادآوری قسط"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl border border-teal-200 bg-teal-50 text-teal-800 flex items-center justify-center touch-manipulation"
+                              >
+                                <MessageSquare size={17} />
+                              </a>
+                            )
+                          })()}
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => void handleMarkInstallmentPaid(inst)}
+                            className={`shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer touch-manipulation ${
+                              inst.status === 'overdue'
+                                ? 'bg-rose-600 text-white hover:bg-rose-700'
+                                : 'bg-teal-700 text-white hover:bg-teal-800'
+                            }`}
+                          >
+                            ثبت پرداخت
+                          </button>
+                        </div>
                       )}
                     </div>
                   )
@@ -875,6 +940,89 @@ export function V2BillingView({
             </div>
           </div>
         )}
+      </V2Sheet>
+
+      <V2Sheet
+        open={Boolean(receipt)}
+        onClose={() => setReceipt(null)}
+        title="رسید پرداخت"
+      >
+        {receipt && (() => {
+          const rPt = patientMap.get(receipt.patientId)
+          const rName = rPt ? `${rPt.first_name || ''} ${rPt.last_name || ''}`.trim() : 'بیمار'
+          const rPays = payments.filter((p) => p.patient_id === receipt.patientId)
+          const rTrts = treatments.filter((t) => t.patient_id === receipt.patientId)
+          const rImpl = implantCases.filter((i) => i.patient_id === receipt.patientId)
+          const rBal = calcPatientBalance(rPays, rTrts, rImpl).balance
+          const rBalLabel = rBal > 0 ? 'بدهکار' : rBal < 0 ? 'بستانکار' : 'تسویه'
+          const rBalCls = rBal > 0 ? 'text-rose-600' : rBal < 0 ? 'text-emerald-700' : 'text-teal-800'
+          const rDateLabel = receipt.date ? toJalaliStringPretty(receipt.date) : '—'
+          const smsBody = `سلام ${rName} عزیز، پرداخت شما به مبلغ ${formatCurrency(receipt.amount)} تومان (${METHOD_LABEL[receipt.method] || receipt.method}) در تاریخ ${rDateLabel} ثبت شد. وضعیت حساب: ${rBalLabel} ${formatCurrency(Math.abs(rBal))} تومان. مطب دندانپزشکی مینادنت`
+          return (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-teal-50/70 border border-teal-100 p-4 text-center space-y-1">
+                <p className="text-xs font-bold text-teal-800">مبلغ دریافت‌شده</p>
+                <p className="text-2xl font-black text-teal-950 tabular-nums">
+                  {formatCurrency(receipt.amount)} تومان
+                </p>
+              </div>
+              <div className="divide-y divide-slate-100 text-sm">
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">بیمار</span>
+                  <span className="font-bold text-slate-900">{rName}</span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">تاریخ</span>
+                  <span className="font-bold text-slate-900">{rDateLabel}</span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">روش پرداخت</span>
+                  <span className="font-bold text-slate-900">{METHOD_LABEL[receipt.method] || receipt.method}</span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">مانده حساب</span>
+                  <span className={`font-black tabular-nums ${rBalCls}`}>
+                    {rBalLabel}: {formatCurrency(Math.abs(rBal))} تومان
+                  </span>
+                </div>
+                {receipt.notes && (
+                  <div className="py-2.5">
+                    <span className="text-xs text-slate-500 block">یادداشت</span>
+                    <p className="text-sm text-slate-800 mt-0.5">{receipt.notes}</p>
+                  </div>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {rPt?.phone ? (
+                  <a
+                    href={`sms:${rPt.phone}?body=${encodeURIComponent(smsBody)}`}
+                    className="min-h-[46px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center justify-center gap-2 touch-manipulation"
+                  >
+                    <MessageSquare size={17} />
+                    <span>پیامک رسید</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="min-h-[46px] rounded-xl bg-slate-100 text-slate-400 text-sm font-bold flex items-center justify-center gap-2"
+                  >
+                    <MessageSquare size={17} />
+                    <span>شماره ثبت نشده</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="min-h-[46px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
+                >
+                  <Printer size={17} />
+                  <span>چاپ رسید</span>
+                </button>
+              </div>
+            </div>
+          )
+        })()}
       </V2Sheet>
 
       <V2Sheet

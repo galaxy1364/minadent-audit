@@ -214,13 +214,24 @@ export function V2PatientProfile({
           </div>
         </V2Card>
 
-        {/* Medical Alert Banner (only if present) */}
-        {(patient.allergies || patient.anticoagulant_use) && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5 text-amber-900">
-            <AlertTriangle size={18} className="shrink-0 mt-0.5 text-amber-600" />
-            <div className="text-xs font-semibold space-y-0.5">
-              {patient.allergies && <p>حساسیت: {patient.allergies}</p>}
+        {/* Medical & Allergy Safety Alert Banner (prominent like top Iranian dental apps) */}
+        {(patient.allergies || patient.anticoagulant_use || patient.medical_history) && (
+          <div
+            role="alert"
+            className={`border rounded-2xl p-3.5 flex items-start gap-2.5 ${
+              patient.allergies
+                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                : 'bg-amber-50 border-amber-200 text-amber-900'
+            }`}
+          >
+            <AlertTriangle
+              size={18}
+              className={`shrink-0 mt-0.5 ${patient.allergies ? 'text-rose-600' : 'text-amber-600'}`}
+            />
+            <div className="text-xs font-bold space-y-0.5">
+              {patient.allergies && <p>هشدار حساسیت دارویی: {patient.allergies}</p>}
               {patient.anticoagulant_use && <p>مصرف داروی ضدانعقاد</p>}
+              {patient.medical_history && <p className="font-semibold">سابقه پزشکی: {patient.medical_history}</p>}
             </div>
           </div>
         )}

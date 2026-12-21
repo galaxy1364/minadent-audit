@@ -188,4 +188,9 @@
   - Updated `V2SettingsView.tsx` **`نمای کلاسیک`** row to open `/classic`.
   - Added `src/test/phase42V2DefaultRouteAndClassicLink.real.test.tsx` (`2/2 PASS`; combined v2 suite **`13/13` files, `30/30 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.49 MB`), `BUILD=0` (`9.36s`, `2623 modules`, `V2App-CGOT328a.js: 122.25 kB / 24.56 kB gzip`), `T-ENV-002` (`59` files, `0` skips), `T-ENV-003` (`55/188/4`).
-- **Next Exact Action**: Commit and push Phase 42 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 43 Digital Payment Receipts, SMS Due-Date Reminders & Medical Safety Banner (`MD-EVD-0055`, Continuity 055)**:
+  - Benchmarked Iranian dental software (`لبخند`, `اکسیر`, `سلامت‌نگار`, `چالاک‌حساب`): added tappable/auto-opening **Digital Receipt `V2Sheet`** (`رسید پرداخت`, `پیامک رسید`, `چاپ رسید`) and 1-tap SMS due-date reminders on cheques and unpaid installments in `V2BillingView.tsx`.
+  - Upgraded the top medical/allergy alert banner (`role="alert"`) in `V2PatientProfile.tsx` to include `medical_history` and rose-tinted drug allergy warning.
+  - Added `src/test/phase43V2ReceiptsRemindersAndMedicalAlert.real.test.tsx` (`2/2 PASS`; combined v2 suite **`14/14` files, `32/32 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.50 MB`), `BUILD=0` (`9.14s`, `2623 modules`, `V2App-S0uW8I5a.js: 127.67 kB / 25.65 kB gzip`), `T-ENV-002` (`60` files, `0` skips), `T-ENV-003` (`56/190/4`).
+- **Next Exact Action**: Commit and push Phase 43 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

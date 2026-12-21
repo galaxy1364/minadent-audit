@@ -69,6 +69,7 @@ export function V2LabImplantsView({
   const [sinusLift, setSinusLift] = useState(false)
   const [membraneUsed, setMembraneUsed] = useState(false)
   const [ridgeSplit, setRidgeSplit] = useState(false)
+  const [extractionNeeded, setExtractionNeeded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -101,6 +102,7 @@ export function V2LabImplantsView({
             healing_months: recommendedMonths,
             opg_reminder_date: autoReminderDate,
             stage: 'planned',
+            extraction_needed: extractionNeeded,
             bone_graft: boneGraft,
             sinus_lift: sinusLift,
             membrane_used: membraneUsed,
@@ -113,6 +115,7 @@ export function V2LabImplantsView({
       setBrand('')
       setTeethInput('')
       setCostEach('')
+      setExtractionNeeded(false)
       setBoneGraft(false)
       setSinusLift(false)
       setMembraneUsed(false)
@@ -234,6 +237,15 @@ export function V2LabImplantsView({
                         <p className="text-xs text-slate-500 mt-0.5 truncate">
                           {getName(im.patient_id)}
                         </p>
+                        {(im.extraction_needed || im.bone_graft || im.sinus_lift || im.membrane_used || (im.notes || '').includes('ریج')) && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {im.extraction_needed && <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-semibold">کشیدن</span>}
+                            {im.bone_graft && <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-xs font-semibold">پودر استخوان</span>}
+                            {im.sinus_lift && <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-semibold">سینوس لیفت</span>}
+                            {im.membrane_used && <span className="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 text-xs font-semibold">ممبرین</span>}
+                            {(im.notes || '').includes('ریج') && <span className="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 text-xs font-semibold">ریج اسپلیت</span>}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800">
@@ -342,6 +354,7 @@ export function V2LabImplantsView({
             <span className="text-xs font-bold text-slate-700 block">اقدامات جراحی هم‌زمان</span>
             <div className="grid grid-cols-2 gap-2 text-xs font-bold">
               {[
+                { label: 'کشیدن هم‌زمان', checked: extractionNeeded, set: setExtractionNeeded },
                 { label: 'پودر استخوان', checked: boneGraft, set: setBoneGraft },
                 { label: 'سینوس لیفت', checked: sinusLift, set: setSinusLift },
                 { label: 'ممبرین', checked: membraneUsed, set: setMembraneUsed },

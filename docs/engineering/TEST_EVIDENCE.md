@@ -1146,3 +1146,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`55` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=51 (>=28)`, `vitestCases=181 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30* ... src/test/phase38*` -> Exit `0` | **`23/23 PASS` (`4.54s`)**.
+
+---
+
+## `MD-EVD-0051` — Phase 39: Implant Simultaneous Extraction (`کشیدن هم‌زمان`), Surgical Badges & 4-Step Persian Onboarding Tour (`2026-12-21T12:34:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2LabImplantsView.tsx`: Added **`کشیدن هم‌زمان`** (`extraction_needed`) checkbox to the multi-implant surgery sheet and rendered clear Persian surgical badges (`کشیدن`, `پودر استخوان`, `سینوس لیفت`, `ممبرین`, `ریج اسپلیت`) on saved implant cards.
+  - Created `src/v2/components/V2Onboarding.tsx`: clean 4-step Persian first-run onboarding tour (`نوبت‌دهی ساده با پیش‌نمایش` → `پرونده و تاریخچه کامل بیمار` → `چک صیادی، خرج چک و اقساط` → `ایمپلنت و یادآوری خودکار`) with `رد کردن`, progress dots, and `localStorage` persistence (`minadent_v2_onboarded_v1`), re-openable anytime from `V2SettingsView` (`راهنمای استفاده`).
+  - Added regression test `src/test/phase39V2ExtractionOnboardingAndHistory.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.46 MB` in `225ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.18s`, `2622 modules`, **`V2App`: `114.48 kB` / `22.88 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`56` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=52 (>=28)`, `vitestCases=183 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30* ... src/test/phase39*` -> Exit `0` | **`25/25 PASS` (`4.63s`)**.

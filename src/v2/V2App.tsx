@@ -57,6 +57,7 @@ import { V2SettingsView } from './components/V2SettingsView'
 import { V2TreatmentsView } from './components/V2TreatmentsView'
 import { V2LabImplantsView } from './components/V2LabImplantsView'
 import { V2ModulesHub, type V2SubViewKey } from './components/V2ModulesHub'
+import { V2Onboarding, V2_ONBOARDING_STORAGE_KEY } from './components/V2Onboarding'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
@@ -94,6 +95,13 @@ export default function V2App() {
   const [loading, setLoading] = useState(true)
   const [queueTab, setQueueTab] = useState<'all' | 'pending' | 'completed'>('all')
   const [selectedAppt, setSelectedAppt] = useState<AppointmentWithRelations | null>(null)
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && !window.localStorage.getItem(V2_ONBOARDING_STORAGE_KEY)
+    } catch {
+      return false
+    }
+  })
 
   const todayStr = useMemo(() => clinicLocalDate(), [])
   const todayLabel = useMemo(() => toJalaliStringPretty(todayStr), [todayStr])
@@ -245,6 +253,7 @@ export default function V2App() {
 
   return (
     <div dir="rtl" className="min-h-[100dvh] bg-[#F4F7F6] text-slate-900 font-sans pb-24" data-testid="v2-app-shell">
+      {showOnboarding && <V2Onboarding onDone={() => setShowOnboarding(false)} />}
       {subView === 'modules' ? (
         <V2ModulesHub
           pendingLabs={activeLabs}
@@ -338,6 +347,7 @@ export default function V2App() {
           pendingCheques={pendingCheques}
           onOpenLegacyRoute={navigateLegacy}
           onOpenV2SubView={(view) => setSubView(view)}
+          onOpenOnboarding={() => setShowOnboarding(true)}
         />
       ) : (
         <>

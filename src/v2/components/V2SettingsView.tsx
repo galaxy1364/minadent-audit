@@ -6,6 +6,7 @@ import {
   Settings,
   ArrowUpRight,
   Lock,
+  HelpCircle,
 } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
 import { roleLabel } from '../../lib/permissions'
@@ -68,11 +69,13 @@ function MenuRow({
 
 export function V2SettingsView({
   onOpenLegacyRoute,
+  onOpenOnboarding,
 }: {
   pendingLabs?: number
   pendingCheques?: number
   onOpenLegacyRoute: (route: string) => void
   onOpenV2SubView?: (view: 'treatments' | 'lab' | 'implants') => void
+  onOpenOnboarding?: () => void
 }) {
   const { profile } = useAuth()
   const [storageOpen, setStorageOpen] = useState(false)
@@ -126,6 +129,14 @@ export function V2SettingsView({
               subtitle="تغییرناپذیر و غیرقابل حذف"
               onClick={() => onOpenLegacyRoute('/settings')}
             />
+            {onOpenOnboarding && (
+              <MenuRow
+                icon={<HelpCircle size={18} />}
+                title="راهنمای استفاده"
+                subtitle="مرور کوتاه مراحل کار با برنامه"
+                onClick={onOpenOnboarding}
+              />
+            )}
             <MenuRow
               icon={<Settings size={18} />}
               title="تنظیمات و پشتیبان‌گیری"

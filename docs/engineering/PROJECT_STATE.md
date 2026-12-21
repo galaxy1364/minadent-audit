@@ -170,4 +170,8 @@
   - Upgraded `V2LabImplantsView.tsx` with `+ ایمپلنت` sheet, multi-tooth input, surgical checkboxes (`پودر استخوان`, `سینوس لیفت`, `ممبرین`, `ریج اسپلیت`), and automatic 5-month follow-up reminder (`healing_months` + `opg_reminder_date`).
   - Added `src/test/phase38V2MultiToothAndImplantSurgery.real.test.tsx` (`2/2 PASS`; combined v2 suite `23/23 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.45 MB`), `BUILD=0` (`9.22s`, `V2App: 109.80 kB / 21.58 kB gzip`), `T-ENV-002` (`55` files, `0` skips), `T-ENV-003` (`51/181/4`).
-- **Next Exact Action**: Commit, push Phase 38 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.
+- **Phase 39 Implant Extraction, Surgical Badges & Persian Onboarding Tour (`MD-EVD-0051`, Continuity 051)**:
+  - Added `کشیدن هم‌زمان` (`extraction_needed`) and surgical badges on `V2LabImplantsView.tsx`; built `V2Onboarding.tsx` (4-step Persian first-run tour with Skip/Next + Settings replay link).
+  - Added `src/test/phase39V2ExtractionOnboardingAndHistory.real.test.tsx` (`2/2 PASS`; combined v2 suite **`25/25 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.46 MB`), `BUILD=0` (`9.18s`, `V2App: 114.48 kB / 22.88 kB gzip`), `T-ENV-002` (`56` files, `0` skips), `T-ENV-003` (`52/183/4`).
+- **Next Exact Action**: Commit, push Phase 39 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.

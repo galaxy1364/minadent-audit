@@ -91,6 +91,8 @@ interface DashboardPatientCardData {
   hasLab: boolean
   hasCheque: boolean
   hasInstallments: boolean
+  nextDueDate: string | null
+  nextDueLabel: string | null
 }
 
 function resolveDoctorName(doctorId: string | null | undefined, doctors: Doctor[]): string {
@@ -214,6 +216,8 @@ export function V2DashboardView({
         hasLab: boolean
         hasCheque: boolean
         hasInstallments: boolean
+        nextDueDate: string | null
+        nextDueLabel: string | null
       }
     >()
 
@@ -228,12 +232,35 @@ export function V2DashboardView({
       const hasLab = labOrders.some(
         (l) => l.patient_id === pt.id && l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled',
       )
-      const hasCheque = cheques.some(
+      const ptCheques = cheques.filter(
         (c) => c.patient_id === pt.id && (c.status === 'pending' || c.status === 'bounced' || c.purpose === 'guarantee'),
       )
-      const hasInstallments = paymentPlans.some(
+      const hasCheque = ptCheques.length > 0
+      const ptPlans = paymentPlans.filter(
         (pl) => pl.patient_id === pt.id && pl.status !== 'completed' && pl.status !== 'cancelled',
       )
+      const hasInstallments = ptPlans.length > 0
+
+      // Find earliest real due date from cheques, installments, or implant OPG reminders
+      const dueCandidates: Array<{ date: string; label: string }> = []
+      for (const ch of ptCheques) {
+        if (ch.due_date) dueCandidates.push({ date: ch.due_date.slice(0, 10), label: 'چک' })
+      }
+      for (const pl of ptPlans) {
+        const insts = pl.installments || []
+        for (const ins of insts) {
+          if (ins.status !== 'paid' && ins.due_date) {
+            dueCandidates.push({ date: ins.due_date.slice(0, 10), label: 'قسط' })
+          }
+        }
+      }
+      for (const im of ptImpls) {
+        if (im.opg_reminder_date) {
+          dueCandidates.push({ date: im.opg_reminder_date.slice(0, 10), label: 'OPG' })
+        }
+      }
+      dueCandidates.sort((a, b) => a.date.localeCompare(b.date))
+      const earliestDue = dueCandidates[0] || null
 
       const fin = calcPatientBalance(ptPays, ptTrts, ptImpls)
       const lastTrt = ptTrts[0]
@@ -266,6 +293,8 @@ export function V2DashboardView({
         hasLab,
         hasCheque,
         hasInstallments,
+        nextDueDate: earliestDue ? earliestDue.date : null,
+        nextDueLabel: earliestDue ? earliestDue.label : null,
       })
     }
     return map
@@ -314,6 +343,8 @@ export function V2DashboardView({
         hasLab: summary?.hasLab || false,
         hasCheque: summary?.hasCheque || false,
         hasInstallments: summary?.hasInstallments || false,
+        nextDueDate: summary?.nextDueDate || null,
+        nextDueLabel: summary?.nextDueLabel || null,
       })
     }
     return list
@@ -343,6 +374,8 @@ export function V2DashboardView({
           hasLab: summary.hasLab,
           hasCheque: summary.hasCheque,
           hasInstallments: summary.hasInstallments,
+          nextDueDate: summary.nextDueDate,
+          nextDueLabel: summary.nextDueLabel,
         }
       })
       .filter((x): x is DashboardPatientCardData => x !== null)
@@ -386,6 +419,8 @@ export function V2DashboardView({
           hasLab: summary?.hasLab || false,
           hasCheque: summary?.hasCheque || false,
           hasInstallments: summary?.hasInstallments || false,
+          nextDueDate: summary?.nextDueDate || null,
+          nextDueLabel: summary?.nextDueLabel || null,
           _sortDate: summary?.latestDate || '',
         }
       })
@@ -760,158 +795,128 @@ export function V2DashboardView({
               <p className="text-sm font-black text-slate-500">موردی ثبت نشده است</p>
             </div>
           ) : (
-            <div className="space-y-2" data-testid="v2-dashboard-cards">
+            <div className="space-y-1.5" data-testid="v2-dashboard-cards">
               {visibleCards.map((card) => {
                 const phone = (card.patient.phone || '').replace(/\s+/g, '')
                 const smsBody =
                   card.balance > 0
                     ? `سلام ${card.patientName} عزیز، یادآوری مانده حساب شما به مبلغ ${formatCurrency(card.balance)} تومان در مطب دندانپزشکی مینادنت.`
                     : `سلام ${card.patientName} عزیز، یادآوری ویزیت شما در مطب دندانپزشکی مینادنت.`
-                const hasAnyFlag =
-                  card.hasImplant || card.hasLab || card.hasCheque || card.hasInstallments
                 return (
                   <div
                     key={card.key}
-                    className="w-full bg-white border border-slate-200/90 hover:border-slate-300 rounded-2xl px-3 py-2.5 text-right shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors"
+                    className="w-full bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl px-2.5 py-2 text-right transition-colors"
                   >
+                    {/* Line 1: Blue Bar + Name + Tooth + File# (Right) | Balance + Arrow (Left) */}
                     <button
                       type="button"
                       onClick={() => {
                         h.transition()
                         onOpenPatient(card.patient)
                       }}
-                      className="w-full text-right cursor-pointer touch-manipulation space-y-1.5"
+                      className="w-full flex items-center justify-between gap-2 text-right cursor-pointer touch-manipulation"
                     >
-                      {/* Row 1: Thin Blue Vertical Bar + Name + Tooth (Right) | Fixed File Number (Left) */}
-                      <div className="flex items-center justify-between gap-2 min-w-0">
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <span
-                            aria-hidden="true"
-                            className="w-[3px] h-4 rounded-full bg-sky-600 shrink-0"
-                          />
-                          <span className="text-[15px] font-black text-slate-950 truncate min-w-0">
-                            {card.patientName}
-                          </span>
-                          {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
-                        </div>
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span
+                          aria-hidden="true"
+                          className="w-[3px] h-3.5 rounded-full bg-sky-600 shrink-0"
+                        />
+                        <span className="text-sm font-black text-slate-950 truncate min-w-0">
+                          {card.patientName}
+                        </span>
+                        {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
                         <span
                           dir="ltr"
                           data-testid="v2-card-file-number"
-                          className="shrink-0 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-black tabular-nums"
+                          className="shrink-0 text-xs font-bold text-slate-400 tabular-nums"
                         >
                           {toPersianDigits(card.fileNumber)}
                         </span>
                       </div>
 
-                      {/* Row 2: Procedure • Doctor | Jalali Date */}
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
-                        <span className="truncate">
-                          {card.procedure} • {card.doctorName}
+                      {card.balance > 0 ? (
+                        <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-black text-rose-600 tabular-nums">
+                          <ArrowDown size={12} />
+                          <span>بدهکار</span>
+                          <span dir="ltr">{formatCurrency(card.balance)}−</span>
                         </span>
-                        <span className="shrink-0 tabular-nums text-slate-500">
-                          {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
-                          {card.dateLabel}
+                      ) : card.balance < 0 ? (
+                        <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-black text-sky-700 tabular-nums">
+                          <ArrowUp size={12} />
+                          <span>بستانکار</span>
+                          <span dir="ltr">{formatCurrency(Math.abs(card.balance))}+</span>
                         </span>
-                      </div>
-
-                      {/* Row 3: Horizontal Persian RTL Math Row (مبلغ − پرداخت = بدهکار/بستانکار/تسویه) */}
-                      <div
-                        dir="rtl"
-                        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 border-t border-slate-100 text-xs tabular-nums"
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-slate-500">مبلغ</span>
-                          <span className="font-black text-slate-900">
-                            {formatCurrency(card.totalAmount)}
-                          </span>
-                          <span className="font-black text-slate-400">−</span>
-                          <span className="font-bold text-emerald-700">پرداخت</span>
-                          <span className="font-black text-emerald-700">
-                            {formatCurrency(card.paidAmount)}
-                          </span>
-                          <span className="font-black text-slate-400">=</span>
-                        </div>
-
-                        {card.balance > 0 ? (
-                          <span className="inline-flex items-center gap-0.5 font-black text-rose-600 shrink-0">
-                            <ArrowDown size={13} />
-                            <span>بدهکار</span>
-                            <span dir="ltr">{formatCurrency(card.balance)}−</span>
-                          </span>
-                        ) : card.balance < 0 ? (
-                          <span className="inline-flex items-center gap-0.5 font-black text-sky-700 shrink-0">
-                            <ArrowUp size={13} />
-                            <span>بستانکار</span>
-                            <span dir="ltr">{formatCurrency(Math.abs(card.balance))}+</span>
-                          </span>
-                        ) : (
-                          <span className="font-black text-emerald-700 shrink-0">
-                            تسویه ۰
-                          </span>
-                        )}
-                      </div>
+                      ) : (
+                        <span className="shrink-0 text-xs font-black text-emerald-700">
+                          تسویه
+                        </span>
+                      )}
                     </button>
 
-                    {/* Row 4: Borderless Pulsing Status Icons + Borderless Call & SMS */}
-                    {(hasAnyFlag || phone) && (
-                      <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {card.hasImplant && (
-                            <span title="ایمپلنت فعال" aria-label="ایمپلنت فعال" className="text-cyan-600 animate-pulse shrink-0">
-                              <Anchor size={15} />
-                            </span>
-                          )}
-                          {card.hasLab && (
-                            <span title="سفارش لابراتوار" aria-label="سفارش لابراتوار" className="text-pink-600 animate-pulse shrink-0">
-                              <FlaskConical size={15} />
-                            </span>
-                          )}
-                          {card.hasCheque && (
-                            <span title="چک ضمانت / در جریان" aria-label="چک ضمانت" className="text-amber-600 animate-pulse shrink-0">
-                              <FileCheck2 size={15} />
-                            </span>
-                          )}
-                          {card.hasInstallments && (
-                            <span title="اقساط فعال" aria-label="اقساط فعال" className="text-violet-600 animate-pulse shrink-0">
-                              <CreditCard size={15} />
-                            </span>
-                          )}
-                        </div>
-
-                        {phone && (
-                          <div className="flex items-center gap-3 shrink-0">
-                            <a
-                              href={`tel:${phone}`}
-                              aria-label="تماس"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                h.tap()
-                              }}
-                              className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 text-xs font-extrabold touch-manipulation"
-                            >
-                              <Phone size={16} />
-                              <span>تماس</span>
-                            </a>
-                            <a
-                              href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
-                              aria-label="پیامک"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                h.tap()
-                              }}
-                              className={`inline-flex items-center gap-1 text-xs font-extrabold touch-manipulation ${
-                                card.balance > 0
-                                  ? 'text-rose-600 hover:text-rose-700'
-                                  : 'text-sky-700 hover:text-sky-800'
-                              }`}
-                            >
-                              <MessageSquare size={16} />
-                              <span>پیامک</span>
-                            </a>
-                          </div>
+                    {/* Line 2 (Single Ultra-Compact Row): Flags + Next Due Date + Paid | Borderless Call/SMS */}
+                    <div className="flex items-center justify-between gap-2 mt-1 text-xs">
+                      <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                        {card.hasCheque && (
+                          <span title="چک ضمانت / در جریان" aria-label="چک ضمانت" className="text-amber-600 animate-pulse shrink-0">
+                            <FileCheck2 size={13} />
+                          </span>
                         )}
+                        {card.hasInstallments && (
+                          <span title="اقساط فعال" aria-label="اقساط فعال" className="text-violet-600 animate-pulse shrink-0">
+                            <CreditCard size={13} />
+                          </span>
+                        )}
+                        {card.hasImplant && (
+                          <span title="ایمپلنت فعال" aria-label="ایمپلنت فعال" className="text-cyan-600 animate-pulse shrink-0">
+                            <Anchor size={13} />
+                          </span>
+                        )}
+                        {card.hasLab && (
+                          <span title="سفارش لابراتوار" aria-label="سفارش لابراتوار" className="text-pink-600 animate-pulse shrink-0">
+                            <FlaskConical size={13} />
+                          </span>
+                        )}
+                        {card.nextDueDate && (
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold tabular-nums leading-none">
+                            {card.nextDueLabel} {toJalaliStringPretty(card.nextDueDate)}
+                          </span>
+                        )}
+                        <span className="font-bold text-slate-500 tabular-nums truncate">
+                          مبلغ {formatCurrency(card.totalAmount)} − پرداخت {formatCurrency(card.paidAmount)}
+                        </span>
                       </div>
-                    )}
+
+                      {phone && (
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <a
+                            href={`tel:${phone}`}
+                            aria-label="تماس"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                            }}
+                            className="text-emerald-700 hover:text-emerald-800 touch-manipulation"
+                          >
+                            <Phone size={15} />
+                          </a>
+                          <a
+                            href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
+                            aria-label="پیامک"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              h.tap()
+                            }}
+                            className={`touch-manipulation ${
+                              card.balance > 0
+                                ? 'text-rose-600 hover:text-rose-700'
+                                : 'text-sky-700 hover:text-sky-800'
+                            }`}
+                          >
+                            <MessageSquare size={15} />
+                          </a>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )
               })}

@@ -109,7 +109,8 @@ describe('Phase 68 — Role-aware dashboard KPIs and 1-tap quick actions', () =>
         treatments={treatments}
         payments={payments}
         implantCases={[]}
-        cheques={[{ id: 'chq-1', patient_id: 'pt-1', status: 'pending', purpose: 'guarantee' } as never]}
+        cheques={[{ id: 'chq-1', patient_id: 'pt-1', status: 'pending', purpose: 'guarantee', due_date: today } as never]}
+        paymentPlans={[{ id: 'pl-1', patient_id: 'pt-1', status: 'active', installments: [{ id: 'i-1', status: 'pending', due_date: today }] } as never]}
         doctors={[doctor]}
         todayRevenue={4000000}
         outstanding={6000000}
@@ -123,6 +124,8 @@ describe('Phase 68 — Role-aware dashboard KPIs and 1-tap quick actions', () =>
     )
 
     expect(screen.getByLabelText('چک ضمانت')).toBeTruthy()
+    expect(screen.getByLabelText('اقساط فعال')).toBeTruthy()
+    expect(screen.getAllByText(/چک /).length).toBeGreaterThanOrEqual(2)
     expect(screen.getAllByText(/بدهکار/).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByRole('link', { name: 'تماس' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'پیامک' })).toBeTruthy()

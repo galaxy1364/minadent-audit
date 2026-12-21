@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react'
-import { Plus, Wallet, FileCheck2, Users } from 'lucide-react'
-import { createPayment } from '../../lib/api'
+import { Plus, Wallet, FileCheck2, Users, CalendarClock, CheckCircle2 } from 'lucide-react'
+import { createPayment, updateInstallment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
 import { calcPatientBalance, isPaymentCounted } from '../../lib/finance'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
-import type { Cheque, ImplantCase, Patient, Payment, Treatment } from '../../types'
+import type { Cheque, ImplantCase, Installment, Patient, Payment, PaymentPlanWithRelations, Treatment } from '../../types'
 import {
   V2Card,
   V2EmptyState,
@@ -28,7 +28,14 @@ const METHOD_LABEL: Record<string, string> = {
   cheque: 'چک',
 }
 
-type BillingTab = 'payments' | 'cheques' | 'debtors'
+const INST_BADGE: Record<string, { label: string; cls: string }> = {
+  paid: { label: 'پرداخت', cls: 'bg-teal-50 text-teal-800' },
+  pending: { label: 'انتظار', cls: 'bg-amber-50 text-amber-700' },
+  overdue: { label: 'معوق', cls: 'bg-rose-50 text-rose-700' },
+  cancelled: { label: 'لغو', cls: 'bg-slate-100 text-slate-600' },
+}
+
+type BillingTab = 'payments' | 'cheques' | 'installments' | 'debtors'
 
 export function V2BillingView({
   patients,
@@ -36,6 +43,7 @@ export function V2BillingView({
   treatments,
   implantCases,
   cheques,
+  paymentPlans = [],
   outstanding,
   onReload,
   onOpenPatient,
@@ -45,12 +53,14 @@ export function V2BillingView({
   treatments: Treatment[]
   implantCases: ImplantCase[]
   cheques: Cheque[]
+  paymentPlans?: PaymentPlanWithRelations[]
   outstanding: number
   onReload: () => Promise<void>
   onOpenPatient: (patient: Patient) => void
 }) {
   const todayIso = useMemo(() => clinicLocalDate(), [])
   const [tab, setTab] = useState<BillingTab>('payments')
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null)
   const [payOpen, setPayOpen] = useState(false)
   const [patientId, setPatientId] = useState('')
   const [amount, setAmount] = useState('')
@@ -90,6 +100,24 @@ export function V2BillingView({
     }
     return list.sort((a, b) => b.balance - a.balance)
   }, [patients, payments, treatments, implantCases])
+
+  const selectedPlan = useMemo(
+    () => paymentPlans.find((p) => p.id === selectedPlanId) || null,
+    [paymentPlans, selectedPlanId],
+  )
+
+  const handleMarkInstallmentPaid = async (inst: Installment) => {
+    setSaving(true)
+    setError(null)
+    try {
+      await updateInstallment(inst.id, { status: 'paid', payment_date: todayIso })
+      await onReload()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ثبت پرداخت قسط با خطا مواجه شد.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const handleCreatePayment = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -172,6 +200,7 @@ export function V2BillingView({
           options={[
             { id: 'payments', label: 'پرداخت‌ها', count: sortedPayments.length },
             { id: 'cheques', label: 'چک‌ها', count: cheques.length },
+            { id: 'installments', label: 'اقساط', count: paymentPlans.length },
             { id: 'debtors', label: 'بدهکاران', count: debtors.length },
           ]}
         />
@@ -244,6 +273,55 @@ export function V2BillingView({
           </V2Card>
         )}
 
+        {tab === 'installments' && (
+          <V2Card padding="p-0 overflow-hidden">
+            {paymentPlans.length === 0 ? (
+              <V2EmptyState icon={<CalendarClock size={24} />} title="برنامه اقساطی ثبت نشده است" />
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {paymentPlans.map((plan) => {
+                  const pt = patientMap.get(plan.patient_id)
+                  const name = pt ? `${pt.first_name || ''} ${pt.last_name || ''}`.trim() : 'بیمار'
+                  const insts = plan.installments || []
+                  const paidCount = insts.filter((i) => i.status === 'paid').length
+                  const totalCount = insts.length || plan.installment_count || 0
+                  const nextPending = insts
+                    .filter((i) => i.status !== 'paid' && i.status !== 'cancelled')
+                    .sort((a, b) => (a.due_date || '').localeCompare(b.due_date || ''))[0]
+
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      onClick={() => setSelectedPlanId(plan.id)}
+                      className="w-full px-4 py-3 min-h-[68px] flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 truncate">{name}</p>
+                        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                          {formatCurrency(Number(plan.total_amount) || 0)} ت
+                          {nextPending?.due_date
+                            ? ` • قسط بعدی ${toJalaliStringPretty(nextPending.due_date.slice(0, 10))}`
+                            : ''}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold tabular-nums ${
+                          paidCount === totalCount && totalCount > 0
+                            ? 'bg-teal-50 text-teal-800'
+                            : 'bg-amber-50 text-amber-700'
+                        }`}
+                      >
+                        {toPersianDigits(paidCount)} از {toPersianDigits(totalCount)}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </V2Card>
+        )}
+
         {tab === 'debtors' && (
           <V2Card padding="p-0 overflow-hidden">
             {debtors.length === 0 ? (
@@ -278,6 +356,71 @@ export function V2BillingView({
           </V2Card>
         )}
       </main>
+
+      <V2Sheet
+        open={!!selectedPlan}
+        onClose={() => setSelectedPlanId(null)}
+        title="جزئیات اقساط"
+      >
+        {selectedPlan && (
+          <div className="space-y-3">
+            {error && (
+              <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+                {error}
+              </div>
+            )}
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-sm">
+              <span className="text-slate-500">مبلغ کل طرح</span>
+              <span className="font-extrabold text-slate-900 tabular-nums">
+                {formatCurrency(Number(selectedPlan.total_amount) || 0)} تومان
+              </span>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {(selectedPlan.installments || [])
+                .slice()
+                .sort((a, b) => (a.installment_number || 0) - (b.installment_number || 0))
+                .map((inst) => {
+                  const st = INST_BADGE[inst.status] || { label: 'انتظار', cls: 'bg-slate-100 text-slate-700' }
+                  return (
+                    <div key={inst.id} className="py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 tabular-nums">
+                          قسط {toPersianDigits(inst.installment_number)} • {formatCurrency(Number(inst.amount) || 0)} ت
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {inst.due_date ? `سررسید ${toJalaliStringPretty(inst.due_date.slice(0, 10))}` : 'بدون سررسید'}
+                        </p>
+                      </div>
+                      {inst.status === 'paid' ? (
+                        <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800">
+                          <CheckCircle2 size={14} />
+                          <span>پرداخت</span>
+                        </span>
+                      ) : inst.status === 'cancelled' ? (
+                        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
+                          {st.label}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void handleMarkInstallmentPaid(inst)}
+                          className={`shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer touch-manipulation ${
+                            inst.status === 'overdue'
+                              ? 'bg-rose-600 text-white hover:bg-rose-700'
+                              : 'bg-teal-700 text-white hover:bg-teal-800'
+                          }`}
+                        >
+                          ثبت پرداخت
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+            </div>
+          </div>
+        )}
+      </V2Sheet>
 
       <V2Sheet
         open={payOpen}

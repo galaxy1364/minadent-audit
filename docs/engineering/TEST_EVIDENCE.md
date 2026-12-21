@@ -1074,3 +1074,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`51` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=47 (>=28)`, `vitestCases=172 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx src/test/phase33V2SettingsView.real.test.tsx src/test/phase34V2ClinicalViews.real.test.tsx` -> Exit `0` | **`14/14 PASS` (`7.44s`)**.
+
+---
+
+## `MD-EVD-0047` — Phase 35: Calm v2 Installments (`اقساط`) Tab & One-Tap Payment Sheet (`2026-12-21T11:53:00Z`)
+
+- **Real Changes Applied**:
+  - Added 4th unified tab **`اقساط`** inside `src/v2/components/V2BillingView.tsx` showing active payment plans (patient name, total amount, paid/total pill `مثلاً ۲ از ۶`, next due date).
+  - Added `V2Sheet` installment schedule detail with clean ternary status rendering (`پرداخت` / `لغو` / `ثبت پرداخت` button wired straight to `updateInstallment(inst.id, { status: 'paid', payment_date: todayIso })`).
+  - Wired `fetchPaymentPlans()` into `src/v2/V2App.tsx` (**`82.34 kB` / `16.45 kB` gzip** total!).
+  - Added regression test `src/test/phase35V2Installments.real.test.tsx` (1 test).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.39 MB` in `230ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.05s`, `2619 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`52` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=48 (>=28)`, `vitestCases=173 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx src/test/phase33V2SettingsView.real.test.tsx src/test/phase34V2ClinicalViews.real.test.tsx src/test/phase35V2Installments.real.test.tsx` -> Exit `0` | **`15/15 PASS` (`3.55s`)**.

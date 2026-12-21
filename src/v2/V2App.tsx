@@ -21,6 +21,7 @@ import {
   fetchImplantCases,
   fetchLabOrders,
   fetchPatients,
+  fetchPaymentPlans,
   fetchPayments,
   fetchTreatments,
 } from '../lib/api'
@@ -35,6 +36,7 @@ import type {
   LabOrder,
   Patient,
   Payment,
+  PaymentPlanWithRelations,
   Treatment,
 } from '../types'
 import {
@@ -85,6 +87,7 @@ export default function V2App() {
   const [treatments, setTreatments] = useState<Treatment[]>([])
   const [implantCases, setImplantCases] = useState<ImplantCase[]>([])
   const [cheques, setCheques] = useState<Cheque[]>([])
+  const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
   const [outstanding, setOutstanding] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -96,7 +99,7 @@ export default function V2App() {
 
   const loadData = useCallback(async () => {
     try {
-      const [p, a, pay, trt, impl, labs, chq] = await Promise.all([
+      const [p, a, pay, trt, impl, labs, chq, plans] = await Promise.all([
         fetchPatients(),
         fetchAppointments(),
         fetchPayments(),
@@ -104,6 +107,7 @@ export default function V2App() {
         fetchImplantCases(),
         fetchLabOrders(),
         fetchCheques(),
+        fetchPaymentPlans().catch((): PaymentPlanWithRelations[] => []),
       ])
       setPatients(p)
       setAppointments(a)
@@ -112,6 +116,7 @@ export default function V2App() {
       setImplantCases(impl)
       setLabOrders(labs)
       setCheques(chq)
+      setPaymentPlans(plans)
       setOutstanding(calcAllPatientBalances(pay, trt, impl).totalOutstanding)
     } catch (err) {
       console.error('[v2] Failed to load dashboard data:', err)
@@ -308,6 +313,7 @@ export default function V2App() {
           treatments={treatments}
           implantCases={implantCases}
           cheques={cheques}
+          paymentPlans={paymentPlans}
           outstanding={outstanding}
           onReload={loadData}
           onOpenPatient={(pt) => {

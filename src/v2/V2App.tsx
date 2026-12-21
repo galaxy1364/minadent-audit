@@ -21,6 +21,7 @@ import {
   fetchPayments,
   fetchStaff,
   fetchTreatments,
+  updateAppointment,
 } from '../lib/api'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { calcAllPatientBalances, isPaymentCounted } from '../lib/finance'
@@ -464,6 +465,14 @@ export default function V2App() {
             setSubView(null)
             setSelectedPatient(pt)
             setActiveTab('patients')
+          }}
+          onQuickPay={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('billing')
+          }}
+          onUpdateApptStatus={(apptId, status) => {
+            void updateAppointment(apptId, { status }).then(() => loadData())
           }}
         />
       )}

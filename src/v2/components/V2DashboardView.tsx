@@ -33,6 +33,10 @@ import {
   type V2ActionMenuItem,
 } from './V2Primitives'
 
+export type DashboardRole = 'manager' | 'doctor' | 'secretary'
+
+const DASHBOARD_ROLE_KEY = 'minadent_v2_dashboard_role_v1'
+
 export type DashboardQuickAction =
   | 'appointments'
   | 'patients'
@@ -57,6 +61,8 @@ interface DashboardPatientCardData {
   key: string
   patient: Patient
   patientName: string
+  apptId?: string
+  apptStatus?: string
   tooth: string | null
   procedure: string
   doctorName: string
@@ -104,6 +110,8 @@ export function V2DashboardView({
   onRefresh,
   onQuickAction,
   onOpenPatient,
+  onQuickPay,
+  onUpdateApptStatus,
 }: {
   todayLabel: string
   loading: boolean
@@ -121,11 +129,32 @@ export function V2DashboardView({
   onRefresh: () => void
   onQuickAction: (action: DashboardQuickAction) => void
   onOpenPatient: (patient: Patient) => void
+  onQuickPay?: (patient: Patient) => void
+  onUpdateApptStatus?: (apptId: string, status: 'in_progress' | 'completed') => void
 }) {
+  const [role, setRole] = useState<DashboardRole>(() => {
+    try {
+      const saved = typeof window !== 'undefined' ? window.localStorage.getItem(DASHBOARD_ROLE_KEY) : null
+      if (saved === 'manager' || saved === 'doctor' || saved === 'secretary') return saved
+    } catch {
+      // ignore storage errors
+    }
+    return 'manager'
+  })
   const [cardTab, setCardTab] = useState<DashCardTab>('today')
   const [showAll, setShowAll] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+
+  const handleRoleChange = (next: DashboardRole) => {
+    h.select()
+    setRole(next)
+    try {
+      window.localStorage.setItem(DASHBOARD_ROLE_KEY, next)
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const alertCount = pendingCheques + activeLabs
 
@@ -208,6 +237,8 @@ export function V2DashboardView({
         key: `appt-${appt.id}`,
         patient: pt,
         patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+        apptId: appt.id,
+        apptStatus: appt.status,
         tooth: summary?.latestTooth || null,
         procedure: appt.type || summary?.latestProcedure || '—',
         doctorName: summary?.latestDoctor && summary.latestDoctor !== '—'
@@ -313,7 +344,7 @@ export function V2DashboardView({
       .slice(0, 15)
   }, [patients, searchQuery])
 
-  const urgentActions: Array<{
+  const allUrgentActions: Array<{
     id: DashboardQuickAction
     label: string
     icon: React.ReactNode
@@ -363,6 +394,21 @@ export function V2DashboardView({
       iconBg: 'bg-white shadow-sm',
     },
   ]
+
+  const urgentOrder: Record<DashboardRole, DashboardQuickAction[]> = {
+    manager: ['appointments', 'patients', 'treatments', 'billing', 'implants', 'lab'],
+    doctor: ['treatments', 'implants', 'lab', 'appointments', 'patients', 'billing'],
+    secretary: ['appointments', 'patients', 'billing', 'lab', 'treatments', 'implants'],
+  }
+
+  const urgentActions = urgentOrder[role]
+    .map((id) => allUrgentActions.find((a) => a.id === id))
+    .filter((a): a is NonNullable<typeof a> => Boolean(a))
+
+  const waitingTodayCount = useMemo(
+    () => todayAppointments.filter((a) => a.status === 'scheduled' || a.status === 'confirmed' || a.status === 'in_progress').length,
+    [todayAppointments],
+  )
 
   return (
     <div data-testid="v2-dashboard-view">
@@ -422,6 +468,18 @@ export function V2DashboardView({
       </header>
 
       <main className="max-w-4xl mx-auto px-1.5 sm:px-3 pt-2.5 space-y-2.5">
+        {/* Compact Role Switcher (مدیر / پزشک / منشی) */}
+        <V2SegmentedTabs<DashboardRole>
+          ariaLabel="نقش فعال داشبورد"
+          value={role}
+          onChange={handleRoleChange}
+          options={[
+            { id: 'manager', label: 'مدیر' },
+            { id: 'doctor', label: 'پزشک' },
+            { id: 'secretary', label: 'منشی' },
+          ]}
+        />
+
         {/* 6 Urgent 1-Tap Actions (Full-width vivid 3×2 grid, bold labels, zero prose) */}
         <section
           aria-label="دسترسی‌های فوری"
@@ -448,7 +506,7 @@ export function V2DashboardView({
           ))}
         </section>
 
-        {/* Compact Full-Width 2×2 Vivid KPI Cards */}
+        {/* Compact Full-Width 2×2 Vivid KPI Cards (Role-Aware) */}
         <section aria-label="آمار روز" className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
@@ -464,53 +522,101 @@ export function V2DashboardView({
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              onQuickAction('billing')
-            }}
-            className="bg-white border border-slate-200/90 border-r-4 border-r-emerald-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
-          >
-            <span className="text-xs font-bold text-slate-600 block">دریافتی امروز (تومان)</span>
-            <span className="text-xl font-black text-emerald-700 tabular-nums mt-0.5 block truncate">
-              {formatCurrency(todayRevenue)}
-            </span>
-          </button>
+          {role === 'doctor' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  setCardTab('today')
+                }}
+                className="bg-white border border-slate-200/90 border-r-4 border-r-amber-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+              >
+                <span className="text-xs font-bold text-slate-600 block">در انتظار ویزیت</span>
+                <span className="text-xl font-black text-amber-600 tabular-nums mt-0.5 block">
+                  {toPersianDigits(waitingTodayCount)}
+                </span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              setCardTab('debtors')
-            }}
-            className={`bg-white border border-slate-200/90 border-r-4 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation ${
-              outstanding > 0 ? 'border-r-rose-500' : 'border-r-emerald-500'
-            }`}
-          >
-            <span className="text-xs font-bold text-slate-600 block">مطالبات باز (تومان)</span>
-            <span
-              className={`text-xl font-black tabular-nums mt-0.5 block truncate ${
-                outstanding > 0 ? 'text-rose-600' : 'text-emerald-700'
-              }`}
-            >
-              {formatCurrency(outstanding)}
-            </span>
-          </button>
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  onQuickAction('treatments')
+                }}
+                className="bg-white border border-slate-200/90 border-r-4 border-r-violet-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+              >
+                <span className="text-xs font-bold text-slate-600 block">درمان‌های ثبت‌شده</span>
+                <span className="text-xl font-black text-violet-700 tabular-nums mt-0.5 block">
+                  {toPersianDigits(treatments.length)}
+                </span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              h.select()
-              onQuickAction('lab')
-            }}
-            className="bg-white border border-slate-200/90 border-r-4 border-r-amber-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
-          >
-            <span className="text-xs font-bold text-slate-600 block">چک و لابراتوار</span>
-            <span className="text-xl font-black text-amber-600 tabular-nums mt-0.5 block">
-              {toPersianDigits(alertCount)}
-            </span>
-          </button>
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  onQuickAction('lab')
+                }}
+                className="bg-white border border-slate-200/90 border-r-4 border-r-pink-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+              >
+                <span className="text-xs font-bold text-slate-600 block">لابراتوار فعال</span>
+                <span className="text-xl font-black text-pink-700 tabular-nums mt-0.5 block">
+                  {toPersianDigits(activeLabs)}
+                </span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  onQuickAction('billing')
+                }}
+                className="bg-white border border-slate-200/90 border-r-4 border-r-emerald-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+              >
+                <span className="text-xs font-bold text-slate-600 block">دریافتی امروز (تومان)</span>
+                <span className="text-xl font-black text-emerald-700 tabular-nums mt-0.5 block truncate">
+                  {formatCurrency(todayRevenue)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  setCardTab('debtors')
+                }}
+                className={`bg-white border border-slate-200/90 border-r-4 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation ${
+                  outstanding > 0 ? 'border-r-rose-500' : 'border-r-emerald-500'
+                }`}
+              >
+                <span className="text-xs font-bold text-slate-600 block">مطالبات باز (تومان)</span>
+                <span
+                  className={`text-xl font-black tabular-nums mt-0.5 block truncate ${
+                    outstanding > 0 ? 'text-rose-600' : 'text-emerald-700'
+                  }`}
+                >
+                  {formatCurrency(outstanding)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  h.select()
+                  onQuickAction('lab')
+                }}
+                className="bg-white border border-slate-200/90 border-r-4 border-r-amber-500 rounded-2xl px-3 py-2.5 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+              >
+                <span className="text-xs font-bold text-slate-600 block">چک و لابراتوار</span>
+                <span className="text-xl font-black text-amber-600 tabular-nums mt-0.5 block">
+                  {toPersianDigits(alertCount)}
+                </span>
+              </button>
+            </>
+          )}
         </section>
 
         {/* Tabs + Full-Width Colored-Strip Cards with Stacked Financials */}
@@ -647,34 +753,78 @@ export function V2DashboardView({
                   </div>
                   </button>
 
-                  {phone && (
-                    <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
-                      <a
-                        href={`tel:${phone}`}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                        }}
-                        className="flex-1 min-h-[38px] rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1.5 touch-manipulation"
-                      >
-                        <Phone size={14} />
-                        <span>تماس</span>
-                      </a>
-                      <a
-                        href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          h.tap()
-                        }}
-                        className={`flex-1 min-h-[38px] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 touch-manipulation ${
-                          card.balance > 0
-                            ? 'bg-rose-50 hover:bg-rose-100 text-rose-700'
-                            : 'bg-sky-50 hover:bg-sky-100 text-sky-800'
-                        }`}
-                      >
-                        <MessageSquare size={14} />
-                        <span>{card.balance > 0 ? 'پیامک بدهی' : 'پیامک'}</span>
-                      </a>
+                  {(phone || (card.apptId && onUpdateApptStatus && card.apptStatus !== 'completed') || (card.balance > 0 && role !== 'doctor' && onQuickPay)) && (
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-100">
+                      {card.apptId && onUpdateApptStatus && (card.apptStatus === 'scheduled' || card.apptStatus === 'confirmed') && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.confirm()
+                            onUpdateApptStatus(card.apptId as string, 'in_progress')
+                          }}
+                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer touch-manipulation"
+                        >
+                          <span>روی صندلی</span>
+                        </button>
+                      )}
+                      {card.apptId && onUpdateApptStatus && card.apptStatus === 'in_progress' && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.success()
+                            onUpdateApptStatus(card.apptId as string, 'completed')
+                          }}
+                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer touch-manipulation"
+                        >
+                          <span>انجام شد</span>
+                        </button>
+                      )}
+                      {card.balance > 0 && role !== 'doctor' && onQuickPay && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.confirm()
+                            onQuickPay(card.patient)
+                          }}
+                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer touch-manipulation"
+                        >
+                          <Wallet size={14} />
+                          <span>تسویه</span>
+                        </button>
+                      )}
+                      {phone && (
+                        <a
+                          href={`tel:${phone}`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                          }}
+                          className="flex-1 min-h-[38px] px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1 touch-manipulation"
+                        >
+                          <Phone size={14} />
+                          <span>تماس</span>
+                        </a>
+                      )}
+                      {phone && (
+                        <a
+                          href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            h.tap()
+                          }}
+                          className={`flex-1 min-h-[38px] px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 touch-manipulation ${
+                            card.balance > 0
+                              ? 'bg-rose-50 hover:bg-rose-100 text-rose-700'
+                              : 'bg-sky-50 hover:bg-sky-100 text-sky-800'
+                          }`}
+                        >
+                          <MessageSquare size={14} />
+                          <span>{card.balance > 0 ? 'پیامک بدهی' : 'پیامک'}</span>
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>

@@ -208,8 +208,9 @@ export default function V2App() {
       id: 'home',
       label: 'پیشخوان',
       icon: <LayoutGrid size={20} />,
-      active: activeTab === 'home',
+      active: !subView && activeTab === 'home',
       onClick: () => {
+        setSubView(null)
         setSelectedPatient(null)
         setActiveTab('home')
       },
@@ -218,8 +219,9 @@ export default function V2App() {
       id: 'patients',
       label: 'بیماران',
       icon: <Users size={20} />,
-      active: activeTab === 'patients',
+      active: !subView && activeTab === 'patients',
       onClick: () => {
+        setSubView(null)
         setSelectedPatient(null)
         setActiveTab('patients')
       },
@@ -228,8 +230,9 @@ export default function V2App() {
       id: 'appointments',
       label: 'نوبت‌ها',
       icon: <Calendar size={20} />,
-      active: activeTab === 'appointments',
+      active: !subView && activeTab === 'appointments',
       onClick: () => {
+        setSubView(null)
         setSelectedPatient(null)
         setActiveTab('appointments')
       },
@@ -238,8 +241,9 @@ export default function V2App() {
       id: 'billing',
       label: 'مالی',
       icon: <Wallet size={20} />,
-      active: activeTab === 'billing',
+      active: !subView && activeTab === 'billing',
       onClick: () => {
+        setSubView(null)
         setSelectedPatient(null)
         setActiveTab('billing')
       },

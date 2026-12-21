@@ -1232,3 +1232,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`60` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=56 (>=28)`, `vitestCases=190 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase43` -> Exit `0` | **`14/14` files, `32/32` tests PASS (`2.74s`)**.
+
+---
+
+## `MD-EVD-0056` — Phase 44: Iranian Lab Benchmark (`همکار`/`صدف`/`سایاهو`/`دادکین`/`طب‌نویس`) — Shade, Deadline, 1-Tap Status & Prosthesis/Implant SMS (`2026-12-21T19:57:00Z`)
+
+- **Market Research Findings Applied**:
+  - Live web research against Iranian dental lab & clinic software (`همکار`, `صدف`, `سایاهو`, `دادکین`, `طب‌نویس`) highlighted the highest-value daily clinic gaps in `V2LabImplantsView.tsx`: displaying **VITA tooth shade**, **Palmer L-shape tooth**, and **deadline** on lab rows, **1-tap status progression**, and **1-tap SMS** for prosthesis readiness & implant OPG follow-up.
+- **Real Changes Applied**:
+  - `src/v2/components/V2LabImplantsView.tsx`: Added `V2PalmerTooth`, `رنگ` (`shade`), and `تحویل` (`deadline`) on lab order rows; added `updateLabOrder()` 1-tap status switcher (`ارسال`/`جاری`/`آماده`/`تحویل`) + `پیامک آماده شدن پروتز` (`sms:`) inside the lab detail sheet; added `یادآوری کنترل و OPG` + `پیامک یادآوری کنترل ایمپلنت` (`sms:`) inside the implant detail sheet.
+  - Added regression test `src/test/phase44V2LabWorkflowAndImplantFollowup.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.52 MB`, `no leaks found` (`200ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.14s`, `2623 modules`, **`V2App-B87J1Fqf.js`: `131.56 kB` / `26.37 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`61` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=57 (>=28)`, `vitestCases=192 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase44` -> Exit `0` | **`15/15` files, `34/34` tests PASS (`2.78s`)**.

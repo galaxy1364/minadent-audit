@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronRight, FlaskConical, Anchor, Plus } from 'lucide-react'
-import { createImplantCase } from '../../lib/api'
+import { ChevronRight, FlaskConical, Anchor, Plus, MessageSquare } from 'lucide-react'
+import { createImplantCase, updateLabOrder } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { ImplantCase, LabOrder, Patient } from '../../types'
@@ -76,6 +76,20 @@ export function V2LabImplantsView({
   const [extractionNeeded, setExtractionNeeded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const handleLabStatus = async (order: LabOrder, status: string) => {
+    setSaving(true)
+    setError(null)
+    try {
+      const updated = await updateLabOrder(order.id, { status })
+      setSelectedLab(updated)
+      if (onReload) await onReload()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'به‌روزرسانی وضعیت سفارش ناموفق بود.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const parsedTeeth = useMemo(() => parseImplantTeeth(teethInput), [teethInput])
   const recommendedMonths = boneGraft || sinusLift ? 5 : 3
@@ -210,15 +224,26 @@ export function V2LabImplantsView({
                     <button
                       key={l.id}
                       type="button"
-                      onClick={() => setSelectedLab(l)}
+                      onClick={() => {
+                        setError(null)
+                        setSelectedLab(l)
+                      }}
                       className="w-full min-h-[68px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
                     >
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 truncate">{l.work_type || 'سفارش'}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 truncate">
-                          {getName(l.patient_id)}
-                          {l.sent_at ? ` • ${toJalaliStringPretty(l.sent_at.slice(0, 10))}` : ''}
-                        </p>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {l.tooth_number && <V2PalmerTooth tooth={l.tooth_number} />}
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 truncate">{l.work_type || 'سفارش'}</p>
+                          <p className="text-xs text-slate-500 mt-0.5 truncate">
+                            {getName(l.patient_id)}
+                            {l.shade ? ` • رنگ ${l.shade}` : ''}
+                            {l.deadline
+                              ? ` • تحویل ${toJalaliStringPretty(l.deadline.slice(0, 10))}`
+                              : l.sent_at
+                                ? ` • ${toJalaliStringPretty(l.sent_at.slice(0, 10))}`
+                                : ''}
+                          </p>
+                        </div>
                       </div>
                       <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
                         {st.label}
@@ -465,30 +490,103 @@ export function V2LabImplantsView({
           ) : undefined
         }
       >
-        {selectedLab && (
-          <div className="divide-y divide-slate-100 text-sm">
-            <div className="py-2.5 flex items-center justify-between">
-              <span className="text-slate-500">کار</span>
-              <span className="font-bold text-slate-900">{selectedLab.work_type || '—'}</span>
+        {selectedLab && (() => {
+          const labPt = patientMap.get(selectedLab.patient_id)
+          const labName = getName(selectedLab.patient_id)
+          const labSmsBody = `سلام ${labName} عزیز، سفارش لابراتوار (${selectedLab.work_type || 'پروتز'}) شما آماده تحویل است. لطفاً برای تعیین وقت مراجعه با مطب دندانپزشکی مینادنت تماس بگیرید.`
+          return (
+            <div className="space-y-4">
+              {error && (
+                <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+                  {error}
+                </div>
+              )}
+              <div className="divide-y divide-slate-100 text-sm">
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">کار</span>
+                  <span className="font-bold text-slate-900">{selectedLab.work_type || '—'}</span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">بیمار</span>
+                  <span className="font-bold text-slate-900">{labName}</span>
+                </div>
+                {selectedLab.tooth_number && (
+                  <div className="py-2.5 flex items-center justify-between">
+                    <span className="text-slate-500">دندان</span>
+                    <V2PalmerTooth tooth={selectedLab.tooth_number} />
+                  </div>
+                )}
+                {selectedLab.shade && (
+                  <div className="py-2.5 flex items-center justify-between">
+                    <span className="text-slate-500">رنگ دندان (Shade)</span>
+                    <span dir="ltr" className="font-bold text-slate-900 font-mono">{selectedLab.shade}</span>
+                  </div>
+                )}
+                {selectedLab.material && (
+                  <div className="py-2.5 flex items-center justify-between">
+                    <span className="text-slate-500">متریال</span>
+                    <span className="font-bold text-slate-900">{selectedLab.material}</span>
+                  </div>
+                )}
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">تاریخ ارسال</span>
+                  <span className="font-bold text-slate-900">
+                    {selectedLab.sent_at ? toJalaliStringPretty(selectedLab.sent_at.slice(0, 10)) : '—'}
+                  </span>
+                </div>
+                {selectedLab.deadline && (
+                  <div className="py-2.5 flex items-center justify-between">
+                    <span className="text-slate-500">موعد تحویل</span>
+                    <span className="font-bold text-teal-800">
+                      {toJalaliStringPretty(selectedLab.deadline.slice(0, 10))}
+                    </span>
+                  </div>
+                )}
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">هزینه</span>
+                  <span className="font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(Number(selectedLab.cost) || 0)} تومان
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <p className="text-xs font-bold text-slate-500">تغییر سریع وضعیت</p>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[
+                    { id: 'sent', label: 'ارسال' },
+                    { id: 'in_progress', label: 'جاری' },
+                    { id: 'received', label: 'آماده' },
+                    { id: 'delivered', label: 'تحویل' },
+                  ].map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleLabStatus(selectedLab, s.id)}
+                      className={`min-h-[44px] rounded-xl text-xs font-bold border transition-colors cursor-pointer touch-manipulation ${
+                        selectedLab.status === s.id
+                          ? 'bg-teal-900 text-white border-teal-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+                {labPt?.phone && (
+                  <a
+                    href={`sms:${labPt.phone}?body=${encodeURIComponent(labSmsBody)}`}
+                    className="w-full min-h-[44px] rounded-xl border border-teal-200 bg-teal-50 text-teal-800 text-sm font-bold flex items-center justify-center gap-2 touch-manipulation"
+                  >
+                    <MessageSquare size={17} />
+                    <span>پیامک آماده شدن پروتز</span>
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="py-2.5 flex items-center justify-between">
-              <span className="text-slate-500">بیمار</span>
-              <span className="font-bold text-slate-900">{getName(selectedLab.patient_id)}</span>
-            </div>
-            <div className="py-2.5 flex items-center justify-between">
-              <span className="text-slate-500">تاریخ ارسال</span>
-              <span className="font-bold text-slate-900">
-                {selectedLab.sent_at ? toJalaliStringPretty(selectedLab.sent_at.slice(0, 10)) : '—'}
-              </span>
-            </div>
-            <div className="py-2.5 flex items-center justify-between">
-              <span className="text-slate-500">هزینه</span>
-              <span className="font-bold text-slate-900 tabular-nums">
-                {formatCurrency(Number(selectedLab.cost) || 0)} تومان
-              </span>
-            </div>
-          </div>
-        )}
+          )
+        })()}
       </V2Sheet>
 
       <V2Sheet
@@ -555,6 +653,32 @@ export function V2LabImplantsView({
                 {formatCurrency(Number(selectedImplant.total_cost) || 0)} تومان
               </span>
             </div>
+            {selectedImplant.opg_reminder_date && (
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">یادآوری کنترل و OPG</span>
+                <span className="font-bold text-teal-800">
+                  {toJalaliStringPretty(selectedImplant.opg_reminder_date.slice(0, 10))}
+                </span>
+              </div>
+            )}
+            {(() => {
+              const implPt = patientMap.get(selectedImplant.patient_id)
+              if (!implPt?.phone || !selectedImplant.opg_reminder_date) return null
+              const implName = getName(selectedImplant.patient_id)
+              const remDate = toJalaliStringPretty(selectedImplant.opg_reminder_date.slice(0, 10))
+              const implBody = `سلام ${implName} عزیز، یادآوری نوبت کنترل و عکس OPG ایمپلنت در تاریخ ${remDate}. مطب دندانپزشکی مینادنت`
+              return (
+                <div className="pt-3">
+                  <a
+                    href={`sms:${implPt.phone}?body=${encodeURIComponent(implBody)}`}
+                    className="w-full min-h-[44px] rounded-xl border border-teal-200 bg-teal-50 text-teal-800 text-sm font-bold flex items-center justify-center gap-2 touch-manipulation"
+                  >
+                    <MessageSquare size={17} />
+                    <span>پیامک یادآوری کنترل ایمپلنت</span>
+                  </a>
+                </div>
+              )
+            })()}
           </div>
         )}
       </V2Sheet>

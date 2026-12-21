@@ -193,4 +193,8 @@
   - Upgraded the top medical/allergy alert banner (`role="alert"`) in `V2PatientProfile.tsx` to include `medical_history` and rose-tinted drug allergy warning.
   - Added `src/test/phase43V2ReceiptsRemindersAndMedicalAlert.real.test.tsx` (`2/2 PASS`; combined v2 suite **`14/14` files, `32/32 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.50 MB`), `BUILD=0` (`9.14s`, `2623 modules`, `V2App-S0uW8I5a.js: 127.67 kB / 25.65 kB gzip`), `T-ENV-002` (`60` files, `0` skips), `T-ENV-003` (`56/190/4`).
-- **Next Exact Action**: Commit and push Phase 43 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 44 Lab Shade/Deadline/Status/SMS & Implant OPG Follow-Up SMS (`MD-EVD-0056`, Continuity 056)**:
+  - Benchmarked Iranian lab & clinic software (`همکار`, `صدف`, `سایاهو`, `دادکین`, `طب‌نویس`): added `V2PalmerTooth`, `رنگ` (`shade`), and `تحویل` (`deadline`) on lab rows, 1-tap `updateLabOrder()` status progression (`ارسال`/`جاری`/`آماده`/`تحویل`) + `پیامک آماده شدن پروتز` in the lab detail sheet, and `یادآوری کنترل و OPG` + `پیامک یادآوری کنترل ایمپلنت` in the implant detail sheet.
+  - Added `src/test/phase44V2LabWorkflowAndImplantFollowup.real.test.tsx` (`2/2 PASS`; combined v2 suite **`15/15` files, `34/34 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.52 MB`), `BUILD=0` (`9.14s`, `2623 modules`, `V2App-B87J1Fqf.js: 131.56 kB / 26.37 kB gzip`), `T-ENV-002` (`61` files, `0` skips), `T-ENV-003` (`57/192/4`).
+- **Next Exact Action**: Commit and push Phase 44 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

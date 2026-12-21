@@ -1249,3 +1249,21 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`61` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=57 (>=28)`, `vitestCases=192 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase44` -> Exit `0` | **`15/15` files, `34/34` tests PASS (`2.78s`)**.
+
+---
+
+## `MD-EVD-0057` — Phase 45: Iranian Treatments Benchmark (`مینادنت`/`سلامت‌نگار`/`اکسیر`/`GR`) — Treating Doctor, Quick Procedure Chips & Smart Auto-Recall (`2026-12-21T20:04:00Z`)
+
+- **Market Research Findings Applied**:
+  - Live web research against Iranian clinic software (`مینادنت`, `سلامت‌نگار`, `اکسیر`, `GR`) highlighted multi-session treatment tracking (`عصب‌کشی` / `ایمپلنت` / `روکش`), doctor attribution, and next-session recall SMS as core daily workflows.
+- **Real Changes Applied**:
+  - `src/v2/components/V2TreatmentsView.tsx`: Added **`پزشک معالج`** selector (`doctor_id`) & row/detail display, 1-tap quick Iranian procedure chips (`عصب‌کشی`, `ترمیم کامپوزیت`, `روکش زیرکونیا`, `کشیدن دندان`, `جرم‌گیری`), and smart **`پیشنهاد نوبت پیگیری`** recall banner with 1-tap `پیامک یادآوری جلسه بعدی` (`7` days RCT, `14` days implant, `10` days crown/bridge).
+  - `src/v2/V2App.tsx`: Passed `doctors` into `V2TreatmentsView`.
+  - Added regression test `src/test/phase45V2TreatmentsDoctorAndRecall.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.53 MB`, `no leaks found` (`203ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 10.51s`, `2623 modules`, **`V2App-CwPzqBVw.js`: `134.74 kB` / `27.00 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`62` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=58 (>=28)`, `vitestCases=194 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase45` -> Exit `0` | **`16/16` files, `36/36` tests PASS (`2.84s`)**.

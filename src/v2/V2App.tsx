@@ -271,6 +271,7 @@ export default function V2App() {
         <V2TreatmentsView
           treatments={treatments}
           patients={patients}
+          doctors={doctors}
           onBack={() => setSubView(null)}
           onReload={loadData}
           onOpenPatient={(pt) => {

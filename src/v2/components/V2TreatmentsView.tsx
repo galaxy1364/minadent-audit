@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react'
-import { Plus, Stethoscope, ChevronRight } from 'lucide-react'
+import { Plus, Stethoscope, ChevronRight, CalendarClock, MessageSquare } from 'lucide-react'
 import { createTreatment, updateTreatment } from '../../lib/api'
+import { clinicLocalDate } from '../../lib/clinicDate'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
-import type { Patient, Treatment } from '../../types'
+import type { Doctor, Patient, Treatment } from '../../types'
 import {
   V2Card,
   V2EmptyState,
@@ -29,28 +30,67 @@ function parseMultiTeeth(raw: string): string[] {
     .filter(Boolean)
 }
 
+const QUICK_PROCEDURES = [
+  'عصب‌کشی',
+  'ترمیم کامپوزیت',
+  'روکش زیرکونیا',
+  'کشیدن دندان',
+  'جرم‌گیری',
+]
+
+function suggestFollowupRecall(name: string, baseIso: string): { days: number; label: string; dateIso: string } | null {
+  const lower = name.toLowerCase()
+  let days = 0
+  let label = ''
+  if (/عصب|اندو|rct|روت.?کانال/.test(lower)) {
+    days = 7
+    label = 'جلسه بعدی عصب‌کشی / ترمیم (۷ روز بعد)'
+  } else if (/ایمپلنت/.test(lower)) {
+    days = 14
+    label = 'کنترل بخیه و جراحی ایمپلنت (۱۴ روز بعد)'
+  } else if (/روکش|بریج|پروتز/.test(lower)) {
+    days = 10
+    label = 'پرو و تحویل روکش (۱۰ روز بعد)'
+  } else {
+    return null
+  }
+  const d = new Date(`${baseIso}T12:00:00`)
+  d.setDate(d.getDate() + days)
+  return { days, label, dateIso: clinicLocalDate(d) }
+}
+
 export function V2TreatmentsView({
   treatments,
   patients,
+  doctors = [],
   onBack,
   onReload,
   onOpenPatient,
 }: {
   treatments: Treatment[]
   patients: Patient[]
+  doctors?: Doctor[]
   onBack: () => void
   onReload: () => Promise<void>
   onOpenPatient: (patient: Patient) => void
 }) {
+  const todayIso = useMemo(() => clinicLocalDate(), [])
   const [tab, setTab] = useState<TrtTab>('all')
   const [selected, setSelected] = useState<Treatment | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [patientId, setPatientId] = useState('')
+  const [doctorId, setDoctorId] = useState('')
   const [procedureName, setProcedureName] = useState('')
   const [toothNumber, setToothNumber] = useState('')
   const [price, setPrice] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const doctorMap = useMemo(() => {
+    const map = new Map<string, Doctor>()
+    for (const d of doctors) map.set(d.id, d)
+    return map
+  }, [doctors])
 
   const patientMap = useMemo(() => {
     const map = new Map<string, Patient>()
@@ -98,6 +138,7 @@ export function V2TreatmentsView({
         teethToCreate.map((tooth) =>
           createTreatment({
             patient_id: patientId,
+            doctor_id: doctorId || null,
             procedure_name: procedureName.trim(),
             tooth_number: tooth,
             quantity: 1,
@@ -198,6 +239,9 @@ export function V2TreatmentsView({
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5 tabular-nums truncate">
                           {ptName}
+                          {t.doctor_id && doctorMap.get(t.doctor_id)?.name
+                            ? ` • ${doctorMap.get(t.doctor_id)?.name}`
+                            : ''}
                           {` • ${formatCurrency(Number(t.total_price) || 0)} ت`}
                         </p>
                       </div>
@@ -233,60 +277,102 @@ export function V2TreatmentsView({
           ) : undefined
         }
       >
-        {selected && (
-          <div className="space-y-4">
-            <div className="divide-y divide-slate-100 text-sm">
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500">درمان</span>
-                <span className="font-bold text-slate-900">{selected.procedure_name || '—'}</span>
+        {selected && (() => {
+          const selPt = patientMap.get(selected.patient_id)
+          const selDoc = selected.doctor_id ? doctorMap.get(selected.doctor_id)?.name : undefined
+          const recall = suggestFollowupRecall(
+            selected.procedure_name || selected.description || '',
+            (selected.created_at || '').slice(0, 10) || todayIso,
+          )
+          const recallDateText = recall ? toJalaliStringPretty(recall.dateIso) : ''
+          const selName = selPt ? `${selPt.first_name || ''} ${selPt.last_name || ''}`.trim() : 'بیمار'
+          const recallSms = recall
+            ? `سلام ${selName} عزیز، یادآوری ${recall.label} پیشنهادی حدود تاریخ ${recallDateText}. مطب دندانپزشکی مینادنت`
+            : ''
+          return (
+            <div className="space-y-4">
+              <div className="divide-y divide-slate-100 text-sm">
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">درمان</span>
+                  <span className="font-bold text-slate-900">{selected.procedure_name || '—'}</span>
+                </div>
+                {selDoc && (
+                  <div className="py-2.5 flex items-center justify-between">
+                    <span className="text-slate-500">پزشک معالج</span>
+                    <span className="font-bold text-slate-900">{selDoc}</span>
+                  </div>
+                )}
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">دندان</span>
+                  <span className="font-bold text-slate-900 tabular-nums">
+                    {selected.tooth_number ? toPersianDigits(selected.tooth_number) : '—'}
+                  </span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">مبلغ</span>
+                  <span className="font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(Number(selected.total_price) || 0)} تومان
+                  </span>
+                </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-slate-500">تاریخ</span>
+                  <span className="font-bold text-slate-900">
+                    {selected.created_at ? toJalaliStringPretty(selected.created_at.slice(0, 10)) : '—'}
+                  </span>
+                </div>
               </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500">دندان</span>
-                <span className="font-bold text-slate-900 tabular-nums">
-                  {selected.tooth_number ? toPersianDigits(selected.tooth_number) : '—'}
-                </span>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500">مبلغ</span>
-                <span className="font-bold text-slate-900 tabular-nums">
-                  {formatCurrency(Number(selected.total_price) || 0)} تومان
-                </span>
-              </div>
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-slate-500">تاریخ</span>
-                <span className="font-bold text-slate-900">
-                  {selected.created_at ? toJalaliStringPretty(selected.created_at.slice(0, 10)) : '—'}
-                </span>
-              </div>
-            </div>
 
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-slate-500">تغییر سریع وضعیت</p>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { id: 'planned', label: 'طرح' },
-                  { id: 'in_progress', label: 'جاری' },
-                  { id: 'completed', label: 'تکمیل' },
-                  { id: 'cancelled', label: 'لغو' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={saving}
-                    onClick={() => void handleStatusChange(selected.id, opt.id)}
-                    className={`min-h-[44px] rounded-xl border text-sm font-bold transition-colors cursor-pointer touch-manipulation ${
-                      selected.status === opt.id
-                        ? 'bg-teal-900 text-white border-teal-900'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              {recall && (
+                <div className="rounded-2xl bg-sky-50 border border-sky-200 p-3.5 space-y-2.5">
+                  <div className="flex items-start gap-2 text-sky-900">
+                    <CalendarClock size={18} className="shrink-0 mt-0.5 text-sky-700" />
+                    <div className="text-xs font-bold space-y-0.5">
+                      <p>پیشنهاد نوبت پیگیری</p>
+                      <p className="font-semibold text-sky-800">
+                        {recall.label} — حدود {recallDateText}
+                      </p>
+                    </div>
+                  </div>
+                  {selPt?.phone && (
+                    <a
+                      href={`sms:${selPt.phone}?body=${encodeURIComponent(recallSms)}`}
+                      className="w-full min-h-[44px] rounded-xl bg-white border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5 touch-manipulation"
+                    >
+                      <MessageSquare size={16} />
+                      <span>پیامک یادآوری جلسه بعدی</span>
+                    </a>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <p className="text-xs font-bold text-slate-500">تغییر سریع وضعیت</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'planned', label: 'طرح' },
+                    { id: 'in_progress', label: 'جاری' },
+                    { id: 'completed', label: 'تکمیل' },
+                    { id: 'cancelled', label: 'لغو' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleStatusChange(selected.id, opt.id)}
+                      className={`min-h-[44px] rounded-xl border text-sm font-bold transition-colors cursor-pointer touch-manipulation ${
+                        selected.status === opt.id
+                          ? 'bg-teal-900 text-white border-teal-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )
+        })()}
       </V2Sheet>
 
       <V2Sheet
@@ -328,17 +414,48 @@ export function V2TreatmentsView({
                 ))}
             </select>
           </label>
-          <label className="space-y-1.5 block">
-            <span className="text-xs font-bold text-slate-700">نام خدمت / درمان *</span>
-            <input
-              type="text"
-              required
-              value={procedureName}
-              onChange={(e) => setProcedureName(e.target.value)}
-              placeholder="مثلاً ترمیم کامپوزیت"
-              className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none text-base sm:text-sm"
-            />
-          </label>
+          {doctors.length > 0 && (
+            <label className="space-y-1.5 block">
+              <span className="text-xs font-bold text-slate-700">پزشک معالج</span>
+              <select
+                value={doctorId}
+                onChange={(e) => setDoctorId(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white focus:border-teal-600 focus:outline-none text-base sm:text-sm"
+              >
+                <option value="">انتخاب پزشک...</option>
+                {doctors.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="space-y-1.5">
+            <label className="space-y-1.5 block">
+              <span className="text-xs font-bold text-slate-700">نام خدمت / درمان *</span>
+              <input
+                type="text"
+                required
+                value={procedureName}
+                onChange={(e) => setProcedureName(e.target.value)}
+                placeholder="مثلاً ترمیم کامپوزیت"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none text-base sm:text-sm"
+              />
+            </label>
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {QUICK_PROCEDURES.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => setProcedureName(chip)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-xs font-bold text-slate-700 transition-colors cursor-pointer touch-manipulation"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1.5 block">
               <span className="text-xs font-bold text-slate-700">شماره دندان (چندتایی مجاز)</span>

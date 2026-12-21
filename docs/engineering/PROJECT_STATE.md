@@ -197,4 +197,8 @@
   - Benchmarked Iranian lab & clinic software (`همکار`, `صدف`, `سایاهو`, `دادکین`, `طب‌نویس`): added `V2PalmerTooth`, `رنگ` (`shade`), and `تحویل` (`deadline`) on lab rows, 1-tap `updateLabOrder()` status progression (`ارسال`/`جاری`/`آماده`/`تحویل`) + `پیامک آماده شدن پروتز` in the lab detail sheet, and `یادآوری کنترل و OPG` + `پیامک یادآوری کنترل ایمپلنت` in the implant detail sheet.
   - Added `src/test/phase44V2LabWorkflowAndImplantFollowup.real.test.tsx` (`2/2 PASS`; combined v2 suite **`15/15` files, `34/34 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.52 MB`), `BUILD=0` (`9.14s`, `2623 modules`, `V2App-B87J1Fqf.js: 131.56 kB / 26.37 kB gzip`), `T-ENV-002` (`61` files, `0` skips), `T-ENV-003` (`57/192/4`).
-- **Next Exact Action**: Commit and push Phase 44 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 45 Treatments Doctor Attribution, Quick Chips & Auto-Recall (`MD-EVD-0057`, Continuity 057)**:
+  - Benchmarked Iranian dental software (`مینادنت`, `سلامت‌نگار`, `اکسیر`, `GR`): added `پزشک معالج` selector & display, 1-tap procedure chips (`عصب‌کشی`/`ترمیم کامپوزیت`/`روکش زیرکونیا`/`کشیدن دندان`/`جرم‌گیری`), and smart **`پیشنهاد نوبت پیگیری`** recall banner with 1-tap `پیامک یادآوری جلسه بعدی` in `V2TreatmentsView.tsx`.
+  - Added `src/test/phase45V2TreatmentsDoctorAndRecall.real.test.tsx` (`2/2 PASS`; combined v2 suite **`16/16` files, `36/36 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.53 MB`), `BUILD=0` (`10.51s`, `2623 modules`, `V2App-CwPzqBVw.js: 134.74 kB / 27.00 kB gzip`), `T-ENV-002` (`62` files, `0` skips), `T-ENV-003` (`58/194/4`).
+- **Next Exact Action**: Commit and push Phase 45 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

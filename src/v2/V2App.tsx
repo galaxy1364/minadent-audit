@@ -272,6 +272,7 @@ export default function V2App() {
           implantCases={implantCases}
           patients={patients}
           onBack={() => setSubView(null)}
+          onReload={loadData}
           onOpenPatient={(pt) => {
             setSubView(null)
             setSelectedPatient(pt)

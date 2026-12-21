@@ -21,6 +21,14 @@ const TRT_BADGE: Record<string, { label: string; cls: string }> = {
 
 type TrtTab = 'all' | 'planned' | 'in_progress' | 'completed'
 
+function parseMultiTeeth(raw: string): string[] {
+  return raw
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .split(/[\s,،؛;]+/)
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean)
+}
+
 export function V2TreatmentsView({
   treatments,
   patients,
@@ -69,6 +77,9 @@ export function V2TreatmentsView({
     }
   }
 
+  const parsedTeeth = useMemo(() => parseMultiTeeth(toothNumber), [toothNumber])
+  const unitPriceNum = useMemo(() => Number(price.replace(/[^\d]/g, '')) || 0, [price])
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!patientId) {
@@ -79,20 +90,24 @@ export function V2TreatmentsView({
       setError('نام درمان الزامی است.')
       return
     }
-    const unitPrice = Number(price.replace(/[^\d]/g, '')) || 0
     setSaving(true)
     setError(null)
     try {
-      await createTreatment({
-        patient_id: patientId,
-        procedure_name: procedureName.trim(),
-        tooth_number: toothNumber.trim() || null,
-        quantity: 1,
-        unit_price: unitPrice,
-        discount: 0,
-        total_price: unitPrice,
-        status: 'planned',
-      })
+      const teethToCreate = parsedTeeth.length > 0 ? parsedTeeth : [null]
+      await Promise.all(
+        teethToCreate.map((tooth) =>
+          createTreatment({
+            patient_id: patientId,
+            procedure_name: procedureName.trim(),
+            tooth_number: tooth,
+            quantity: 1,
+            unit_price: unitPriceNum,
+            discount: 0,
+            total_price: unitPriceNum,
+            status: 'planned',
+          }),
+        ),
+      )
       setProcedureName('')
       setToothNumber('')
       setPrice('')
@@ -326,18 +341,18 @@ export function V2TreatmentsView({
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1.5 block">
-              <span className="text-xs font-bold text-slate-700">شماره دندان</span>
+              <span className="text-xs font-bold text-slate-700">شماره دندان (چندتایی مجاز)</span>
               <input
                 type="text"
                 dir="ltr"
                 value={toothNumber}
                 onChange={(e) => setToothNumber(e.target.value)}
-                placeholder="16"
+                placeholder="16, 17, 26"
                 className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 focus:border-teal-600 focus:outline-none text-base sm:text-sm text-left tabular-nums"
               />
             </label>
             <label className="space-y-1.5 block">
-              <span className="text-xs font-bold text-slate-700">مبلغ (تومان)</span>
+              <span className="text-xs font-bold text-slate-700">تعرفه هر دندان (تومان)</span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -349,6 +364,21 @@ export function V2TreatmentsView({
               />
             </label>
           </div>
+          {parsedTeeth.length > 0 && (
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+              <div className="flex items-center flex-wrap gap-2">
+                {parsedTeeth.map((tooth, idx) => (
+                  <V2PalmerTooth key={`${tooth}-${idx}`} tooth={tooth} />
+                ))}
+              </div>
+              {unitPriceNum > 0 && (
+                <p className="text-xs font-bold text-teal-800 tabular-nums">
+                  جمع کل ({toPersianDigits(parsedTeeth.length)} دندان):{' '}
+                  {formatCurrency(unitPriceNum * parsedTeeth.length)} تومان
+                </p>
+              )}
+            </div>
+          )}
         </form>
       </V2Sheet>
     </div>

@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronRight, FlaskConical, Anchor } from 'lucide-react'
+import { ChevronRight, FlaskConical, Anchor, Plus } from 'lucide-react'
+import { createImplantCase } from '../../lib/api'
+import { clinicLocalDate } from '../../lib/clinicDate'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { ImplantCase, LabOrder, Patient } from '../../types'
 import {
@@ -22,12 +24,27 @@ const LAB_BADGE: Record<string, { label: string; cls: string }> = {
 
 type OpsTab = 'lab' | 'implants'
 
+function parseImplantTeeth(raw: string): string[] {
+  return raw
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .split(/[\s,،؛;]+/)
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean)
+}
+
+function addMonthsIso(baseIso: string, months: number): string {
+  const d = new Date(`${baseIso}T12:00:00`)
+  d.setMonth(d.getMonth() + months)
+  return clinicLocalDate(d)
+}
+
 export function V2LabImplantsView({
   initialTab = 'lab',
   labOrders,
   implantCases,
   patients,
   onBack,
+  onReload,
   onOpenPatient,
 }: {
   initialTab?: OpsTab
@@ -35,11 +52,79 @@ export function V2LabImplantsView({
   implantCases: ImplantCase[]
   patients: Patient[]
   onBack: () => void
+  onReload?: () => Promise<void>
   onOpenPatient: (patient: Patient) => void
 }) {
+  const todayIso = useMemo(() => clinicLocalDate(), [])
   const [tab, setTab] = useState<OpsTab>(initialTab)
   const [selectedLab, setSelectedLab] = useState<LabOrder | null>(null)
   const [selectedImplant, setSelectedImplant] = useState<ImplantCase | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [patientId, setPatientId] = useState('')
+  const [brand, setBrand] = useState('')
+  const [teethInput, setTeethInput] = useState('')
+  const [costEach, setCostEach] = useState('')
+  const [surgeryDate, setSurgeryDate] = useState(todayIso)
+  const [boneGraft, setBoneGraft] = useState(false)
+  const [sinusLift, setSinusLift] = useState(false)
+  const [membraneUsed, setMembraneUsed] = useState(false)
+  const [ridgeSplit, setRidgeSplit] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const parsedTeeth = useMemo(() => parseImplantTeeth(teethInput), [teethInput])
+  const recommendedMonths = boneGraft || sinusLift ? 5 : 3
+  const autoReminderDate = useMemo(
+    () => addMonthsIso(surgeryDate || todayIso, recommendedMonths),
+    [surgeryDate, todayIso, recommendedMonths],
+  )
+
+  const handleCreateImplant = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!patientId) {
+      setError('انتخاب بیمار الزامی است.')
+      return
+    }
+    const costNum = Number(costEach.replace(/[^\d]/g, '')) || 0
+    const teethToSave = parsedTeeth.length > 0 ? parsedTeeth : [null]
+    const extraNotes = ridgeSplit ? 'ریج اسپلیت' : null
+    setSaving(true)
+    setError(null)
+    try {
+      await Promise.all(
+        teethToSave.map((tooth) =>
+          createImplantCase({
+            patient_id: patientId,
+            brand: brand.trim() || null,
+            tooth_number: tooth,
+            surgery_date: surgeryDate || todayIso,
+            healing_months: recommendedMonths,
+            opg_reminder_date: autoReminderDate,
+            stage: 'planned',
+            bone_graft: boneGraft,
+            sinus_lift: sinusLift,
+            membrane_used: membraneUsed,
+            total_cost: costNum,
+            paid_amount: 0,
+            notes: extraNotes,
+          }),
+        ),
+      )
+      setBrand('')
+      setTeethInput('')
+      setCostEach('')
+      setBoneGraft(false)
+      setSinusLift(false)
+      setMembraneUsed(false)
+      setRidgeSplit(false)
+      setCreateOpen(false)
+      if (onReload) await onReload()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ثبت کیس ایمپلنت ناموفق بود.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const patientMap = useMemo(() => {
     const map = new Map<string, Patient>()
@@ -68,9 +153,26 @@ export function V2LabImplantsView({
             <ChevronRight size={20} />
           </button>
         }
+        actions={
+          tab === 'implants' ? (
+            <button
+              type="button"
+              aria-label="ثبت ایمپلنت"
+              onClick={() => {
+                setError(null)
+                setPatientId(patients[0]?.id || '')
+                setCreateOpen(true)
+              }}
+              className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+            >
+              <Plus size={18} />
+              <span>ایمپلنت</span>
+            </button>
+          ) : undefined
+        }
       />
 
-      <main className="max-w-3xl mx-auto px-4 pt-4 space-y-3">
+      <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
         <V2SegmentedTabs<OpsTab>
           ariaLabel="لابراتوار و ایمپلنت"
           value={tab}
@@ -144,6 +246,133 @@ export function V2LabImplantsView({
           </V2Card>
         )}
       </main>
+
+      <V2Sheet
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="ثبت ایمپلنت (چندتایی و جراحی)"
+        footer={
+          <button
+            type="submit"
+            form="v2-create-implant-form"
+            disabled={saving}
+            className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-bold cursor-pointer touch-manipulation"
+          >
+            {saving ? 'در حال ثبت...' : 'ذخیره و تنظیم یادآوری'}
+          </button>
+        }
+      >
+        <form id="v2-create-implant-form" onSubmit={handleCreateImplant} className="space-y-3.5">
+          {error && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+              {error}
+            </div>
+          )}
+          <label className="space-y-1 block">
+            <span className="text-xs font-bold text-slate-700">بیمار *</span>
+            <select
+              required
+              value={patientId}
+              onChange={(e) => setPatientId(e.target.value)}
+              className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm"
+            >
+              <option value="">انتخاب بیمار...</option>
+              {patients.filter((p) => p.is_active !== false).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {`${p.first_name || ''} ${p.last_name || ''}`.trim()}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 block">
+              <span className="text-xs font-bold text-slate-700">برند ایمپلنت</span>
+              <input
+                type="text"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                placeholder="مثلاً Osstem / Straumann"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-base sm:text-sm"
+              />
+            </label>
+            <label className="space-y-1 block">
+              <span className="text-xs font-bold text-slate-700">تاریخ جراحی</span>
+              <input
+                type="date"
+                dir="ltr"
+                value={surgeryDate}
+                onChange={(e) => setSurgeryDate(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-base sm:text-sm"
+              />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 block">
+              <span className="text-xs font-bold text-slate-700">دندان‌ها (چندتایی مجاز)</span>
+              <input
+                type="text"
+                dir="ltr"
+                value={teethInput}
+                onChange={(e) => setTeethInput(e.target.value)}
+                placeholder="16, 26, 36"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-base sm:text-sm text-left tabular-nums"
+              />
+            </label>
+            <label className="space-y-1 block">
+              <span className="text-xs font-bold text-slate-700">هزینه هر پایه (تومان)</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                dir="ltr"
+                value={costEach}
+                onChange={(e) => setCostEach(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-base sm:text-sm text-left tabular-nums"
+              />
+            </label>
+          </div>
+          {parsedTeeth.length > 0 && (
+            <div className="flex items-center flex-wrap gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+              {parsedTeeth.map((tooth, idx) => (
+                <V2PalmerTooth key={`${tooth}-${idx}`} tooth={tooth} />
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-2 pt-1">
+            <span className="text-xs font-bold text-slate-700 block">اقدامات جراحی هم‌زمان</span>
+            <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+              {[
+                { label: 'پودر استخوان', checked: boneGraft, set: setBoneGraft },
+                { label: 'سینوس لیفت', checked: sinusLift, set: setSinusLift },
+                { label: 'ممبرین', checked: membraneUsed, set: setMembraneUsed },
+                { label: 'ریج اسپلیت', checked: ridgeSplit, set: setRidgeSplit },
+              ].map((opt) => (
+                <label
+                  key={opt.label}
+                  className={`min-h-[44px] px-3 rounded-xl border flex items-center gap-2 cursor-pointer transition-colors ${
+                    opt.checked
+                      ? 'bg-teal-50 border-teal-600 text-teal-900'
+                      : 'bg-white border-slate-200 text-slate-700'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={opt.checked}
+                    onChange={(e) => opt.set(e.target.checked)}
+                    className="w-4 h-4 accent-teal-700"
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 text-xs font-bold text-teal-900">
+            یادآوری خودکار پیگیری ({toPersianDigits(recommendedMonths)} ماه بعد):{' '}
+            {toJalaliStringPretty(autoReminderDate)}
+          </div>
+        </form>
+      </V2Sheet>
 
       <V2Sheet
         open={!!selectedLab}

@@ -165,4 +165,9 @@
   - Built `V2PalmerTooth.tsx` (canonical L-bracket for FDI `11–48` & Palmer shorthand) and `V2ModulesHub.tsx` (borderless colored icons; separates all 9 clinical/ops modules completely out of `V2SettingsView.tsx`).
   - Upgraded `V2PatientProfile.tsx` with stacked vertical color-coded ledger (`بدهکار` red / `بستانکار` green / `تسویه` teal) + borderless `Phone` icon; tightened mobile width (`px-2.5 sm:px-4`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.44 MB`), `BUILD=0` (`9.51s`, `V2App: 103.48 kB / 20.30 kB gzip`), `T-ENV-002` (`54` files, `0` skips), `T-ENV-003` (`50/179/4`).
-- **Next Exact Action**: Commit, push Phase 37 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and proceed to Phase 38 (multi-tooth Treatments + surgical Implant flags `پودر استخوان`/`سینوس لیفت`/`ممبرین`/`ریج اسپلیت` + auto 4–5mo reminder!).
+- **Phase 38 Multi-Tooth Treatments & Multi-Implant Surgery + Auto Reminder (`MD-EVD-0050`, Continuity 050)**:
+  - Upgraded `V2TreatmentsView.tsx` with multi-tooth input, live Palmer L-shape previews, auto total, and batch `createTreatment()`.
+  - Upgraded `V2LabImplantsView.tsx` with `+ ایمپلنت` sheet, multi-tooth input, surgical checkboxes (`پودر استخوان`, `سینوس لیفت`, `ممبرین`, `ریج اسپلیت`), and automatic 5-month follow-up reminder (`healing_months` + `opg_reminder_date`).
+  - Added `src/test/phase38V2MultiToothAndImplantSurgery.real.test.tsx` (`2/2 PASS`; combined v2 suite `23/23 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.45 MB`), `BUILD=0` (`9.22s`, `V2App: 109.80 kB / 21.58 kB gzip`), `T-ENV-002` (`55` files, `0` skips), `T-ENV-003` (`51/181/4`).
+- **Next Exact Action**: Commit, push Phase 38 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to make `v2` the default `/` landing view.

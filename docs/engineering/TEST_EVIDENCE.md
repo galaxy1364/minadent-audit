@@ -1129,3 +1129,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`54` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=50 (>=28)`, `vitestCases=179 (>=110)`, `e2eFiles=4 (>=3)`**.
   - Vitest (`phase30`–`phase37`): **`20/21` initial (`phase31` updated `مانده حساب` -> `جمع کارکرد:`/`پرداخت‌شده:`/`تسویه:`), re-verified GREEN**.
+
+---
+
+## `MD-EVD-0050` — Phase 38: Multi-Tooth Treatments & Multi-Implant Surgical Flags + Auto 4–5 Month Reminder (`2026-12-21T12:28:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2TreatmentsView.tsx`: Added multi-tooth parsing (`parseMultiTeeth`), live **Palmer L-shape preview** badges (`V2PalmerTooth`), auto-computed total (`unitPriceNum * parsedTeeth.length`), and batch `createTreatment()` creation.
+  - `src/v2/components/V2LabImplantsView.tsx`: Added `+ ایمپلنت` creation `V2Sheet` with multi-tooth input + live Palmer L-shape preview, toggleable surgical checkboxes (**`پودر استخوان`**, **`سینوس لیفت`**, **`ممبرین`**, **`ریج اسپلیت`**), and **auto 5-month reminder calculation** (`boneGraft || sinusLift ? 5 : 3`, stored in `healing_months` and `opg_reminder_date`).
+  - Wired `onReload={loadData}` into `V2LabImplantsView` in `src/v2/V2App.tsx`.
+  - Added regression test `src/test/phase38V2MultiToothAndImplantSurgery.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.45 MB` in `219ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.22s`, `2621 modules`, **`V2App`: `109.80 kB` / `21.58 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`55` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=51 (>=28)`, `vitestCases=181 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30* ... src/test/phase38*` -> Exit `0` | **`23/23 PASS` (`4.54s`)**.

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import { Plus, Wallet, FileCheck2, Users, CalendarClock, CheckCircle2, ArrowLeftRight, MessageSquare, Printer } from 'lucide-react'
+import { Plus, Wallet, FileCheck2, Users, CalendarClock, CheckCircle2, ArrowLeftRight, MessageSquare, Printer, Download } from 'lucide-react'
 import { createCheque, createPayment, updateCheque, updateInstallment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
+import { downloadUtf8BomCsv } from '../../lib/csvExport'
 import { calcPatientBalance, isPaymentCounted } from '../../lib/finance'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { Cheque, ImplantCase, Installment, Patient, Payment, PaymentPlanWithRelations, Treatment } from '../../types'
@@ -288,30 +289,102 @@ export function V2BillingView({
     }
   }
 
+  const handleExportCsv = () => {
+    const ptName = (pid?: string | null) => {
+      if (!pid) return ''
+      const p = patientMap.get(pid)
+      return p ? `${p.first_name || ''} ${p.last_name || ''}`.trim() : ''
+    }
+    if (tab === 'payments') {
+      downloadUtf8BomCsv(
+        `minadent-payments-${todayIso}`,
+        ['بیمار', 'تاریخ', 'روش پرداخت', 'مبلغ (تومان)', 'یادداشت'],
+        sortedPayments.map((p) => [
+          ptName(p.patient_id),
+          (p.payment_date || '').slice(0, 10),
+          METHOD_LABEL[p.payment_method] || p.payment_method,
+          Number(p.amount) || 0,
+          p.notes || '',
+        ]),
+      )
+    } else if (tab === 'cheques') {
+      downloadUtf8BomCsv(
+        `minadent-cheques-${todayIso}`,
+        ['بیمار', 'شناسه صیادی', 'شماره چک', 'بانک', 'سررسید', 'مبلغ (تومان)', 'بابت', 'وضعیت', 'خرج‌شده به'],
+        cheques.map((c) => [
+          ptName(c.patient_id),
+          c.sayad_id || '',
+          c.cheque_number || '',
+          c.bank_name || '',
+          (c.due_date || '').slice(0, 10),
+          Number(c.amount) || 0,
+          c.purpose === 'guarantee' ? 'ضمانت' : 'پرداخت',
+          CHQ_BADGE[c.status]?.label || c.status,
+          c.transferred_to_name || '',
+        ]),
+      )
+    } else if (tab === 'installments') {
+      const rows = paymentPlans.flatMap((plan) =>
+        (plan.installments || []).map((inst) => [
+          ptName(plan.patient_id),
+          inst.installment_number,
+          (inst.due_date || '').slice(0, 10),
+          Number(inst.amount) || 0,
+          INST_BADGE[inst.status]?.label || inst.status,
+        ]),
+      )
+      downloadUtf8BomCsv(
+        `minadent-installments-${todayIso}`,
+        ['بیمار', 'شماره قسط', 'سررسید', 'مبلغ (تومان)', 'وضعیت'],
+        rows,
+      )
+    } else {
+      downloadUtf8BomCsv(
+        `minadent-debtors-${todayIso}`,
+        ['بیمار', 'موبایل', 'مانده بدهی (تومان)'],
+        debtors.map(({ patient, balance }) => [
+          `${patient.first_name || ''} ${patient.last_name || ''}`.trim(),
+          patient.phone || '',
+          balance,
+        ]),
+      )
+    }
+  }
+
   return (
     <div data-testid="v2-billing-view">
       <V2PageHeader
         title="مالی و چک"
         subtitle="دریافت‌ها، چک‌ها و بدهکاران"
         actions={
-          <button
-            type="button"
-            aria-label={tab === 'cheques' ? 'ثبت چک صیادی' : 'دریافت وجه جدید'}
-            onClick={() => {
-              setError(null)
-              if (tab === 'cheques') {
-                setChqPatientId(patients[0]?.id || '')
-                setCreateChequeOpen(true)
-              } else {
-                setPatientId(patients[0]?.id || '')
-                setPayOpen(true)
-              }
-            }}
-            className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
-          >
-            <Plus size={18} />
-            <span>{tab === 'cheques' ? 'ثبت چک' : 'دریافت'}</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="خروجی اکسل فارسی"
+              onClick={handleExportCsv}
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
+            >
+              <Download size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label={tab === 'cheques' ? 'ثبت چک صیادی' : 'دریافت وجه جدید'}
+              onClick={() => {
+                setError(null)
+                if (tab === 'cheques') {
+                  setChqPatientId(patients[0]?.id || '')
+                  setCreateChequeOpen(true)
+                } else {
+                  setPatientId(patients[0]?.id || '')
+                  setPayOpen(true)
+                }
+              }}
+              className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+            >
+              <Plus size={18} />
+              <span>{tab === 'cheques' ? 'ثبت چک' : 'دریافت'}</span>
+            </button>
+          </div>
         }
       />
 

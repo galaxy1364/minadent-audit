@@ -1459,3 +1459,18 @@
     - `supabaseSqlRlsContract.real.test.ts`: `3/3 PASS` (`7ms`).
     - `phase28ZeroHardDeleteAndStorageHealth.real.test.ts`: `3/3 PASS` (`4ms`).
     - All `27/27` `v2` suites (`phase30`–`phase56`): **`51/51` PASS**.
+
+---
+
+## `MD-EVD-0070` — Phase 58: Safe UTF-8 BOM Persian Excel/CSV Export in `V2BillingView` (`2026-12-21T21:23:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2BillingView.tsx`: Added calm 1-tap **`خروجی اکسل فارسی`** (`Download` icon) button wired to existing CWE-1236-protected `downloadUtf8BomCsv()` helper (`src/lib/csvExport.ts`), exporting the active billing tab (`پرداخت‌ها` / `چک‌ها` / `اقساط` / `بدهکاران`) with UTF-8 BOM for clean Persian RTL display in Microsoft Excel.
+  - Added regression test `src/test/phase58V2BillingExcelExport.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2BillingView.tsx src/test/phase58V2BillingExcelExport.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.64 MB`, `no leaks found` (`206ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.60s`, `2629 modules`, **`V2App-CmmPVnZe.js`: `171.31 kB` / `34.08 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`74` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=70 (>=28)`, `vitestCases=210 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase58 phase32 phase35 phase36 phase43 phase46` -> Exit `0` | **`6/6` files, `11/11` tests PASS (`1.88s`)**.

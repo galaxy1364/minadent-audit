@@ -248,4 +248,8 @@
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.63 MB`), `BUILD=0` (`13.72s`, `2629 modules`, `V2App-Dept-b3d.js: 169.52 kB / 33.64 kB gzip`), `T-ENV-002` (`73` files, `0` skips), `T-ENV-003` (`69/209/4`).
 - **Phase 57 Full-Repository Regression Sweep (`MD-EVD-0069`, Continuity 069)**:
   - Executed complete `npx vitest run` across the entire repository: **`69/69` test files, `203/203` tests PASS (`20.96s`)**, including `megaStressAndOracle` (**`300,000+` operations, `0` drift**), `ultraRbacSyncChaos`, `syncStressConcurrency`, `concurrentIndexedDbStress`, `securitySyncRbac`, `supabaseSqlRlsContract`, and all `27` `v2` suites.
-- **Next Exact Action**: Ready for live user testing on `https://minadent-audit.vercel.app/` or next requested feature/refinement.
+- **Phase 58 Safe UTF-8 BOM Persian Excel/CSV Export in `V2BillingView` (`MD-EVD-0070`, Continuity 070)**:
+  - Added 1-tap **`خروجی اکسل فارسی`** button in `V2BillingView.tsx` wired to CWE-1236-protected `downloadUtf8BomCsv()` covering `پرداخت‌ها`, `چک‌ها`, `اقساط`, and `بدهکاران`.
+  - Added `src/test/phase58V2BillingExcelExport.real.test.tsx` (`6/6` billing suites, `11/11 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.64 MB`), `BUILD=0` (`9.60s`, `2629 modules`, `V2App-CmmPVnZe.js: 171.31 kB / 34.08 kB gzip`), `T-ENV-002` (`74` files, `0` skips), `T-ENV-003` (`70/210/4`).
+- **Next Exact Action**: Commit and push Phase 58 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

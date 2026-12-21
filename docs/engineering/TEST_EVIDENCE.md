@@ -1489,3 +1489,18 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`75` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=71 (>=28)`, `vitestCases=211 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase59 phase41 phase47 phase56 phase31` -> Exit `0` | **`5/5` files, `9/9` tests PASS (`1.75s`)**.
+
+---
+
+## `MD-EVD-0072` — Phase 60: Safe UTF-8 BOM Persian Excel Export for Doctor Shares (`سهم پزشکان`) (`2026-12-21T21:40:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2DoctorSharesView.tsx`: Added 1-tap **`خروجی اکسل سهم پزشکان`** button in header using CWE-1236-protected `downloadUtf8BomCsv()`, exporting each doctor's production count, share percentage, gross production, and exact share amount.
+  - Added regression test `src/test/phase60V2DoctorSharesExport.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2DoctorSharesView.tsx src/test/phase60V2DoctorSharesExport.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.65 MB`, `no leaks found` (`204ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.28s`, `2629 modules`, **`V2App-qFIUExkm.js`: `172.77 kB` / `34.38 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`76` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=72 (>=28)`, `vitestCases=212 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase60 phase51 phase58 phase59` -> Exit `0` | **`4/4` files, `4/4` tests PASS (`1.62s`)**.

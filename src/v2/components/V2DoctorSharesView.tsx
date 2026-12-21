@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronRight, Stethoscope, Wallet } from 'lucide-react'
+import { ChevronRight, Stethoscope, Wallet, Download } from 'lucide-react'
+import { downloadUtf8BomCsv } from '../../lib/csvExport'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { Doctor, ImplantCase, Patient, Treatment } from '../../types'
 import {
@@ -118,6 +119,28 @@ export function V2DoctorSharesView({
             className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
           >
             <ChevronRight size={20} />
+          </button>
+        }
+        actions={
+          <button
+            type="button"
+            aria-label="خروجی اکسل سهم پزشکان"
+            onClick={() =>
+              downloadUtf8BomCsv(
+                'minadent-doctor-shares',
+                ['پزشک', 'تعداد مورد', 'درصد سهم', 'جمع کارکرد (تومان)', 'سهم پزشک (تومان)'],
+                rows.map((r) => [
+                  r.doctor.name || 'پزشک',
+                  r.items.length,
+                  `${sharePercent}%`,
+                  r.gross,
+                  Math.round((r.gross * sharePercent) / 100),
+                ]),
+              )
+            }
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
+          >
+            <Download size={18} />
           </button>
         }
       />

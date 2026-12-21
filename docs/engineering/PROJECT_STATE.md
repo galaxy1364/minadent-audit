@@ -256,4 +256,8 @@
   - Added 1-tap **`خروجی اکسل تاریخچه بیمار`** button inside the `تاریخچه` tab of `V2PatientProfile.tsx` exporting exact chronological running-balance history (`تاریخ`, `نوع`, `شرح`, `دندان`, `پزشک`, `مبلغ`, `مانده آن زمان`, `وضعیت آن زمان`).
   - Added `src/test/phase59V2PatientHistoryExport.real.test.tsx` (`5/5` profile suites, `9/9 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.65 MB`), `BUILD=0` (`9.45s`, `2629 modules`, `V2App-CiFcWsrW.js: 172.18 kB / 34.26 kB gzip`), `T-ENV-002` (`75` files, `0` skips), `T-ENV-003` (`71/211/4`).
-- **Next Exact Action**: Commit and push Phase 59 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 60 Safe UTF-8 BOM Doctor Shares Export (`MD-EVD-0072`, Continuity 072)**:
+  - Added 1-tap **`خروجی اکسل سهم پزشکان`** button in `V2DoctorSharesView.tsx` exporting each doctor's production count, share percentage, gross production, and exact share via `downloadUtf8BomCsv()`.
+  - Added `src/test/phase60V2DoctorSharesExport.real.test.tsx` (`4/4` export/share suites, `4/4 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.65 MB`), `BUILD=0` (`9.28s`, `2629 modules`, `V2App-qFIUExkm.js: 172.77 kB / 34.38 kB gzip`), `T-ENV-002` (`76` files, `0` skips), `T-ENV-003` (`72/212/4`).
+- **Next Exact Action**: Commit and push Phase 60 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

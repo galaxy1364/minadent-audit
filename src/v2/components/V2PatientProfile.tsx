@@ -70,6 +70,7 @@ export function V2PatientProfile({
   doctors = [],
   onBack,
   onOpenLegacyRoute,
+  onOpenV2Target,
   onReload,
 }: {
   patient: Patient
@@ -81,6 +82,7 @@ export function V2PatientProfile({
   doctors?: Doctor[]
   onBack: () => void
   onOpenLegacyRoute: (route: string) => void
+  onOpenV2Target?: (target: 'appointments' | 'treatments' | 'lab' | 'implants') => void
   onReload?: () => Promise<void>
 }) {
   const [tab, setTab] = useState<ProfileTab>('clinical')
@@ -154,22 +156,41 @@ export function V2PatientProfile({
     [pTreatments, pPayments, pImplants, doctors],
   )
 
-  // Manus-style calm overflow menu instead of 8 crowded header buttons
+  // Manus-style calm overflow menu — core actions stay natively inside V2!
   const menuItems: V2ActionMenuItem[] = useMemo(
     () => [
-      { id: 'appt', label: 'ثبت نوبت', icon: <Calendar size={18} />, onSelect: () => onOpenLegacyRoute('/appointments') },
-      { id: 'trt', label: 'ثبت درمان', icon: <Stethoscope size={18} />, onSelect: () => onOpenLegacyRoute('/treatments') },
-      { id: 'pay', label: 'دریافت وجه', icon: <Wallet size={18} />, onSelect: () => onOpenLegacyRoute('/billing') },
+      {
+        id: 'appt',
+        label: 'ثبت نوبت',
+        icon: <Calendar size={18} />,
+        onSelect: () => (onOpenV2Target ? onOpenV2Target('appointments') : onOpenLegacyRoute('/appointments')),
+      },
+      {
+        id: 'trt',
+        label: 'ثبت درمان',
+        icon: <Stethoscope size={18} />,
+        onSelect: () => (onOpenV2Target ? onOpenV2Target('treatments') : onOpenLegacyRoute('/treatments')),
+      },
+      {
+        id: 'pay',
+        label: 'دریافت وجه',
+        icon: <Wallet size={18} />,
+        onSelect: () => {
+          setPayError(null)
+          setPayAmount(balance.balance > 0 ? String(balance.balance) : '')
+          setPayOpen(true)
+        },
+      },
       { id: 'rx', label: 'نسخه', icon: <FileText size={18} />, onSelect: () => onOpenLegacyRoute('/prescriptions') },
       {
         id: 'legacy',
-        label: 'پرونده کامل قبلی',
+        label: 'پرونده تخصصی و چارت',
         icon: <ArrowUpRight size={18} />,
         onSelect: () => onOpenLegacyRoute(`/patients/${patient.id}`),
         dividerBefore: true,
       },
     ],
-    [onOpenLegacyRoute, patient.id],
+    [onOpenLegacyRoute, onOpenV2Target, patient.id, balance.balance],
   )
 
   return (
@@ -343,7 +364,7 @@ export function V2PatientProfile({
                   icon={<Stethoscope size={22} />}
                   title="درمانی ثبت نشده است"
                   actionLabel="ثبت درمان"
-                  onAction={() => onOpenLegacyRoute('/treatments')}
+                  onAction={() => (onOpenV2Target ? onOpenV2Target('treatments') : onOpenLegacyRoute('/treatments'))}
                 />
               ) : (
                 <div className="divide-y divide-slate-100">

@@ -241,4 +241,9 @@
   - Created `src/v2/components/V2InsuranceView.tsx` with Iranian insurer chips, live patient vs insurer share calculator (`0–100٪`), and insured patient directory; completed **all 9/9 clinic modules natively inside `V2App`**.
   - Added `src/test/phase55V2InsuranceView.real.test.tsx` (**`26/26` files, `49/49 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.63 MB`), `BUILD=0` (`12.52s`, `2629 modules`, `V2App-oXWhTSGI.js: 169.33 kB / 33.59 kB gzip`), `T-ENV-002` (`72` files, `0` skips), `T-ENV-003` (`68/207/4`).
-- **Next Exact Action**: Commit and push Phase 55 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 56 Full `src/v2/` Hygiene Audit & Native Profile Menu Actions (`MD-EVD-0068`, Continuity 068)**:
+  - Confirmed **0** sub-`12px` fonts, **0** `!important` hacks, and **0** blocking `window.confirm`/`window.alert` across all `src/v2/components/*.tsx`.
+  - Wired `onOpenV2Target` in `V2PatientProfile.tsx`/`V2App.tsx` so `ثبت نوبت`, `ثبت درمان`, and `دریافت وجه` stay natively inside `V2App`, and renamed `پرونده کامل قبلی` to `پرونده تخصصی و چارت`.
+  - Added `src/test/phase56V2ProfileNativeActionsAudit.real.test.tsx` (**`27/27` files, `51/51 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.63 MB`), `BUILD=0` (`13.72s`, `2629 modules`, `V2App-Dept-b3d.js: 169.52 kB / 33.64 kB gzip`), `T-ENV-002` (`73` files, `0` skips), `T-ENV-003` (`69/209/4`).
+- **Next Exact Action**: Commit and push Phase 56 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

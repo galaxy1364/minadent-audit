@@ -362,6 +362,15 @@ export default function V2App() {
           doctors={doctors}
           onBack={() => setSelectedPatient(null)}
           onOpenLegacyRoute={navigateLegacy}
+          onOpenV2Target={(target) => {
+            setSelectedPatient(null)
+            if (target === 'appointments') {
+              setSubView(null)
+              setActiveTab('appointments')
+            } else {
+              setSubView(target)
+            }
+          }}
           onReload={loadData}
         />
       ) : activeTab === 'patients' ? (

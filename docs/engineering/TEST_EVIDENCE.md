@@ -1427,3 +1427,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`72` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=68 (>=28)`, `vitestCases=207 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase55` -> Exit `0` | **`26/26` files, `49/49` tests PASS (`5.51s`)**.
+
+---
+
+## `MD-EVD-0068` — Phase 56: Full `src/v2/` Hygiene Audit & Native `V2PatientProfile` Menu Actions (`2026-12-21T21:02:00Z`)
+
+- **Real Changes Applied**:
+  - Audited every file in `src/v2/components/*.tsx`: **0** sub-`12px` fonts (`text-[10px]`/`text-[11px]`/`text-2xs`/`text-3xs`), **0** `!important` overrides, **0** blocking `window.confirm`/`window.alert` dialogs.
+  - `src/v2/components/V2PatientProfile.tsx` & `src/v2/V2App.tsx`: Wired `onOpenV2Target` so **`ثبت نوبت`** and **`ثبت درمان`** (menu + empty state) stay natively inside `V2App`, **`دریافت وجه`** in the overflow menu opens the inline prefilled `V2Sheet`, and renamed `پرونده کامل قبلی` to **`پرونده تخصصی و چارت`**.
+  - Added regression test `src/test/phase56V2ProfileNativeActionsAudit.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.63 MB`, `no leaks found` (`215ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 13.72s`, `2629 modules`, **`V2App-Dept-b3d.js`: `169.52 kB` / `33.64 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`73` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=69 (>=28)`, `vitestCases=209 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase56` -> Exit `0` | **`27/27` files, `51/51` tests PASS (`6.07s`)**.

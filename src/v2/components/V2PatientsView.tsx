@@ -244,6 +244,16 @@ export function V2PatientsView({
                               جاری
                             </span>
                           )}
+                          {patient.allergies && (
+                            <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700">
+                              آلرژی
+                            </span>
+                          )}
+                          {patient.anticoagulant_use && (
+                            <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800">
+                              ضدانعقاد
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
                           {patient.file_number && (

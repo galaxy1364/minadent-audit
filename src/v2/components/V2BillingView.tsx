@@ -508,25 +508,39 @@ export function V2BillingView({
               <div className="divide-y divide-slate-100">
                 {debtors.map(({ patient, balance }) => {
                   const name = `${patient.first_name || ''} ${patient.last_name || ''}`.trim() || 'بیمار'
+                  const debtSms = `سلام ${name} عزیز، یادآوری مانده حساب شما به مبلغ ${formatCurrency(balance)} تومان در مطب دندانپزشکی مینادنت.`
                   return (
-                    <button
+                    <div
                       key={patient.id}
-                      type="button"
-                      onClick={() => onOpenPatient(patient)}
-                      className="w-full px-4 py-3 min-h-[64px] flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                      className="w-full px-4 py-3 min-h-[64px] flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors"
                     >
-                      <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onOpenPatient(patient)}
+                        className="min-w-0 flex-1 text-right cursor-pointer touch-manipulation"
+                      >
                         <p className="text-sm font-bold text-slate-900 truncate">{name}</p>
                         {patient.phone && (
                           <p dir="ltr" className="text-xs text-slate-500 mt-0.5 tabular-nums inline-block">
                             {toPersianDigits(patient.phone)}
                           </p>
                         )}
+                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 tabular-nums">
+                          {formatCurrency(balance)} ت
+                        </span>
+                        {patient.phone && (
+                          <a
+                            href={`sms:${patient.phone}?body=${encodeURIComponent(debtSms)}`}
+                            aria-label="پیامک یادآوری بدهی"
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl text-teal-700 hover:bg-teal-50 flex items-center justify-center touch-manipulation"
+                          >
+                            <MessageSquare size={18} />
+                          </a>
+                        )}
                       </div>
-                      <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 tabular-nums">
-                        {formatCurrency(balance)} ت
-                      </span>
-                    </button>
+                    </div>
                   )
                 })}
               </div>

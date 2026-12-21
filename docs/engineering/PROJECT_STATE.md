@@ -201,4 +201,8 @@
   - Benchmarked Iranian dental software (`مینادنت`, `سلامت‌نگار`, `اکسیر`, `GR`): added `پزشک معالج` selector & display, 1-tap procedure chips (`عصب‌کشی`/`ترمیم کامپوزیت`/`روکش زیرکونیا`/`کشیدن دندان`/`جرم‌گیری`), and smart **`پیشنهاد نوبت پیگیری`** recall banner with 1-tap `پیامک یادآوری جلسه بعدی` in `V2TreatmentsView.tsx`.
   - Added `src/test/phase45V2TreatmentsDoctorAndRecall.real.test.tsx` (`2/2 PASS`; combined v2 suite **`16/16` files, `36/36 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.53 MB`), `BUILD=0` (`10.51s`, `2623 modules`, `V2App-CwPzqBVw.js: 134.74 kB / 27.00 kB gzip`), `T-ENV-002` (`62` files, `0` skips), `T-ENV-003` (`58/194/4`).
-- **Next Exact Action**: Commit and push Phase 45 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 46 Debtor 1-Tap SMS Reminder & Patient List Safety Badges (`MD-EVD-0058`, Continuity 058)**:
+  - Added 1-tap **`پیامک یادآوری بدهی`** (`sms:`) inside the `بدهکاران` tab of `V2BillingView.tsx` and subtle **`آلرژی`/`ضدانعقاد`** safety badges on patient list rows in `V2PatientsView.tsx`.
+  - Added `src/test/phase46V2DebtorSmsAndPatientRiskBadge.real.test.tsx` (`2/2 PASS`; combined v2 suite **`17/17` files, `38/38 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.53 MB`), `BUILD=0` (`9.36s`, `2623 modules`, `V2App-kfLraAej.js: 135.55 kB / 27.13 kB gzip`), `T-ENV-002` (`63` files, `0` skips), `T-ENV-003` (`59/196/4`).
+- **Next Exact Action**: Commit and push Phase 46 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

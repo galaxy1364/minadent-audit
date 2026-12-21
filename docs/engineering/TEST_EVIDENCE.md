@@ -1267,3 +1267,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`62` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=58 (>=28)`, `vitestCases=194 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase45` -> Exit `0` | **`16/16` files, `36/36` tests PASS (`2.84s`)**.
+
+---
+
+## `MD-EVD-0058` — Phase 46: 1-Tap Debtor SMS Reminder & Patient List Safety Badges (`آلرژی`/`ضدانعقاد`) (`2026-12-21T20:14:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2BillingView.tsx`: Added 1-tap **`پیامک یادآوری بدهی`** (`sms:` prefilled with exact owed balance) right next to the red debt pill on every debtor row inside the `بدهکاران` tab, while keeping row tap mapped to `onOpenPatient`.
+  - `src/v2/components/V2PatientsView.tsx`: Added subtle **`آلرژی`** (rose) and **`ضدانعقاد`** (amber) safety badges directly on patient list rows so clinical risk is spotted before opening the chart.
+  - Added regression test `src/test/phase46V2DebtorSmsAndPatientRiskBadge.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.53 MB`, `no leaks found` (`208ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.36s`, `2623 modules`, **`V2App-kfLraAej.js`: `135.55 kB` / `27.13 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`63` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=59 (>=28)`, `vitestCases=196 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase46` -> Exit `0` | **`17/17` files, `38/38` tests PASS**; `phase46` re-run after TS prop fix -> **`2/2 PASS` (`1.75s`)**.

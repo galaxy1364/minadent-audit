@@ -183,4 +183,9 @@
   - Added 4th tab **`تاریخچه`** in `src/v2/components/V2PatientProfile.tsx` showing `V2PalmerTooth`, doctor name, Jalali date, item amount (`+`/`−`), and **`مانده آن زمان`** color-coded `بدهکار`/`بستانکار`/`تسویه`; wired `fetchDoctors()` in `src/v2/V2App.tsx`.
   - Updated `src/test/phase31V2PatientsAndProfile.real.test.tsx` and added `src/test/phase41V2RunningBalanceHistory.real.test.tsx` (combined v2 suite **`12/12` files, `28/28 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.48 MB`), `BUILD=0` (`11.64s`, `2623 modules`, `V2App-Byz_DdiI.js: 122.25 kB / 24.55 kB gzip`), `T-ENV-002` (`58` files, `0` skips), `T-ENV-003` (`54/186/4`).
-- **Next Exact Action**: Commit and push Phase 41 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, verify `HTTP=200`, and confirm with the user whether to make `v2` the default `/` landing view.
+- **Phase 42 Default `/` Cutover to `v2` & Safe `/classic` Link (`MD-EVD-0054`, Continuity 054)**:
+  - Switched default landing route (`''`, `'#'`, `'#/'`, `'#/v2'`) in `src/components/Layout.tsx` to `V2App` (with `privacyCurtain` preserved) and added explicit **`path="/classic"`** for classic `Dashboard`.
+  - Updated `V2SettingsView.tsx` **`نمای کلاسیک`** row to open `/classic`.
+  - Added `src/test/phase42V2DefaultRouteAndClassicLink.real.test.tsx` (`2/2 PASS`; combined v2 suite **`13/13` files, `30/30 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.49 MB`), `BUILD=0` (`9.36s`, `2623 modules`, `V2App-CGOT328a.js: 122.25 kB / 24.56 kB gzip`), `T-ENV-002` (`59` files, `0` skips), `T-ENV-003` (`55/188/4`).
+- **Next Exact Action**: Commit and push Phase 42 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

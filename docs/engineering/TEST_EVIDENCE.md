@@ -1198,3 +1198,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`58` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=54 (>=28)`, `vitestCases=186 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30* ... src/test/phase41*` -> Exit `0` | **`12/12` files, `28/28` tests PASS (`8.97s`)**.
+
+---
+
+## `MD-EVD-0054` — Phase 42: Switch `v2` UI to Default `/` Landing View with Safe `/classic` Fallback (`2026-12-21T19:46:00Z`)
+
+- **Real Changes Applied**:
+  - `src/components/Layout.tsx`: Mounted `V2App` as the default landing view for `''`, `'#'`, `'#/'`, and `'#/v2'`, preserving `privacyCurtain` inside the v2 shell and keeping all deep legacy routes (`#/settings`, `#/reports`, etc.) plus new explicit **`path="/classic"`** mapped to the classic `Dashboard`.
+  - `src/v2/components/V2SettingsView.tsx`: Updated **`نمای کلاسیک`** row to navigate to **`/classic`** instead of `/` so switching back to the classic shell never loops into `v2`.
+  - Added regression test `src/test/phase42V2DefaultRouteAndClassicLink.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.49 MB`, `no leaks found` (`203ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.36s`, `2623 modules`, **`V2App-CGOT328a.js`: `122.25 kB` / `24.56 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`59` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=55 (>=28)`, `vitestCases=188 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase42` -> Exit `0` | **`13/13` files, `30/30` tests PASS (`2.40s`)**.

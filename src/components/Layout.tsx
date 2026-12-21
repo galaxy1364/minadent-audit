@@ -2130,8 +2130,14 @@ export function Layout() {
     return <AppLockScreen onUnlock={() => setLocked(false)} />
   }
 
-  // Clean standalone v2 UI shell preview (پوسته جدید و خلوت مینادنت)
-  if (currentHash.startsWith('#/v2')) {
+  // Clean calm v2 UI shell as default landing view (`/` / empty hash / `#/v2`).
+  // Deep routes (e.g. `#/settings`, `#/reports`) and `#/classic` open the classic shell.
+  const isV2DefaultRoute =
+    currentHash === '' ||
+    currentHash === '#' ||
+    currentHash === '#/' ||
+    currentHash.startsWith('#/v2')
+  if (isV2DefaultRoute) {
     return (
       <React.Suspense
         fallback={
@@ -2140,6 +2146,17 @@ export function Layout() {
           </div>
         }
       >
+        {privacyCurtain && (
+          <div
+            data-testid="privacy-blur-curtain"
+            className="fixed inset-0 z-[290] bg-slate-950/90 backdrop-blur-2xl flex flex-col items-center justify-center text-white text-center p-6"
+            dir="rtl"
+          >
+            <ShieldCheck size={42} className="text-emerald-400 mb-3" />
+            <p className="text-base font-black">حفاظت حریم خصوصی مینادنت</p>
+            <p className="text-xs text-slate-300 mt-1">اطلاعات بالینی بیماران در پس‌زمینه مخفی شده است</p>
+          </div>
+        )}
         <V2App />
       </React.Suspense>
     )
@@ -2190,6 +2207,14 @@ export function Layout() {
         <Routes>
           <Route
             path="/"
+            element={
+              <LL path="/">
+                <Dashboard />
+              </LL>
+            }
+          />
+          <Route
+            path="/classic"
             element={
               <LL path="/">
                 <Dashboard />

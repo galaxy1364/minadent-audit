@@ -145,9 +145,9 @@ export function V2SettingsView({
             />
             <MenuRow
               icon={<ArrowUpRight size={18} />}
-              title="نمای قبلی"
-              subtitle="بازگشت به پوسته کلاسیک"
-              onClick={() => onOpenLegacyRoute('/')}
+              title="نمای کلاسیک"
+              subtitle="بازگشت به پوسته قبلی"
+              onClick={() => onOpenLegacyRoute('/classic')}
             />
           </V2Card>
         </div>

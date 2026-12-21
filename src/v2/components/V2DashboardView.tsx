@@ -780,114 +780,121 @@ export function V2DashboardView({
                 return (
                   <div
                     key={card.key}
-                    className="w-full bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl px-2.5 py-2 text-right transition-colors"
+                    className="w-full bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl px-2.5 py-2 text-right transition-colors flex items-stretch gap-2"
                   >
-                    {/* Line 1: Blue Bar + Name + Tooth + File# (Right) | Balance + Arrow (Left) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        h.transition()
-                        onOpenPatient(card.patient)
-                      }}
-                      className="w-full flex items-center justify-between gap-2 text-right cursor-pointer touch-manipulation"
-                    >
-                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                        <span
-                          aria-hidden="true"
-                          className="w-[3px] h-3.5 rounded-full bg-sky-600 shrink-0"
-                        />
-                        <span className="text-sm font-black text-slate-950 truncate min-w-0">
-                          {card.patientName}
-                        </span>
-                        {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
-                        <span
-                          dir="ltr"
-                          data-testid="v2-card-file-number"
-                          className="shrink-0 text-xs font-bold text-slate-400 tabular-nums"
-                        >
-                          {toPersianDigits(card.fileNumber)}
-                        </span>
-                      </div>
+                    {/* Full-height straight blue accent bar inside card next to patient name */}
+                    <span
+                      aria-hidden="true"
+                      className="w-[3px] self-stretch rounded-full bg-sky-600 shrink-0"
+                    />
 
-                      {card.balance > 0 ? (
-                        <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-black text-rose-600 tabular-nums">
-                          <ArrowDown size={12} />
-                          <span>بدهکار</span>
-                          <span dir="ltr">{formatCurrency(card.balance)}−</span>
-                        </span>
-                      ) : card.balance < 0 ? (
-                        <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-black text-sky-700 tabular-nums">
-                          <ArrowUp size={12} />
-                          <span>بستانکار</span>
-                          <span dir="ltr">{formatCurrency(Math.abs(card.balance))}+</span>
-                        </span>
-                      ) : (
-                        <span className="shrink-0 text-xs font-black text-emerald-700">
-                          تسویه
-                        </span>
-                      )}
-                    </button>
-
-                    {/* Line 2 (Single Ultra-Compact Row): Flags + Next Due Date + Paid | Borderless Call/SMS */}
-                    <div className="flex items-center justify-between gap-2 mt-1 text-xs">
-                      <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
-                        {card.hasCheque && (
-                          <span title="چک ضمانت / در جریان" aria-label="چک ضمانت" className="text-amber-600 animate-pulse shrink-0">
-                            <FileCheck2 size={13} />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      {/* Line 1: Name + Tooth (Right) | Balance + Arrow (Left) */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.transition()
+                          onOpenPatient(card.patient)
+                        }}
+                        className="w-full flex items-center justify-between gap-2 text-right cursor-pointer touch-manipulation"
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                          <span className="text-sm font-black text-slate-950 truncate min-w-0">
+                            {card.patientName}
                           </span>
-                        )}
-                        {card.hasInstallments && (
-                          <span title="اقساط فعال" aria-label="اقساط فعال" className="text-violet-600 animate-pulse shrink-0">
-                            <CreditCard size={13} />
-                          </span>
-                        )}
-                        {card.hasImplant && (
-                          <span title="ایمپلنت فعال" aria-label="ایمپلنت فعال" className="text-cyan-600 animate-pulse shrink-0">
-                            <Anchor size={13} />
-                          </span>
-                        )}
-                        {card.hasLab && (
-                          <span title="سفارش لابراتوار" aria-label="سفارش لابراتوار" className="text-pink-600 animate-pulse shrink-0">
-                            <FlaskConical size={13} />
-                          </span>
-                        )}
-                        {card.nextDueDate && (
-                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold tabular-nums leading-none">
-                            {card.nextDueLabel} {toJalaliStringPretty(card.nextDueDate)}
-                          </span>
-                        )}
-                      </div>
-
-                      {phone && (
-                        <div className="flex items-center gap-2.5 shrink-0">
-                          <a
-                            href={`tel:${phone}`}
-                            aria-label="تماس"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                            }}
-                            className="text-emerald-700 hover:text-emerald-800 touch-manipulation"
-                          >
-                            <Phone size={15} />
-                          </a>
-                          <a
-                            href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
-                            aria-label="پیامک"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              h.tap()
-                            }}
-                            className={`touch-manipulation ${
-                              card.balance > 0
-                                ? 'text-rose-600 hover:text-rose-700'
-                                : 'text-sky-700 hover:text-sky-800'
-                            }`}
-                          >
-                            <MessageSquare size={15} />
-                          </a>
+                          {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
                         </div>
-                      )}
+
+                        {card.balance > 0 ? (
+                          <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-black text-rose-600 tabular-nums">
+                            <ArrowDown size={12} />
+                            <span>بدهکار</span>
+                            <span dir="ltr">{formatCurrency(card.balance)}−</span>
+                          </span>
+                        ) : card.balance < 0 ? (
+                          <span className="shrink-0 inline-flex items-center gap-0.5 text-xs font-black text-sky-700 tabular-nums">
+                            <ArrowUp size={12} />
+                            <span>بستانکار</span>
+                            <span dir="ltr">{formatCurrency(Math.abs(card.balance))}+</span>
+                          </span>
+                        ) : (
+                          <span className="shrink-0 text-xs font-black text-emerald-700">
+                            تسویه
+                          </span>
+                        )}
+                      </button>
+
+                      {/* Line 2: Flags + Due Date (Right) | File# under Balance + Spaced Call/SMS (Left) */}
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                          {card.hasCheque && (
+                            <span title="چک ضمانت / در جریان" aria-label="چک ضمانت" className="text-amber-600 animate-pulse shrink-0">
+                              <FileCheck2 size={14} />
+                            </span>
+                          )}
+                          {card.hasInstallments && (
+                            <span title="اقساط فعال" aria-label="اقساط فعال" className="text-violet-600 animate-pulse shrink-0">
+                              <CreditCard size={14} />
+                            </span>
+                          )}
+                          {card.hasImplant && (
+                            <span title="ایمپلنت فعال" aria-label="ایمپلنت فعال" className="text-cyan-600 animate-pulse shrink-0">
+                              <Anchor size={14} />
+                            </span>
+                          )}
+                          {card.hasLab && (
+                            <span title="سفارش لابراتوار" aria-label="سفارش لابراتوار" className="text-pink-600 animate-pulse shrink-0">
+                              <FlaskConical size={14} />
+                            </span>
+                          )}
+                          {card.nextDueDate && (
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold tabular-nums leading-none">
+                              {card.nextDueLabel} {toJalaliStringPretty(card.nextDueDate)}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span
+                            dir="ltr"
+                            data-testid="v2-card-file-number"
+                            className="text-xs font-bold text-slate-400 tabular-nums"
+                          >
+                            {toPersianDigits(card.fileNumber)}
+                          </span>
+
+                          {phone && (
+                            <div className="flex items-center gap-4 shrink-0">
+                              <a
+                                href={`tel:${phone}`}
+                                aria-label="تماس"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  h.tap()
+                                }}
+                                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-emerald-700 hover:text-emerald-800 touch-manipulation"
+                              >
+                                <Phone size={16} />
+                              </a>
+                              <a
+                                href={`sms:${phone}?body=${encodeURIComponent(smsBody)}`}
+                                aria-label="پیامک"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  h.tap()
+                                }}
+                                className={`min-w-[36px] min-h-[36px] flex items-center justify-center touch-manipulation ${
+                                  card.balance > 0
+                                    ? 'text-rose-600 hover:text-rose-700'
+                                    : 'text-sky-700 hover:text-sky-800'
+                                }`}
+                              >
+                                <MessageSquare size={16} />
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )

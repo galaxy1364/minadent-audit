@@ -74,6 +74,7 @@ interface DashboardPatientCardData {
   key: string
   patient: Patient
   patientName: string
+  fileNumber: string
   apptId?: string
   apptStatus?: string
   tooth: string | null
@@ -295,6 +296,7 @@ export function V2DashboardView({
         key: `appt-${appt.id}`,
         patient: pt,
         patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+        fileNumber: (pt.file_number || '').trim() || '—',
         apptId: appt.id,
         apptStatus: appt.status,
         tooth: summary?.latestTooth || null,
@@ -328,6 +330,7 @@ export function V2DashboardView({
           key: `debt-${pt.id}`,
           patient: pt,
           patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+          fileNumber: (pt.file_number || '').trim() || '—',
           tooth: summary.latestTooth,
           procedure: summary.latestProcedure,
           doctorName: summary.latestDoctor,
@@ -370,6 +373,7 @@ export function V2DashboardView({
           key: `rec-${pt.id}`,
           patient: pt,
           patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+          fileNumber: (pt.file_number || '').trim() || '—',
           tooth: summary?.latestTooth || null,
           procedure: summary?.latestProcedure || '—',
           doctorName: summary?.latestDoctor || '—',
@@ -781,47 +785,85 @@ export function V2DashboardView({
                       }}
                       className="w-full text-right cursor-pointer touch-manipulation"
                     >
-                      {/* Line 1: Name + Tooth | Status Arrow + Balance */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-[14.5px] font-black text-slate-950 truncate">
-                            {card.patientName}
-                          </span>
-                          {card.tooth && <V2PalmerTooth tooth={card.tooth} />}
+                      <div className="flex items-stretch justify-between gap-2.5">
+                        {/* Right Side: Fixed File Number + Truncating Name + Tooth + Procedure + Doctor + Date */}
+                        <div className="flex-1 min-w-0 flex flex-col justify-between gap-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              dir="ltr"
+                              data-testid="v2-card-file-number"
+                              className="shrink-0 w-[68px] text-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-black tabular-nums truncate"
+                            >
+                              {toPersianDigits(card.fileNumber)}
+                            </span>
+                            <span className="text-[14.5px] font-black text-slate-950 truncate flex-1 min-w-0">
+                              {card.patientName}
+                            </span>
+                            {card.tooth && <V2PalmerTooth tooth={card.tooth} className="shrink-0" />}
+                          </div>
+
+                          <div className="text-xs font-bold text-slate-700 truncate">
+                            {card.procedure} • {card.doctorName}
+                          </div>
+
+                          <div className="text-xs font-semibold text-slate-500 tabular-nums truncate">
+                            {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
+                            {card.dateLabel}
+                          </div>
                         </div>
 
-                        <div className="shrink-0 flex items-center gap-1.5">
-                          {card.balance > 0 ? (
-                            <span className="inline-flex items-center gap-0.5 text-xs font-black text-rose-600 tabular-nums">
-                              <ArrowDown size={13} />
-                              <span>بدهکار {formatCurrency(card.balance)}</span>
+                        {/* Left Side: Math-Style Vertically Aligned Accounting (+ مبلغ / − پرداخت / = مانده) */}
+                        <div className="shrink-0 w-[142px] pr-2.5 border-r border-slate-100 flex flex-col justify-center gap-0.5 text-xs tabular-nums">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="font-bold text-slate-500 whitespace-nowrap">+ مبلغ</span>
+                            <span className="font-black text-slate-900 text-left">
+                              {formatCurrency(card.totalAmount)}
                             </span>
-                          ) : card.balance < 0 ? (
-                            <span className="inline-flex items-center gap-0.5 text-xs font-black text-sky-700 tabular-nums">
-                              <ArrowUp size={13} />
-                              <span>بستانکار {formatCurrency(Math.abs(card.balance))}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="font-bold text-emerald-700 whitespace-nowrap">− پرداخت</span>
+                            <span className="font-black text-emerald-700 text-left">
+                              {formatCurrency(card.paidAmount)}
                             </span>
-                          ) : (
-                            <span className="text-xs font-black text-emerald-700">تسویه</span>
-                          )}
+                          </div>
+                          <div className="flex items-center justify-between gap-1.5 pt-1 mt-0.5 border-t border-slate-200">
+                            {card.balance > 0 ? (
+                              <>
+                                <span className="inline-flex items-center gap-0.5 font-black text-rose-600 whitespace-nowrap">
+                                  <span>=</span>
+                                  <ArrowDown size={12} />
+                                  <span>بدهکار</span>
+                                </span>
+                                <span className="font-black text-rose-600 text-left">
+                                  {formatCurrency(card.balance)}
+                                </span>
+                              </>
+                            ) : card.balance < 0 ? (
+                              <>
+                                <span className="inline-flex items-center gap-0.5 font-black text-sky-700 whitespace-nowrap">
+                                  <span>=</span>
+                                  <ArrowUp size={12} />
+                                  <span>بستانکار</span>
+                                </span>
+                                <span className="font-black text-sky-700 text-left">
+                                  {formatCurrency(Math.abs(card.balance))}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="font-black text-emerald-700 whitespace-nowrap">= تسویه</span>
+                                <span className="font-black text-emerald-700 text-left">۰</span>
+                              </>
+                            )}
+                          </div>
                         </div>
-                      </div>
-
-                      {/* Line 2: Compact Procedure • Doctor • Date */}
-                      <div className="flex items-center justify-between gap-2 mt-1 text-xs font-bold text-slate-600">
-                        <span className="truncate">
-                          {card.procedure} • {card.doctorName}
-                        </span>
-                        <span className="shrink-0 tabular-nums text-slate-500">
-                          {card.dateLabel}
-                        </span>
                       </div>
                     </button>
 
-                    {/* Line 3: Compact Borderless Pulsing Status Icons + Borderless Call & SMS */}
+                    {/* Compact Bottom Row: Borderless Pulsing Status Icons + Borderless Call & SMS */}
                     {(hasAnyFlag || phone) && (
                       <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-slate-100">
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           {card.hasImplant && (
                             <span title="ایمپلنت فعال" aria-label="ایمپلنت فعال" className="text-cyan-600 animate-pulse shrink-0">
                               <Anchor size={15} />
@@ -842,9 +884,6 @@ export function V2DashboardView({
                               <CreditCard size={15} />
                             </span>
                           )}
-                          <span className="text-xs font-bold text-slate-500 tabular-nums truncate">
-                            مبلغ {formatCurrency(card.totalAmount)} · پرداخت {formatCurrency(card.paidAmount)}
-                          </span>
                         </div>
 
                         {phone && (

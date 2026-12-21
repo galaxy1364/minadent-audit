@@ -1553,3 +1553,20 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`79` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=75 (>=28)`, `vitestCases=218 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase63 phase52` -> Exit `0` | **`2/2` files, `5/5` tests PASS (`1.79s`)**.
+
+---
+
+## `MD-EVD-0076` — Phase 64: Professional Card-Based V2DashboardView (Liquid Glass + Fixed-Slot Cards) (`2026-12-21T21:22:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2DashboardView.tsx` (NEW): Replaced basic inline dashboard with card-based zero-prose command dashboard: iOS 26 Liquid Glass floating header (instant patient search sheet, alerts bell badge, refresh, action menu), **6 urgent 1-tap actions** (`نوبت جدید`, `ثبت پرونده`, `ثبت درمان`, `ثبت مالی`, `مراحل ایمپلنت`, `ثبت آزمایشگاه`), compact 2×2 KPI strip, segmented tabs (`امروز` / `بدهکاران` / `آخرین‌ها`), and fixed-slot clinical/financial cards showing patient name, Palmer tooth (`V2PalmerTooth`), work done, doctor name, Jalali date, total amount (`مبلغ`), paid amount (`پرداخت‌شده`), and remaining/debtor balance (`مانده بدهکار`). Integrated existing `h` haptic + Web Audio engine (`src/lib/haptics.ts`).
+  - `src/v2/V2App.tsx`: Wired `V2DashboardView` and upgraded bottom dock to translucent Liquid Glass styling with `h.select()` haptic feedback.
+  - `AGENTS.md`: Locked permanent Rule 6 (`RESEARCH-FIRST 0-TO-100 MODULE BLUEPRINT LOCK`).
+  - Added regression test `src/test/phase64V2DashboardView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2DashboardView.tsx src/v2/V2App.tsx src/test/phase64V2DashboardView.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.73 MB`, `no leaks found` (`197ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.54s`, `2632 modules`, **`V2App-C5yt7Hkm.js`: `201.16 kB` / `39.96 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`80` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=76 (>=28)`, `vitestCases=221 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase64` -> Exit `0` | **`1/1` file, `3/3` tests PASS (`1.54s`)**.

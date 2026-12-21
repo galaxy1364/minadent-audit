@@ -273,4 +273,9 @@
   - Wired all 3 + **`تنظیمات`** tile into `V2ModulesHub.tsx` and `V2App.tsx` (**12/12 native modules** now visible alongside `پرسنل`).
   - Added `src/test/phase63V2InventoryCalendarCampaigns.real.test.tsx` (`2/2` files, `5/5 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.70 MB`), `BUILD=0` (`9.40s`, `2631 modules`, `V2App-BXN4K8Oq.js: 191.01 kB / 37.88 kB gzip`), `T-ENV-002` (`79` files, `0` skips), `T-ENV-003` (`75/218/4`).
-- **Next Exact Action**: Commit and push Phase 63 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 64 Professional Card-Based V2DashboardView (`MD-EVD-0076`, Continuity 076)**:
+  - Built `src/v2/components/V2DashboardView.tsx` with Liquid Glass floating header (instant search sheet + alerts badge), 3×2 urgent actions (`نوبت جدید`, `ثبت پرونده`, `ثبت درمان`, `ثبت مالی`, `مراحل ایمپلنت`, `ثبت آزمایشگاه`), compact 2×2 KPI strip, fixed-slot clinical/financial cards (name, Palmer tooth, procedure, doctor, Jalali date, total, paid, balance), and `h` haptic + Web Audio integration.
+  - Locked permanent Rule 6 (`RESEARCH-FIRST 0-TO-100 MODULE BLUEPRINT LOCK`) in `AGENTS.md`.
+  - Added `src/test/phase64V2DashboardView.real.test.tsx` (`1/1` file, `3/3 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.73 MB`), `BUILD=0` (`9.54s`, `2632 modules`, `V2App-C5yt7Hkm.js: 201.16 kB / 39.96 kB gzip`), `T-ENV-002` (`80` files, `0` skips), `T-ENV-003` (`76/221/4`).
+- **Next Exact Action**: Commit and push Phase 64 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

@@ -4,15 +4,10 @@ import {
   Users,
   Calendar,
   Wallet,
-  Settings,
-  Plus,
-  Stethoscope,
   FlaskConical,
   Anchor,
   Bell,
   FileCheck2,
-  Clock,
-  RefreshCw,
 } from 'lucide-react'
 import {
   fetchAppointments,
@@ -29,7 +24,8 @@ import {
 } from '../lib/api'
 import { clinicLocalDate } from '../lib/clinicDate'
 import { calcAllPatientBalances, isPaymentCounted } from '../lib/finance'
-import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
+import { toJalaliStringPretty, toPersianDigits } from '../lib/persianDate'
+import { h } from '../lib/haptics'
 import { subscribeSync } from '../lib/sync'
 import type {
   AppointmentWithRelations,
@@ -45,15 +41,10 @@ import type {
   Treatment,
 } from '../types'
 import {
-  V2ActionMenu,
-  V2Card,
-  V2EmptyState,
-  V2PageHeader,
-  V2SegmentedTabs,
   V2Sheet,
-  V2StatCard,
   type V2ActionMenuItem,
 } from './components/V2Primitives'
+import { V2DashboardView, type DashboardQuickAction } from './components/V2DashboardView'
 import { V2PatientsView } from './components/V2PatientsView'
 import { V2PatientProfile } from './components/V2PatientProfile'
 import { V2AppointmentsView } from './components/V2AppointmentsView'
@@ -71,15 +62,6 @@ import { V2StaffView } from './components/V2StaffView'
 import { V2PersonalFinanceView } from './components/V2PersonalFinanceView'
 import { V2InsuranceView } from './components/V2InsuranceView'
 import { V2Onboarding, V2_ONBOARDING_STORAGE_KEY } from './components/V2Onboarding'
-
-const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
-  scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
-  confirmed: { text: 'تایید', cls: 'bg-emerald-50 text-emerald-700' },
-  in_progress: { text: 'صندلی', cls: 'bg-indigo-50 text-indigo-700' },
-  completed: { text: 'تکمیل', cls: 'bg-teal-50 text-teal-800' },
-  cancelled: { text: 'لغو', cls: 'bg-rose-50 text-rose-700' },
-  no_show: { text: 'غیبت', cls: 'bg-amber-50 text-amber-700' },
-}
 
 const getApptPatientName = (appt: AppointmentWithRelations) =>
   `${appt.patient?.first_name || ''} ${appt.patient?.last_name || ''}`.trim() || 'بیمار'
@@ -109,7 +91,6 @@ export default function V2App() {
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([])
   const [outstanding, setOutstanding] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [queueTab, setQueueTab] = useState<'all' | 'pending' | 'completed'>('all')
   const [selectedAppt, setSelectedAppt] = useState<AppointmentWithRelations | null>(null)
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try {
@@ -178,18 +159,6 @@ export default function V2App() {
     [appointments, todayStr],
   )
 
-  const filteredQueue = useMemo(() => {
-    if (queueTab === 'pending') {
-      return todayAppointments.filter(
-        (a) => a.status === 'scheduled' || a.status === 'confirmed' || a.status === 'in_progress',
-      )
-    }
-    if (queueTab === 'completed') {
-      return todayAppointments.filter((a) => a.status === 'completed')
-    }
-    return todayAppointments
-  }, [todayAppointments, queueTab])
-
   const todayRevenue = useMemo(
     () =>
       payments
@@ -223,6 +192,16 @@ export default function V2App() {
     ],
     [pendingCheques, activeLabs],
   )
+
+  const handleQuickAction = useCallback((action: DashboardQuickAction) => {
+    setSelectedPatient(null)
+    if (action === 'appointments' || action === 'patients' || action === 'billing') {
+      setSubView(null)
+      setActiveTab(action)
+    } else {
+      setSubView(action)
+    }
+  }, [])
 
   const dockItems = [
     {
@@ -461,201 +440,46 @@ export default function V2App() {
           onOpenOnboarding={() => setShowOnboarding(true)}
         />
       ) : (
-        <>
-          <V2PageHeader
-            title="پیشخوان"
-            subtitle={todayLabel}
-            actions={
-              <>
-                <button
-                  type="button"
-                  aria-label="تنظیمات"
-                  onClick={() => {
-                    setSubView(null)
-                    setActiveTab('settings')
-                  }}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
-                >
-                  <Settings size={20} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="به‌روزرسانی"
-                  onClick={() => void loadData()}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
-                >
-                  <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-                </button>
-                <V2ActionMenu items={menuItems} ariaLabel="بخش‌های بیشتر" />
-              </>
-            }
-          />
-
-          <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3.5">
-            {/* Calm Primary Action Banner */}
-            <div className="bg-teal-900 text-white rounded-2xl p-5 flex items-center justify-between gap-4">
-              <div className="min-w-0 space-y-1">
-                <p className="text-xs font-medium text-teal-200">مدیریت مطب مینادنت</p>
-                <p className="text-lg font-extrabold truncate">
-                  {toPersianDigits(todayAppointments.length)} نوبت امروز
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab('appointments')}
-                className="shrink-0 min-h-[44px] px-4 rounded-xl bg-white text-teal-900 hover:bg-teal-50 text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
-              >
-                <Plus size={18} />
-                <span>نوبت جدید</span>
-              </button>
-            </div>
-
-            {/* 4 Calm Quick-Create Actions */}
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { id: 'new-patient', label: 'بیمار', icon: <Users size={19} />, onClick: () => setActiveTab('patients') },
-                { id: 'new-appt', label: 'نوبت', icon: <Calendar size={19} />, onClick: () => setActiveTab('appointments') },
-                { id: 'new-trt', label: 'درمان', icon: <Stethoscope size={19} />, onClick: () => setSubView('treatments') },
-                { id: 'new-pay', label: 'پرداخت', icon: <Wallet size={19} />, onClick: () => setActiveTab('billing') },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={item.onClick}
-                  className="bg-white border border-slate-200/90 hover:border-teal-300 rounded-2xl py-3 px-2 min-h-[76px] flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer touch-manipulation"
-                >
-                  <span className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                    {item.icon}
-                  </span>
-                  <span className="text-xs font-bold text-slate-700">{item.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Calm 2×2 KPI Grid */}
-            <div className="grid grid-cols-2 gap-3">
-              <V2StatCard
-                label="پرونده بیماران"
-                value={`${toPersianDigits(patients.length)} نفر`}
-                hint={`${toPersianDigits(treatments.length)} درمان`}
-                icon={<Users size={18} />}
-                tone="teal"
-                onClick={() => setActiveTab('patients')}
-              />
-              <V2StatCard
-                label="صف امروز"
-                value={`${toPersianDigits(todayAppointments.length)} نوبت`}
-                hint={`${toPersianDigits(pendingCheques)} چک در جریان`}
-                icon={<Clock size={18} />}
-                tone="amber"
-                onClick={() => setActiveTab('appointments')}
-              />
-              <V2StatCard
-                label="دریافتی امروز"
-                value={formatCurrency(todayRevenue)}
-                hint="تومان"
-                icon={<Wallet size={18} />}
-                tone="slate"
-                onClick={() => setActiveTab('billing')}
-              />
-              <V2StatCard
-                label="مطالبات باز"
-                value={formatCurrency(outstanding)}
-                hint="تومان"
-                icon={<FileCheck2 size={18} />}
-                tone={outstanding > 0 ? 'rose' : 'teal'}
-                onClick={() => setActiveTab('billing')}
-              />
-            </div>
-
-            {/* Today's Queue */}
-            <V2Card padding="p-0 overflow-hidden">
-              <div className="p-4 space-y-3 border-b border-slate-100">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[15px] font-extrabold text-slate-900">صف ویزیت امروز</h2>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('appointments')}
-                    className="min-h-[44px] px-2 text-xs font-bold text-teal-700 hover:text-teal-900 cursor-pointer touch-manipulation"
-                  >
-                    مشاهده همه
-                  </button>
-                </div>
-                <V2SegmentedTabs<'all' | 'pending' | 'completed'>
-                  ariaLabel="فیلتر صف امروز"
-                  value={queueTab}
-                  onChange={setQueueTab}
-                  options={[
-                    { id: 'all', label: 'همه', count: todayAppointments.length },
-                    {
-                      id: 'pending',
-                      label: 'انتظار',
-                      count: todayAppointments.filter(
-                        (a) => a.status === 'scheduled' || a.status === 'confirmed' || a.status === 'in_progress',
-                      ).length,
-                    },
-                    {
-                      id: 'completed',
-                      label: 'تکمیل',
-                      count: todayAppointments.filter((a) => a.status === 'completed').length,
-                    },
-                  ]}
-                />
-              </div>
-
-              {filteredQueue.length === 0 ? (
-                <V2EmptyState
-                  icon={<Calendar size={24} />}
-                  title="نوبتی در این بخش نیست"
-                  description="برای شروع پذیرش، اولین نوبت امروز را ثبت کنید."
-                  actionLabel="ثبت نوبت جدید"
-                  onAction={() => setActiveTab('appointments')}
-                />
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {filteredQueue.map((appt) => {
-                    const st = STATUS_LABEL[appt.status] || { text: 'ثبت', cls: 'bg-slate-100 text-slate-700' }
-                    const patientName = getApptPatientName(appt)
-                    return (
-                      <button
-                        key={appt.id}
-                        type="button"
-                        onClick={() => setSelectedAppt(appt)}
-                        className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-slate-900 truncate">{patientName}</p>
-                          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                            {toPersianDigits((appt.start_time || '').slice(0, 5) || '--:--')}
-                            {appt.type ? ` • ${appt.type}` : ''}
-                          </p>
-                        </div>
-                        <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
-                          {st.text}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            </V2Card>
-          </main>
-        </>
+        <V2DashboardView
+          todayLabel={todayLabel}
+          loading={loading}
+          patients={patients}
+          todayAppointments={todayAppointments}
+          treatments={treatments}
+          payments={payments}
+          implantCases={implantCases}
+          doctors={doctors}
+          todayRevenue={todayRevenue}
+          outstanding={outstanding}
+          pendingCheques={pendingCheques}
+          activeLabs={activeLabs}
+          menuItems={menuItems}
+          onRefresh={() => void loadData()}
+          onQuickAction={handleQuickAction}
+          onOpenPatient={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('patients')
+          }}
+        />
       )}
 
-      {/* Single Unified Bottom Navigation (5 Calm Items) */}
+      {/* Single Unified Liquid Glass Bottom Navigation (5 Calm Items) */}
       <nav
         aria-label="ناوبری اصلی"
-        className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200/90 pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 inset-x-0 z-40 bg-white/85 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(15,23,42,0.04)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="max-w-3xl mx-auto px-2 h-16 grid grid-cols-5 gap-1">
           {dockItems.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={item.onClick}
+              onClick={() => {
+                h.select()
+                item.onClick()
+              }}
               aria-current={item.active ? 'page' : undefined}
-              className="flex flex-col items-center justify-center gap-1 min-h-[44px] cursor-pointer touch-manipulation"
+              className="flex flex-col items-center justify-center gap-1 min-h-[44px] active:scale-95 transition-transform cursor-pointer touch-manipulation"
             >
               <span
                 className={`px-4 py-1 rounded-full transition-colors ${

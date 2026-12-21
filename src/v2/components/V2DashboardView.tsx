@@ -1,0 +1,695 @@
+import React, { useMemo, useState } from 'react'
+import {
+  Anchor,
+  Bell,
+  CalendarPlus,
+  ChevronLeft,
+  FlaskConical,
+  RefreshCw,
+  Search,
+  Stethoscope,
+  UserPlus,
+  Wallet,
+  X,
+} from 'lucide-react'
+import { h } from '../../lib/haptics'
+import { calcPatientBalance } from '../../lib/finance'
+import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
+import type {
+  AppointmentWithRelations,
+  Doctor,
+  ImplantCase,
+  Patient,
+  Payment,
+  Treatment,
+} from '../../types'
+import { V2PalmerTooth } from './V2PalmerTooth'
+import {
+  V2ActionMenu,
+  V2SegmentedTabs,
+  V2Sheet,
+  type V2ActionMenuItem,
+} from './V2Primitives'
+
+export type DashboardQuickAction =
+  | 'appointments'
+  | 'patients'
+  | 'treatments'
+  | 'billing'
+  | 'implants'
+  | 'lab'
+  | 'reminders'
+
+type DashCardTab = 'today' | 'debtors' | 'recent'
+
+const STATUS_BADGE: Record<string, { text: string; cls: string }> = {
+  scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700 border-sky-200/70' },
+  confirmed: { text: 'تایید', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/70' },
+  in_progress: { text: 'صندلی', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200/70' },
+  completed: { text: 'تکمیل', cls: 'bg-teal-50 text-teal-800 border-teal-200/70' },
+  cancelled: { text: 'لغو', cls: 'bg-rose-50 text-rose-700 border-rose-200/70' },
+  no_show: { text: 'غیبت', cls: 'bg-amber-50 text-amber-700 border-amber-200/70' },
+}
+
+interface DashboardPatientCardData {
+  key: string
+  patient: Patient
+  patientName: string
+  tooth: string | null
+  procedure: string
+  doctorName: string
+  dateLabel: string
+  timeLabel?: string
+  statusText: string
+  statusCls: string
+  totalAmount: number
+  paidAmount: number
+  balance: number
+}
+
+function resolveDoctorName(doctorId: string | null | undefined, doctors: Doctor[]): string {
+  if (!doctorId) return '—'
+  const match = doctors.find((d) => d.id === doctorId)
+  if (!match) return '—'
+  return (match.name || '').trim() || '—'
+}
+
+function getTreatmentDate(t: Treatment | undefined): string {
+  if (!t) return ''
+  const raw = (t as { treatment_date?: string; date?: string; performed_at?: string }).treatment_date
+    || (t as { date?: string }).date
+    || (t as { performed_at?: string }).performed_at
+    || t.created_at
+    || ''
+  return raw.slice(0, 10)
+}
+
+export function V2DashboardView({
+  todayLabel,
+  loading,
+  patients,
+  todayAppointments,
+  treatments,
+  payments,
+  implantCases,
+  doctors,
+  todayRevenue,
+  outstanding,
+  pendingCheques,
+  activeLabs,
+  menuItems,
+  onRefresh,
+  onQuickAction,
+  onOpenPatient,
+}: {
+  todayLabel: string
+  loading: boolean
+  patients: Patient[]
+  todayAppointments: AppointmentWithRelations[]
+  treatments: Treatment[]
+  payments: Payment[]
+  implantCases: ImplantCase[]
+  doctors: Doctor[]
+  todayRevenue: number
+  outstanding: number
+  pendingCheques: number
+  activeLabs: number
+  menuItems: V2ActionMenuItem[]
+  onRefresh: () => void
+  onQuickAction: (action: DashboardQuickAction) => void
+  onOpenPatient: (patient: Patient) => void
+}) {
+  const [cardTab, setCardTab] = useState<DashCardTab>('today')
+  const [showAll, setShowAll] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const alertCount = pendingCheques + activeLabs
+
+  // Precompute patient financials + latest treatment once
+  const patientSummaryMap = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        totalAmount: number
+        paidAmount: number
+        balance: number
+        latestTooth: string | null
+        latestProcedure: string
+        latestDoctor: string
+        latestDate: string
+      }
+    >()
+
+    for (const pt of patients) {
+      const ptPays = payments.filter((p) => p.patient_id === pt.id)
+      const ptTrts = treatments
+        .filter((t) => t.patient_id === pt.id)
+        .sort((a, b) => getTreatmentDate(b).localeCompare(getTreatmentDate(a)))
+      const ptImpls = implantCases
+        .filter((i) => i.patient_id === pt.id)
+        .sort((a, b) => (b.surgery_date || '').localeCompare(a.surgery_date || ''))
+
+      const fin = calcPatientBalance(ptPays, ptTrts, ptImpls)
+      const lastTrt = ptTrts[0]
+      const lastImpl = ptImpls[0]
+
+      const trtDate = getTreatmentDate(lastTrt)
+      const implDate = (lastImpl?.surgery_date || '').slice(0, 10)
+      const useImpl = !!lastImpl && (!lastTrt || implDate > trtDate)
+
+      const tooth = useImpl
+        ? (lastImpl.tooth_number ? String(lastImpl.tooth_number) : null)
+        : (lastTrt?.tooth_number ? String(lastTrt.tooth_number) : null)
+
+      const procedure = useImpl
+        ? `ایمپلنت ${lastImpl.brand || ''}`.trim()
+        : (lastTrt?.procedure_name || lastTrt?.description || '—')
+
+      const doctorId = useImpl ? lastImpl.doctor_id : lastTrt?.doctor_id
+      const rawDate = useImpl ? implDate : trtDate
+
+      map.set(pt.id, {
+        totalAmount: fin.totalCost,
+        paidAmount: fin.paid,
+        balance: fin.balance,
+        latestTooth: tooth,
+        latestProcedure: procedure,
+        latestDoctor: resolveDoctorName(doctorId, doctors),
+        latestDate: rawDate,
+      })
+    }
+    return map
+  }, [patients, payments, treatments, implantCases, doctors])
+
+  const todayCards: DashboardPatientCardData[] = useMemo(() => {
+    const list: DashboardPatientCardData[] = []
+    for (const appt of todayAppointments) {
+      const pt =
+        patients.find((p) => p.id === appt.patient_id) ||
+        (appt.patient as Patient | undefined)
+      if (!pt) continue
+      const summary = patientSummaryMap.get(pt.id)
+      const st = STATUS_BADGE[appt.status] || { text: 'ثبت', cls: 'bg-slate-100 text-slate-700 border-slate-200' }
+      const rawDate = (appt as { appointment_date?: string }).appointment_date || appt.date || summary?.latestDate || ''
+      list.push({
+        key: `appt-${appt.id}`,
+        patient: pt,
+        patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+        tooth: summary?.latestTooth || null,
+        procedure: appt.type || summary?.latestProcedure || '—',
+        doctorName: summary?.latestDoctor && summary.latestDoctor !== '—'
+          ? summary.latestDoctor
+          : resolveDoctorName(appt.doctor_id, doctors),
+        dateLabel: rawDate ? toJalaliStringPretty(rawDate) : todayLabel,
+        timeLabel: (appt.start_time || '').slice(0, 5) || undefined,
+        statusText: st.text,
+        statusCls: st.cls,
+        totalAmount: summary?.totalAmount || 0,
+        paidAmount: summary?.paidAmount || 0,
+        balance: summary?.balance || 0,
+      })
+    }
+    return list
+  }, [todayAppointments, patients, patientSummaryMap, doctors, todayLabel])
+
+  const debtorCards: DashboardPatientCardData[] = useMemo(() => {
+    return patients
+      .map((pt) => {
+        const summary = patientSummaryMap.get(pt.id)
+        if (!summary || summary.balance <= 0) return null
+        return {
+          key: `debt-${pt.id}`,
+          patient: pt,
+          patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+          tooth: summary.latestTooth,
+          procedure: summary.latestProcedure,
+          doctorName: summary.latestDoctor,
+          dateLabel: summary.latestDate ? toJalaliStringPretty(summary.latestDate) : '—',
+          statusText: 'بدهکار',
+          statusCls: 'bg-rose-50 text-rose-700 border-rose-200/70',
+          totalAmount: summary.totalAmount,
+          paidAmount: summary.paidAmount,
+          balance: summary.balance,
+        }
+      })
+      .filter((x): x is DashboardPatientCardData => x !== null)
+      .sort((a, b) => b.balance - a.balance)
+  }, [patients, patientSummaryMap])
+
+  const recentCards: DashboardPatientCardData[] = useMemo(() => {
+    return patients
+      .map((pt) => {
+        const summary = patientSummaryMap.get(pt.id)
+        const bal = summary?.balance || 0
+        const statusText = bal > 0 ? 'بدهکار' : bal < 0 ? 'بستانکار' : 'تسویه'
+        const statusCls =
+          bal > 0
+            ? 'bg-rose-50 text-rose-700 border-rose-200/70'
+            : bal < 0
+              ? 'bg-sky-50 text-sky-700 border-sky-200/70'
+              : 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
+        return {
+          key: `rec-${pt.id}`,
+          patient: pt,
+          patientName: `${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار',
+          tooth: summary?.latestTooth || null,
+          procedure: summary?.latestProcedure || '—',
+          doctorName: summary?.latestDoctor || '—',
+          dateLabel: summary?.latestDate ? toJalaliStringPretty(summary.latestDate) : '—',
+          statusText,
+          statusCls,
+          totalAmount: summary?.totalAmount || 0,
+          paidAmount: summary?.paidAmount || 0,
+          balance: bal,
+          _sortDate: summary?.latestDate || '',
+        }
+      })
+      .sort((a, b) => b._sortDate.localeCompare(a._sortDate))
+  }, [patients, patientSummaryMap])
+
+  const activeList = useMemo(() => {
+    if (cardTab === 'debtors') return debtorCards
+    if (cardTab === 'recent') return recentCards
+    return todayCards.length > 0 ? todayCards : recentCards
+  }, [cardTab, todayCards, debtorCards, recentCards])
+
+  const visibleCards = showAll ? activeList : activeList.slice(0, 4)
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return patients.slice(0, 8)
+    return patients
+      .filter((p) => {
+        const full = `${p.first_name || ''} ${p.last_name || ''}`.toLowerCase()
+        return (
+          full.includes(q) ||
+          (p.phone || '').includes(q) ||
+          (p.file_number || '').toLowerCase().includes(q) ||
+          (p.national_id || '').includes(q)
+        )
+      })
+      .slice(0, 15)
+  }, [patients, searchQuery])
+
+  const urgentActions: Array<{
+    id: DashboardQuickAction
+    label: string
+    icon: React.ReactNode
+    accent: string
+  }> = [
+    {
+      id: 'appointments',
+      label: 'نوبت جدید',
+      icon: <CalendarPlus size={24} className="text-sky-600" />,
+      accent: 'hover:border-sky-300',
+    },
+    {
+      id: 'patients',
+      label: 'ثبت پرونده',
+      icon: <UserPlus size={24} className="text-teal-700" />,
+      accent: 'hover:border-teal-300',
+    },
+    {
+      id: 'treatments',
+      label: 'ثبت درمان',
+      icon: <Stethoscope size={24} className="text-violet-600" />,
+      accent: 'hover:border-violet-300',
+    },
+    {
+      id: 'billing',
+      label: 'ثبت مالی',
+      icon: <Wallet size={24} className="text-emerald-600" />,
+      accent: 'hover:border-emerald-300',
+    },
+    {
+      id: 'implants',
+      label: 'مراحل ایمپلنت',
+      icon: <Anchor size={24} className="text-cyan-600" />,
+      accent: 'hover:border-cyan-300',
+    },
+    {
+      id: 'lab',
+      label: 'ثبت آزمایشگاه',
+      icon: <FlaskConical size={24} className="text-pink-600" />,
+      accent: 'hover:border-pink-300',
+    },
+  ]
+
+  return (
+    <div data-testid="v2-dashboard-view">
+      {/* iOS 26 Liquid Glass Floating Header */}
+      <header className="sticky top-0 z-30 bg-[#F4F7F6]/80 backdrop-blur-xl border-b border-white/60 shadow-[0_1px_0_rgba(15,23,42,0.06)] pt-[env(safe-area-inset-top)]">
+        <div className="max-w-3xl mx-auto px-2.5 sm:px-4 h-16 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-[19px] font-black text-slate-900 tracking-tight leading-tight truncate">
+              مینادنت
+            </h1>
+            <p className="text-xs font-semibold text-slate-500 truncate mt-0.5 tabular-nums">
+              {todayLabel}
+            </p>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              aria-label="جستجوی سریع"
+              onClick={() => {
+                h.tap()
+                setSearchOpen(true)
+              }}
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/80 border border-slate-200/80 text-slate-700 hover:bg-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            >
+              <Search size={19} />
+            </button>
+            <button
+              type="button"
+              aria-label="یادآوری‌ها"
+              onClick={() => {
+                h.tap()
+                onQuickAction('reminders')
+              }}
+              className="relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/80 border border-slate-200/80 text-slate-700 hover:bg-white flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            >
+              <Bell size={19} />
+              {alertCount > 0 && (
+                <span className="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-xs font-black flex items-center justify-center leading-none tabular-nums">
+                  {toPersianDigits(alertCount)}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label="به‌روزرسانی"
+              onClick={() => {
+                h.tap()
+                onRefresh()
+              }}
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-600 hover:bg-white/70 flex items-center justify-center transition-all active:scale-95 cursor-pointer touch-manipulation"
+            >
+              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+            </button>
+            <V2ActionMenu items={menuItems} ariaLabel="بخش‌های بیشتر" />
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
+        {/* 6 Urgent 1-Tap Actions (3×2 Qbank-style grid, zero prose) */}
+        <section
+          aria-label="دسترسی‌های فوری"
+          data-testid="v2-dashboard-urgent-grid"
+          className="grid grid-cols-3 gap-2"
+        >
+          {urgentActions.map((act) => (
+            <button
+              key={act.id}
+              type="button"
+              onClick={() => {
+                h.transition()
+                onQuickAction(act.id)
+              }}
+              className={`bg-white border border-slate-200/90 ${act.accent} rounded-2xl py-3 px-2 min-h-[78px] flex flex-col items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.97] transition-all cursor-pointer touch-manipulation`}
+            >
+              <span className="flex items-center justify-center">{act.icon}</span>
+              <span className="text-xs font-extrabold text-slate-800 leading-tight whitespace-nowrap">
+                {act.label}
+              </span>
+            </button>
+          ))}
+        </section>
+
+        {/* Compact 2×2 KPI Strip (Zero prose, numbers + 1–2 word labels) */}
+        <section aria-label="آمار روز" className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              onQuickAction('appointments')
+            }}
+            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-xs font-semibold text-slate-500 block">نوبت امروز</span>
+            <span className="text-lg font-black text-slate-900 tabular-nums mt-0.5 block">
+              {toPersianDigits(todayAppointments.length)}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              onQuickAction('billing')
+            }}
+            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-xs font-semibold text-slate-500 block">دریافتی امروز</span>
+            <span className="text-lg font-black text-emerald-700 tabular-nums mt-0.5 block truncate">
+              {formatCurrency(todayRevenue)}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              setCardTab('debtors')
+            }}
+            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-xs font-semibold text-slate-500 block">مطالبات باز</span>
+            <span
+              className={`text-lg font-black tabular-nums mt-0.5 block truncate ${
+                outstanding > 0 ? 'text-rose-600' : 'text-emerald-700'
+              }`}
+            >
+              {formatCurrency(outstanding)}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              h.select()
+              onQuickAction('lab')
+            }}
+            className="bg-white border border-slate-200/90 rounded-2xl px-3.5 py-3 text-right active:scale-[0.98] transition-all cursor-pointer touch-manipulation"
+          >
+            <span className="text-xs font-semibold text-slate-500 block">چک و لابراتوار</span>
+            <span className="text-lg font-black text-amber-700 tabular-nums mt-0.5 block">
+              {toPersianDigits(alertCount)}
+            </span>
+          </button>
+        </section>
+
+        {/* Tabs + Fixed-Slot Clinical & Financial Cards */}
+        <section aria-label="کارت‌های کلینیکی" className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex-1">
+              <V2SegmentedTabs<DashCardTab>
+                ariaLabel="فیلتر کارت‌های داشبورد"
+                value={cardTab}
+                onChange={(next) => {
+                  h.select()
+                  setShowAll(false)
+                  setCardTab(next)
+                }}
+                options={[
+                  { id: 'today', label: 'امروز', count: todayCards.length },
+                  { id: 'debtors', label: 'بدهکاران', count: debtorCards.length },
+                  { id: 'recent', label: 'آخرین‌ها', count: recentCards.length },
+                ]}
+              />
+            </div>
+          </div>
+
+          {visibleCards.length === 0 ? (
+            <div className="bg-white border border-slate-200/90 rounded-2xl py-8 px-4 text-center">
+              <p className="text-sm font-bold text-slate-500">موردی ثبت نشده است</p>
+            </div>
+          ) : (
+            <div className="space-y-2.5" data-testid="v2-dashboard-cards">
+              {visibleCards.map((card) => (
+                <button
+                  key={card.key}
+                  type="button"
+                  onClick={() => {
+                    h.transition()
+                    onOpenPatient(card.patient)
+                  }}
+                  className="w-full bg-white border border-slate-200/90 hover:border-teal-300 rounded-2xl p-3.5 text-right shadow-[0_1px_2px_rgba(15,23,42,0.03)] active:scale-[0.99] transition-all cursor-pointer touch-manipulation space-y-2.5"
+                >
+                  {/* Row 1: Name + Palmer Tooth + Status Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-[15px] font-black text-slate-900 truncate">
+                        {card.patientName}
+                      </span>
+                      {card.tooth && <V2PalmerTooth tooth={card.tooth} />}
+                    </div>
+                    <span
+                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold border ${card.statusCls}`}
+                    >
+                      {card.statusText}
+                    </span>
+                  </div>
+
+                  {/* Row 2: Procedure • Doctor • Jalali Date */}
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-slate-400 font-medium block">کار انجام‌شده</span>
+                      <span className="font-bold text-slate-800 truncate block mt-0.5">
+                        {card.procedure}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-slate-400 font-medium block">پزشک</span>
+                      <span className="font-bold text-slate-800 truncate block mt-0.5">
+                        {card.doctorName}
+                      </span>
+                    </div>
+                    <div className="min-w-0 text-left">
+                      <span className="text-slate-400 font-medium block">تاریخ</span>
+                      <span className="font-bold text-slate-800 tabular-nums truncate block mt-0.5">
+                        {card.timeLabel ? `${toPersianDigits(card.timeLabel)} • ` : ''}
+                        {card.dateLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Row 3: Fixed Financial Strip (مبلغ | پرداخت‌شده | مانده) */}
+                  <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-100 text-xs">
+                    <div className="min-w-0">
+                      <span className="text-slate-400 font-medium block">مبلغ</span>
+                      <span className="font-extrabold text-slate-900 tabular-nums truncate block mt-0.5">
+                        {formatCurrency(card.totalAmount)}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-slate-400 font-medium block">پرداخت‌شده</span>
+                      <span className="font-extrabold text-emerald-700 tabular-nums truncate block mt-0.5">
+                        {formatCurrency(card.paidAmount)}
+                      </span>
+                    </div>
+                    <div className="min-w-0 text-left">
+                      <span className="text-slate-400 font-medium block">
+                        {card.balance > 0 ? 'مانده بدهکار' : card.balance < 0 ? 'بستانکار' : 'مانده'}
+                      </span>
+                      <span
+                        className={`font-black tabular-nums truncate block mt-0.5 ${
+                          card.balance > 0
+                            ? 'text-rose-600'
+                            : card.balance < 0
+                              ? 'text-sky-700'
+                              : 'text-emerald-700'
+                        }`}
+                      >
+                        {formatCurrency(Math.abs(card.balance))}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {activeList.length > 4 && (
+            <button
+              type="button"
+              onClick={() => {
+                h.tap()
+                setShowAll((v) => !v)
+              }}
+              className="w-full min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 text-xs font-extrabold flex items-center justify-center gap-1 active:scale-[0.99] transition-all cursor-pointer touch-manipulation"
+            >
+              <span>
+                {showAll
+                  ? 'بستن'
+                  : `مشاهده همه (${toPersianDigits(activeList.length)})`}
+              </span>
+              <ChevronLeft size={16} className={showAll ? 'rotate-90 transition-transform' : ''} />
+            </button>
+          )}
+        </section>
+      </main>
+
+      {/* Fullscreen Instant Patient Search Sheet */}
+      <V2Sheet
+        open={searchOpen}
+        onClose={() => {
+          setSearchOpen(false)
+          setSearchQuery('')
+        }}
+        title="جستجوی سریع بیمار"
+      >
+        <div className="space-y-3">
+          <div className="relative">
+            <Search
+              size={18}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+            <input
+              type="search"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="نام، موبایل، کدملی یا شماره پرونده"
+              className="w-full min-h-[48px] pr-10 pl-10 rounded-xl bg-slate-100 border border-slate-200 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600 focus:bg-white"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="پاک کردن"
+                onClick={() => setSearchQuery('')}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full text-slate-500 flex items-center justify-center cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {searchResults.length === 0 ? (
+              <p className="py-8 text-center text-sm font-bold text-slate-500">
+                بیماری پیدا نشد
+              </p>
+            ) : (
+              searchResults.map((pt) => {
+                const fin = patientSummaryMap.get(pt.id)
+                const bal = fin?.balance || 0
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => {
+                      h.transition()
+                      setSearchOpen(false)
+                      setSearchQuery('')
+                      onOpenPatient(pt)
+                    }}
+                    className="w-full min-h-[56px] py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 text-right cursor-pointer touch-manipulation"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-slate-900 truncate">
+                        {`${pt.first_name || ''} ${pt.last_name || ''}`.trim() || 'بیمار'}
+                      </p>
+                      <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+                        {toPersianDigits(pt.phone || pt.file_number || '—')}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-xs font-extrabold tabular-nums shrink-0 ${
+                        bal > 0 ? 'text-rose-600' : 'text-emerald-700'
+                      }`}
+                    >
+                      {bal > 0 ? formatCurrency(bal) : 'تسویه'}
+                    </span>
+                  </button>
+                )
+              })
+            )}
+          </div>
+        </div>
+      </V2Sheet>
+    </div>
+  )
+}

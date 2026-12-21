@@ -1041,3 +1041,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`49` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=45 (>=28)`, `vitestCases=167 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx` -> Exit `0` | **`9/9 PASS` (`4.58s`)**.
+
+---
+
+## `MD-EVD-0045` — Phase 33: Calm v2 Management & Settings View (All 5 Dock Tabs Unified) (`2026-12-21T11:07:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2SettingsView.tsx`: clean profile header + grouped hairline menu rows for Clinic Modules (`درمان‌ها`, `لابراتوار`, `ایمپلنت`, `یادآوری‌ها`, `پیامک`, `سهم پزشکان`, `پرسنل`) and Security/System (`فضای ذخیره‌سازی` powered by real `checkBrowserStorageHealth()` inside `V2Sheet`, `گزارش ممیزی`, `تنظیمات و پشتیبان‌گیری`, `نمای قبلی`). Zero developer clutter (`PostgreSQL`, `GitHub Pages`, `PAT`).
+  - Wired 5th dock tab (`مدیریت`) directly in-app inside `src/v2/V2App.tsx` (**`62.95 kB` / `13.72 kB` gzip** total for all 6 v2 views vs **`1,111 kB`** legacy — **17.6× smaller**!).
+  - Added regression test `src/test/phase33V2SettingsView.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.35 MB` in `1.57s`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.10s`, `2617 modules`).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`50` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=46 (>=28)`, `vitestCases=169 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx src/test/phase33V2SettingsView.real.test.tsx` -> Exit `0` | **`11/11 PASS` (`5.78s`)**.

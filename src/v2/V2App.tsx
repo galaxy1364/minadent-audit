@@ -51,6 +51,7 @@ import { V2PatientsView } from './components/V2PatientsView'
 import { V2PatientProfile } from './components/V2PatientProfile'
 import { V2AppointmentsView } from './components/V2AppointmentsView'
 import { V2BillingView } from './components/V2BillingView'
+import { V2SettingsView } from './components/V2SettingsView'
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
   scheduled: { text: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
@@ -68,7 +69,7 @@ const navigateLegacy = (hashRoute: string) => {
   window.location.hash = hashRoute.startsWith('#') ? hashRoute : `#${hashRoute}`
 }
 
-type V2Tab = 'home' | 'patients' | 'appointments' | 'billing'
+type V2Tab = 'home' | 'patients' | 'appointments' | 'billing' | 'settings'
 
 export default function V2App() {
   const [activeTab, setActiveTab] = useState<V2Tab>('home')
@@ -218,7 +219,16 @@ export default function V2App() {
         setActiveTab('billing')
       },
     },
-    { id: 'settings', label: 'مدیریت', icon: <Settings size={20} />, active: false, onClick: () => navigateLegacy('/settings') },
+    {
+      id: 'settings',
+      label: 'مدیریت',
+      icon: <Settings size={20} />,
+      active: activeTab === 'settings',
+      onClick: () => {
+        setSelectedPatient(null)
+        setActiveTab('settings')
+      },
+    },
   ]
 
   return (
@@ -274,6 +284,12 @@ export default function V2App() {
             setSelectedPatient(pt)
             setActiveTab('patients')
           }}
+        />
+      ) : activeTab === 'settings' ? (
+        <V2SettingsView
+          pendingLabs={activeLabs}
+          pendingCheques={pendingCheques}
+          onOpenLegacyRoute={navigateLegacy}
         />
       ) : (
         <>

@@ -144,4 +144,8 @@
   - Built `src/v2/components/V2AppointmentsView.tsx` (7-day Jalali strip, `V2Sheet` create & quick status transitions) and `src/v2/components/V2BillingView.tsx` (single `+ دریافت` CTA, 3 unified tabs `پرداخت‌ها`/`چک‌ها`/`بدهکاران`, `V2Sheet` payment form), wired in-app inside `src/v2/V2App.tsx` (**`55.84 kB` / `12.00 kB` gzip** total vs `944 kB` legacy!).
   - Added `src/test/phase32V2AppointmentsAndBilling.real.test.tsx` (`3/3 PASS`; combined v2 suite `9/9 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.34 MB`), `BUILD=0` (`9.79s`, `2615 modules`), `T-ENV-002` (`49` files, `0` skips), `T-ENV-003` (`45/167/4`).
-- **Next Exact Action**: Commit, push Phase 32 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and review `#/v2` before building v2 Management/Settings (Phase 33) and switching `/` to v2 once approved.
+- **Phase 33 Calm v2 Management & Settings View (`MD-EVD-0045`, Continuity 045)**:
+  - Built `src/v2/components/V2SettingsView.tsx` (grouped clinic & security rows, live `checkBrowserStorageHealth()` `V2Sheet`, zero developer clutter) and completed all 5 bottom dock tabs inside `src/v2/V2App.tsx` (**`62.95 kB` / `13.72 kB` gzip** total vs `1,111 kB` legacy!).
+  - Added `src/test/phase33V2SettingsView.real.test.tsx` (`2/2 PASS`; combined v2 suite `11/11 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.35 MB`), `BUILD=0` (`9.10s`, `2617 modules`), `T-ENV-002` (`50` files, `0` skips), `T-ENV-003` (`46/169/4`).
+- **Next Exact Action**: Commit, push Phase 33 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to flip `#/v2` to be the default `/` landing view!

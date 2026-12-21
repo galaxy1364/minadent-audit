@@ -1091,3 +1091,22 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`52` test files, `0` `skip/only/xit/fixme`**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=48 (>=28)`, `vitestCases=173 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run src/test/phase30V2CleanShell.real.test.tsx src/test/phase31V2PatientsAndProfile.real.test.tsx src/test/phase32V2AppointmentsAndBilling.real.test.tsx src/test/phase33V2SettingsView.real.test.tsx src/test/phase34V2ClinicalViews.real.test.tsx src/test/phase35V2Installments.real.test.tsx` -> Exit `0` | **`15/15 PASS` (`3.55s`)**.
+
+---
+
+## `MD-EVD-0048` — Phase 36: BluBank/Iranian Standard — Appointment Preview→Confirm & Full Sayad Cheque + External Endorse (`خرج چک`) (`2026-12-21T12:02:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2AppointmentsView.tsx`: Upgraded Create Appointment `V2Sheet` to a **3-step Iranian flow**: `فرم` → **`پیش‌نمایش و تأیید نوبت`** (receipt card + Edit/Confirm) → **`ثبت موفق`** (Emerald checkmark + tracking code `APT-XXXXXX`).
+  - `src/v2/components/V2BillingView.tsx`: Upgraded `چک‌ها` tab to full **Iranian Sayad & External Endorsement (`خرج کردن چک به غیر`)**:
+    - Full Sayad registration `V2Sheet` (patient, amount, due date, validated **16-digit Sayad ID**, cheque number, bank, branch, purpose `پرداخت/ضمانت`, notes) via `createCheque()`.
+    - Full cheque detail `V2Sheet` showing all fields + status actions (`در جریان`, `وصول شد`, `برگشتی`).
+    - **`خرج کردن چک به غیر`** endorsement form (recipient name, type `تامین‌کننده/لابراتوار/پزشک/هزینه/شخص ثالث`, phone/notes) updating `status: 'transferred'` and recipient metadata via `updateCheque()`.
+  - Added regression test `src/test/phase36V2IranianPreviewAndSayad.real.test.tsx` (2 tests).
+- **Exact Automated Verification Results**:
+  - `npx eslint . --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`INF no leaks found` (`7.42 MB` in `224ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.44s`, `2619 modules`, **`V2App`: `99.35 kB` / `19.37 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`53` test files, `0` `skip/only/xit/fixme`**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=49 (>=28)`, `vitestCases=175 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run src/test/phase30* ... src/test/phase36*` -> Exit `0` | **`17/17 PASS` (`3.76s`)**.

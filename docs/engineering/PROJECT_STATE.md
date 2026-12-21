@@ -156,4 +156,9 @@
   - Added 4th unified tab **`اقساط`** in `src/v2/components/V2BillingView.tsx` + `V2Sheet` installment schedule wired to `updateInstallment()`, and loaded `fetchPaymentPlans()` in `src/v2/V2App.tsx` (**`82.34 kB` / `16.45 kB` gzip** total!).
   - Added `src/test/phase35V2Installments.real.test.tsx` (`1/1 PASS`; combined v2 suite `15/15 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.39 MB`), `BUILD=0` (`9.05s`, `2619 modules`), `T-ENV-002` (`52` files, `0` skips), `T-ENV-003` (`48/173/4`).
-- **Next Exact Action**: Commit, push Phase 35 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and ask the user whether to add remaining sections (Reminders/SMS/DoctorShares) or make `v2` the default `/` landing view.
+- **Phase 36 Iranian Preview→Confirm Booking & Full Sayad Cheque Endorsement (`MD-EVD-0048`, Continuity 048)**:
+  - Upgraded `V2AppointmentsView.tsx` to `form -> preview -> done` with tracking receipt (`APT-XXXXXX`).
+  - Upgraded `V2BillingView.tsx` with full 16-digit Sayad registration (`createCheque`) + external endorsement **`خرج کردن چک به غیر`** (`updateCheque` with `status: 'transferred'`, recipient name/type/notes).
+  - Added `src/test/phase36V2IranianPreviewAndSayad.real.test.tsx` (`2/2 PASS`; combined v2 suite `17/17 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.42 MB`), `BUILD=0` (`9.44s`, `V2App: 99.35 kB / 19.37 kB gzip`), `T-ENV-002` (`53` files, `0` skips), `T-ENV-003` (`49/175/4`).
+- **Next Exact Action**: Commit, push Phase 36 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and let the user test the complete BluBank-standard Iranian workflow at **`https://minadent-audit.vercel.app/#/v2`**.

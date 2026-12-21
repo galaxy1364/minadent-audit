@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Calendar, Plus, Clock } from 'lucide-react'
+import { Calendar, Plus, Clock, CheckCircle2, ArrowRight } from 'lucide-react'
 import { createAppointment, updateAppointment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
 import { toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
@@ -66,6 +66,8 @@ export function V2AppointmentsView({
   const [duration, setDuration] = useState(30)
   const [serviceType, setServiceType] = useState('معاینه')
   const [notes, setNotes] = useState('')
+  const [step, setStep] = useState<'form' | 'preview' | 'done'>('form')
+  const [trackingCode, setTrackingCode] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -124,10 +126,16 @@ export function V2AppointmentsView({
       setError('انتخاب بیمار الزامی است.')
       return
     }
+    setError(null)
+    setStep('preview')
+  }
+
+  const handleConfirmCreate = async () => {
+    if (!patientId) return
     setSaving(true)
     setError(null)
     try {
-      await createAppointment({
+      const created = await createAppointment({
         patient_id: patientId,
         date: selectedDate,
         start_time: startTime,
@@ -137,8 +145,8 @@ export function V2AppointmentsView({
         type: serviceType.trim() || null,
         notes: notes.trim() || null,
       })
-      setNotes('')
-      setCreateOpen(false)
+      setTrackingCode(`APT-${(created.id || '').slice(0, 6).toUpperCase()}`)
+      setStep('done')
       await onReload()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ثبت نوبت با خطا مواجه شد.')
@@ -146,6 +154,19 @@ export function V2AppointmentsView({
       setSaving(false)
     }
   }
+
+  const openCreateSheet = () => {
+    setError(null)
+    setStep('form')
+    setNotes('')
+    setPatientId(patients[0]?.id || '')
+    setCreateOpen(true)
+  }
+
+  const selectedPatientObj = patients.find((p) => p.id === patientId)
+  const selectedPatientName = selectedPatientObj
+    ? `${selectedPatientObj.first_name || ''} ${selectedPatientObj.last_name || ''}`.trim()
+    : '—'
 
   return (
     <div data-testid="v2-appointments-view">
@@ -156,11 +177,7 @@ export function V2AppointmentsView({
           <button
             type="button"
             aria-label="ثبت نوبت جدید"
-            onClick={() => {
-              setError(null)
-              setPatientId(patients[0]?.id || '')
-              setCreateOpen(true)
-            }}
+            onClick={openCreateSheet}
             className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
           >
             <Plus size={18} />
@@ -222,11 +239,7 @@ export function V2AppointmentsView({
               title="نوبتی در این روز ثبت نشده"
               description="برای ثبت نوبت جدید دکمه پایین را بزنید."
               actionLabel="ثبت نوبت جدید"
-              onAction={() => {
-                setError(null)
-                setPatientId(patients[0]?.id || '')
-                setCreateOpen(true)
-              }}
+              onAction={openCreateSheet}
             />
           ) : (
             <div className="divide-y divide-slate-100">
@@ -331,22 +344,131 @@ export function V2AppointmentsView({
         )}
       </V2Sheet>
 
-      {/* Create Appointment Sheet */}
+      {/* Create Appointment Sheet (Form -> Preview -> Confirm Iranian Flow) */}
       <V2Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="ثبت نوبت جدید"
+        title={
+          step === 'form'
+            ? 'ثبت نوبت جدید'
+            : step === 'preview'
+              ? 'پیش‌نمایش و تأیید نوبت'
+              : 'نوبت ثبت شد'
+        }
         footer={
-          <button
-            type="submit"
-            form="v2-create-appt-form"
-            disabled={saving}
-            className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
-          >
-            {saving ? 'در حال ثبت...' : 'ذخیره نوبت'}
-          </button>
+          step === 'form' ? (
+            <button
+              type="submit"
+              form="v2-create-appt-form"
+              className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
+            >
+              پیش‌نمایش نوبت
+            </button>
+          ) : step === 'preview' ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => setStep('form')}
+                className="min-h-[48px] px-4 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold flex items-center gap-1 cursor-pointer touch-manipulation"
+              >
+                <ArrowRight size={16} />
+                <span>ویرایش</span>
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleConfirmCreate()}
+                className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-bold transition-colors cursor-pointer touch-manipulation"
+              >
+                {saving ? 'در حال ثبت...' : 'تأیید و ثبت نهایی'}
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="flex-1 min-h-[48px] rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold cursor-pointer touch-manipulation"
+              >
+                بستن
+              </button>
+              {patientId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateOpen(false)
+                    onOpenPatient(patientId)
+                  }}
+                  className="flex-1 min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold cursor-pointer touch-manipulation"
+                >
+                  مشاهده پرونده
+                </button>
+              )}
+            </div>
+          )
         }
       >
+        {step === 'preview' ? (
+          <div className="space-y-4">
+            {error && (
+              <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+                {error}
+              </div>
+            )}
+            <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 divide-y divide-slate-200/70 text-sm">
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">بیمار</span>
+                <span className="font-extrabold text-slate-900">{selectedPatientName}</span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">تاریخ</span>
+                <span className="font-bold text-slate-900">{toJalaliStringPretty(selectedDate)}</span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">ساعت</span>
+                <span className="font-bold text-slate-900 tabular-nums">
+                  {toPersianDigits(startTime)} تا {toPersianDigits(addMinutes(startTime, duration))}
+                </span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">مدت</span>
+                <span className="font-bold text-slate-900 tabular-nums">{toPersianDigits(duration)} دقیقه</span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between">
+                <span className="text-slate-500">نوع ویزیت</span>
+                <span className="font-bold text-slate-900">{serviceType || '—'}</span>
+              </div>
+              {notes.trim() && (
+                <div className="pt-2.5">
+                  <span className="text-xs text-slate-500 block mb-1">یادداشت</span>
+                  <p className="text-slate-800">{notes.trim()}</p>
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-slate-500 text-center">
+              پس از تأیید نهایی، کد پیگیری نوبت صادر می‌شود.
+            </p>
+          </div>
+        ) : step === 'done' ? (
+          <div className="py-8 flex flex-col items-center text-center space-y-4">
+            <div className="w-16 h-16 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center">
+              <CheckCircle2 size={36} />
+            </div>
+            <div className="space-y-1">
+              <p className="text-lg font-extrabold text-slate-900">ثبت موفق</p>
+              <p className="text-xs text-slate-500">
+                نوبت {selectedPatientName} برای {toJalaliStringPretty(selectedDate)} ساعت {toPersianDigits(startTime)} ثبت شد.
+              </p>
+            </div>
+            <div className="w-full max-w-xs bg-teal-50 border border-teal-200 rounded-2xl py-3 px-4">
+              <p className="text-xs text-teal-700 font-semibold">کد پیگیری نوبت</p>
+              <p dir="ltr" className="text-base font-black text-teal-900 tracking-wider mt-1 font-mono">
+                {trackingCode}
+              </p>
+            </div>
+          </div>
+        ) : (
         <form id="v2-create-appt-form" onSubmit={handleCreate} className="space-y-4">
           {error && (
             <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
@@ -416,6 +538,7 @@ export function V2AppointmentsView({
             />
           </label>
         </form>
+        )}
       </V2Sheet>
     </div>
   )

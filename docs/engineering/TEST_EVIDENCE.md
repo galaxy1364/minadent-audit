@@ -1519,3 +1519,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`77` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=73 (>=28)`, `vitestCases=213 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase61 phase44 phase40 phase39 phase38` -> Exit `0` | **`5/5` files, `9/9` tests PASS (`2.06s`)**.
+
+---
+
+## `MD-EVD-0074` — Phase 62: Safe UTF-8 BOM Persian Excel Export for Patient Directory (`بیماران`) (`2026-12-21T21:50:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2PatientsView.tsx`: Added 1-tap **`خروجی اکسل بیماران`** button using CWE-1236-protected `downloadUtf8BomCsv()`, exporting filtered patient directory (file number, name, phone, insurance, allergies, anticoagulant flag, exact balance).
+  - Completes UTF-8 BOM Persian Excel export coverage across all 9 core lists: `بیماران`, `تاریخچه بیمار`, `پرداخت‌ها`, `چک‌ها`, `اقساط`, `بدهکاران`, `سهم پزشکان`, `لابراتوار`, `ایمپلنت`.
+  - Added regression test `src/test/phase62V2PatientsExport.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2PatientsView.tsx src/test/phase62V2PatientsExport.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.66 MB`, `no leaks found` (`215ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.70s`, `2629 modules`, **`V2App-o2uxnSh9.js`: `174.66 kB` / `34.72 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`78` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=74 (>=28)`, `vitestCases=214 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase62 phase61 phase60 phase59 phase58` -> Exit `0` | **`5/5` files, `5/5` tests PASS (`1.67s`)**.

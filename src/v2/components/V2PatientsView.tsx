@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
-import { Plus, Search, Users, X, ChevronLeft } from 'lucide-react'
+import { Plus, Search, Users, X, ChevronLeft, Download } from 'lucide-react'
 import { createPatient } from '../../lib/api'
+import { downloadUtf8BomCsv } from '../../lib/csvExport'
 import { calcPatientBalance } from '../../lib/finance'
 import { formatCurrency, toPersianDigits } from '../../lib/persianDate'
 import type { ImplantCase, Patient, Payment, Treatment } from '../../types'
@@ -147,18 +148,42 @@ export function V2PatientsView({
         title="بیماران"
         subtitle={`${toPersianDigits(counts.all)} پرونده فعال`}
         actions={
-          <button
-            type="button"
-            aria-label="ثبت بیمار جدید"
-            onClick={() => {
-              setFormError(null)
-              setCreateOpen(true)
-            }}
-            className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
-          >
-            <Plus size={18} />
-            <span>جدید</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="خروجی اکسل بیماران"
+              onClick={() =>
+                downloadUtf8BomCsv(
+                  'minadent-patients',
+                  ['کد پرونده', 'نام و نام خانوادگی', 'موبایل', 'بیمه', 'حساسیت', 'ضدانعقاد', 'مانده (تومان)'],
+                  filtered.map(({ patient, balance }) => [
+                    patient.file_number || '',
+                    `${patient.first_name || ''} ${patient.last_name || ''}`.trim(),
+                    patient.phone || '',
+                    patient.insurance_info || '',
+                    patient.allergies || '',
+                    patient.anticoagulant_use ? 'بله' : '',
+                    balance,
+                  ]),
+                )
+              }
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
+            >
+              <Download size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label="ثبت بیمار جدید"
+              onClick={() => {
+                setFormError(null)
+                setCreateOpen(true)
+              }}
+              className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+            >
+              <Plus size={18} />
+              <span>جدید</span>
+            </button>
+          </div>
         }
       />
 

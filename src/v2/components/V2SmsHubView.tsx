@@ -7,9 +7,35 @@ import {
   V2Card,
   V2EmptyState,
   V2PageHeader,
+  V2SegmentedTabs,
 } from './V2Primitives'
 
+type SmsMode = 'quick' | 'campaign'
 type TemplateId = 'appt' | 'debt' | 'lab' | 'implant' | 'followup'
+type CampaignId = 'recall6m' | 'birthday' | 'implantPromo' | 'inactive'
+
+const CAMPAIGN_TEMPLATES: Array<{ id: CampaignId; label: string; body: string }> = [
+  {
+    id: 'recall6m',
+    label: 'چکاپ ۶ ماهه',
+    body: 'سلام عزیز، وقت چکاپ دوره‌ای و جرم‌گیری ۶ ماهه شما در مطب دندانپزشکی مینادنت فرا رسیده است. برای رزرو وقت با مطب تماس بگیرید.',
+  },
+  {
+    id: 'birthday',
+    label: 'تبریک تولد',
+    body: 'تولدتان مبارک! مطب دندانپزشکی مینادنت بهترین آرزوها را برایتان دارد و یک جلسه معاینه و مشاوره رایگان هدیه ما به شماست.',
+  },
+  {
+    id: 'implantPromo',
+    label: 'کمپین ایمپلنت و زیبایی',
+    body: 'فرصت ویژه کاشت ایمپلنت و لمینت با شرایط اقساطی منعطف در مطب دندانپزشکی مینادنت. جهت مشاوره رایگان تماس بگیرید.',
+  },
+  {
+    id: 'inactive',
+    label: 'دعوت بیماران قبلی',
+    body: 'دلتنگ لبخند شما هستیم! اگر برای ادامه طرح درمان یا چکاپ نیاز به نوبت دارید، مطب مینادنت در خدمت شماست.',
+  },
+]
 
 const TEMPLATES: Array<{ id: TemplateId; label: string }> = [
   { id: 'appt', label: 'یادآوری نوبت' },
@@ -49,6 +75,8 @@ export function V2SmsHubView({
   implantCases: ImplantCase[]
   onBack: () => void
 }) {
+  const [mode, setMode] = useState<SmsMode>('quick')
+  const [campaignId, setCampaignId] = useState<CampaignId>('recall6m')
   const [template, setTemplate] = useState<TemplateId>('appt')
   const [query, setQuery] = useState('')
   const [selectedPatientId, setSelectedPatientId] = useState<string>('')
@@ -96,8 +124,8 @@ export function V2SmsHubView({
   return (
     <div data-testid="v2-sms-hub-view">
       <V2PageHeader
-        title="پیامک سریع"
-        subtitle="ارسال با قالب آماده فارسی"
+        title="پیام و تبلیغات"
+        subtitle="پیامک سریع و کمپین‌های اطلاع‌رسانی"
         leading={
           <button
             type="button"
@@ -111,6 +139,55 @@ export function V2SmsHubView({
       />
 
       <main className="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
+        <V2SegmentedTabs<SmsMode>
+          ariaLabel="نوع پیام"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { id: 'quick', label: 'پیامک سریع' },
+            { id: 'campaign', label: 'تبلیغات و کمپین' },
+          ]}
+        />
+
+        {mode === 'campaign' ? (
+          <V2Card className="space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+              {CAMPAIGN_TEMPLATES.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCampaignId(c.id)}
+                  className={`min-h-[40px] px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer touch-manipulation ${
+                    campaignId === c.id
+                      ? 'bg-teal-900 text-white border-teal-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-sm text-slate-800 bg-slate-50 border border-slate-200/80 rounded-xl p-3 leading-relaxed">
+              {CAMPAIGN_TEMPLATES.find((c) => c.id === campaignId)?.body}
+            </p>
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>مخاطبان دارای موبایل</span>
+              <span className="text-teal-800 tabular-nums">{toPersianDigits(patientsWithPhone.length)} نفر</span>
+            </div>
+            {patientsWithPhone[0]?.phone && (
+              <a
+                href={`sms:${patientsWithPhone.slice(0, 20).map((p) => p.phone).join(',')}?body=${encodeURIComponent(
+                  CAMPAIGN_TEMPLATES.find((c) => c.id === campaignId)?.body || '',
+                )}`}
+                className="w-full min-h-[48px] rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center justify-center gap-2 touch-manipulation"
+              >
+                <MessageSquare size={18} />
+                <span>ارسال گروهی کمپین (حداکثر ۲۰ نفر)</span>
+              </a>
+            )}
+          </V2Card>
+        ) : (
+        <>
         <div className="flex flex-wrap gap-1.5">
           {TEMPLATES.map((tpl) => (
             <button
@@ -209,6 +286,8 @@ export function V2SmsHubView({
             </button>
           )}
         </V2Card>
+        </>
+        )}
       </main>
     </div>
   )

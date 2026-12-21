@@ -1535,3 +1535,21 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`78` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=74 (>=28)`, `vitestCases=214 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase62 phase61 phase60 phase59 phase58` -> Exit `0` | **`5/5` files, `5/5` tests PASS (`1.67s`)**.
+
+---
+
+## `MD-EVD-0075` — Phase 63: Native V2 Inventory, Iranian Jalali Calendar, SMS Campaigns & Settings Tile (`2026-12-21T21:05:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2InventoryView.tsx` (NEW): Native dental inventory module with `createInventoryItem`/`updateInventoryItem`, low-stock (`کسری`) alerts, `−`/`+` 40px+ stock adjusters, `+ کالا` sheet, and UTF-8 BOM Persian Excel export.
+  - `src/v2/components/V2JalaliCalendarView.tsx` (NEW): Native Iranian monthly Jalali calendar grid (Sat→Fri via `getJalaliMonthGrid`, `persianMonths`, `persianWeekdaysShort`, `jalaliToGregorian`, `getHoliday`), Fridays/official holidays highlighted rose, appointment count dots, and day-detail appointment list opening `V2PatientProfile`.
+  - `src/v2/components/V2SmsHubView.tsx`: Renamed header to **`پیام و تبلیغات`** and added `تبلیغات و کمپین` tab with 4 campaign templates (`چکاپ ۶ ماهه`, `تبریک تولد`, `کمپین ایمپلنت و زیبایی`, `دعوت بیماران قبلی`) and bulk SMS link (up to 20 recipients).
+  - `src/v2/components/V2ModulesHub.tsx` & `src/v2/V2App.tsx`: Added dedicated module tiles and native routing for **`انبار`** (with live low-stock badge), **`تقویم ایرانی`**, **`پیام و تبلیغات`**, and **`تنظیمات`** alongside **`پرسنل`** (completing all 12/12 native modules in `V2ModulesHub`).
+  - Added regression test `src/test/phase63V2InventoryCalendarCampaigns.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2InventoryView.tsx src/v2/components/V2JalaliCalendarView.tsx src/v2/components/V2SmsHubView.tsx src/v2/components/V2ModulesHub.tsx src/v2/V2App.tsx src/test/phase63V2InventoryCalendarCampaigns.real.test.tsx --max-warnings=0` -> Exit `0` (`0` errors, `0` warnings).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.70 MB`, `no leaks found` (`214ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.40s`, `2631 modules`, **`V2App-BXN4K8Oq.js`: `191.01 kB` / `37.88 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`79` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=75 (>=28)`, `vitestCases=218 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase63 phase52` -> Exit `0` | **`2/2` files, `5/5` tests PASS (`1.79s`)**.

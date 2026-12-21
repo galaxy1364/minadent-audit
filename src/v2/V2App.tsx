@@ -19,6 +19,7 @@ import {
   fetchCheques,
   fetchDoctors,
   fetchImplantCases,
+  fetchInventoryItems,
   fetchLabOrders,
   fetchPatients,
   fetchPaymentPlans,
@@ -35,6 +36,7 @@ import type {
   Cheque,
   Doctor,
   ImplantCase,
+  InventoryItem,
   LabOrder,
   Patient,
   Payment,
@@ -63,6 +65,8 @@ import { V2ModulesHub, type V2SubViewKey } from './components/V2ModulesHub'
 import { V2RemindersView } from './components/V2RemindersView'
 import { V2DoctorSharesView } from './components/V2DoctorSharesView'
 import { V2SmsHubView } from './components/V2SmsHubView'
+import { V2InventoryView } from './components/V2InventoryView'
+import { V2JalaliCalendarView } from './components/V2JalaliCalendarView'
 import { V2StaffView } from './components/V2StaffView'
 import { V2PersonalFinanceView } from './components/V2PersonalFinanceView'
 import { V2InsuranceView } from './components/V2InsuranceView'
@@ -102,6 +106,7 @@ export default function V2App() {
   const [staff, setStaff] = useState<Staff[]>([])
   const [paymentPlans, setPaymentPlans] = useState<PaymentPlanWithRelations[]>([])
   const [labOrders, setLabOrders] = useState<LabOrder[]>([])
+  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([])
   const [outstanding, setOutstanding] = useState(0)
   const [loading, setLoading] = useState(true)
   const [queueTab, setQueueTab] = useState<'all' | 'pending' | 'completed'>('all')
@@ -119,7 +124,7 @@ export default function V2App() {
 
   const loadData = useCallback(async () => {
     try {
-      const [p, a, pay, trt, impl, labs, chq, plans, docs, stf] = await Promise.all([
+      const [p, a, pay, trt, impl, labs, chq, plans, docs, stf, inv] = await Promise.all([
         fetchPatients(),
         fetchAppointments(),
         fetchPayments(),
@@ -130,6 +135,7 @@ export default function V2App() {
         fetchPaymentPlans().catch((): PaymentPlanWithRelations[] => []),
         fetchDoctors().catch((): Doctor[] => []),
         fetchStaff().catch((): Staff[] => []),
+        fetchInventoryItems().catch((): InventoryItem[] => []),
       ])
       setPatients(p)
       setAppointments(a)
@@ -141,6 +147,7 @@ export default function V2App() {
       setPaymentPlans(plans)
       setDoctors(docs)
       setStaff(stf)
+      setInventoryItems(inv)
       setOutstanding(calcAllPatientBalances(pay, trt, impl).totalOutstanding)
     } catch (err) {
       console.error('[v2] Failed to load dashboard data:', err)
@@ -199,6 +206,11 @@ export default function V2App() {
   const activeLabs = useMemo(
     () => labOrders.filter((l) => l.status !== 'delivered' && l.status !== 'received' && l.status !== 'cancelled').length,
     [labOrders],
+  )
+
+  const lowStockCount = useMemo(
+    () => inventoryItems.filter((i) => i.is_active !== false && (Number(i.quantity) || 0) <= (Number(i.min_quantity) || 0)).length,
+    [inventoryItems],
   )
 
   const menuItems: V2ActionMenuItem[] = useMemo(
@@ -272,9 +284,34 @@ export default function V2App() {
         <V2ModulesHub
           pendingLabs={activeLabs}
           pendingCheques={pendingCheques}
+          lowStockCount={lowStockCount}
           onBack={() => setSubView(null)}
-          onOpenV2SubView={(view) => setSubView(view)}
+          onOpenV2SubView={(view) => {
+            if (view === 'settings') {
+              setSubView(null)
+              setActiveTab('settings')
+            } else {
+              setSubView(view)
+            }
+          }}
           onOpenLegacyRoute={navigateLegacy}
+        />
+      ) : subView === 'inventory' ? (
+        <V2InventoryView
+          items={inventoryItems}
+          onBack={() => setSubView(null)}
+          onReload={loadData}
+        />
+      ) : subView === 'jalali-calendar' ? (
+        <V2JalaliCalendarView
+          appointments={appointments}
+          patients={patients}
+          onBack={() => setSubView(null)}
+          onOpenPatient={(pt) => {
+            setSubView(null)
+            setSelectedPatient(pt)
+            setActiveTab('patients')
+          }}
         />
       ) : subView === 'insurance' ? (
         <V2InsuranceView

@@ -10,11 +10,26 @@ import {
   Users,
   Shield,
   Home,
+  Package,
+  CalendarDays,
+  Settings,
 } from 'lucide-react'
 import { toPersianDigits } from '../../lib/persianDate'
 import { V2PageHeader } from './V2Primitives'
 
-export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders' | 'doctor-shares' | 'sms' | 'staff' | 'personal-finance' | 'insurance'
+export type V2SubViewKey =
+  | 'treatments'
+  | 'lab'
+  | 'implants'
+  | 'reminders'
+  | 'doctor-shares'
+  | 'sms'
+  | 'inventory'
+  | 'jalali-calendar'
+  | 'staff'
+  | 'personal-finance'
+  | 'insurance'
+  | 'settings'
 
 /**
  * Dedicated Modules Launcher — completely separate from Settings!
@@ -23,11 +38,13 @@ export type V2SubViewKey = 'treatments' | 'lab' | 'implants' | 'reminders' | 'do
 export function V2ModulesHub({
   pendingLabs,
   pendingCheques,
+  lowStockCount = 0,
   onBack,
   onOpenV2SubView,
 }: {
   pendingLabs: number
   pendingCheques: number
+  lowStockCount?: number
   onBack: () => void
   onOpenV2SubView: (view: V2SubViewKey) => void
   onOpenLegacyRoute?: (route: string) => void
@@ -65,10 +82,25 @@ export function V2ModulesHub({
     },
     {
       id: 'sms',
-      title: 'پیامک',
-      subtitle: 'اعلان بیماران',
+      title: 'پیام و تبلیغات',
+      subtitle: 'اعلان و کمپین',
       icon: <MessageSquare size={26} className="text-sky-600" />,
       onClick: () => onOpenV2SubView('sms'),
+    },
+    {
+      id: 'inventory',
+      title: 'انبار',
+      subtitle: 'مواد و تجهیزات',
+      badge: lowStockCount > 0 ? toPersianDigits(lowStockCount) : undefined,
+      icon: <Package size={26} className="text-orange-600" />,
+      onClick: () => onOpenV2SubView('inventory'),
+    },
+    {
+      id: 'jalali-calendar',
+      title: 'تقویم ایرانی',
+      subtitle: 'ماهانه و تعطیلات',
+      icon: <CalendarDays size={26} className="text-emerald-700" />,
+      onClick: () => onOpenV2SubView('jalali-calendar'),
     },
     {
       id: 'doctor-shares',
@@ -97,6 +129,13 @@ export function V2ModulesHub({
       subtitle: 'پایه و تکمیلی',
       icon: <Shield size={26} className="text-teal-600" />,
       onClick: () => onOpenV2SubView('insurance'),
+    },
+    {
+      id: 'settings',
+      title: 'تنظیمات',
+      subtitle: 'کلینیک و ابزار',
+      icon: <Settings size={26} className="text-slate-600" />,
+      onClick: () => onOpenV2SubView('settings'),
     },
   ]
 

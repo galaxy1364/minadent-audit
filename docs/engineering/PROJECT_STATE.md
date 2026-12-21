@@ -268,4 +268,9 @@
   - Added 1-tap **`خروجی اکسل بیماران`** button in `V2PatientsView.tsx` exporting filtered directory with safety flags and exact balance via `downloadUtf8BomCsv()` (completing 9/9 core Excel exports across `V2App`).
   - Added `src/test/phase62V2PatientsExport.real.test.tsx` (`5/5` export suites, `5/5 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.66 MB`), `BUILD=0` (`9.70s`, `2629 modules`, `V2App-o2uxnSh9.js: 174.66 kB / 34.72 kB gzip`), `T-ENV-002` (`78` files, `0` skips), `T-ENV-003` (`74/214/4`).
-- **Next Exact Action**: Commit and push Phase 62 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 63 Native V2 Inventory, Iranian Jalali Calendar, SMS Campaigns & Settings Tile (`MD-EVD-0075`, Continuity 075)**:
+  - Added `V2InventoryView.tsx` (`انبار` with low-stock `کسری` alerts, `−`/`+` adjusters, `+ کالا` sheet, Excel export), `V2JalaliCalendarView.tsx` (`تقویم ایرانی` Sat→Fri monthly grid with holidays & appointment dots), and upgraded `V2SmsHubView.tsx` (`پیام و تبلیغات` with `تبلیغات و کمپین` tab & bulk SMS link).
+  - Wired all 3 + **`تنظیمات`** tile into `V2ModulesHub.tsx` and `V2App.tsx` (**12/12 native modules** now visible alongside `پرسنل`).
+  - Added `src/test/phase63V2InventoryCalendarCampaigns.real.test.tsx` (`2/2` files, `5/5 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.70 MB`), `BUILD=0` (`9.40s`, `2631 modules`, `V2App-BXN4K8Oq.js: 191.01 kB / 37.88 kB gzip`), `T-ENV-002` (`79` files, `0` skips), `T-ENV-003` (`75/218/4`).
+- **Next Exact Action**: Commit and push Phase 63 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

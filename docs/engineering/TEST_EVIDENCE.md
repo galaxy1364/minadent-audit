@@ -1347,3 +1347,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`67` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=63 (>=28)`, `vitestCases=202 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase30 ... phase50` -> Exit `0` | **`21/21` files, `44/44` tests PASS (`4.27s`)**.
+
+---
+
+## `MD-EVD-0063` — Phase 51: Native `V2DoctorSharesView` (Production-Only Commission Independent of Cheques/Debt) (`2026-12-21T20:41:00Z`)
+
+- **Real Changes Applied**:
+  - Created `src/v2/components/V2DoctorSharesView.tsx`: Computes each doctor's gross production (`جمع کارکرد`) strictly from non-cancelled `treatments` (`total_price`) + `implantCases` (`total_cost`) — completely independent of patient cheques or unpaid debt — with a live adjustable share percentage slider (`0–100٪`, default `40٪`) and an itemized per-doctor `V2Sheet` breakdown.
+  - Updated `src/v2/components/V2ModulesHub.tsx` and `src/v2/V2App.tsx` to open `V2DoctorSharesView` natively inside `v2` (`subView === 'doctor-shares'`).
+  - Added regression test `src/test/phase51V2DoctorSharesView.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2DoctorSharesView.tsx --max-warnings=0` -> Exit `0` (after inlining `getPatientName` inside `useMemo`).
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.58 MB`, `no leaks found` (`220ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.48s`, `2625 modules`, **`V2App-DvANb1_a.js`: `149.43 kB` / `29.84 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`68` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=64 (>=28)`, `vitestCases=203 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase30 ... phase51` -> Exit `0` | **`22/22` files, `45/45` tests PASS**; `phase51` re-run after lint fix -> **`1/1 PASS` (`1.36s`)**.

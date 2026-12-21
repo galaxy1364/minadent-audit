@@ -221,4 +221,8 @@
   - Created `src/v2/components/V2RemindersView.tsx` aggregating live reminders for pending/bounced cheques, unpaid/overdue installments, implant OPG follow-ups, and ready lab prostheses with filter tabs and 1-tap `sms:` links; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
   - Added `src/test/phase50V2NativeRemindersView.real.test.tsx` (**`21/21` files, `44/44 PASS`**).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.56 MB`), `BUILD=0` (`12.28s`, `2624 modules`, `V2App-C99yqSaj.js: 144.40 kB / 28.88 kB gzip`), `T-ENV-002` (`67` files, `0` skips), `T-ENV-003` (`63/202/4`).
-- **Next Exact Action**: Commit and push Phase 50 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 51 Native `V2DoctorSharesView` (`MD-EVD-0063`, Continuity 063)**:
+  - Created `src/v2/components/V2DoctorSharesView.tsx` calculating doctor shares strictly from non-cancelled production (`treatments` + `implantCases`, independent of cheques/debt) with live percentage slider (`0–100٪`) and itemized per-doctor `V2Sheet`; wired natively inside `V2ModulesHub.tsx` and `V2App.tsx`.
+  - Added `src/test/phase51V2DoctorSharesView.real.test.tsx` (**`22/22` files, `45/45 PASS`**).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.58 MB`), `BUILD=0` (`9.48s`, `2625 modules`, `V2App-DvANb1_a.js: 149.43 kB / 29.84 kB gzip`), `T-ENV-002` (`68` files, `0` skips), `T-ENV-003` (`64/203/4`).
+- **Next Exact Action**: Commit and push Phase 51 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

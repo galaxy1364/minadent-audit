@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronRight, FlaskConical, Anchor, Plus, MessageSquare } from 'lucide-react'
+import { ChevronRight, FlaskConical, Anchor, Plus, MessageSquare, Download } from 'lucide-react'
 import { createImplantCase, updateLabOrder } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
+import { downloadUtf8BomCsv } from '../../lib/csvExport'
 import { formatCurrency, toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { ImplantCase, LabOrder, Patient } from '../../types'
 import {
@@ -183,21 +184,64 @@ export function V2LabImplantsView({
           </button>
         }
         actions={
-          tab === 'implants' ? (
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              aria-label="ثبت ایمپلنت"
+              aria-label={tab === 'lab' ? 'خروجی اکسل لابراتوار' : 'خروجی اکسل ایمپلنت'}
               onClick={() => {
-                setError(null)
-                setPatientId(patients[0]?.id || '')
-                setCreateOpen(true)
+                if (tab === 'lab') {
+                  downloadUtf8BomCsv(
+                    `minadent-lab-${todayIso}`,
+                    ['بیمار', 'نوع کار', 'دندان', 'رنگ', 'متریال', 'موعد تحویل', 'هزینه (تومان)', 'وضعیت'],
+                    labOrders.map((l) => [
+                      getName(l.patient_id),
+                      l.work_type || '',
+                      l.tooth_number || '',
+                      l.shade || '',
+                      l.material || '',
+                      (l.deadline || '').slice(0, 10),
+                      Number(l.cost) || 0,
+                      LAB_BADGE[l.status]?.label || l.status,
+                    ]),
+                  )
+                } else {
+                  downloadUtf8BomCsv(
+                    `minadent-implants-${todayIso}`,
+                    ['بیمار', 'برند', 'دندان', 'قطر', 'طول', 'LOT', 'گارانتی (سال)', 'یادآوری OPG', 'هزینه کل (تومان)'],
+                    implantCases.map((im) => [
+                      getName(im.patient_id),
+                      im.brand || '',
+                      im.tooth_number || '',
+                      im.diameter || '',
+                      im.length || '',
+                      im.lot_number || '',
+                      im.warranty_years ?? '',
+                      (im.opg_reminder_date || '').slice(0, 10),
+                      Number(im.total_cost) || 0,
+                    ]),
+                  )
+                }
               }}
-              className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
             >
-              <Plus size={18} />
-              <span>ایمپلنت</span>
+              <Download size={18} />
             </button>
-          ) : undefined
+            {tab === 'implants' && (
+              <button
+                type="button"
+                aria-label="ثبت ایمپلنت"
+                onClick={() => {
+                  setError(null)
+                  setPatientId(patients[0]?.id || '')
+                  setCreateOpen(true)
+                }}
+                className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+              >
+                <Plus size={18} />
+                <span>ایمپلنت</span>
+              </button>
+            )}
+          </div>
         }
       />
 

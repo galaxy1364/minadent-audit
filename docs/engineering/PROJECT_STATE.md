@@ -260,4 +260,8 @@
   - Added 1-tap **`خروجی اکسل سهم پزشکان`** button in `V2DoctorSharesView.tsx` exporting each doctor's production count, share percentage, gross production, and exact share via `downloadUtf8BomCsv()`.
   - Added `src/test/phase60V2DoctorSharesExport.real.test.tsx` (`4/4` export/share suites, `4/4 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.65 MB`), `BUILD=0` (`9.28s`, `2629 modules`, `V2App-qFIUExkm.js: 172.77 kB / 34.38 kB gzip`), `T-ENV-002` (`76` files, `0` skips), `T-ENV-003` (`72/212/4`).
-- **Next Exact Action**: Commit and push Phase 60 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phase 61 Safe UTF-8 BOM Lab & Implants Export (`MD-EVD-0073`, Continuity 073)**:
+  - Added 1-tap **`خروجی اکسل لابراتوار`** / **`خروجی اکسل ایمپلنت`** button in `V2LabImplantsView.tsx` exporting full lab specs and implant passport data (including LOT, warranty, OPG reminder) via `downloadUtf8BomCsv()`.
+  - Added `src/test/phase61V2LabImplantsExport.real.test.tsx` (`5/5` lab/implant suites, `9/9 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.66 MB`), `BUILD=0` (`9.54s`, `2629 modules`, `V2App-DzE1Hw7S.js: 173.91 kB / 34.61 kB gzip`), `T-ENV-002` (`77` files, `0` skips), `T-ENV-003` (`73/213/4`).
+- **Next Exact Action**: Commit and push Phase 61 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.

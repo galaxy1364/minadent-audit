@@ -1504,3 +1504,18 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`76` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=72 (>=28)`, `vitestCases=212 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase60 phase51 phase58 phase59` -> Exit `0` | **`4/4` files, `4/4` tests PASS (`1.62s`)**.
+
+---
+
+## `MD-EVD-0073` — Phase 61: Safe UTF-8 BOM Persian Excel Export for Lab Orders & Implant Passports (`2026-12-21T21:47:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2LabImplantsView.tsx`: Added 1-tap **`خروجی اکسل لابراتوار`** / **`خروجی اکسل ایمپلنت`** header button wired to CWE-1236-protected `downloadUtf8BomCsv()`, exporting full lab specs (work type, tooth, shade, material, deadline, cost, status) and implant passport data (brand, tooth, diameter, length, LOT, warranty, OPG reminder, cost).
+  - Added regression test `src/test/phase61V2LabImplantsExport.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2LabImplantsView.tsx src/test/phase61V2LabImplantsExport.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.66 MB`, `no leaks found` (`220ms`)**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 9.54s`, `2629 modules`, **`V2App-DzE1Hw7S.js`: `173.91 kB` / `34.61 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`77` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=73 (>=28)`, `vitestCases=213 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase61 phase44 phase40 phase39 phase38` -> Exit `0` | **`5/5` files, `9/9` tests PASS (`2.06s`)**.

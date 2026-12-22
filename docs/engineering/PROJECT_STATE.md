@@ -278,4 +278,10 @@
   - Locked permanent Rule 6 (`RESEARCH-FIRST 0-TO-100 MODULE BLUEPRINT LOCK`) in `AGENTS.md`.
   - Added `src/test/phase64V2DashboardView.real.test.tsx` (`1/1` file, `3/3 PASS`).
   - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.73 MB`), `BUILD=0` (`9.54s`, `2632 modules`, `V2App-C5yt7Hkm.js: 201.16 kB / 39.96 kB gzip`), `T-ENV-002` (`80` files, `0` skips), `T-ENV-003` (`76/221/4`).
-- **Next Exact Action**: Commit and push Phase 64 to `origin/aistudio-v3.8.250-remediation`, deploy `.vercel/stage` to `minadent-audit`, and verify `HTTP=200`.
+- **Phases 65–76 Dashboard Polish, Auth, Dock Fix & Scroll Unlock**:
+  - Added `V2AuthSheet.tsx` (SHA-256 hashed login + manager staff CRUD) & `capacitor.config.ts` (`6065dff`); fixed bottom dock escaping open sub-modules (`6efd2d3`); unlocked real vertical scrolling on `V2App` shell against global `100dvh overflow: hidden !important` (`b0b278e`); compacted dashboard cards to 2 lines with full-height blue accent bar, left-anchored file number, pulsing real flags (`چک`, `قسط`, `ایمپلنت`, `لابراتوار`), earliest due dates, and spaced borderless call/SMS icons.
+- **Phase 77 Upgraded V2AppointmentsView (`MD-EVD-0077`, Continuity 077)**:
+  - Compact 2-line appointment cards matching Dashboard, smart procedure duration presets, real time-conflict guard, inline new-patient creation (`createPatient`), and 1-tap jump to `V2JalaliCalendarView`.
+  - Added `src/test/phase77V2AppointmentsUpgrade.real.test.tsx` (`3/3` files, `5/5 PASS`).
+  - Verified: `ESLINT=0`, `gitleaks` `no leaks found` (`7.79 MB`), `BUILD=0` (`10.66s`, `2633 modules`, `V2App-BAu-DWrV.js: 224.59 kB / 45.37 kB gzip`), `T-ENV-002` (`84` files, `0` skips), `T-ENV-003` (`80/227/4`).
+- **Next Exact Action**: Commit, push, and deploy Phase 77 to `minadent-audit`, then present 0-to-100 blueprint for the next module (`پرونده بیماران`).

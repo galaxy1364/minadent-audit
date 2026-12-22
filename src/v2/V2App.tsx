@@ -416,6 +416,7 @@ export default function V2App() {
           appointments={appointments}
           patients={patients}
           onReload={loadData}
+          onOpenCalendar={() => setSubView('jalali-calendar')}
           onOpenPatient={(pid) => {
             const match = patients.find((p) => p.id === pid)
             if (match) {

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import { Calendar, Plus, Clock, CheckCircle2, ArrowRight, Phone, MessageSquare } from 'lucide-react'
-import { createAppointment, updateAppointment } from '../../lib/api'
+import { Calendar, CalendarDays, Plus, Clock, CheckCircle2, ArrowRight, Phone, MessageSquare, AlertTriangle, UserPlus } from 'lucide-react'
+import { createAppointment, createPatient, updateAppointment } from '../../lib/api'
 import { clinicLocalDate } from '../../lib/clinicDate'
+import { h } from '../../lib/haptics'
 import { toJalaliStringPretty, toPersianDigits } from '../../lib/persianDate'
 import type { AppointmentWithRelations, Patient } from '../../types'
 import {
@@ -12,13 +13,28 @@ import {
   V2Sheet,
 } from './V2Primitives'
 
-const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
-  scheduled: { label: 'ثبت', cls: 'bg-sky-50 text-sky-700' },
-  confirmed: { label: 'تایید', cls: 'bg-emerald-50 text-emerald-700' },
-  in_progress: { label: 'صندلی', cls: 'bg-indigo-50 text-indigo-700' },
-  completed: { label: 'تکمیل', cls: 'bg-teal-50 text-teal-800' },
-  cancelled: { label: 'لغو', cls: 'bg-rose-50 text-rose-700' },
-  no_show: { label: 'غیبت', cls: 'bg-amber-50 text-amber-700' },
+const STATUS_BADGE: Record<string, { label: string; cls: string; bar: string }> = {
+  scheduled: { label: 'ثبت', cls: 'bg-sky-50 text-sky-700', bar: 'bg-sky-500' },
+  confirmed: { label: 'تایید', cls: 'bg-emerald-50 text-emerald-700', bar: 'bg-emerald-500' },
+  in_progress: { label: 'صندلی', cls: 'bg-amber-50 text-amber-800', bar: 'bg-amber-500' },
+  completed: { label: 'تکمیل', cls: 'bg-emerald-50 text-emerald-800', bar: 'bg-emerald-600' },
+  cancelled: { label: 'لغو', cls: 'bg-rose-50 text-rose-700', bar: 'bg-rose-500' },
+  no_show: { label: 'غیبت', cls: 'bg-rose-50 text-rose-700', bar: 'bg-rose-500' },
+}
+
+const SERVICE_PRESETS: Array<{ label: string; mins: number }> = [
+  { label: 'معاینه', mins: 15 },
+  { label: 'جرم‌گیری', mins: 30 },
+  { label: 'ترمیم', mins: 45 },
+  { label: 'عصب‌کشی', mins: 45 },
+  { label: 'روکش', mins: 30 },
+  { label: 'ایمپلنت', mins: 60 },
+  { label: 'کشیدن', mins: 30 },
+]
+
+function timeToMinutes(hhmm: string): number {
+  const [hh, mm] = (hhmm || '').slice(0, 5).split(':').map((n) => Number(n) || 0)
+  return hh * 60 + mm
 }
 
 function addMinutes(timeHHMM: string, mins: number): string {
@@ -50,11 +66,13 @@ export function V2AppointmentsView({
   patients,
   onReload,
   onOpenPatient,
+  onOpenCalendar,
 }: {
   appointments: AppointmentWithRelations[]
   patients: Patient[]
   onReload: () => Promise<void>
   onOpenPatient: (patientId: string) => void
+  onOpenCalendar?: () => void
 }) {
   const todayIso = useMemo(() => clinicLocalDate(), [])
   const [selectedDate, setSelectedDate] = useState(todayIso)
@@ -63,6 +81,9 @@ export function V2AppointmentsView({
   const [selected, setSelected] = useState<AppointmentWithRelations | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [patientId, setPatientId] = useState('')
+  const [newPatientMode, setNewPatientMode] = useState(false)
+  const [newPatientName, setNewPatientName] = useState('')
+  const [newPatientPhone, setNewPatientPhone] = useState('')
   const [startTime, setStartTime] = useState('10:00')
   const [duration, setDuration] = useState(30)
   const [serviceType, setServiceType] = useState('معاینه')
@@ -119,13 +140,27 @@ export function V2AppointmentsView({
     return dayAppointments
   }, [dayAppointments, tab])
 
+  const conflictingAppt = useMemo(() => {
+    const startMin = timeToMinutes(startTime)
+    const endMin = startMin + duration
+    return dayAppointments.find((a) => {
+      if (a.status === 'cancelled' || a.status === 'no_show') return false
+      const aStart = timeToMinutes(a.start_time || '')
+      const aDur = Number(a.duration_minutes) || 30
+      const aEnd = a.end_time ? timeToMinutes(a.end_time) : aStart + aDur
+      return startMin < aEnd && endMin > aStart
+    }) || null
+  }, [dayAppointments, startTime, duration])
+
   const handleStatusChange = async (id: string, status: string) => {
     setSaving(true)
     try {
       await updateAppointment(id, { status })
+      h.confirm()
       await onReload()
       setSelected(null)
     } catch (err) {
+      h.error()
       setError(err instanceof Error ? err.message : 'به‌روزرسانی وضعیت ناموفق بود.')
     } finally {
       setSaving(false)
@@ -134,21 +169,46 @@ export function V2AppointmentsView({
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!patientId) {
+    if (newPatientMode) {
+      if (!newPatientName.trim() || !newPatientPhone.trim()) {
+        setError('نام و شماره موبایل بیمار جدید الزامی است.')
+        h.error()
+        return
+      }
+    } else if (!patientId) {
       setError('انتخاب بیمار الزامی است.')
+      h.error()
       return
     }
     setError(null)
+    h.tap()
     setStep('preview')
   }
 
   const handleConfirmCreate = async () => {
-    if (!patientId) return
     setSaving(true)
     setError(null)
     try {
+      let targetPatientId = patientId
+      if (newPatientMode) {
+        const parts = newPatientName.trim().split(/\s+/)
+        const firstName = parts[0] || newPatientName.trim()
+        const lastName = parts.slice(1).join(' ') || '—'
+        const createdPt = await createPatient({
+          first_name: firstName,
+          last_name: lastName,
+          phone: newPatientPhone.trim(),
+          is_active: true,
+        })
+        targetPatientId = createdPt.id
+        setPatientId(createdPt.id)
+      }
+      if (!targetPatientId) {
+        setError('انتخاب بیمار الزامی است.')
+        return
+      }
       const created = await createAppointment({
-        patient_id: patientId,
+        patient_id: targetPatientId,
         date: selectedDate,
         start_time: startTime,
         end_time: addMinutes(startTime, duration),
@@ -158,9 +218,11 @@ export function V2AppointmentsView({
         notes: notes.trim() || null,
       })
       setTrackingCode(`APT-${(created.id || '').slice(0, 6).toUpperCase()}`)
+      h.success()
       setStep('done')
       await onReload()
     } catch (err) {
+      h.error()
       setError(err instanceof Error ? err.message : 'ثبت نوبت با خطا مواجه شد.')
     } finally {
       setSaving(false)
@@ -171,14 +233,20 @@ export function V2AppointmentsView({
     setError(null)
     setStep('form')
     setNotes('')
+    setNewPatientMode(false)
+    setNewPatientName('')
+    setNewPatientPhone('')
     setPatientId(patients[0]?.id || '')
+    h.transition()
     setCreateOpen(true)
   }
 
   const selectedPatientObj = patients.find((p) => p.id === patientId)
-  const selectedPatientName = selectedPatientObj
-    ? `${selectedPatientObj.first_name || ''} ${selectedPatientObj.last_name || ''}`.trim()
-    : '—'
+  const selectedPatientName = newPatientMode
+    ? newPatientName.trim() || 'بیمار جدید'
+    : selectedPatientObj
+      ? `${selectedPatientObj.first_name || ''} ${selectedPatientObj.last_name || ''}`.trim()
+      : '—'
 
   return (
     <div data-testid="v2-appointments-view">
@@ -186,19 +254,34 @@ export function V2AppointmentsView({
         title="نوبت‌ها"
         subtitle={toJalaliStringPretty(selectedDate)}
         actions={
-          <button
-            type="button"
-            aria-label="ثبت نوبت جدید"
-            onClick={openCreateSheet}
-            className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
-          >
-            <Plus size={18} />
-            <span>جدید</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onOpenCalendar && (
+              <button
+                type="button"
+                aria-label="تقویم ماهانه ایرانی"
+                onClick={() => {
+                  h.tap()
+                  onOpenCalendar()
+                }}
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-slate-200/90 text-teal-800 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer touch-manipulation"
+              >
+                <CalendarDays size={19} />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="ثبت نوبت جدید"
+              onClick={openCreateSheet}
+              className="min-h-[44px] px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
+            >
+              <Plus size={18} />
+              <span>جدید</span>
+            </button>
+          </div>
         }
       />
 
-      <main className="max-w-3xl mx-auto px-4 pt-4 space-y-3">
+      <main className="max-w-4xl mx-auto px-1.5 sm:px-3 pt-2.5 space-y-2.5">
         {/* Clean 7-Day Jalali Strip */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {dayOptions.map((d) => {
@@ -274,42 +357,89 @@ export function V2AppointmentsView({
           ]}
         />
 
-        <V2Card padding="p-0 overflow-hidden">
+        <V2Card padding="p-0 bg-transparent border-0">
           {filtered.length === 0 ? (
-            <V2EmptyState
-              icon={<Calendar size={24} />}
-              title="نوبتی در این روز ثبت نشده"
-              description="برای ثبت نوبت جدید دکمه پایین را بزنید."
-              actionLabel="ثبت نوبت جدید"
-              onAction={openCreateSheet}
-            />
+            <div className="bg-white border border-slate-200/90 rounded-2xl">
+              <V2EmptyState
+                icon={<Calendar size={24} />}
+                title="نوبتی در این روز ثبت نشده"
+                description="برای ثبت نوبت جدید دکمه پایین را بزنید."
+                actionLabel="ثبت نوبت جدید"
+                onAction={openCreateSheet}
+              />
+            </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="space-y-1.5">
               {filtered.map((appt) => {
-                const st = STATUS_BADGE[appt.status] || { label: 'ثبت', cls: 'bg-slate-100 text-slate-700' }
+                const st = STATUS_BADGE[appt.status] || { label: 'ثبت', cls: 'bg-sky-50 text-sky-700', bar: 'bg-sky-500' }
+                const phone = (appt.patient?.phone || '').replace(/\s+/g, '')
                 return (
-                  <button
+                  <div
                     key={appt.id}
-                    type="button"
-                    onClick={() => setSelected(appt)}
-                    className="w-full min-h-[68px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer text-right touch-manipulation"
+                    className="w-full bg-white border border-slate-200/90 hover:border-slate-300 rounded-xl px-2.5 py-2 flex items-stretch gap-2 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="shrink-0 w-14 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold text-center tabular-nums">
-                        {toPersianDigits((appt.start_time || '').slice(0, 5) || '--:--')}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 truncate">{getApptName(appt)}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                          <Clock size={12} />
-                          <span>{appt.type || 'ویزیت'}</span>
-                        </p>
+                    <span aria-hidden="true" className={`w-[3px] self-stretch rounded-full shrink-0 ${st.bar}`} />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          h.tap()
+                          setSelected(appt)
+                        }}
+                        className="w-full flex items-center justify-between gap-2 text-right cursor-pointer touch-manipulation"
+                      >
+                        <span className="text-sm font-black text-slate-950 truncate min-w-0 flex-1">
+                          {getApptName(appt)}
+                        </span>
+                        <div className="shrink-0 flex items-center gap-1.5">
+                          <span className="text-xs font-black text-slate-800 tabular-nums">
+                            {toPersianDigits((appt.start_time || '').slice(0, 5) || '--:--')}
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-black ${st.cls}`}>
+                            {st.label}
+                          </span>
+                        </div>
+                      </button>
+
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="text-slate-600 font-bold truncate flex items-center gap-1">
+                          <Clock size={12} className="shrink-0" />
+                          <span className="truncate">
+                            {appt.type || 'ویزیت'}
+                            {appt.doctor?.name ? ` • ${appt.doctor.name}` : ''}
+                          </span>
+                        </span>
+                        {phone && (
+                          <div className="flex items-center gap-4 shrink-0">
+                            <a
+                              href={`tel:${phone}`}
+                              aria-label="تماس"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                              }}
+                              className="min-w-[34px] min-h-[34px] flex items-center justify-center text-emerald-700 touch-manipulation"
+                            >
+                              <Phone size={15} />
+                            </a>
+                            <a
+                              href={`sms:${phone}?body=${encodeURIComponent(
+                                `یادآوری نوبت دندانپزشکی مینادنت: ${toJalaliStringPretty(getApptDate(appt))} ساعت ${(appt.start_time || '').slice(0, 5)}`,
+                              )}`}
+                              aria-label="پیامک"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                h.tap()
+                              }}
+                              className="min-w-[34px] min-h-[34px] flex items-center justify-center text-sky-700 touch-manipulation"
+                            >
+                              <MessageSquare size={15} />
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${st.cls}`}>
-                      {st.label}
-                    </span>
-                  </button>
+                  </div>
                 )
               })}
             </div>
@@ -544,24 +674,90 @@ export function V2AppointmentsView({
               {error}
             </div>
           )}
-          <label className="space-y-1.5 block">
-            <span className="text-xs font-bold text-slate-700">بیمار *</span>
-            <select
-              required
-              value={patientId}
-              onChange={(e) => setPatientId(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white focus:border-teal-600 focus:outline-none text-base sm:text-sm"
-            >
-              <option value="">انتخاب بیمار...</option>
-              {patients
-                .filter((p) => p.is_active !== false)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {`${p.first_name || ''} ${p.last_name || ''}`.trim()}
-                  </option>
-                ))}
-            </select>
-          </label>
+          {conflictingAppt && (
+            <div role="alert" data-testid="v2-appt-conflict-warning" className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-900 flex items-center gap-2">
+              <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+              <span>
+                تداخل ساعت با نوبت {getApptName(conflictingAppt)} ({toPersianDigits((conflictingAppt.start_time || '').slice(0, 5))})
+              </span>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700">بیمار *</span>
+              <button
+                type="button"
+                onClick={() => {
+                  h.toggle()
+                  setNewPatientMode((v) => !v)
+                }}
+                className="text-xs font-extrabold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1 cursor-pointer touch-manipulation"
+              >
+                <UserPlus size={14} />
+                <span>{newPatientMode ? 'انتخاب از لیست' : 'ثبت بیمار جدید'}</span>
+              </button>
+            </div>
+            {newPatientMode ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newPatientName}
+                  onChange={(e) => setNewPatientName(e.target.value)}
+                  placeholder="نام و نام خانوادگی"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white focus:border-teal-600 focus:outline-none text-base sm:text-sm"
+                />
+                <input
+                  type="tel"
+                  dir="ltr"
+                  value={newPatientPhone}
+                  onChange={(e) => setNewPatientPhone(e.target.value)}
+                  placeholder="0912..."
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white focus:border-teal-600 focus:outline-none text-base sm:text-sm tabular-nums"
+                />
+              </div>
+            ) : (
+              <select
+                required
+                value={patientId}
+                onChange={(e) => setPatientId(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white focus:border-teal-600 focus:outline-none text-base sm:text-sm"
+              >
+                <option value="">انتخاب بیمار...</option>
+                {patients
+                  .filter((p) => p.is_active !== false)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {`${p.first_name || ''} ${p.last_name || ''}`.trim()}
+                    </option>
+                  ))}
+              </select>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="text-xs font-bold text-slate-700 block">خدمت و مدت هوشمند</span>
+            <div className="flex flex-wrap gap-1.5">
+              {SERVICE_PRESETS.map((sp) => (
+                <button
+                  key={sp.label}
+                  type="button"
+                  onClick={() => {
+                    h.select()
+                    setServiceType(sp.label)
+                    setDuration(sp.mins)
+                  }}
+                  className={`min-h-[36px] px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer touch-manipulation ${
+                    serviceType === sp.label
+                      ? 'bg-teal-900 text-white border-teal-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {sp.label} ({toPersianDigits(sp.mins)}د)
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1.5 block">
               <span className="text-xs font-bold text-slate-700">ساعت شروع</span>

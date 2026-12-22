@@ -1570,3 +1570,19 @@
   - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`80` test files, `0` skips**.
   - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=76 (>=28)`, `vitestCases=221 (>=110)`, `e2eFiles=4 (>=3)`**.
   - `npx vitest run phase64` -> Exit `0` | **`1/1` file, `3/3` tests PASS (`1.54s`)**.
+
+---
+
+## `MD-EVD-0077` — Phase 77: Upgraded V2AppointmentsView (2-line cards, smart duration, conflict guard, inline patient, calendar link) (`2026-12-22T21:41:00Z`)
+
+- **Real Changes Applied**:
+  - `src/v2/components/V2AppointmentsView.tsx`: Upgraded appointment cards to compact 2-line layout matching Dashboard (full-height colored status accent bar, bold name, fixed time slot, spaced borderless `تماس`/`پیامک` icons with `gap-4`). Added **smart service duration presets** (`معاینه 15د`, `جرم‌گیری 30د`, `ترمیم 45د`, `عصب‌کشی 45د`, `روکش 30د`, `ایمپلنت 60د`, `کشیدن 30د`), **real double-booking conflict warning**, **inline new-patient creation** (`createPatient`), **1-tap jump to Iranian monthly calendar**, and `h` haptic/audio cues.
+  - `src/v2/V2App.tsx`: Wired `onOpenCalendar={() => setSubView('jalali-calendar')}` into `V2AppointmentsView`.
+  - Added regression test `src/test/phase77V2AppointmentsUpgrade.real.test.tsx`.
+- **Exact Automated Verification Results**:
+  - `npx eslint src/v2/components/V2AppointmentsView.tsx src/v2/V2App.tsx src/test/phase77V2AppointmentsUpgrade.real.test.tsx --max-warnings=0` -> Exit `0`.
+  - `gitleaks dir . --config .gitleaks.toml --no-banner --redact --exit-code 1` -> Exit `0` | **`7.79 MB`, `no leaks found`**.
+  - `npm run build` (`tsc --noEmit && vite build`) -> Exit `0` (`✓ built in 10.66s`, `2633 modules`, **`V2App-BAu-DWrV.js`: `224.59 kB` / `45.37 kB` gzip**).
+  - `node scripts/protocol/check-no-skip-tests.mjs` -> Exit `0` | **`84` test files, `0` skips**.
+  - `node scripts/protocol/check-test-ratchet.mjs` -> Exit `0` | **`vitestFiles=80 (>=28)`, `vitestCases=227 (>=110)`, `e2eFiles=4 (>=3)`**.
+  - `npx vitest run phase77 phase67 phase64` -> Exit `0` | **`3/3` files, `5/5` tests PASS (`3.39s`)**.
